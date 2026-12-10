@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BASIC-STRIKE · Harita Editörü</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:#0b0e12;color:#dfe6ee;overflow:hidden;font-size:13px;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;font-size:12px;cursor:pointer;border:0;outline:0}
+
+  #app{display:grid;height:100vh;grid-template-columns:212px 1fr 306px;
+    grid-template-rows:46px 1fr 26px;
+    grid-template-areas:"top top top" "left view right" "stat stat stat"}
+
+  /* topbar */
+  #topbar{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;
+    background:linear-gradient(#141a22,#0f141a);border-bottom:1px solid #1e2733}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.6px;font-size:12px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:#4ea1ff;box-shadow:0 0 10px #4ea1ff}
+  .brand .sub{font-weight:500;color:#5d7186;letter-spacing:0}
+  .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .tools button{background:#1b2431;color:#c9d6e4;padding:7px 12px;border-radius:7px;
+    border:1px solid #263243;transition:.15s}
+  .tools button:hover{background:#243040;border-color:#33506e;color:#fff}
+  .tools button.primary{background:linear-gradient(#2d7fe0,#1f61b4);border-color:#3a8ae8;color:#fff;font-weight:600}
+  .tools button.primary:hover{background:linear-gradient(#3a8ff2,#2a70c6)}
+  .sep{width:1px;height:22px;background:#22303f;margin:0 4px}
+
+  /* left */
+  #left{grid-area:left;background:#0f141a;border-right:1px solid #1e2733;overflow-y:auto;padding:10px 10px 20px}
+  .ptitle{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#546a80;margin:12px 4px 6px}
+  .ptitle:first-child{margin-top:2px}
+  .pitem{display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+    background:#131a23;border:1px solid #1e2733;color:#b8c7d8;
+    padding:8px 10px;border-radius:7px;margin-bottom:4px;transition:.12s}
+  .pitem:hover{background:#1a2432;border-color:#2c4258;color:#fff}
+  .pitem.active{background:#17325a;border-color:#3f7fd4;color:#fff;box-shadow:0 0 0 1px #3f7fd4 inset}
+  .pitem .ico{width:18px;text-align:center;font-size:15px;line-height:1}
+  .keys{margin-top:14px;border-top:1px solid #1a2330;padding-top:10px}
+  .keys div{display:flex;justify-content:space-between;padding:2px 4px;color:#61788e;font-size:11px}
+  .keys b{color:#93a9c0;font-weight:600}
+
+  /* viewport */
+  #viewport{grid-area:view;position:relative;overflow:hidden;
+    background:radial-gradient(circle at 50% 35%,#141c25,#0a0d11 72%)}
+  #c{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    background:rgba(15,22,31,.92);border:1px solid #2b4460;color:#9dc4ec;
+    padding:6px 14px;border-radius:20px;font-size:12px;pointer-events:none;
+    opacity:0;transition:.2s;white-space:nowrap}
+  #hint.on{opacity:1}
+
+  /* right */
+  #right{grid-area:right;background:#0f141a;border-left:1px solid #1e2733;display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;border-bottom:1px solid #1e2733;background:#0c1117}
+  .tabs button{flex:1;padding:10px 4px;background:transparent;color:#5f7488;font-weight:600;
+    font-size:11px;letter-spacing:.5px;text-transform:uppercase;border-bottom:2px solid transparent}
+  .tabs button:hover{color:#a9c0d6}
+  .tabs button.active{color:#6db2ff;border-bottom-color:#3f7fd4;background:#111923}
+  .tabpane{flex:1;overflow-y:auto;padding:12px;display:none}
+  .tabpane.on{display:block}
+  .empty{color:#4f6377;text-align:center;padding:28px 12px;line-height:1.7;font-size:12px}
+
+  .objhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .badge{background:#17325a;color:#7fb8ff;padding:4px 10px;border-radius:5px;
+    font-size:11px;font-weight:700;letter-spacing:.4px}
+  .mini{margin-left:auto;background:#2a1a1e;color:#e08a96;border:1px solid #4a2830;
+    padding:5px 10px;border-radius:5px;font-size:11px}
+  .mini:hover{background:#3d2029;color:#ff9fae}
+
+  .fld{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .fld>span{width:96px;flex:none;color:#6c8298;font-size:11px}
+  .fld input[type=number],.fld input[type=text]{
+    flex:1;min-width:0;background:#111923;border:1px solid #23303f;color:#d7e4f2;
+    padding:6px 8px;border-radius:5px;font-family:inherit;font-size:12px;outline:none}
+  .fld input[type=number]:focus,.fld input[type=text]:focus{border-color:#3f7fd4}
+  .fld input[type=color]{width:44px;height:26px;padding:0;border:1px solid #23303f;
+    border-radius:5px;background:#111923}
+  .fld input[type=range]{flex:1;accent-color:#3f7fd4}
+  .fld b{width:46px;text-align:right;color:#9dc4ec;font-weight:600;font-size:11px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .row2 .fld{margin-bottom:6px;display:block}
+  .row2 .fld>span{width:100%;display:block;margin-bottom:2px}
+
+  .listrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;
+    cursor:pointer;color:#9fb3c7;border:1px solid transparent}
+  .listrow:hover{background:#151e29}
+  .listrow.sel{background:#17325a;border-color:#3f7fd4;color:#fff}
+  .listrow .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .listrow .c{font-size:10px;color:#5c7186}
+  .listrow .x{color:#7d3f4a;font-weight:700;padding:0 4px}
+  .listrow .x:hover{color:#ff7a8c}
+
+  /* status */
+  #stat{grid-area:stat;display:flex;align-items:center;gap:16px;padding:0 14px;
+    background:#0c1117;border-top:1px solid #1e2733;color:#4f6377;font-size:11px}
+  #stat b{color:#8fb0cc;font-weight:600}
+  #stat .right{margin-left:auto}
+
+  /* modal */
+  #modal{position:fixed;inset:0;background:rgba(5,8,11,.82);display:none;
+    align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(3px)}
+  #modal.on{display:flex}
+  .mbox{width:min(860px,92vw);height:min(78vh,720px);background:#0f141a;
+    border:1px solid #24303f;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  .mhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #1e2733}
+  .mhead h3{margin:0;font-size:13px;letter-spacing:.4px;color:#cfe0f0}
+  .mhead .tools{margin-left:auto}
+  #code{flex:1;margin:0;padding:16px;overflow:auto;background:#080b0f;color:#8fd18f;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;
+    white-space:pre;tab-size:2}
+  .toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#17325a;border:1px solid #3f7fd4;color:#cfe6ff;padding:9px 20px;border-radius:8px;
+    font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· Harita Editörü</span></div>
+    <div class="tools">
+      <button id="btnNew">Yeni</button>
+      <button id="btnSave">JSON Kaydet</button>
+      <button id="btnLoad">JSON Yükle</button>
+      <div class="sep"></div>
+      <button id="btnGrid">Izgara</button>
+      <button id="btnTop">Üst Bakış</button>
+      <div class="sep"></div>
+      <button id="btnExport" class="primary">Harita Kodu</button>
+    </div>
+  </header>
+
+  <aside id="left">
+    <div id="palette"></div>
+    <div class="keys">
+      <div><span>Seç / taşı</span><b>Sol tık</b></div>
+      <div><span>Kamera döndür</span><b>Boşluk + sol tık</b></div>
+      <div><span>Kamera kaydır</span><b>Sağ tık / orta</b></div>
+      <div><span>Yakınlaş</span><b>Tekerlek</b></div>
+      <div><span>Sil</span><b>Delete</b></div>
+      <div><span>Kopyala</span><b>Ctrl + D</b></div>
+      <div><span>Spawn döndür</span><b>R / Shift+R</b></div>
+      <div><span>Izgara</span><b>G</b></div>
+      <div><span>İptal</span><b>ESC</b></div>
+    </div>
+  </aside>
+
+  <main id="viewport">
+    <canvas id="c"></canvas>
+    <div id="hint"></div>
+  </main>
+
+  <aside id="right">
+    <div class="tabs">
+      <button data-tab="sel" class="active">Seçim</button>
+      <button data-tab="map">Harita</button>
+      <button data-tab="list">Liste</button>
+    </div>
+    <div id="tab-sel" class="tabpane on"></div>
+    <div id="tab-map" class="tabpane"></div>
+    <div id="tab-list" class="tabpane"></div>
+  </aside>
+
+  <footer id="stat">
+    <span>Nesne: <b id="stCount">0</b></span>
+    <span>Spawn: <b id="stSpawn">0 / 0</b></span>
+    <span>Izgara: <b id="stSnap">0.5</b></span>
+    <span class="right" id="stPos">X: 0.0 &nbsp; Z: 0.0</span>
+  </footer>
+</div>
+
+<div id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <h3>Üretilen Harita Kodu</h3>
+      <div class="tools">
+        <button id="btnCopy">Kopyala</button>
+        <button id="btnDownload" class="primary">.js indir</button>
+        <button id="btnCloseModal">Kapat</button>
+      </div>
+    </div>
+    <pre id="code"></pre>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============ yardımcı ============ */
+const $  = (s) => document.querySelector(s);
+const DEG = Math.PI / 180;
+const n = (v) => { const r = Math.round(v * 100) / 100; return String(r); };
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const round = (v) => Math.round(v * 100) / 100;
+
+let uid = 1;
+const nid = () => 'o' + (uid++);
+
+const TYPE_LABEL = {
+  crate:'Ahşap Kasa', metalCrate:'Metal Kasa', barrel:'Varil',
+  groundTint:'Takım Alanı', hazardStrip:'Tehlike Şeridi', groundDecal:'Silah Decal',
+  spawn:'Spawn Noktası', label:'Etiket'
+};
+
+/* ============ sahne ============ */
+const canvas   = $('#c');
+const viewport = $('#viewport');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e12);
+scene.fog = new THREE.Fog(0x0b0e12, 110, 220);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 800);
+camera.position.set(26, 30, 36);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;
+controls.minDistance = 4;
+controls.maxDistance = 160;
+controls.target.set(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0x9fc5ff, 0x22282f, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(26, 44, 20);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+const SD = 46;
+sun.shadow.camera.left = -SD; sun.shadow.camera.right = SD;
+sun.shadow.camera.top  =  SD; sun.shadow.camera.bottom = -SD;
+sun.shadow.camera.near = 1;   sun.shadow.camera.far = 160;
+sun.shadow.bias = -0.0009;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x88aaff, 0.5);
+fill.position.set(-24, 18, -20);
+scene.add(fill);
+
+const world = new THREE.Group();
+scene.add(world);
+
+const grid = new THREE.GridHelper(160, 160, 0x2f4356, 0x1a232c);
+grid.position.y = 0.003;
+grid.material.transparent = true;
+grid.material.opacity = 0.85;
+scene.add(grid);
+
+const pickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+/* ============ materyaller ============ */
+const MATS = {
+  wood   : new THREE.MeshStandardMaterial({ color:0x9a6a3c, roughness:0.92, metalness:0.02 }),
+  woodAlt: new THREE.MeshStandardMaterial({ color:0x8a5c33, roughness:0.92, metalness:0.02 }),
+  metal  : new THREE.MeshStandardMaterial({ color:0x6d7a85, roughness:0.42, metalness:0.72 }),
+  barrel : new THREE.MeshStandardMaterial({ color:0xa8452f, roughness:0.5,  metalness:0.55 }),
+  edge   : new THREE.LineBasicMaterial({ color:0x141a20, transparent:true, opacity:0.65 }),
+  floor  : new THREE.MeshStandardMaterial({ color:0x232a33, roughness:1, metalness:0 }),
+  wall   : new THREE.MeshStandardMaterial({ color:0x3d7fd4, transparent:true, opacity:0.055,
+                                            side:THREE.BackSide, depthWrite:false }),
+  wallLn : new THREE.LineBasicMaterial({ color:0x3f7fd4, transparent:true, opacity:0.55 })
+};
+
+function hazardTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = '#e0b000'; x.fillRect(0, 0, 64, 64);
+  x.strokeStyle = '#171a1e'; x.lineWidth = 15;
+  for (let i = -64; i < 128; i += 30) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const HAZARD_TEX = hazardTexture();
+
+function decalTexture() {
+  const s = 128;
+  const c = document.createElement('canvas'); c.width = c.height = s;
+  const x = c.getContext('2d');
+  x.strokeStyle = '#ffffff'; x.fillStyle = '#ffffff';
+  x.lineWidth = 5;
+  x.beginPath(); x.arc(s/2, s/2, s*0.42, 0, Math.PI*2); x.stroke();
+  x.lineWidth = 3;
+  x.beginPath(); x.moveTo(s*.5, s*.14); x.lineTo(s*.5, s*.34); x.stroke();
+  x.beginPath(); x.moveTo(s*.5, s*.66); x.lineTo(s*.5, s*.86); x.stroke();
+  x.beginPath(); x.moveTo(s*.14, s*.5); x.lineTo(s*.34, s*.5); x.stroke();
+  x.beginPath(); x.moveTo(s*.66, s*.5); x.lineTo(s*.86, s*.5); x.stroke();
+  x.fillRect(s*.28, s*.47, s*.44, s*.055);
+  x.fillRect(s*.41, s*.525, s*.10, s*.13);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const DECAL_TEX = decalTexture();
+
+function roundRect(g, x, y, w, h, r) {
+  if (g.roundRect) { g.beginPath(); g.roundRect(x, y, w, h, r); return; }
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+
+function makeTextSprite(text, color = '#dfe6ee', worldH = 0.9) {
+  const fs = 64, pad = 18;
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = `bold ${fs}px ui-sans-serif, system-ui, sans-serif`;
+  const tw = Math.max(60, Math.ceil(probe.measureText(text).width));
+  const c = document.createElement('canvas');
+  c.width = tw + pad * 2; c.height = fs + pad * 2;
+  const g = c.getContext('2d');
+  g.font = `bold ${fs}px ui-sans-serif, system-ui, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(6,10,14,0.72)';
+  roundRect(g, 2, 2, c.width - 4, c.height - 4, 16); g.fill();
+  g.fillStyle = color;
+  g.fillText(text, c.width / 2, c.height / 2 + 3);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sp.scale.set(worldH * (c.width / c.height), worldH, 1);
+  return sp;
+}
+
+/* ============ durum ============ */
+const ED = { snap: 0.5, snapping: true, chain: true, showGrid: true };
+
+function defaultMap() {
+  return {
+    name: 'Yeni Harita',
+    desc: 'Editörde oluşturuldu',
+    theme: 'warehouse',
+    wallH: 7.5,
+    restricted: false,
+    room: { x: -12, z: -17, w: 24, d: 34, name: 'Depo Salonu' },
+    objects: [
+      { id: nid(), type: 'spawn', team: 'blue', x: -9, z: 0, yaw: -Math.PI/2 },
+      { id: nid(), type: 'spawn', team: 'red',  x:  9, z: 0, yaw:  Math.PI/2 },
+      { id: nid(), type: 'metalCrate', x: 0, z: 0, w: 3, d: 2.4, h: 2.3, y: 0 }
+    ],
+    labels: []
+  };
+}
+
+let mapState = defaultMap();
+let selectedId = null;
+let pendingDef = null;
+let ghost = null;
+let selHelper = null;
+const meshById = new Map();
+
+const snap = (v) => ED.snapping ? Math.round(v / ED.snap) * ED.snap : v;
+const getObj = (id) => mapState.objects.find(o => o.id === id) || null;
+const selectedObject = () => getObj(selectedId);
+
+/* ============ mesh ============ */
+function buildMesh(o) {
+  const g = new THREE.Group();
+  g.userData.objId = o.id;
+  g.position.set(o.x, 0, o.z);
+
+  switch (o.type) {
+    case 'crate':
+    case 'metalCrate': {
+      const geo = new THREE.BoxGeometry(o.w, o.h, o.d);
+      const m = new THREE.Mesh(geo, o.type === 'crate' ? MATS.wood : MATS.metal);
+      m.position.y = (o.y || 0) + o.h / 2;
+      m.castShadow = m.receiveShadow = true;
+      m.userData.objId = o.id;
+      g.add(m);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), MATS.edge);
+      e.position.copy(m.position);
+      g.add(e);
+      break;
+    }
+    case 'barrel': {
+      const geo = new THREE.CylinderGeometry(o.r, o.r, o.h, 18);
+      const m = new THREE.Mesh(geo, MATS.barrel);
+      m.position.y = (o.y || 0) + o.h / 2;
+      m.castShadow = m.receiveShadow = true;
+      m.userData.objId = o.id;
+      g.add(m);
+      const ringGeo = new THREE.TorusGeometry(o.r * 1.01, 0.035, 6, 20);
+      for (const yy of [o.h * 0.28, o.h * 0.72]) {
+        const r = new THREE.Mesh(ringGeo, MATS.metal);
+        r.rotation.x = Math.PI / 2;
+        r.position.y = (o.y || 0) + yy;
+        g.add(r);
+      }
+      break;
+    }
+    case 'groundTint': {
+      const geo = new THREE.PlaneGeometry(o.w, o.d);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        color: new THREE.Color(o.color), transparent: true, opacity: o.op,
+        depthWrite: false, side: THREE.DoubleSide
+      }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = 0.012;
+      m.userData.objId = o.id;
+      g.add(m);
+      break;
+    }
+    case 'hazardStrip': {
+      const tex = HAZARD_TEX.clone();
+      tex.needsUpdate = true;
+      tex.repeat.set(Math.max(1, o.w / 1.2), Math.max(1, o.d / 1.2));
+      const geo = new THREE.PlaneGeometry(o.w, o.d);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide
+      }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = 0.014;
+      m.userData.objId = o.id;
+      g.add(m);
+      break;
+    }
+    case 'groundDecal': {
+      const geo = new THREE.PlaneGeometry(o.size, o.size);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        map: DECAL_TEX, transparent: true, opacity: 0.35, depthWrite: false,
+        side: THREE.DoubleSide, color: 0xffffff
+      }));
+      m.rotation.x = -Math.PI / 2;
+      m.rotation.z = o.rot || 0;
+      m.scale.x = o.mirror ? -1 : 1;
+      m.position.y = 0.016;
+      m.userData.objId = o.id;
+      g.add(m);
+      break;
+    }
+    case 'spawn': {
+      const col = o.team === 'blue' ? 0x3d7fd4 : 0xa33b30;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.85, 0.07, 8, 32),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.6, roughness: 0.4 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.07;
+      ring.userData.objId = o.id;
+      g.add(ring);
+
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(0.42, 1.0, 4),
+        new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.45 })
+      );
+      cone.rotation.x = -Math.PI / 2;
+      cone.position.set(0, 0.85, -0.55);
+      cone.userData.objId = o.id;
+      g.add(cone);
+
+      const lbl = makeTextSprite(o.team === 'blue' ? 'MAVİ' : 'KIRMIZI',
+        o.team === 'blue' ? '#7fb8ff' : '#ff9a8c', 0.55);
+      lbl.position.set(0, 1.75, 0);
+      g.add(lbl);
+
+      g.rotation.y = o.yaw || 0;
+      break;
+    }
+    case 'label': {
+      const sp = makeTextSprite(o.text || 'ETİKET', '#cfe6ff', 0.8);
+      sp.position.set(0, 1.4, 0);
+      sp.userData.objId = o.id;
+      g.add(sp);
+      break;
+    }
+  }
+  return g;
+}
+
+/* ============ rebuild ============ */
+function disposeNode(node) {
+  node.traverse(n => {
+    if (n.geometry) n.geometry.dispose();
+    if (n.isSprite && n.material.map) n.material.map.dispose();
+    if (n.isSprite) n.material.dispose();
+    if (n.isMesh && n.material && n.material.map && n.material.map !== DECAL_TEX &&
+        n.material.map !== HAZARD_TEX) { n.material.map.dispose(); }
+    if (n.isMesh && n.material && !Object.values(MATS).includes(n.material)) {
+      n.material.dispose();
+    }
+  });
+}
+
+function buildRoom() {
+  const r = mapState.room;
+  const cx = r.x + r.w / 2, cz = r.z + r.d / 2, h = mapState.wallH;
+
+  const floorGeo = new THREE.PlaneGeometry(r.w, r.d);
+  const floor = new THREE.Mesh(floorGeo, MATS.floor);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(cx, -0.005, cz);
+  floor.receiveShadow = true;
+  world.add(floor);
+
+  const boxGeo = new THREE.BoxGeometry(r.w, h, r.d);
+  const wallMesh = new THREE.Mesh(boxGeo, MATS.wall);
+  wallMesh.position.set(cx, h / 2, cz);
+  wallMesh.renderOrder = 1;
+  world.add(wallMesh);
+
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), MATS.wallLn);
+  edges.position.copy(wallMesh.position);
+  world.add(edges);
+
+  const lbl = makeTextSprite(r.name || 'ODA', '#8fb8e0', 1.1);
+  lbl.position.set(cx, h + 1.2, cz);
+  world.add(lbl);
+
+  boxGeo.dispose();
+  floorGeo.dispose();
+}
+
+let rebuildQueued = false;
+function scheduleRebuild() {
+  if (rebuildQueued) return;
+  rebuildQueued = true;
+  requestAnimationFrame(() => { rebuildQueued = false; rebuild(); });
+}
+
+function rebuild() {
+  while (world.children.length) {
+    const c = world.children.pop();
+    disposeNode(c);
+  }
+  meshById.clear();
+
+  buildRoom();
+
+  for (const o of mapState.objects) {
+    const g = buildMesh(o);
+    world.add(g);
+    meshById.set(o.id, g);
+  }
+
+  updateSelectionHelper();
+  refreshList();
+  updateStatus();
+  saveLocal();
+}
+
+/* ============ seçim ============ */
+function updateSelectionHelper() {
+  if (selHelper) {
+    scene.remove(selHelper);
+    selHelper.geometry.dispose();
+    selHelper.material.dispose();
+    selHelper = null;
+  }
+  const o = selectedObject();
+  if (!o) return;
+  const g = meshById.get(o.id);
+  if (!g) return;
+  g.updateMatrixWorld(true);
+  selHelper = new THREE.BoxHelper(g, 0x4ea1ff);
+  selHelper.material.depthTest = false;
+  selHelper.material.transparent = true;
+  selHelper.material.opacity = 0.95;
+  selHelper.renderOrder = 999;
+  scene.add(selHelper);
+}
+
+function select(id) {
+  selectedId = id;
+  updateSelectionHelper();
+  renderInspector();
+  refreshList();
+}
+
+/* ============ raycast ============ */
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+
+function setPointer(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointerNDC.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+
+function pickObjectId() {
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(world.children, true);
+  for (const h of hits) {
+    let node = h.object;
+    while (node && !node.userData.objId) node = node.parent;
+    if (node && node.userData.objId) return node.userData.objId;
+  }
+  return null;
+}
+
+function groundPoint() {
+  raycaster.setFromCamera(pointerNDC, camera);
+  const p = new THREE.Vector3();
+  return raycaster.ray.intersectPlane(pickPlane, p) ? p : null;
+}
+
+/* ============ palet ============ */
+const PALETTE = [
+  { group:'Yapı', items:[
+    { type:'crate',      label:'Ahşap Kasa',  icon:'▢', color:'#c08a52', defaults:{ w:1.5, d:1.5, h:1.5, y:0 } },
+    { type:'metalCrate', label:'Metal Kasa',  icon:'▣', color:'#8fa0ad', defaults:{ w:2.0, d:2.0, h:2.0, y:0 } },
+    { type:'barrel',     label:'Varil',       icon:'◎', color:'#d0604a', defaults:{ r:0.5, h:1.2, y:0 } }
+  ]},
+  { group:'Zemin', items:[
+    { type:'groundTint', label:'Takım Alanı', icon:'▦', color:'#4ea1ff', defaults:{ w:6, d:16, color:'#3d7fd4', op:0.15 } },
+    { type:'hazardStrip',label:'Tehlike Şeridi', icon:'▨', color:'#e0b000', defaults:{ w:3, d:9 } },
+    { type:'groundDecal',label:'Silah Decal', icon:'✛', color:'#cfe6ff', defaults:{ size:4, rot:0, mirror:false } }
+  ]},
+  { group:'İşaret', items:[
+    { type:'spawn', label:'Spawn · Mavi',    icon:'▲', color:'#4ea1ff', defaults:{ team:'blue', yaw:-Math.PI/2 } },
+    { type:'spawn', label:'Spawn · Kırmızı', icon:'▲', color:'#e0604a', defaults:{ team:'red',  yaw: Math.PI/2 } },
+    { type:'label', label:'Etiket',          icon:'T', color:'#cfe6ff', defaults:{ text:'ETİKET' } }
+  ]}
+];
+
+function buildPalette() {
+  const el = $('#palette');
+  let html = '';
+  PALETTE.forEach((grp, gi) => {
+    html += `<div class="ptitle">${grp.group}</div>`;
+    grp.items.forEach((it, ii) => {
+      html += `<button class="pitem" data-g="${gi}" data-i="${ii}">
+        <span class="ico" style="color:${it.color}">${it.icon}</span>${it.label}
+      </button>`;
+    });
+  });
+  el.innerHTML = html;
+
+  el.querySelectorAll('.pitem').forEach(b => {
+    b.addEventListener('click', () => {
+      const def = PALETTE[+b.dataset.g].items[+b.dataset.i];
+      setPending(pendingDef === def ? null : def);
+    });
+  });
+}
+
+function setPending(def) {
+  pendingDef = def;
+  document.querySelectorAll('.pitem').forEach(b => b.classList.remove('active'));
+
+  if (ghost) { scene.remove(ghost); disposeNode(ghost); ghost = null; }
+
+  const hint = $('#hint');
+  if (def) {
+    document.querySelectorAll('.pitem').forEach(b => {
+      const d = PALETTE[+b.dataset.g].items[+b.dataset.i];
+      if (d === def) b.classList.add('active');
+    });
+    hint.textContent = `Yerleştiriliyor: ${def.label} — zemine tıklayın · ESC iptal`;
+    hint.classList.add('on');
+
+    const tmp = makeObject(def, 0, 0);
+    ghost = buildMesh(tmp);
+    ghost.traverse(nd => {
+      if (nd.isMesh || nd.isSprite) {
+        nd.material = nd.material.clone();
+        nd.material.transparent = true;
+        nd.material.opacity = 0.45;
+        nd.castShadow = false;
+      }
+    });
+    ghost.visible = false;
+    scene.add(ghost);
+  } else {
+    hint.classList.remove('on');
+  }
+}
+
+function makeObject(def, x, z) {
+  const o = { id: nid(), type: def.type, x, z };
+  Object.assign(o, JSON.parse(JSON.stringify(def.defaults)));
+  return o;
+}
+
+/* ============ fare ============ */
+let drag = null;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  setPointer(e);
+
+  if (pendingDef) {
+    const p = groundPoint();
+    if (p) {
+      const o = makeObject(pendingDef, snap(p.x), snap(p.z));
+      mapState.objects.push(o);
+      rebuild();
+      select(o.id);
+      if (!ED.chain) setPending(null);
+    }
+    return;
+  }
+
+  const id = pickObjectId();
+  if (id) {
+    select(id);
+    const o = getObj(id);
+    const p = groundPoint();
+    if (o && p) {
+      drag = { id, offX: o.x - p.x, offZ: o.z - p.z };
+      controls.enabled = false;
+    }
+  } else {
+    select(null);
+  }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  setPointer(e);
+
+  if (pendingDef && ghost) {
+    const p = groundPoint();
+    if (p) {
+      ghost.visible = true;
+      ghost.position.set(snap(p.x), 0, snap(p.z));
+    } else {
+      ghost.visible = false;
+    }
+  }
+
+  if (drag) {
+    const p = groundPoint();
+    if (!p) return;
+    const o = getObj(drag.id);
+    if (!o) return;
+    o.x = snap(p.x + drag.offX);
+    o.z = snap(p.z + drag.offZ);
+    const g = meshById.get(o.id);
+    if (g) g.position.set(o.x, 0, o.z);
+    updateSelectionHelper();
+    syncInspectorValues();
+    updateStatus(p);
+    return;
+  }
+
+  const gp = groundPoint();
+  if (gp) updateStatus(gp);
+});
+
+window.addEventListener('pointerup', () => {
+  if (drag) { drag = null; controls.enabled = true; saveLocal(); }
+});
+
+/* ============ klavye ============ */
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea') {
+    if (e.key === 'Escape') e.target.blur();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (pendingDef) setPending(null);
+    else select(null);
+    return;
+  }
+  if (e.key === 'Delete' || e.key === 'Backspace') {
+    if (selectedId) { e.preventDefault(); deleteObject(selectedId); }
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+    e.preventDefault(); duplicateSelected(); return;
+  }
+  if (e.key.toLowerCase() === 'g') {
+    ED.showGrid = !ED.showGrid;
+    grid.visible = ED.showGrid;
+    return;
+  }
+  if (e.key.toLowerCase() === 'r') {
+    const o = selectedObject();
+    if (o && o.type === 'spawn') {
+      o.yaw = (o.yaw || 0) + (e.shiftKey ? -15 : 15) * DEG;
+      scheduleRebuild();
+      renderInspector();
+    }
+  }
+});
+
+/* ============ nesne işlemleri ============ */
+function deleteObject(id) {
+  const i = mapState.objects.findIndex(o => o.id === id);
+  if (i < 0) return;
+  mapState.objects.splice(i, 1);
+  if (selectedId === id) selectedId = null;
+  rebuild();
+  renderInspector();
+  toast('Nesne silindi');
+}
+
+function duplicateSelected() {
+  const o = selectedObject();
+  if (!o) return;
+  const copy = JSON.parse(JSON.stringify(o));
+  copy.id = nid();
+  copy.x = snap(copy.x + ED.snap * 2);
+  copy.z = snap(copy.z + ED.snap * 2);
+  mapState.objects.push(copy);
+  rebuild();
+  select(copy.id);
+  toast('Nesne kopyalandı');
+}
+
+/* ============ inspector ============ */
+const FIELDS = {
+  crate      : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik'],['h','Yükseklik'],['y','Y ofset']],
+  metalCrate : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik'],['h','Yükseklik'],['y','Y ofset']],
+  barrel     : [['x','X'],['z','Z'],['r','Yarıçap'],['h','Yükseklik'],['y','Y ofset']],
+  groundTint : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
+  hazardStrip: [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
+  groundDecal: [['x','X'],['z','Z'],['size','Boyut']],
+  spawn      : [['x','X'],['z','Z']],
+  label      : [['x','X'],['z','Z']]
+};
+
+function renderInspector() {
+  const el = $('#tab-sel');
+  const o = selectedObject();
+
+  if (!o) {
+    el.innerHTML = `<div class="empty">Sahnede bir nesneye tıklayın<br>ya da soldaki panelden yeni nesne ekleyin.</div>`;
+    return;
+  }
+
+  let html = `<div class="objhead">
+      <span class="badge">${TYPE_LABEL[o.type] || o.type}</span>
+      <button class="mini" id="btnDel">Sil</button>
+    </div>`;
+
+  html += `<div class="row2">`;
+  for (const [k, label] of (FIELDS[o.type] || [])) {
+    html += `<label class="fld"><span>${label}</span>
+      <input type="number" step="0.1" id="f_${k}" value="${round(o[k] ?? 0)}"></label>`;
+  }
+  html += `</div>`;
+
+  if (o.type === 'groundTint') {
+    html += `<label class="fld"><span>Renk</span>
+        <input type="color" id="f_color" value="${o.color}"></label>`;
+    html += `<label class="fld"><span>Opaklık</span>
+        <input type="range" min="0" max="1" step="0.01" id="f_op" value="${o.op}">
+        <b id="f_op_v">${round(o.op)}</b></label>`;
+  }
+  if (o.type === 'groundDecal') {
+    html += `<label class="fld"><span>Dönüş</span>
+        <input type="range" min="-180" max="180" step="1" id="f_rot" value="${Math.round((o.rot||0)/DEG)}">
+        <b id="f_rot_v">${Math.round((o.rot||0)/DEG)}°</b></label>`;
+    html += `<label class="fld"><span>Ayna</span>
+        <input type="checkbox" id="f_mirror" ${o.mirror ? 'checked' : ''} style="flex:1"></label>`;
+  }
+  if (o.type === 'spawn') {
+    const d = Math.round((o.yaw || 0) / DEG);
+    html += `<label class="fld"><span>Yön (yaw)</span>
+        <input type="range" min="-180" max="180" step="1" id="f_yaw" value="${d}">
+        <b id="f_yaw_v">${d}°</b></label>`;
+    html += `<label class="fld"><span>Takım</span>
+        <input type="text" id="f_team" value="${o.team}" readonly style="opacity:.6"></label>`;
+  }
+  if (o.type === 'label') {
+    html += `<label class="fld"><span>Metin</span>
+        <input type="text" id="f_text" value="${o.text || ''}"></label>`;
+  }
+
+  el.innerHTML = html;
+
+  $('#btnDel')?.addEventListener('click', () => deleteObject(o.id));
+
+  el.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      const k = inp.id.slice(2);
+      const obj = selectedObject();
+      if (!obj) return;
+
+      if (k === 'color')      obj.color = inp.value;
+      else if (k === 'op')    { obj.op = +inp.value; $('#f_op_v').textContent = round(obj.op); }
+      else if (k === 'rot')   { obj.rot = (+inp.value) * DEG; $('#f_rot_v').textContent = inp.value + '°'; }
+      else if (k === 'mirror')obj.mirror = inp.checked;
+      else if (k === 'yaw')   { obj.yaw = (+inp.value) * DEG; $('#f_yaw_v').textContent = inp.value + '°'; }
+      else if (k === 'text')  obj.text = inp.value;
+      else if (k === 'team')  { /* read only */ }
+      else obj[k] = +inp.value || 0;
+
+      scheduleRebuild();
+      updateStatus();
+    });
+  });
+}
+
+function syncInspectorValues() {
+  const o = selectedObject();
+  if (!o) return;
+  for (const [k] of (FIELDS[o.type] || [])) {
+    const inp = document.getElementById('f_' + k);
+    if (inp && document.activeElement !== inp) inp.value = round(o[k] ?? 0);
+  }
+}
+
+/* ============ harita sekmesi ============ */
+function renderMapTab() {
+  const el = $('#tab-map');
+  const r = mapState.room;
+  el.innerHTML = `
+    <label class="fld"><span>Harita adı</span>
+      <input type="text" id="m_name" value="${mapState.name.replace(/"/g,'&quot;')}"></label>
+    <label class="fld"><span>Açıklama</span>
+      <input type="text" id="m_desc" value="${mapState.desc.replace(/"/g,'&quot;')}"></label>
+    <label class="fld"><span>Tema</span>
+      <input type="text" id="m_theme" value="${mapState.theme}"></label>
+    <label class="fld"><span>Duvar yük.</span>
+      <input type="number" step="0.5" id="m_wallh" value="${mapState.wallH}"></label>
+
+    <div class="ptitle" style="margin-top:16px">Oda (addRoom)</div>
+    <label class="fld"><span>Ad</span>
+      <input type="text" id="r_name" value="${(r.name||'').replace(/"/g,'&quot;')}"></label>
+    <div class="row2">
+      <label class="fld"><span>X</span><input type="number" step="0.5" id="r_x" value="${r.x}"></label>
+      <label class="fld"><span>Z</span><input type="number" step="0.5" id="r_z" value="${r.z}"></label>
+      <label class="fld"><span>Genişlik</span><input type="number" step="0.5" id="r_w" value="${r.w}"></label>
+      <label class="fld"><span>Derinlik</span><input type="number" step="0.5" id="r_d" value="${r.d}"></label>
+    </div>
+
+    <div class="ptitle" style="margin-top:16px">Editör</div>
+    <label class="fld"><span>Izgara adımı</span>
+      <input type="number" step="0.1" min="0.1" id="e_snap" value="${ED.snap}"></label>
+    <label class="fld"><span>Zincir mod</span>
+      <input type="checkbox" id="e_chain" ${ED.chain ? 'checked' : ''} style="flex:1"></label>
+  `;
+
+  const bind = (id, fn) => $('#' + id)?.addEventListener('input', fn);
+  bind('m_name',  e => { mapState.name = e.target.value; });
+  bind('m_desc',  e => { mapState.desc = e.target.value; });
+  bind('m_theme', e => { mapState.theme = e.target.value; });
+  bind('m_wallh', e => { mapState.wallH = +e.target.value || 7.5; scheduleRebuild(); });
+  bind('r_name',  e => { mapState.room.name = e.target.value; scheduleRebuild(); });
+  bind('r_x',     e => { mapState.room.x = +e.target.value || 0; scheduleRebuild(); });
+  bind('r_z',     e => { mapState.room.z = +e.target.value || 0; scheduleRebuild(); });
+  bind('r_w',     e => { mapState.room.w = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
+  bind('r_d',     e => { mapState.room.d = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
+  bind('e_snap',  e => { ED.snap = Math.max(0.1, +e.target.value || 0.5); updateStatus(); });
+  bind('e_chain', e => { ED.chain = e.target.checked; });
+}
+
+/* ============ liste ============ */
+function refreshList() {
+  const el = $('#tab-list');
+  if (!el) return;
+
+  if (!mapState.objects.length) {
+    el.innerHTML = `<div class="empty">Henüz nesne yok.</div>`;
+    return;
+  }
+
+  let html = '';
+  mapState.objects.forEach(o => {
+    const lbl = TYPE_LABEL[o.type] || o.type;
+    const extra = o.type === 'spawn' ? ` · ${o.team}` : '';
+    html += `<div class="listrow ${o.id === selectedId ? 'sel' : ''}" data-id="${o.id}">
+      <span class="t">${lbl}${extra}</span>
+      <span class="c">${round(o.x)}, ${round(o.z)}</span>
+      <span class="x" data-del="${o.id}">✕</span>
+    </div>`;
+  });
+  el.innerHTML = html;
+
+  el.querySelectorAll('.listrow').forEach(row => {
+    row.addEventListener('click', (ev) => {
+      if (ev.target.dataset.del) { deleteObject(ev.target.dataset.del); return; }
+      select(row.dataset.id);
+    });
+  });
+}
+
+/* ============ durum ============ */
+function updateStatus(p) {
+  $('#stCount').textContent = mapState.objects.length;
+  const blue = mapState.objects.filter(o => o.type === 'spawn' && o.team === 'blue').length;
+  const red  = mapState.objects.filter(o => o.type === 'spawn' && o.team === 'red').length;
+  $('#stSpawn').textContent = `${blue} / ${red}`;
+  $('#stSnap').textContent = ED.snapping ? ED.snap : 'kapalı';
+  if (p) $('#stPos').innerHTML = `X: ${round(p.x).toFixed(1)} &nbsp; Z: ${round(p.z).toFixed(1)}`;
+}
+
+/* ============ yerel kayıt ============ */
+let saveTimer = null;
+function saveLocal() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem('bs_editor_map', JSON.stringify(mapState)); } catch (e) {}
+  }, 400);
+}
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('bs_editor_map');
+    if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || !d.objects) return false;
+    mapState = d;
+    mapState.objects.forEach(o => {
+      const num = parseInt(String(o.id).slice(1), 10);
+      if (num >= uid) uid = num + 1;
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ============ kod üretimi ============ */
+function toIdent(name) {
+  let s = String(name || 'harita')
+    .toLowerCase()
+    .replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g')
+    .replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c')
+    .replace(/[^a-z0-9]+/g, '');
+  if (!s) s = 'harita';
+  if (/^[0-9]/.test(s)) s = 'm' + s;
+  return s;
+}
+
+function generateCode() {
+  const S = mapState;
+  const id = toIdent(S.name);
+  const Cap = id.charAt(0).toUpperCase() + id.slice(1);
+  const r = S.room;
+  const out = [];
+  const P = (s = '') => out.push(s);
+
+  const byType = (t) => S.objects.filter(o => o.type === t);
+  const blueSpawns = S.objects.filter(o => o.type === 'spawn' && o.team === 'blue');
+  const redSpawns  = S.objects.filter(o => o.type === 'spawn' && o.team === 'red');
+  const mainBlue = blueSpawns[0] || { x: r.x + 2, z: r.z + r.d / 2, yaw: -Math.PI / 2 };
+  const mainRed  = redSpawns[0]  || { x: r.x + r.w - 2, z: r.z + r.d / 2, yaw: Math.PI / 2 };
+
+  P(`/* ${S.name} — BASIC-STRIKE haritası · harita editörü ile üretildi */`);
+  P(`(function () {`);
+  P(`  var M = window.BS_MAPS = window.BS_MAPS || {};`);
+  P(``);
+  P(`  function build${Cap}(K) {`);
+  P(`    var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;`);
+  P(`    var __V = K.MAPS.awp_lego_2.helpers(K);`);
+  P(`    var goldBox = __V.goldBox, plateZone = __V.plateZone, ladderX = __V.ladderX, ladderZ = __V.ladderZ, addClimb = __V.addClimb, archTrimX = __V.archTrimX, darkCeil = __V.darkCeil;`);
+  P(``);
+  P(`    addRoom(${n(r.x)}, ${n(r.z)}, ${n(r.w)}, ${n(r.d)}, '${esc(r.name || 'Oda')}');`);
+  P(``);
+  P(`    // ---- zemin katmanı ----`);
+
+  byType('groundTint').forEach(o => {
+    const col = parseInt(String(o.color).replace('#', ''), 16) || 0x3d7fd4;
+    P(`    groundTint(${n(o.w)}, ${n(o.d)}, ${n(o.x)}, ${n(o.z)}, 0x${col.toString(16).padStart(6, '0')}, ${n(o.op)});`);
+  });
+  byType('groundDecal').forEach(o => {
+    P(`    groundDecal(texWeaponDecal, ${n(o.size)}, ${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, ${o.mirror ? 'true' : 'false'});`);
+  });
+  byType('hazardStrip').forEach(o => {
+    P(`    hazardStrip(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)});`);
+  });
+
+  P(``);
+  P(`    // ---- siperler / nesneler ----`);
+
+  byType('metalCrate').forEach(o => {
+    P(`    addMetalCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${o.y ? ', ' + n(o.y) : ''});`);
+  });
+  byType('crate').forEach(o => {
+    P(`    addCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${o.y ? ', ' + n(o.y) : ''});`);
+  });
+  byType('barrel').forEach(o => {
+    P(`    addBarrel(${n(o.x)}, ${n(o.z)});`);
+  });
+
+  P(``);
+  P(`    // ---- tavan + aydınlatma ----`);
+  P(`    warehouseCeiling(${n(r.x)}, ${n(r.z)}, ${n(r.w)}, ${n(r.d)}, ${n(S.wallH)});`);
+
+  const labels = S.objects.filter(o => o.type === 'label');
+  if (labels.length) {
+    P(``);
+    P(`    // ---- etiketler ----`);
+    labels.forEach(o => P(`    // ${esc(o.text)} @ (${n(o.x)}, ${n(o.z)})`));
+  }
+
+  P(`  }`);
+  P(``);
+  P(`  function ${id}SpawnList(K) {`);
+  P(`    var blue = [], red = [], i, s;`);
+  P(`    var bluePts = [${blueSpawns.map(o => `{ x: ${n(o.x)}, z: ${n(o.z)}, yaw: ${n(o.yaw || 0)} }`).join(', ')}];`);
+  P(`    var redPts  = [${redSpawns.map(o => `{ x: ${n(o.x)}, z: ${n(o.z)}, yaw: ${n(o.yaw || 0)} }`).join(', ')}];`);
+  P(`    for (i = 0; i < bluePts.length; i++) {`);
+  P(`      s = findClearSpot(bluePts[i].x, bluePts[i].z, 0.55) || bluePts[i];`);
+  P(`      blue.push({ x: s.x, z: s.z, yaw: bluePts[i].yaw });`);
+  P(`    }`);
+  P(`    for (i = 0; i < redPts.length; i++) {`);
+  P(`      s = findClearSpot(redPts[i].x, redPts[i].z, 0.55) || redPts[i];`);
+  P(`      red.push({ x: s.x, z: s.z, yaw: redPts[i].yaw });`);
+  P(`    }`);
+  P(`    return { blue: blue, red: red };`);
+  P(`  }`);
+  P(``);
+
+  const miniLabels = labels.length
+    ? labels.map(o => `{ t: '${esc(o.text)}', x: ${n(o.x)}, z: ${n(o.z)} }`).join(', ')
+    : `{ t: 'MAVİ', x: ${n(r.x + 4)}, z: ${n(r.z + r.d - 4)} }, { t: 'KIRMIZI', x: ${n(r.x + r.w - 4)}, z: ${n(r.z + 4)} }`;
+
+  const bx = n(mainBlue.x), bz = n(mainBlue.z);
+  const rx = n(mainRed.x),  rz = n(mainRed.z);
+
+  P(`  M.${id} = {`);
+  P(`    name: '${esc(S.name)}', desc: '${esc(S.desc)}', theme: '${esc(S.theme)}',`);
+  P(`    wallH: ${n(S.wallH)}, restricted: ${S.restricted ? 'true' : 'false'}, build: build${Cap}, spawnsFn: ${id}SpawnList,`);
+  P(`    spawns: {`);
+  P(`      blue: { x: ${bx}, z: ${bz}, yaw: ${n(mainBlue.yaw || 0)}, name: 'Mavi Spawn' },`);
+  P(`      red:  { x: ${rx}, z: ${rz}, yaw: ${n(mainRed.yaw || 0)}, name: 'Kırmızı Spawn' }`);
+  P(`    },`);
+  P(`    miniLabels: [${miniLabels}],`);
+  P(`    routes: {`);
+  P(`      blue: [ [[${bx}, ${bz}], [0, 0], [${rx}, ${rz}]] ],`);
+  P(`      red:  [ [[${rx}, ${rz}], [0, 0], [${bx}, ${bz}]] ]`);
+  P(`    }`);
+  P(`  };`);
+  P(`})();`);
+
+  return out.join('\n');
+}
+
+/* ============ modal / toast ============ */
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 1800);
+}
+function openModal(code) {
+  $('#code').textContent = code;
+  $('#modal').classList.add('on');
+}
+
+/* ============ üst bar ============ */
+$('#btnGrid').addEventListener('click', () => {
+  ED.showGrid = !ED.showGrid;
+  grid.visible = ED.showGrid;
+  toast(ED.showGrid ? 'Izgara açık' : 'Izgara kapalı');
+});
+
+$('#btnTop').addEventListener('click', () => {
+  const r = mapState.room;
+  const cx = r.x + r.w / 2, cz = r.z + r.d / 2;
+  const span = Math.max(r.w, r.d);
+  controls.target.set(cx, 0, cz);
+  camera.position.set(cx, span * 1.25, cz + 0.01);
+  toast('Üst bakış');
+});
+
+$('#btnNew').addEventListener('click', () => {
+  if (!confirm('Yeni harita oluşturulsun mu? Kaydedilmemiş değişiklikler kaybolur.')) return;
+  mapState = defaultMap();
+  selectedId = null;
+  setPending(null);
+  rebuild();
+  renderInspector();
+  renderMapTab();
+  toast('Yeni harita');
+});
+
+$('#btnSave').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(mapState, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = toIdent(mapState.name) + '.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('JSON indirildi');
+});
+
+$('#btnLoad').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!d.objects || !d.room) throw new Error('geçersiz');
+        mapState = d;
+        mapState.objects.forEach(o => {
+          const num = parseInt(String(o.id).slice(1), 10);
+          if (num >= uid) uid = num + 1;
+        });
+        selectedId = null;
+        rebuild();
+        renderInspector();
+        renderMapTab();
+        toast('Harita yüklendi');
+      } catch (e) {
+        alert('Geçersiz harita dosyası!');
+      }
+    };
+    reader.readAsText(f);
+  };
+  inp.click();
+});
+
+$('#btnExport').addEventListener('click', () => {
+  openModal(generateCode());
+});
+
+$('#btnCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); }
+  catch (e) { toast('Kopyalama başarısız'); }
+});
+
+$('#btnDownload').addEventListener('click', () => {
+  const blob = new Blob([$('#code').textContent], { type: 'text/javascript' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = toIdent(mapState.name) + '.js';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Harita kodu indirildi');
+});
+
+$('#btnCloseModal').addEventListener('click', () => $('#modal').classList.remove('on'));
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(x => x.classList.remove('on'));
+    b.classList.add('active');
+    $('#tab-' + b.dataset.tab).classList.add('on');
+  });
+});
+
+/* ============ resize / döngü ============ */
+function resize() {
+  const w = viewport.clientWidth, h = viewport.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(viewport);
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  if (selHelper) selHelper.update();
+  renderer.render(scene, camera);
+}
+
+/* ============ başlat ============ */
+buildPalette();
+loadLocal();
+rebuild();
+renderInspector();
+renderMapTab();
+resize();
+animate();
+
+toast('Editör hazır — soldan nesne seçin');
+</script>
+</body>
+</html>
