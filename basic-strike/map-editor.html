@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>BASIC-STRIKE · Gelişmiş Harita Editörü v3</title>
+<title>BASIC-STRIKE · Gelişmiş Harita Editörü v4</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -132,22 +132,30 @@
   .btnrow button{flex:1;background:#1b2431;color:#c9d6e4;padding:7px 8px;border-radius:6px;
     border:1px solid #263243;transition:.15s;font-size:11px}
   .btnrow button:hover{background:#243040;border-color:#33506e;color:#fff}
+
+  /* parser log */
+  #parseLog{background:#080b0f;border:1px solid #1e2733;border-radius:6px;
+    padding:8px;margin-top:8px;max-height:200px;overflow:auto;
+    font-family:ui-monospace,monospace;font-size:11px;color:#8fd18f;display:none}
+  #parseLog.on{display:block}
+  #parseLog .warn{color:#e0b07a}
+  #parseLog .err{color:#ff7a8c}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="topbar">
-    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· Editör v3</span></div>
+    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· Editör v4</span></div>
     <div class="tools">
       <button id="btnNew">Yeni</button>
-      <button id="btnSave">JSON Kaydet</button>
-      <button id="btnLoad">JSON Yükle</button>
+      <button id="btnLoadJs">.js Harita Yükle</button>
+      <button id="btnSaveJs" class="primary">.js Harita İndir</button>
       <div class="sep"></div>
       <button id="btnGrid">Izgara</button>
       <button id="btnTop">Üst Bakış</button>
       <button id="btnFly">Fly Kamera</button>
       <div class="sep"></div>
-      <button id="btnExport" class="primary">Harita Kodu</button>
+      <button id="btnExport">Kod Önizle</button>
     </div>
   </header>
 
@@ -202,10 +210,10 @@
 <div id="modal">
   <div class="mbox">
     <div class="mhead">
-      <h3>Üretilen Harita Kodu</h3>
+      <h3>Üretilen .js Harita Kodu</h3>
       <div class="tools">
         <button id="btnCopy">Kopyala</button>
-        <button id="btnDownload" class="primary">.js indir</button>
+        <button id="btnDownloadJs" class="primary">.js indir</button>
         <button id="btnCloseModal">Kapat</button>
       </div>
     </div>
@@ -411,15 +419,6 @@ TEX.hazard = makeCanvasTex((g, w, h) => {
   }
 });
 
-TEX.skyGradient = makeCanvasTex((g, w, h) => {
-  const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#3d6fa8');
-  grad.addColorStop(0.5, '#87ceeb');
-  grad.addColorStop(1, '#c8e6f5');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, w, h);
-}, 16, 256);
-
 /* =========================================================
    MALZEMELER
    ========================================================= */
@@ -447,9 +446,7 @@ const MATS = {
   bloom  : new THREE.MeshStandardMaterial({ color:0x4d100a, roughness:1 }),
   trunk  : new THREE.MeshStandardMaterial({ color:0x5a4020, roughness:1 }),
   water  : new THREE.MeshStandardMaterial({ color:0x3c7d9a, transparent:true, opacity:0.85 }),
-  cloth  : new THREE.MeshStandardMaterial({ color:0xdfe3e6, roughness:1, side:THREE.DoubleSide }),
-  sky    : new THREE.MeshBasicMaterial({ map: TEX.skyGradient, side: THREE.BackSide, depthWrite: false }),
-  terrain: new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness:1 })
+  cloth  : new THREE.MeshStandardMaterial({ color:0xdfe3e6, roughness:1, side:THREE.DoubleSide })
 };
 
 function matForTex(key) {
@@ -523,7 +520,6 @@ scene.add(grid);
 
 const pickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
-/* terrain brush highlight */
 const brushHighlight = new THREE.Mesh(
   new THREE.PlaneGeometry(1, 1),
   new THREE.MeshBasicMaterial({ color: 0x4ea1ff, transparent:true, opacity:0.35, side:THREE.DoubleSide, depthWrite:false })
@@ -542,7 +538,6 @@ function defaultTerrain() {
   return {
     enabled: false,
     x: -20, z: -20,
-    w: 40, d: 40,
     cols: 20, rows: 20,
     cellSize: 2,
     heights: Array.from({length:20}, () => new Array(20).fill(0)),
@@ -555,7 +550,6 @@ function defaultMap() {
     name: 'Yeni Harita',
     desc: 'Editörde oluşturuldu',
     theme: 'warehouse',
-    skyColor: '#87ceeb',
     wallH: 7.5,
     restricted: false,
     duel: false,
@@ -1115,7 +1109,7 @@ function buildMesh(o) {
 }
 
 /* =========================================================
-   YARDIMCI: TEXT SPRITE
+   TEXT SPRITE
    ========================================================= */
 function makeTextSprite(text, color = '#dfe6ee', worldH = 0.9) {
   const fs = 64, pad = 18;
@@ -1468,7 +1462,6 @@ canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   setPointer(e);
 
-  /* terrain paint */
   if (terrainPaintMode) {
     const p = groundPoint();
     if (!p) return;
@@ -1480,7 +1473,6 @@ canvas.addEventListener('pointerdown', (e) => {
     const p = groundPoint();
     if (p) {
       const o = makeObject(pendingDef, snap(p.x), snap(p.z));
-      /* auto snap to terrain */
       const th = terrainHeightAt(o.x, o.z);
       if (th > 0.05 && o.y !== undefined) o.y = (o.y || 0) + th;
       mapState.objects.push(o);
@@ -1509,7 +1501,6 @@ canvas.addEventListener('pointermove', (e) => {
   if (flyMode) return;
   setPointer(e);
 
-  /* terrain brush highlight */
   if (terrainPaintMode) {
     const p = groundPoint();
     if (p) {
@@ -1661,11 +1652,8 @@ plControls.addEventListener('unlock', () => {
 });
 
 function toggleFly(on) {
-  if (on && !flyMode) {
-    plControls.lock();
-  } else if (!on && flyMode) {
-    plControls.unlock();
-  }
+  if (on && !flyMode) plControls.lock();
+  else if (!on && flyMode) plControls.unlock();
 }
 
 /* =========================================================
@@ -2073,18 +2061,18 @@ function updateStatus(p) {
 }
 
 /* =========================================================
-   YEREL KAYIT
+   YEREL OTOMATİK KAYIT
    ========================================================= */
 let saveTimer = null;
 function saveLocal() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem('bs_editor_map_v3', JSON.stringify(mapState)); } catch (e) {}
+    try { localStorage.setItem('bs_editor_map_v4', JSON.stringify(mapState)); } catch (e) {}
   }, 400);
 }
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('bs_editor_map_v3');
+    const raw = localStorage.getItem('bs_editor_map_v4');
     if (!raw) return false;
     const d = JSON.parse(raw);
     if (!d || !d.objects) return false;
@@ -2142,7 +2130,7 @@ function generateCode() {
   const matVars = {};
   texUsed.forEach(t => { matVars[t] = '_mat_' + t; });
 
-  P(`/* ${S.name} — BASIC-STRIKE haritası · gelişmiş harita editörü v3 ile üretildi */`);
+  P(`/* ${S.name} — BASIC-STRIKE haritası · harita editörü v4 ile üretildi */`);
   P(`(function () {`);
   P(`  var M = window.BS_MAPS = window.BS_MAPS || {};`);
   P(``);
@@ -2173,7 +2161,7 @@ function generateCode() {
   /* terrain */
   if (terrainHas) {
     P(``);
-    P(`    // ---- Arazi ----`);
+    P(`    // ---- Arazi (terrain) ----`);
     P(`    var _tGrid = [`);
     for (let rr = 0; rr < T.rows; rr++) {
       P(`      [${T.heights[rr].map(h => round(h)).join(', ')}]${rr < T.rows - 1 ? ',' : ''}`);
@@ -2191,9 +2179,10 @@ function generateCode() {
   /* sky */
   if (skyUsed) {
     P(``);
-    P(`    // ---- Gökyüzü ----`);
+    P(`    // ---- Gökyüzü kubbesi ----`);
     byType('skyDome').forEach(o => {
-      P(`    var _sky = new THREE.Mesh(new THREE.SphereGeometry(${n(o.radius || 250)}, 32, 16), new THREE.MeshBasicMaterial({ color: 0x${(o.color || '#87ceeb').replace('#','').padStart(6,'0')}, side: THREE.BackSide, depthWrite: false }));`);
+      const colHex = (o.color || '#87ceeb').replace('#','').padStart(6,'0');
+      P(`    var _sky = new THREE.Mesh(new THREE.SphereGeometry(${n(o.radius || 250)}, 32, 16), new THREE.MeshBasicMaterial({ color: 0x${colHex}, side: THREE.BackSide, depthWrite: false }));`);
       P(`    _sky.position.set(${n(o.x)}, 0, ${n(o.z)});`);
       P(`    _sky.userData.noHit = true;`);
       P(`    worldRoot.add(_sky);`);
@@ -2237,7 +2226,6 @@ function generateCode() {
     P(`    addBarrel(${n(o.x)}, ${n(o.z)});`);
   });
 
-  /* AWP helpers */
   byType('goldBox').forEach(o => {
     P(`    goldBox(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.y || 0)}, ${n(o.h)});`);
   });
@@ -2252,7 +2240,6 @@ function generateCode() {
   byType('darkCeil').forEach(o => P(`    darkCeil(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)});`));
   byType('ramp').forEach(o => P(`    addRamp(${n(o.x0)}, ${n(o.x1)}, ${n(o.zA)}, ${n(o.zB)}, ${n(o.yA)}, ${n(o.yB)});`));
 
-  /* Village helpers */
   byType('house').forEach(o => P(`    house(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}, '${esc(o.wallColor || '#d9ccb2')}', '${esc(o.roofColor || '#8a4b32')}');`));
   byType('tree').forEach(o => P(`    tree(${n(o.x)}, ${n(o.z)}, ${n(o.scale || 1)});`));
   byType('stall').forEach(o => P(`    stall(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, '${esc(o.color || '#cf9f3a')}');`));
@@ -2270,7 +2257,6 @@ function generateCode() {
   byType('barn').forEach(o => P(`    barn(${n(o.x)}, ${n(o.z)});`));
   byType('sightBlock').forEach(o => P(`    sightBlock(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)});`));
 
-  /* Banana helpers */
   byType('bananaPallet').forEach(o => P(`    bananaPallet(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
   byType('bananaLowWall').forEach(o => P(`    bananaLowWall(${n(o.x)}, ${n(o.z)}, ${n(o.len)}, ${o.alongX ? 'true' : 'false'}, ${n(o.h)});`));
   byType('bananaPillar').forEach(o => P(`    bananaPillar(${n(o.x)}, ${n(o.z)}, ${n(o.h)});`));
@@ -2334,6 +2320,218 @@ function generateCode() {
 }
 
 /* =========================================================
+   .JS HARİTA YÜKLEYİCİ (PARSER)
+   ========================================================= */
+function parseJsMap(code) {
+  const result = { objects: [], terrain: defaultTerrain(), meta: {}, logs: [] };
+  const log = (msg, cls) => result.logs.push({ msg, cls });
+
+  /* meta alanları */
+  const metaRe = /M\.(\w+)\s*=\s*\{[\s\S]*?name:\s*'([^']*)'[\s\S]*?desc:\s*'([^']*)'/;
+  const nameMatch = code.match(/M\.(\w+)\s*=\s*\{/);
+  if (nameMatch) result.meta.id = nameMatch[1];
+  const nameM = code.match(/name:\s*'([^']*)'/);
+  const descM = code.match(/desc:\s*'([^']*)'/);
+  const themeM = code.match(/theme:\s*'([^']*)'/);
+  const wallHM = code.match(/wallH:\s*([\d.]+)/);
+  const duelM = code.match(/duel:\s*(true|false)/);
+  const restrictedM = code.match(/restricted:\s*(true|false)/);
+  const streetM = code.match(/street:\s*(true|false)/);
+  if (nameM) result.meta.name = nameM[1];
+  if (descM) result.meta.desc = descM[1];
+  if (themeM) result.meta.theme = themeM[1];
+  if (wallHM) result.meta.wallH = parseFloat(wallHM[1]);
+  result.meta.duel = duelM ? duelM[1] === 'true' : false;
+  result.meta.restricted = restrictedM ? restrictedM[1] === 'true' : false;
+  result.meta.street = streetM ? streetM[1] === 'true' : false;
+
+  /* oda */
+  const roomM = code.match(/addRoom\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*'([^']*)'/);
+  if (roomM) {
+    result.meta.room = {
+      x: parseFloat(roomM[1]), z: parseFloat(roomM[2]),
+      w: parseFloat(roomM[3]), d: parseFloat(roomM[4]),
+      name: roomM[5]
+    };
+    log(`Oda: ${roomM[5]} (${roomM[1]}, ${roomM[2]}) ${roomM[3]}×${roomM[4]}`);
+  } else {
+    log(`addRoom bulunamadı, varsayılan kullanılıyor`, 'warn');
+  }
+
+  /* spawn noktaları — spawnsFn içindeki findClearSpot çağrılarını oku */
+  const blueSpawnRe = /blue\.push\(\{\s*x:\s*s\.x,\s*z:\s*s\.z,\s*yaw:\s*bluePts\[i\]\.yaw\s*\}\)/g;
+  const bluePtsM = code.match(/var\s+bluePts\s*=\s*\[([\s\S]*?)\]/);
+  if (bluePtsM) {
+    const pts = [...bluePtsM[1].matchAll(/\{\s*x:\s*(-?[\d.]+)\s*,\s*z:\s*(-?[\d.]+)\s*,\s*yaw:\s*(-?[\d.]+)\s*\}/g)];
+    pts.forEach(m => {
+      result.objects.push({
+        id: nid(), type:'spawn', team:'blue',
+        x: parseFloat(m[1]), z: parseFloat(m[2]), yaw: parseFloat(m[3])
+      });
+    });
+    log(`Mavi spawn: ${pts.length} nokta`);
+  }
+  const redPtsM = code.match(/var\s+redPts\s*=\s*\[([\s\S]*?)\]/);
+  if (redPtsM) {
+    const pts = [...redPtsM[1].matchAll(/\{\s*x:\s*(-?[\d.]+)\s*,\s*z:\s*(-?[\d.]+)\s*,\s*yaw:\s*(-?[\d.]+)\s*\}/g)];
+    pts.forEach(m => {
+      result.objects.push({
+        id: nid(), type:'spawn', team:'red',
+        x: parseFloat(m[1]), z: parseFloat(m[2]), yaw: parseFloat(m[3])
+      });
+    });
+    log(`Kırmızı spawn: ${pts.length} nokta`);
+  }
+
+  /* addCrate / addMetalCrate / addBarrel */
+  const addCrateRe = /addCrate\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*(?:,\s*[^)]+)?\)/g;
+  let cm;
+  while ((cm = addCrateRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'crate',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      h: parseFloat(cm[5]), y: cm[6] ? parseFloat(cm[6]) : 0
+    });
+  }
+  const addMetalRe = /addMetalCrate\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*(?:,\s*[^)]+)?\)/g;
+  while ((cm = addMetalRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'metalCrate',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      h: parseFloat(cm[5]), y: cm[6] ? parseFloat(cm[6]) : 0
+    });
+  }
+  const addBarrelRe = /addBarrel\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*([\d.]+))?(?:,\s*([\d.]+))?\)/g;
+  while ((cm = addBarrelRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'barrel',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      r: cm[3] ? parseFloat(cm[3]) : 0.5,
+      h: cm[4] ? parseFloat(cm[4]) : 1.2,
+      y: 0
+    });
+  }
+  log(`Kasa: ${result.objects.filter(o => o.type === 'crate').length}, metal: ${result.objects.filter(o => o.type === 'metalCrate').length}, varil: ${result.objects.filter(o => o.type === 'barrel').length}`);
+
+  /* groundTint / hazardStrip / groundDecal */
+  const gTintRe = /groundTint\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(0x[0-9a-fA-F]+)\s*,\s*([\d.]+)\s*\)/g;
+  while ((cm = gTintRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'groundTint',
+      w: parseFloat(cm[1]), d: parseFloat(cm[2]),
+      x: parseFloat(cm[3]), z: parseFloat(cm[4]),
+      color: '#' + parseInt(cm[5]).toString(16).padStart(6, '0'),
+      op: parseFloat(cm[6])
+    });
+  }
+  const hazardRe = /hazardStrip\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = hazardRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'hazardStrip',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4])
+    });
+  }
+  const decalRe = /groundDecal\(\s*texWeaponDecal\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(true|false)\s*\)/g;
+  while ((cm = decalRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'groundDecal',
+      size: parseFloat(cm[1]),
+      x: parseFloat(cm[2]), z: parseFloat(cm[3]),
+      rot: parseFloat(cm[4]),
+      mirror: cm[5] === 'true'
+    });
+  }
+
+  /* goldBox */
+  const goldRe = /goldBox\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = goldRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'goldBox',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      y: parseFloat(cm[5]), h: parseFloat(cm[6])
+    });
+  }
+
+  /* plateZone */
+  const plateRe = /plateZone\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*0x([0-9a-fA-F]+)\s*\)/g;
+  while ((cm = plateRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'plateZone',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      color: '#' + cm[5].padStart(6, '0')
+    });
+  }
+
+  /* ladder */
+  const lXRe = /ladderX\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = lXRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'ladderX',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      y0: parseFloat(cm[3]), y1: parseFloat(cm[4])
+    });
+  }
+  const lZRe = /ladderZ\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = lZRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'ladderZ',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      y0: parseFloat(cm[3]), y1: parseFloat(cm[4])
+    });
+  }
+
+  /* climb */
+  const climbRe = /addClimb\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = climbRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'climb',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      y0: parseFloat(cm[3]), y1: parseFloat(cm[4]),
+      hx: parseFloat(cm[5]), hz: parseFloat(cm[6])
+    });
+  }
+
+  /* ramp */
+  const rampRe = /addRamp\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = rampRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'ramp',
+      x0: parseFloat(cm[1]), x1: parseFloat(cm[2]),
+      zA: parseFloat(cm[3]), zB: parseFloat(cm[4]),
+      yA: parseFloat(cm[5]), yB: parseFloat(cm[6]),
+      x: (parseFloat(cm[1]) + parseFloat(cm[2])) / 2,
+      z: (parseFloat(cm[3]) + parseFloat(cm[4])) / 2
+    });
+  }
+
+  /* house/tree/vb — minimal */
+  const houseRe = /house\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/g;
+  while ((cm = houseRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'house',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]), h: parseFloat(cm[5]),
+      wallColor: cm[6], roofColor: cm[7]
+    });
+  }
+  const treeRe = /tree\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([\d.]+)\s*\)/g;
+  while ((cm = treeRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'tree',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]), scale: parseFloat(cm[3])
+    });
+  }
+
+  log(`Toplam: ${result.objects.length} nesne`, result.objects.length > 0 ? '' : 'err');
+  return result;
+}
+
+/* =========================================================
    MODAL / TOAST
    ========================================================= */
 function toast(msg) {
@@ -2380,46 +2578,73 @@ $('#btnNew').addEventListener('click', () => {
   toast('Yeni harita');
 });
 
-$('#btnSave').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(mapState, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = toIdent(mapState.name) + '.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  toast('JSON indirildi');
-});
-
-$('#btnLoad').addEventListener('click', () => {
+/* =========================================================
+   .JS HARİTA YÜKLE
+   ========================================================= */
+$('#btnLoadJs').addEventListener('click', () => {
   const inp = document.createElement('input');
   inp.type = 'file';
-  inp.accept = '.json,application/json';
+  inp.accept = '.js,text/javascript,application/javascript,text/plain';
   inp.onchange = () => {
     const f = inp.files[0];
     if (!f) return;
     const reader = new FileReader();
     reader.onload = () => {
+      const code = reader.result;
       try {
-        const d = JSON.parse(reader.result);
-        if (!d.objects || !d.room) throw new Error('geçersiz');
-        mapState = d;
-        if (!mapState.terrain) mapState.terrain = defaultTerrain();
-        mapState.objects.forEach(o => {
-          const num = parseInt(String(o.id).slice(1), 10);
-          if (num >= uid) uid = num + 1;
-        });
+        const parsed = parseJsMap(code);
+
+        /* log */
+        console.group('Harita parse logu');
+        parsed.logs.forEach(l => console.log(`[${l.cls || 'info'}] ${l.msg}`));
+        console.groupEnd();
+
+        if (parsed.objects.length === 0) {
+          alert('UYARI: Hiçbir nesne okunamadı. Dosya formatı editör tarafından tanınmadı.\n\nKonsolu kontrol edin (F12).');
+          return;
+        }
+
+        const room = parsed.meta.room || { x:-12, z:-17, w:24, d:34, name:'Yüklenen' };
+        mapState = {
+          name: parsed.meta.name || 'Yüklenen Harita',
+          desc: parsed.meta.desc || 'JS dosyasından yüklendi',
+          theme: parsed.meta.theme || 'warehouse',
+          wallH: parsed.meta.wallH || 7.5,
+          restricted: parsed.meta.restricted || false,
+          duel: parsed.meta.duel || false,
+          street: parsed.meta.street || false,
+          room: room,
+          objects: parsed.objects,
+          labels: [],
+          terrain: parsed.terrain
+        };
         selectedId = null;
         rebuild();
         renderInspector();
         renderMapTab();
-        toast('Harita yüklendi');
+        toast(`${parsed.objects.length} nesne yüklendi — ${f.name}`);
       } catch (e) {
-        alert('Geçersiz harita dosyası!');
+        console.error(e);
+        alert('Parse hatası: ' + e.message + '\n\nDosya geçerli bir BASIC-STRIKE harita dosyası olmayabilir.');
       }
     };
     reader.readAsText(f);
   };
   inp.click();
+});
+
+/* =========================================================
+   .JS HARİTA İNDİR
+   ========================================================= */
+$('#btnSaveJs').addEventListener('click', () => {
+  const code = generateCode();
+  const blob = new Blob([code], { type: 'text/javascript' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = toIdent(mapState.name) + '.js';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast(`.js harita indirildi — ${toIdent(mapState.name)}.js`);
 });
 
 $('#btnExport').addEventListener('click', () => {
@@ -2431,7 +2656,7 @@ $('#btnCopy').addEventListener('click', async () => {
   catch (e) { toast('Kopyalama başarısız'); }
 });
 
-$('#btnDownload').addEventListener('click', () => {
+$('#btnDownloadJs').addEventListener('click', () => {
   const blob = new Blob([$('#code').textContent], { type: 'text/javascript' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2475,7 +2700,6 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
 
   if (flyMode) {
-    /* FPS-style fly with WASD + QE */
     camera.getWorldDirection(flyForward);
     flyRight.crossVectors(flyForward, camera.up).normalize();
 
@@ -2511,7 +2735,7 @@ renderMapTab();
 resize();
 animate();
 
-toast('Editör v3 hazır — Fly: F · Terrain: paletten seç');
+toast('Editör v4 hazır — .js harita yükle / indir');
 </script>
 </body>
 </html>
