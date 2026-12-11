@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>BASIC-STRIKE · Gelişmiş Harita Editörü</title>
+<title>BASIC-STRIKE · Gelişmiş Harita Editörü v3</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -15,7 +15,6 @@
     grid-template-rows:46px 1fr 26px;
     grid-template-areas:"top top top" "left view right" "stat stat stat"}
 
-  /* topbar */
   #topbar{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;
     background:linear-gradient(#141a22,#0f141a);border-bottom:1px solid #1e2733}
   .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.6px;font-size:12px}
@@ -30,7 +29,6 @@
   .tools button.active{background:#17325a;border-color:#3f7fd4;color:#fff}
   .sep{width:1px;height:22px;background:#22303f;margin:0 4px}
 
-  /* left */
   #left{grid-area:left;background:#0f141a;border-right:1px solid #1e2733;overflow-y:auto;padding:10px 10px 20px}
   .ptitle{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#546a80;margin:12px 4px 6px}
   .ptitle:first-child{margin-top:2px}
@@ -44,7 +42,6 @@
   .keys div{display:flex;justify-content:space-between;padding:2px 4px;color:#61788e;font-size:11px}
   .keys b{color:#93a9c0;font-weight:600}
 
-  /* viewport */
   #viewport{grid-area:view;position:relative;overflow:hidden;
     background:radial-gradient(circle at 50% 35%,#141c25,#0a0d11 72%)}
   #c{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -58,8 +55,13 @@
     padding:6px 14px;border-radius:20px;font-size:12px;pointer-events:none;
     opacity:0;transition:.2s;white-space:nowrap}
   #flyHint.on{opacity:1}
+  #flyCross{position:absolute;top:50%;left:50%;width:20px;height:20px;
+    transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:.15s}
+  #flyCross.on{opacity:1}
+  #flyCross::before,#flyCross::after{content:'';position:absolute;background:#4ea1ff;box-shadow:0 0 6px #4ea1ff}
+  #flyCross::before{left:9px;top:0;width:2px;height:20px}
+  #flyCross::after{left:0;top:9px;width:20px;height:2px}
 
-  /* right */
   #right{grid-area:right;background:#0f141a;border-left:1px solid #1e2733;display:flex;flex-direction:column;min-height:0}
   .tabs{display:flex;border-bottom:1px solid #1e2733;background:#0c1117}
   .tabs button{flex:1;padding:10px 4px;background:transparent;color:#5f7488;font-weight:600;
@@ -100,13 +102,11 @@
   .listrow .x{color:#7d3f4a;font-weight:700;padding:0 4px}
   .listrow .x:hover{color:#ff7a8c}
 
-  /* status */
   #stat{grid-area:stat;display:flex;align-items:center;gap:16px;padding:0 14px;
     background:#0c1117;border-top:1px solid #1e2733;color:#4f6377;font-size:11px}
   #stat b{color:#8fb0cc;font-weight:600}
   #stat .right{margin-left:auto}
 
-  /* modal */
   #modal{position:fixed;inset:0;background:rgba(5,8,11,.82);display:none;
     align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(3px)}
   #modal.on{display:flex}
@@ -127,12 +127,17 @@
   .cat-title{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#4a6078;
     margin:10px 4px 4px;padding-top:8px;border-top:1px solid #1a2330}
   .cat-title:first-child{border-top:0;margin-top:0;padding-top:0}
+
+  .btnrow{display:flex;gap:6px;margin-bottom:8px}
+  .btnrow button{flex:1;background:#1b2431;color:#c9d6e4;padding:7px 8px;border-radius:6px;
+    border:1px solid #263243;transition:.15s;font-size:11px}
+  .btnrow button:hover{background:#243040;border-color:#33506e;color:#fff}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="topbar">
-    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· Gelişmiş Editör</span></div>
+    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· Editör v3</span></div>
     <div class="tools">
       <button id="btnNew">Yeni</button>
       <button id="btnSave">JSON Kaydet</button>
@@ -150,24 +155,27 @@
     <div id="palette"></div>
     <div class="keys">
       <div><span>Seç / taşı</span><b>Sol tık</b></div>
-      <div><span>Kamera döndür</span><b>Boşluk + sol tık</b></div>
-      <div><span>Kamera kaydır</span><b>Sağ tık / orta</b></div>
+      <div><span>Kamera döndür</span><b>Sağ tık</b></div>
+      <div><span>Kamera kaydır</span><b>Orta tuş</b></div>
       <div><span>Yakınlaş</span><b>Tekerlek</b></div>
-      <div><span>Fly: hareket</span><b>W A S D</b></div>
-      <div><span>Fly: yukarı/aşağı</span><b>Q / E</b></div>
-      <div><span>Fly: hız</span><b>Shift</b></div>
+      <div><span>Fly modu</span><b>F / Fly butonu</b></div>
+      <div><span>Fly hareket</span><b>W A S D</b></div>
+      <div><span>Fly yukarı/aşağı</span><b>E / Q</b></div>
+      <div><span>Fly hız</span><b>Shift</b></div>
       <div><span>Sil</span><b>Delete</b></div>
       <div><span>Kopyala</span><b>Ctrl + D</b></div>
-      <div><span>Spawn döndür</span><b>R / Shift+R</b></div>
+      <div><span>Terrain: yükselt</span><b>Sol tık</b></div>
+      <div><span>Terrain: alçalt</span><b>Shift + Sol tık</b></div>
       <div><span>Izgara</span><b>G</b></div>
-      <div><span>İptal</span><b>ESC</b></div>
+      <div><span>İptal / Fly çık</span><b>ESC</b></div>
     </div>
   </aside>
 
   <main id="viewport">
     <canvas id="c"></canvas>
     <div id="hint"></div>
-    <div id="flyHint">FLY KAMERA — <b>W A S D</b> hareket · <b>Q/E</b> yukarı/aşağı · <b>Fare</b> bak · <b>Shift</b> hız</div>
+    <div id="flyHint">FLY — <b>WASD</b> · <b>Q/E</b> · <b>Fare</b> bak · <b>Shift</b> hız · <b>ESC</b> çık</div>
+    <div id="flyCross"></div>
   </main>
 
   <aside id="right">
@@ -186,6 +194,7 @@
     <span>Spawn: <b id="stSpawn">0 / 0</b></span>
     <span>Izgara: <b id="stSnap">0.5</b></span>
     <span>Mod: <b id="stMode">—</b></span>
+    <span>Terrain: <b id="stTerrain">—</b></span>
     <span class="right" id="stPos">X: 0.0 &nbsp; Z: 0.0</span>
   </footer>
 </div>
@@ -218,7 +227,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { FlyControls } from 'three/addons/controls/FlyControls.js';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 
 /* =========================================================
    YARDIMCILAR
@@ -234,10 +243,11 @@ const nid = () => 'o' + (uid++);
 
 const TYPE_LABEL = {
   crate:'Ahşap Kasa', metalCrate:'Metal Kasa', barrel:'Varil',
+  wall:'Duvar', floorTile:'Zemin Döşemesi', skyDome:'Gökyüzü Kubbesi',
   groundTint:'Takım Alanı', hazardStrip:'Tehlike Şeridi', groundDecal:'Silah Decal',
   spawn:'Spawn Noktası', label:'Etiket',
   goldBox:'Altın Kutu', plateZone:'Lego Plaka', ladderX:'Merdiven X', ladderZ:'Merdiven Z',
-  climb:'Tırmanma Bölgesi', arch:'Kemer Süsü', darkCeil:'Karanlık Tavan', ramp:'Rampa',
+  climb:'Tırmanma', arch:'Kemer Süsü', darkCeil:'Karanlık Tavan', ramp:'Rampa',
   house:'Ev', tree:'Ağaç', stall:'Tezgah', fountain:'Çeşme', well:'Kuyu',
   haystack:'Saman Yığını', cart:'Araba', bench:'Bank', fence:'Çit', garden:'Bahçe',
   lamp:'Sokak Lambası', planter:'Saksı', windmill:'Yel Değirmeni', chapel:'Şapel',
@@ -245,6 +255,19 @@ const TYPE_LABEL = {
   bananaPallet:'Muz Paleti', bananaLowWall:'Alçak Duvar', bananaPillar:'Sütun',
   bananaLeanPallet:'Yaslanmış Palet', bananaLaundry:'Çamaşır İpi',
   bananaBigDoor:'Büyük Kapı', bananaGate:'Demir Kapı'
+};
+
+const TEXTURES = {
+  stone:     { label:'Taş (Ashlar)',  key:'texAshlar' },
+  wood:      { label:'Ahşap',         key:'texDoorWood' },
+  plaster:   { label:'Sıva',          key:'texPlaster' },
+  roof:      { label:'Kiremit',       key:'texRoofTile' },
+  concrete:  { label:'Beton',         key:'texConcreteClean' },
+  brick:     { label:'Kırmızı Tuğla', key:'texBrickRed' },
+  sandbag:   { label:'Kum Torbası',   key:'texSandbag' },
+  barrel:    { label:'Varil Tahtası', key:'texWoodBarrel' },
+  grate:     { label:'Izgara',        key:'texGrate' },
+  legoPlate: { label:'Lego Plaka',    key:'texLegoPlate' }
 };
 
 /* =========================================================
@@ -388,12 +411,20 @@ TEX.hazard = makeCanvasTex((g, w, h) => {
   }
 });
 
+TEX.skyGradient = makeCanvasTex((g, w, h) => {
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#3d6fa8');
+  grad.addColorStop(0.5, '#87ceeb');
+  grad.addColorStop(1, '#c8e6f5');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+}, 16, 256);
+
 /* =========================================================
    MALZEMELER
    ========================================================= */
 const MATS = {
   wood   : new THREE.MeshStandardMaterial({ map: TEX.wood, roughness:0.9, metalness:0.02 }),
-  woodAlt: new THREE.MeshStandardMaterial({ map: TEX.wood, color:0xd0a878, roughness:0.9 }),
   metal  : new THREE.MeshStandardMaterial({ map: TEX.metal, roughness:0.4, metalness:0.7 }),
   barrel : new THREE.MeshStandardMaterial({ map: TEX.barrelWood, roughness:0.55, metalness:0.5 }),
   stone  : new THREE.MeshStandardMaterial({ map: TEX.stone, roughness:0.95 }),
@@ -401,8 +432,9 @@ const MATS = {
   roof   : new THREE.MeshStandardMaterial({ map: TEX.roof, roughness:0.9 }),
   concrete: new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness:1 }),
   sandbag: new THREE.MeshStandardMaterial({ map: TEX.sandbag, roughness:1 }),
-  gold   : new THREE.MeshStandardMaterial({ map: TEX.concrete, color:0xd9a72a, roughness:0.6, metalness:0.3 }),
+  grate  : new THREE.MeshStandardMaterial({ map: TEX.grate, roughness:0.8 }),
   lego   : new THREE.MeshStandardMaterial({ map: TEX.legoPlate, roughness:0.8 }),
+  gold   : new THREE.MeshStandardMaterial({ map: TEX.concrete, color:0xd9a72a, roughness:0.6, metalness:0.3 }),
   edge   : new THREE.LineBasicMaterial({ color:0x141a20, transparent:true, opacity:0.65 }),
   floor  : new THREE.MeshStandardMaterial({ color:0x232a33, roughness:1, metalness:0 }),
   wall   : new THREE.MeshStandardMaterial({ color:0x3d7fd4, transparent:true, opacity:0.055,
@@ -415,8 +447,14 @@ const MATS = {
   bloom  : new THREE.MeshStandardMaterial({ color:0x4d100a, roughness:1 }),
   trunk  : new THREE.MeshStandardMaterial({ color:0x5a4020, roughness:1 }),
   water  : new THREE.MeshStandardMaterial({ color:0x3c7d9a, transparent:true, opacity:0.85 }),
-  cloth  : new THREE.MeshStandardMaterial({ color:0xdfe3e6, roughness:1, side:THREE.DoubleSide })
+  cloth  : new THREE.MeshStandardMaterial({ color:0xdfe3e6, roughness:1, side:THREE.DoubleSide }),
+  sky    : new THREE.MeshBasicMaterial({ map: TEX.skyGradient, side: THREE.BackSide, depthWrite: false }),
+  terrain: new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness:1 })
 };
+
+function matForTex(key) {
+  return MATS[key] || MATS.concrete;
+}
 
 /* =========================================================
    SAHNE
@@ -434,35 +472,37 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0b0e12);
 scene.fog = new THREE.Fog(0x0b0e12, 120, 240);
 
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 800);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
 camera.position.set(26, 30, 36);
 
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
-orbit.maxPolarAngle = Math.PI / 2 - 0.04;
-orbit.minDistance = 4;
-orbit.maxDistance = 200;
+orbit.maxPolarAngle = Math.PI / 2 - 0.02;
+orbit.minDistance = 2;
+orbit.maxDistance = 240;
 orbit.target.set(0, 0, 0);
+orbit.mouseButtons = {
+  LEFT: null,
+  MIDDLE: THREE.MOUSE.PAN,
+  RIGHT: THREE.MOUSE.ROTATE
+};
 
-const fly = new FlyControls(camera, renderer.domElement);
-fly.movementSpeed = 18;
-fly.rollSpeed = 0.4;
-fly.dragToLook = true;
-fly.autoForward = false;
-fly.enabled = false;
+const plControls = new PointerLockControls(camera, renderer.domElement);
+plControls.pointerSpeed = 1.4;
 
 let flyMode = false;
+const flyKeys = {};
 
 scene.add(new THREE.HemisphereLight(0x9fc5ff, 0x22282f, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 2.0);
 sun.position.set(26, 44, 20);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
-const SD = 60;
+const SD = 70;
 sun.shadow.camera.left = -SD; sun.shadow.camera.right = SD;
 sun.shadow.camera.top  =  SD; sun.shadow.camera.bottom = -SD;
-sun.shadow.camera.near = 1;   sun.shadow.camera.far = 200;
+sun.shadow.camera.near = 1;   sun.shadow.camera.far = 220;
 sun.shadow.bias = -0.0009;
 scene.add(sun);
 const fill = new THREE.DirectionalLight(0x88aaff, 0.5);
@@ -472,6 +512,9 @@ scene.add(fill);
 const world = new THREE.Group();
 scene.add(world);
 
+const terrainGroup = new THREE.Group();
+scene.add(terrainGroup);
+
 const grid = new THREE.GridHelper(200, 200, 0x2f4356, 0x1a232c);
 grid.position.y = 0.003;
 grid.material.transparent = true;
@@ -480,16 +523,39 @@ scene.add(grid);
 
 const pickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
+/* terrain brush highlight */
+const brushHighlight = new THREE.Mesh(
+  new THREE.PlaneGeometry(1, 1),
+  new THREE.MeshBasicMaterial({ color: 0x4ea1ff, transparent:true, opacity:0.35, side:THREE.DoubleSide, depthWrite:false })
+);
+brushHighlight.rotation.x = -Math.PI / 2;
+brushHighlight.position.y = 0.05;
+brushHighlight.visible = false;
+scene.add(brushHighlight);
+
 /* =========================================================
    DURUM
    ========================================================= */
-const ED = { snap: 0.5, snapping: true, chain: true, showGrid: true };
+const ED = { snap: 0.5, snapping: true, chain: true, showGrid: true, brushSize: 1 };
+
+function defaultTerrain() {
+  return {
+    enabled: false,
+    x: -20, z: -20,
+    w: 40, d: 40,
+    cols: 20, rows: 20,
+    cellSize: 2,
+    heights: Array.from({length:20}, () => new Array(20).fill(0)),
+    material: 'concrete'
+  };
+}
 
 function defaultMap() {
   return {
     name: 'Yeni Harita',
     desc: 'Editörde oluşturuldu',
     theme: 'warehouse',
+    skyColor: '#87ceeb',
     wallH: 7.5,
     restricted: false,
     duel: false,
@@ -500,13 +566,15 @@ function defaultMap() {
       { id: nid(), type: 'spawn', team: 'red',  x:  9, z: 0, yaw:  Math.PI/2 },
       { id: nid(), type: 'metalCrate', x: 0, z: 0, w: 3, d: 2.4, h: 2.3, y: 0 }
     ],
-    labels: []
+    labels: [],
+    terrain: defaultTerrain()
   };
 }
 
 let mapState = defaultMap();
 let selectedId = null;
 let pendingDef = null;
+let terrainPaintMode = false;
 let ghost = null;
 let selHelper = null;
 const meshById = new Map();
@@ -514,6 +582,23 @@ const meshById = new Map();
 const snap = (v) => ED.snapping ? Math.round(v / ED.snap) * ED.snap : v;
 const getObj = (id) => mapState.objects.find(o => o.id === id) || null;
 const selectedObject = () => getObj(selectedId);
+
+function terrainHeightAt(x, z) {
+  const T = mapState.terrain;
+  if (!T.enabled) return 0;
+  const c = Math.floor((x - T.x) / T.cellSize);
+  const r = Math.floor((z - T.z) / T.cellSize);
+  if (c < 0 || c >= T.cols || r < 0 || r >= T.rows) return 0;
+  return T.heights[r][c];
+}
+
+function terrainCellAt(x, z) {
+  const T = mapState.terrain;
+  const c = Math.floor((x - T.x) / T.cellSize);
+  const r = Math.floor((z - T.z) / T.cellSize);
+  if (c < 0 || c >= T.cols || r < 0 || r >= T.rows) return null;
+  return { r, c };
+}
 
 /* =========================================================
    MESH ÜRETİMİ
@@ -526,8 +611,9 @@ function buildMesh(o) {
   switch (o.type) {
     case 'crate':
     case 'metalCrate': {
+      const mat = o.tex ? matForTex(o.tex) : (o.type === 'crate' ? MATS.wood : MATS.metal);
       const geo = new THREE.BoxGeometry(o.w, o.h, o.d);
-      const m = new THREE.Mesh(geo, o.type === 'crate' ? MATS.wood : MATS.metal);
+      const m = new THREE.Mesh(geo, mat);
       m.position.y = (o.y || 0) + o.h / 2;
       m.castShadow = m.receiveShadow = true;
       m.userData.objId = o.id;
@@ -535,6 +621,42 @@ function buildMesh(o) {
       const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), MATS.edge);
       e.position.copy(m.position);
       g.add(e);
+      break;
+    }
+    case 'wall': {
+      const mat = o.tex ? matForTex(o.tex) : MATS.concrete;
+      const geo = new THREE.BoxGeometry(o.w, o.h, o.d);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = (o.y || 0) + o.h / 2;
+      m.castShadow = m.receiveShadow = true;
+      m.userData.objId = o.id;
+      g.add(m);
+      const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), MATS.edge);
+      e.position.copy(m.position);
+      g.add(e);
+      break;
+    }
+    case 'floorTile': {
+      const mat = o.tex ? matForTex(o.tex) : MATS.concrete;
+      const geo = new THREE.BoxGeometry(o.w, 0.08, o.d);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = 0.04;
+      m.receiveShadow = true;
+      m.userData.objId = o.id;
+      g.add(m);
+      break;
+    }
+    case 'skyDome': {
+      const geo = new THREE.SphereGeometry(o.radius || 250, 32, 16);
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(o.color || '#87ceeb'),
+        side: THREE.BackSide,
+        depthWrite: false
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.userData.objId = o.id;
+      m.userData.noHit = true;
+      g.add(m);
       break;
     }
     case 'barrel': {
@@ -629,9 +751,10 @@ function buildMesh(o) {
       break;
     }
     case 'goldBox': {
+      const mat = o.tex ? matForTex(o.tex) : MATS.gold;
       const geo = new THREE.BoxGeometry(o.w, o.h, o.d);
-      const m = new THREE.Mesh(geo, MATS.gold);
-      m.position.y = o.y || 0 + o.h / 2;
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = (o.y || 0) + o.h / 2;
       m.castShadow = m.receiveShadow = true;
       m.userData.objId = o.id;
       g.add(m);
@@ -650,33 +773,29 @@ function buildMesh(o) {
       break;
     }
     case 'ladderX': {
-      const mat = MATS.ladder;
       for (let i = -1; i <= 1; i += 2) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, o.y1 - o.y0, 0.07), mat);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, o.y1 - o.y0, 0.07), MATS.ladder);
         rail.position.set(0, (o.y0 + o.y1) / 2, i * 0.45);
         g.add(rail);
       }
       for (let y = o.y0 + 0.2; y < o.y1 - 0.06; y += 0.3) {
-        const rung = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.96), mat);
+        const rung = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.96), MATS.ladder);
         rung.position.set(0, y, 0);
         g.add(rung);
       }
-      g.position.set(o.x, 0, o.z);
       break;
     }
     case 'ladderZ': {
-      const mat = MATS.ladder;
       for (let i = -1; i <= 1; i += 2) {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, o.y1 - o.y0, 0.07), mat);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.07, o.y1 - o.y0, 0.07), MATS.ladder);
         rail.position.set(i * 0.45, (o.y0 + o.y1) / 2, 0);
         g.add(rail);
       }
       for (let y = o.y0 + 0.2; y < o.y1 - 0.06; y += 0.3) {
-        const rung = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 0.06), mat);
+        const rung = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.06, 0.06), MATS.ladder);
         rung.position.set(0, y, 0);
         g.add(rung);
       }
-      g.position.set(o.x, 0, o.z);
       break;
     }
     case 'climb': {
@@ -702,7 +821,6 @@ function buildMesh(o) {
         b.rotation.x = Math.atan2(-0.55 * Math.cos(t) * Math.PI / 20, -3.0 * Math.sin(t) * Math.PI / 20);
         g.add(b);
       }
-      g.position.set(o.x, 0, 0);
       break;
     }
     case 'darkCeil': {
@@ -742,9 +860,7 @@ function buildMesh(o) {
     case 'tree': {
       const s = o.scale || 1;
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.17 * s, 0.28 * s, 2.3 * s, 8), MATS.trunk);
-      trunk.position.y = 1.15 * s;
-      trunk.castShadow = true;
-      g.add(trunk);
+      trunk.position.y = 1.15 * s; trunk.castShadow = true; g.add(trunk);
       const fol = [[0, 2.7, 0, 1.25], [0.7, 2.2, 0.35, 0.85], [-0.6, 2.3, -0.3, 0.9], [0.1, 3.3, 0.15, 0.75]];
       for (const f of fol) {
         const leaf = new THREE.Mesh(new THREE.SphereGeometry(f[3] * s, 10, 8), MATS.leaf);
@@ -758,19 +874,14 @@ function buildMesh(o) {
       const woodMat = new THREE.MeshLambertMaterial({ map: TEX.wood });
       for (const p of [[-1.25, -0.85], [1.25, -0.85], [-1.25, 0.85], [1.25, 0.85]]) {
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.1, 0.14), woodMat);
-        post.position.set(p[0], 1.05, p[1]);
-        post.castShadow = true;
-        g.add(post);
+        post.position.set(p[0], 1.05, p[1]); post.castShadow = true; g.add(post);
       }
       const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.09, 2.25),
         new THREE.MeshLambertMaterial({ color: o.color }));
-      canopy.position.y = 2.12; canopy.rotation.z = 0.07;
-      canopy.castShadow = true;
+      canopy.position.y = 2.12; canopy.rotation.z = 0.07; canopy.castShadow = true;
       g.add(canopy);
       const table = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.7, 1.05), woodMat);
-      table.position.set(0, 0.35, 0.12);
-      table.castShadow = true;
-      g.add(table);
+      table.position.set(0, 0.35, 0.12); table.castShadow = true; g.add(table);
       g.rotation.y = o.rot || 0;
       break;
     }
@@ -833,8 +944,7 @@ function buildMesh(o) {
     }
     case 'fence': {
       const wood = new THREE.MeshLambertMaterial({ map: TEX.wood });
-      const len = o.len;
-      const alongX = o.alongX;
+      const len = o.len, alongX = o.alongX;
       const posts = Math.max(2, Math.round(len / 1.6) + 1);
       for (let i = 0; i < posts; i++) {
         const t = i / (posts - 1);
@@ -899,12 +1009,11 @@ function buildMesh(o) {
     }
     case 'chapel': {
       const stone = new THREE.MeshLambertMaterial({ map: TEX.stone });
-      const roof = new THREE.MeshLambertMaterial({ map: TEX.roof });
       const body = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 8), stone);
       body.position.y = 3; body.castShadow = true; g.add(body);
       const roofH = Math.max(1.2, 8 * 0.32);
       const roofGeo = new THREE.ConeGeometry(Math.sqrt(12*12 + 8*8) / 2 * 1.1, roofH, 4);
-      const roofMesh = new THREE.Mesh(roofGeo, roof);
+      const roofMesh = new THREE.Mesh(roofGeo, MATS.roof);
       roofMesh.rotation.y = Math.PI / 4;
       roofMesh.position.y = 6 + roofH / 2;
       g.add(roofMesh);
@@ -939,14 +1048,12 @@ function buildMesh(o) {
     }
     case 'bananaPallet': {
       const wood = new THREE.MeshLambertMaterial({ map: TEX.wood });
-      const bag = MATS.sandbag;
       for (let i = 0; i < 4; i++) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.06, 0.22), wood);
-        b.position.set(0, 0.05, -0.54 + i * 0.36);
-        g.add(b);
+        b.position.set(0, 0.05, -0.54 + i * 0.36); g.add(b);
       }
       for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), bag);
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), MATS.sandbag);
         b.scale.set(0.92, 0.26, 0.58);
         b.position.set((i - 0.5) * 0.88, 0.16 + j * 0.17, (j % 2 ? 0.03 : -0.02));
         g.add(b);
@@ -973,14 +1080,12 @@ function buildMesh(o) {
       for (let i = 0; i < 5; i++) {
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.3, 0.06), wood);
         p.position.set(-0.56 + i * 0.28, 0.63, 0.1);
-        p.rotation.x = 0.2;
-        g.add(p);
+        p.rotation.x = 0.2; g.add(p);
       }
       g.rotation.y = o.rot || 0;
       break;
     }
     case 'bananaLaundry': {
-      const cloth = MATS.cloth;
       const line = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, o.len - 0.2, 4),
         new THREE.MeshLambertMaterial({ color: 0x3a3936 }));
       line.rotation.z = Math.PI / 2;
@@ -1000,8 +1105,7 @@ function buildMesh(o) {
       const iron = new THREE.MeshLambertMaterial({ color: 0x2c3032 });
       for (let i = -3; i <= 3; i++) {
         const bar = new THREE.Mesh(new THREE.BoxGeometry(0.055, 2.6, 0.09), iron);
-        bar.position.set(i * 0.36, 1.46, 0.01);
-        g.add(bar);
+        bar.position.set(i * 0.36, 1.46, 0.01); g.add(bar);
       }
       g.rotation.y = o.rot || 0;
       break;
@@ -1046,7 +1150,7 @@ function roundRect(g, x, y, w, h, r) {
 }
 
 /* =========================================================
-   HARİTAYI YENİDEN ÇİZ
+   REBUILD
    ========================================================= */
 function disposeNode(node) {
   node.traverse(n => {
@@ -1091,6 +1195,28 @@ function buildRoom() {
   floorGeo.dispose();
 }
 
+function rebuildTerrain() {
+  while (terrainGroup.children.length) {
+    const c = terrainGroup.children.pop();
+    disposeNode(c);
+  }
+  const T = mapState.terrain;
+  if (!T.enabled) return;
+  const mat = matForTex(T.material);
+  for (let r = 0; r < T.rows; r++) {
+    for (let c = 0; c < T.cols; c++) {
+      const h = T.heights[r][c];
+      if (h <= 0.01) continue;
+      const geo = new THREE.BoxGeometry(T.cellSize, h, T.cellSize);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(T.x + c * T.cellSize + T.cellSize/2, h/2, T.z + r * T.cellSize + T.cellSize/2);
+      m.castShadow = m.receiveShadow = true;
+      m.userData.terrainCell = { r, c };
+      terrainGroup.add(m);
+    }
+  }
+}
+
 let rebuildQueued = false;
 function scheduleRebuild() {
   if (rebuildQueued) return;
@@ -1112,6 +1238,8 @@ function rebuild() {
     world.add(g);
     meshById.set(o.id, g);
   }
+
+  rebuildTerrain();
 
   updateSelectionHelper();
   refreshList();
@@ -1182,23 +1310,29 @@ function groundPoint() {
    PALET
    ========================================================= */
 const PALETTE = [
+  { group:'Arazi', items:[
+    { type:'terrainBrush', label:'Terrain Fırçası', icon:'⛰', color:'#4ea1ff', action:'terrainBrush' },
+    { type:'skyDome',      label:'Gökyüzü Kubbesi', icon:'☁', color:'#87ceeb', defaults:{ radius:250, color:'#87ceeb' } }
+  ]},
   { group:'Yapı', items:[
-    { type:'crate',      label:'Ahşap Kasa',  icon:'▢', color:'#c08a52', defaults:{ w:1.5, d:1.5, h:1.5, y:0 } },
-    { type:'metalCrate', label:'Metal Kasa',  icon:'▣', color:'#8fa0ad', defaults:{ w:2.0, d:2.0, h:2.0, y:0 } },
-    { type:'barrel',     label:'Varil',       icon:'◎', color:'#d0604a', defaults:{ r:0.5, h:1.2, y:0 } },
-    { type:'goldBox',    label:'Altın Kutu',  icon:'▰', color:'#d9a72a', defaults:{ w:3, d:3, h:2, y:0 } },
-    { type:'plateZone',  label:'Lego Plaka',  icon:'▦', color:'#3f9a3a', defaults:{ w:6, d:6, color:'#3f9a3a' } },
-    { type:'ramp',       label:'Rampa',       icon:'◢', color:'#d9a72a', defaults:{ x0:-3.5, x1:3.5, zA:22, zB:10, yA:0, yB:3.2 } },
-    { type:'ladderX',    label:'Merdiven X',  icon:'║', color:'#c23a2a', defaults:{ y0:0.15, y1:4.25, x:0, z:0 } },
-    { type:'ladderZ',    label:'Merdiven Z',  icon:'═', color:'#c23a2a', defaults:{ y0:0.15, y1:2.5, x:0, z:0 } },
-    { type:'climb',      label:'Tırmanma',    icon:'▲', color:'#4ea1ff', defaults:{ y0:0.15, y1:3.2, hx:0.5, hz:0.9 } },
-    { type:'arch',       label:'Kemer',       icon:'⌒', color:'#9a9484', defaults:{ x:0 } },
-    { type:'darkCeil',   label:'Karanlık Tavan', icon:'▬', color:'#3a2f1d', defaults:{ w:13, d:5.7, y:2.585 } }
+    { type:'wall',       label:'Duvar (kaplamalı)', icon:'▭', color:'#a0a0a0', defaults:{ w:4, d:0.3, h:3, y:0, tex:'stone' } },
+    { type:'floorTile',  label:'Zemin Döşemesi',    icon:'▦', color:'#a0a0a0', defaults:{ w:4, d:4, tex:'concrete' } },
+    { type:'crate',      label:'Ahşap Kasa',         icon:'▢', color:'#c08a52', defaults:{ w:1.5, d:1.5, h:1.5, y:0, tex:'wood' } },
+    { type:'metalCrate', label:'Metal Kasa',         icon:'▣', color:'#8fa0ad', defaults:{ w:2.0, d:2.0, h:2.0, y:0 } },
+    { type:'barrel',     label:'Varil',              icon:'◎', color:'#d0604a', defaults:{ r:0.5, h:1.2, y:0 } },
+    { type:'goldBox',    label:'Altın Kutu',         icon:'▰', color:'#d9a72a', defaults:{ w:3, d:3, h:2, y:0 } },
+    { type:'plateZone',  label:'Lego Plaka',         icon:'▦', color:'#3f9a3a', defaults:{ w:6, d:6, color:'#3f9a3a' } },
+    { type:'ramp',       label:'Rampa',              icon:'◢', color:'#d9a72a', defaults:{ x0:-3.5, x1:3.5, zA:22, zB:10, yA:0, yB:3.2 } },
+    { type:'ladderX',    label:'Merdiven X',         icon:'║', color:'#c23a2a', defaults:{ y0:0.15, y1:4.25 } },
+    { type:'ladderZ',    label:'Merdiven Z',         icon:'═', color:'#c23a2a', defaults:{ y0:0.15, y1:2.5 } },
+    { type:'climb',      label:'Tırmanma',           icon:'▲', color:'#4ea1ff', defaults:{ y0:0.15, y1:3.2, hx:0.5, hz:0.9 } },
+    { type:'arch',       label:'Kemer',              icon:'⌒', color:'#9a9484', defaults:{} },
+    { type:'darkCeil',   label:'Karanlık Tavan',     icon:'▬', color:'#3a2f1d', defaults:{ w:13, d:5.7, y:2.585 } }
   ]},
   { group:'Zemin', items:[
-    { type:'groundTint', label:'Takım Alanı', icon:'▦', color:'#4ea1ff', defaults:{ w:6, d:16, color:'#3d7fd4', op:0.15 } },
-    { type:'hazardStrip',label:'Tehlike Şeridi', icon:'▨', color:'#e0b000', defaults:{ w:3, d:9 } },
-    { type:'groundDecal',label:'Silah Decal', icon:'✛', color:'#cfe6ff', defaults:{ size:4, rot:0, mirror:false } }
+    { type:'groundTint', label:'Takım Alanı',   icon:'▦', color:'#4ea1ff', defaults:{ w:6, d:16, color:'#3d7fd4', op:0.15 } },
+    { type:'hazardStrip',label:'Tehlike Şeridi',icon:'▨', color:'#e0b000', defaults:{ w:3, d:9 } },
+    { type:'groundDecal',label:'Silah Decal',   icon:'✛', color:'#cfe6ff', defaults:{ size:4, rot:0, mirror:false } }
   ]},
   { group:'İşaret', items:[
     { type:'spawn', label:'Spawn · Mavi',    icon:'▲', color:'#4ea1ff', defaults:{ team:'blue', yaw:-Math.PI/2 } },
@@ -1224,13 +1358,13 @@ const PALETTE = [
     { type:'sightBlock',label:'Görüş Blokeri',icon:'■', color:'#d8c9a8', defaults:{ w:6, d:6, h:5 } }
   ]},
   { group:'Banana', items:[
-    { type:'bananaPallet',    label:'Muz Paleti',    icon:'▤', color:'#b8a878', defaults:{ rot:0 } },
-    { type:'bananaLowWall',   label:'Alçak Duvar',   icon:'▬', color:'#9a9484', defaults:{ len:3, alongX:true, h:0.95 } },
-    { type:'bananaPillar',    label:'Sütun',         icon:'▮', color:'#9a9484', defaults:{ h:2.4 } },
+    { type:'bananaPallet',    label:'Muz Paleti',     icon:'▤', color:'#b8a878', defaults:{ rot:0 } },
+    { type:'bananaLowWall',   label:'Alçak Duvar',    icon:'▬', color:'#9a9484', defaults:{ len:3, alongX:true, h:0.95 } },
+    { type:'bananaPillar',    label:'Sütun',          icon:'▮', color:'#9a9484', defaults:{ h:2.4 } },
     { type:'bananaLeanPallet',label:'Yaslanmış Palet',icon:'▨', color:'#8a5a3a', defaults:{ rot:0 } },
-    { type:'bananaLaundry',   label:'Çamaşır İpi',   icon:'〰', color:'#dfe3e6', defaults:{ len:4, y:2.5 } },
-    { type:'bananaBigDoor',   label:'Büyük Kapı',    icon:'⌷', color:'#8a5a3a', defaults:{ double:true, arched:true, rot:0 } },
-    { type:'bananaGate',      label:'Demir Kapı',    icon:'╫', color:'#2c3032', defaults:{ rot:0 } }
+    { type:'bananaLaundry',   label:'Çamaşır İpi',    icon:'〰', color:'#dfe3e6', defaults:{ len:4, y:2.5 } },
+    { type:'bananaBigDoor',   label:'Büyük Kapı',     icon:'⌷', color:'#8a5a3a', defaults:{ double:true, arched:true, rot:0 } },
+    { type:'bananaGate',      label:'Demir Kapı',     icon:'╫', color:'#2c3032', defaults:{ rot:0 } }
   ]}
 ];
 
@@ -1250,9 +1384,39 @@ function buildPalette() {
   el.querySelectorAll('.pitem').forEach(b => {
     b.addEventListener('click', () => {
       const def = PALETTE[+b.dataset.g].items[+b.dataset.i];
-      setPending(pendingDef === def ? null : def);
+      if (def.action === 'terrainBrush') {
+        toggleTerrainBrush(pendingDef === def);
+      } else {
+        if (terrainPaintMode) toggleTerrainBrush(false);
+        setPending(pendingDef === def ? null : def);
+      }
     });
   });
+}
+
+function toggleTerrainBrush(on) {
+  terrainPaintMode = on;
+  if (on) {
+    setPending(null);
+    if (!mapState.terrain.enabled) {
+      mapState.terrain.enabled = true;
+      renderMapTab();
+      rebuildTerrain();
+    }
+    $('#hint').textContent = 'Terrain fırçası — Sol tık: yükselt · Shift+tık: alçalt · ESC iptal';
+    $('#hint').classList.add('on');
+    document.querySelectorAll('.pitem').forEach(b => {
+      const d = PALETTE[+b.dataset.g].items[+b.dataset.i];
+      if (d.action === 'terrainBrush') b.classList.add('active');
+    });
+  } else {
+    $('#hint').classList.remove('on');
+    document.querySelectorAll('.pitem').forEach(b => {
+      const d = PALETTE[+b.dataset.g].items[+b.dataset.i];
+      if (d.action === 'terrainBrush') b.classList.remove('active');
+    });
+    brushHighlight.visible = false;
+  }
 }
 
 function setPending(def) {
@@ -1300,14 +1464,25 @@ let drag = null;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0) return;
   if (flyMode) return;
+  if (e.button !== 0) return;
   setPointer(e);
+
+  /* terrain paint */
+  if (terrainPaintMode) {
+    const p = groundPoint();
+    if (!p) return;
+    paintTerrain(p.x, p.z, e.shiftKey ? -1 : 1);
+    return;
+  }
 
   if (pendingDef) {
     const p = groundPoint();
     if (p) {
       const o = makeObject(pendingDef, snap(p.x), snap(p.z));
+      /* auto snap to terrain */
+      const th = terrainHeightAt(o.x, o.z);
+      if (th > 0.05 && o.y !== undefined) o.y = (o.y || 0) + th;
       mapState.objects.push(o);
       rebuild();
       select(o.id);
@@ -1334,11 +1509,34 @@ canvas.addEventListener('pointermove', (e) => {
   if (flyMode) return;
   setPointer(e);
 
+  /* terrain brush highlight */
+  if (terrainPaintMode) {
+    const p = groundPoint();
+    if (p) {
+      const T = mapState.terrain;
+      const cell = terrainCellAt(p.x, p.z);
+      if (cell) {
+        brushHighlight.visible = true;
+        brushHighlight.scale.set(T.cellSize, T.cellSize, 1);
+        brushHighlight.position.set(
+          T.x + cell.c * T.cellSize + T.cellSize/2,
+          0.05,
+          T.z + cell.r * T.cellSize + T.cellSize/2
+        );
+        brushHighlight.material.color.setHex(0x4ea1ff);
+      } else {
+        brushHighlight.visible = false;
+      }
+    }
+    return;
+  }
+
   if (pendingDef && ghost) {
     const p = groundPoint();
     if (p) {
       ghost.visible = true;
-      ghost.position.set(snap(p.x), 0, snap(p.z));
+      const th = terrainHeightAt(snap(p.x), snap(p.z));
+      ghost.position.set(snap(p.x), th, snap(p.z));
     } else {
       ghost.visible = false;
     }
@@ -1367,18 +1565,43 @@ window.addEventListener('pointerup', () => {
   if (drag) { drag = null; orbit.enabled = true; saveLocal(); }
 });
 
+function paintTerrain(worldX, worldZ, dir) {
+  const T = mapState.terrain;
+  const cell = terrainCellAt(worldX, worldZ);
+  if (!cell) return;
+  const size = ED.brushSize;
+  const delta = dir * 0.25;
+  for (let dr = -size + 1; dr <= size - 1; dr++) {
+    for (let dc = -size + 1; dc <= size - 1; dc++) {
+      const r = cell.r + dr;
+      const c = cell.c + dc;
+      if (r < 0 || r >= T.rows || c < 0 || c >= T.cols) continue;
+      const dist = Math.sqrt(dr*dr + dc*dc);
+      if (dist > size - 0.5) continue;
+      T.heights[r][c] = Math.max(0, Math.min(20, T.heights[r][c] + delta * (1 - dist / size * 0.5)));
+    }
+  }
+  rebuildTerrain();
+  updateStatus();
+  saveLocal();
+}
+
 /* =========================================================
    KLAVYE
    ========================================================= */
 window.addEventListener('keydown', (e) => {
+  if (flyMode) {
+    flyKeys[e.key.toLowerCase()] = true;
+    return;
+  }
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     if (e.key === 'Escape') e.target.blur();
     return;
   }
   if (e.key === 'Escape') {
-    if (pendingDef) setPending(null);
-    else if (flyMode) toggleFly(false);
+    if (terrainPaintMode) toggleTerrainBrush(false);
+    else if (pendingDef) setPending(null);
     else select(null);
     return;
   }
@@ -1409,25 +1632,40 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+window.addEventListener('keyup', (e) => {
+  if (flyMode) flyKeys[e.key.toLowerCase()] = false;
+});
+
 /* =========================================================
    FLY KAMERA
    ========================================================= */
+plControls.addEventListener('lock', () => {
+  flyMode = true;
+  orbit.enabled = false;
+  $('#btnFly').classList.add('active');
+  $('#flyHint').classList.add('on');
+  $('#flyCross').classList.add('on');
+  $('#hint').classList.remove('on');
+  if (ghost) ghost.visible = false;
+  if (selHelper) selHelper.visible = false;
+});
+
+plControls.addEventListener('unlock', () => {
+  flyMode = false;
+  orbit.enabled = true;
+  $('#btnFly').classList.remove('active');
+  $('#flyHint').classList.remove('on');
+  $('#flyCross').classList.remove('on');
+  if (ghost && pendingDef) ghost.visible = true;
+  if (selHelper) selHelper.visible = true;
+});
+
 function toggleFly(on) {
-  flyMode = on;
-  orbit.enabled = !on;
-  fly.enabled = on;
-
-  if (on) {
-    if (ghost) ghost.visible = false;
-    if (selHelper) selHelper.visible = false;
-  } else {
-    if (ghost && pendingDef) ghost.visible = true;
-    if (selHelper) selHelper.visible = true;
+  if (on && !flyMode) {
+    plControls.lock();
+  } else if (!on && flyMode) {
+    plControls.unlock();
   }
-
-  $('#btnFly').classList.toggle('active', on);
-  $('#flyHint').classList.toggle('on', on);
-  if (on) $('#hint').classList.remove('on');
 }
 
 /* =========================================================
@@ -1462,6 +1700,9 @@ function duplicateSelected() {
 const FIELDS = {
   crate      : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik'],['h','Yükseklik'],['y','Y ofset']],
   metalCrate : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik'],['h','Yükseklik'],['y','Y ofset']],
+  wall       : [['x','X'],['z','Z'],['w','Genişlik'],['d','Kalınlık'],['h','Yükseklik'],['y','Y ofset']],
+  floorTile  : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
+  skyDome    : [['x','X'],['z','Z'],['radius','Yarıçap']],
   barrel     : [['x','X'],['z','Z'],['r','Yarıçap'],['h','Yükseklik'],['y','Y ofset']],
   groundTint : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
   hazardStrip: [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
@@ -1501,6 +1742,8 @@ const FIELDS = {
   bananaGate: [['x','X'],['z','Z']]
 };
 
+const TEX_OBJECTS = ['crate','metalCrate','wall','floorTile','goldBox'];
+
 function renderInspector() {
   const el = $('#tab-sel');
   const o = selectedObject();
@@ -1522,6 +1765,20 @@ function renderInspector() {
   }
   html += `</div>`;
 
+  if (TEX_OBJECTS.includes(o.type)) {
+    html += `<label class="fld"><span>Kaplama</span>
+      <select id="f_tex">
+        <option value="">Varsayılan</option>
+        ${Object.entries(TEXTURES).map(([k, v]) =>
+          `<option value="${k}" ${o.tex === k ? 'selected' : ''}>${v.label}</option>`
+        ).join('')}
+      </select></label>`;
+  }
+
+  if (o.type === 'skyDome') {
+    html += `<label class="fld"><span>Renk</span>
+        <input type="color" id="f_color" value="${o.color || '#87ceeb'}"></label>`;
+  }
   if (o.type === 'groundTint') {
     html += `<label class="fld"><span>Renk</span>
         <input type="color" id="f_color" value="${o.color}"></label>`;
@@ -1541,14 +1798,12 @@ function renderInspector() {
     html += `<label class="fld"><span>Yön (yaw)</span>
         <input type="range" min="-180" max="180" step="1" id="f_yaw" value="${d}">
         <b id="f_yaw_v">${d}°</b></label>`;
-    html += `<label class="fld"><span>Takım</span>
-        <input type="text" id="f_team" value="${o.team}" readonly style="opacity:.6"></label>`;
   }
   if (o.type === 'label') {
     html += `<label class="fld"><span>Metin</span>
         <input type="text" id="f_text" value="${o.text || ''}"></label>`;
   }
-  if (['house','stall','planter','cart','bench','bananaPallet','bananaLeanPallet','bananaBigDoor','bananaGate'].includes(o.type)) {
+  if (['stall','planter','cart','bench','bananaPallet','bananaLeanPallet','bananaBigDoor','bananaGate'].includes(o.type)) {
     const rotDeg = Math.round((o.rot || 0) / DEG);
     html += `<label class="fld"><span>Dönüş</span>
         <input type="range" min="-180" max="180" step="1" id="f_rot" value="${rotDeg}">
@@ -1564,11 +1819,7 @@ function renderInspector() {
     html += `<label class="fld"><span>Renk</span>
         <input type="color" id="f_color" value="${o.color}"></label>`;
   }
-  if (o.type === 'fence') {
-    html += `<label class="fld"><span>X boyunca</span>
-        <input type="checkbox" id="f_alongX" ${o.alongX ? 'checked' : ''} style="flex:1"></label>`;
-  }
-  if (o.type === 'bananaLowWall') {
+  if (o.type === 'fence' || o.type === 'bananaLowWall') {
     html += `<label class="fld"><span>X boyunca</span>
         <input type="checkbox" id="f_alongX" ${o.alongX ? 'checked' : ''} style="flex:1"></label>`;
   }
@@ -1590,12 +1841,12 @@ function renderInspector() {
       if (!obj) return;
 
       if (k === 'color')      obj.color = inp.value;
+      else if (k === 'tex')   obj.tex = inp.value;
       else if (k === 'op')    { obj.op = +inp.value; $('#f_op_v').textContent = round(obj.op); }
       else if (k === 'rot')   { obj.rot = (+inp.value) * DEG; $('#f_rot_v').textContent = inp.value + '°'; }
       else if (k === 'mirror')obj.mirror = inp.checked;
       else if (k === 'yaw')   { obj.yaw = (+inp.value) * DEG; $('#f_yaw_v').textContent = inp.value + '°'; }
       else if (k === 'text')  obj.text = inp.value;
-      else if (k === 'team')  { /* read only */ }
       else if (k === 'wallColor') obj.wallColor = inp.value;
       else if (k === 'roofColor') obj.roofColor = inp.value;
       else if (k === 'alongX') obj.alongX = inp.checked;
@@ -1624,13 +1875,18 @@ function syncInspectorValues() {
 function renderMapTab() {
   const el = $('#tab-map');
   const r = mapState.room;
+  const T = mapState.terrain;
   el.innerHTML = `
     <label class="fld"><span>Harita adı</span>
       <input type="text" id="m_name" value="${mapState.name.replace(/"/g,'&quot;')}"></label>
     <label class="fld"><span>Açıklama</span>
       <input type="text" id="m_desc" value="${mapState.desc.replace(/"/g,'&quot;')}"></label>
     <label class="fld"><span>Tema</span>
-      <input type="text" id="m_theme" value="${mapState.theme}"></label>
+      <select id="m_theme">
+        ${['warehouse','legofield','sand','village','kaldrix'].map(t =>
+          `<option value="${t}" ${mapState.theme === t ? 'selected' : ''}>${t}</option>`
+        ).join('')}
+      </select></label>
     <label class="fld"><span>Duvar yük.</span>
       <input type="number" step="0.5" id="m_wallh" value="${mapState.wallH}"></label>
 
@@ -1653,6 +1909,36 @@ function renderMapTab() {
       <label class="fld"><span>Genişlik</span><input type="number" step="0.5" id="r_w" value="${r.w}"></label>
       <label class="fld"><span>Derinlik</span><input type="number" step="0.5" id="r_d" value="${r.d}"></label>
     </div>
+
+    <div class="ptitle" style="margin-top:16px">Arazi (Terrain)</div>
+    <label class="fld"><span>Etkin</span>
+      <input type="checkbox" id="t_enabled" ${T.enabled ? 'checked' : ''} style="flex:1"></label>
+    <label class="fld"><span>Kaplama</span>
+      <select id="t_material">
+        ${Object.entries(TEXTURES).map(([k, v]) =>
+          `<option value="${k}" ${T.material === k ? 'selected' : ''}>${v.label}</option>`
+        ).join('')}
+      </select></label>
+    <div class="row2">
+      <label class="fld"><span>X</span><input type="number" step="0.5" id="t_x" value="${T.x}"></label>
+      <label class="fld"><span>Z</span><input type="number" step="0.5" id="t_z" value="${T.z}"></label>
+      <label class="fld"><span>Kolon</span><input type="number" step="1" min="4" id="t_cols" value="${T.cols}"></label>
+      <label class="fld"><span>Satır</span><input type="number" step="1" min="4" id="t_rows" value="${T.rows}"></label>
+      <label class="fld"><span>Hücre boyut</span><input type="number" step="0.5" min="0.5" id="t_cell" value="${T.cellSize}"></label>
+    </div>
+    <div class="btnrow">
+      <button id="t_clear">Sıfırla</button>
+      <button id="t_fill">Doldur</button>
+    </div>
+    <div class="btnrow">
+      <button id="t_random">Rastgele Tepeler</button>
+      <button id="t_mountain">Dağ Oluştur</button>
+    </div>
+
+    <div class="ptitle" style="margin-top:16px">Terrain Fırçası</div>
+    <label class="fld"><span>Boyut</span>
+      <input type="range" min="1" max="6" step="1" id="e_brush" value="${ED.brushSize}">
+      <b id="e_brush_v">${ED.brushSize}</b></label>
 
     <div class="ptitle" style="margin-top:16px">Editör</div>
     <label class="fld"><span>Izgara adımı</span>
@@ -1678,8 +1964,63 @@ function renderMapTab() {
   bind('r_z',     e => { mapState.room.z = +e.target.value || 0; scheduleRebuild(); });
   bind('r_w',     e => { mapState.room.w = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
   bind('r_d',     e => { mapState.room.d = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
+
+  bind('t_enabled', e => { mapState.terrain.enabled = e.target.checked; rebuildTerrain(); updateStatus(); });
+  bind('t_material', e => { mapState.terrain.material = e.target.value; rebuildTerrain(); });
+  bind('t_x',     e => { mapState.terrain.x = +e.target.value || 0; rebuildTerrain(); });
+  bind('t_z',     e => { mapState.terrain.z = +e.target.value || 0; rebuildTerrain(); });
+  bind('t_cell',  e => { mapState.terrain.cellSize = Math.max(0.5, +e.target.value || 2); rebuildTerrain(); });
+  bind('t_cols',  e => { resizeTerrain(Math.max(4, +e.target.value || 20), mapState.terrain.rows); });
+  bind('t_rows',  e => { resizeTerrain(mapState.terrain.cols, Math.max(4, +e.target.value || 20)); });
+
+  bind('e_brush', e => { ED.brushSize = +e.target.value; $('#e_brush_v').textContent = ED.brushSize; });
   bind('e_snap',  e => { ED.snap = Math.max(0.1, +e.target.value || 0.5); updateStatus(); });
   bind('e_chain', e => { ED.chain = e.target.checked; });
+
+  $('#t_clear')?.addEventListener('click', () => {
+    mapState.terrain.heights = Array.from({length: mapState.terrain.rows}, () =>
+      new Array(mapState.terrain.cols).fill(0));
+    rebuildTerrain();
+  });
+  $('#t_fill')?.addEventListener('click', () => {
+    mapState.terrain.heights = Array.from({length: mapState.terrain.rows}, () =>
+      new Array(mapState.terrain.cols).fill(1));
+    rebuildTerrain();
+  });
+  $('#t_random')?.addEventListener('click', () => {
+    const T = mapState.terrain;
+    for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
+      const cx = T.cols / 2, cz = T.rows / 2;
+      const d = Math.sqrt((c - cx) ** 2 + (r - cz) ** 2);
+      const n = Math.sin(c * 0.5) * Math.cos(r * 0.7) + Math.sin(c * 0.3 + r * 0.4);
+      T.heights[r][c] = Math.max(0, (1 - d / (T.cols * 0.7)) * 2 + n * 0.8);
+    }
+    rebuildTerrain();
+  });
+  $('#t_mountain')?.addEventListener('click', () => {
+    const T = mapState.terrain;
+    const cx = Math.floor(T.cols / 2), cz = Math.floor(T.rows / 2);
+    for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
+      const d = Math.sqrt((c - cx) ** 2 + (r - cz) ** 2);
+      const peak = Math.max(0, 6 - d * 0.5);
+      T.heights[r][c] = peak;
+    }
+    rebuildTerrain();
+  });
+}
+
+function resizeTerrain(newCols, newRows) {
+  const T = mapState.terrain;
+  const old = T.heights;
+  const oldRows = T.rows, oldCols = T.cols;
+  T.cols = newCols;
+  T.rows = newRows;
+  T.heights = Array.from({length: newRows}, (_, r) =>
+    Array.from({length: newCols}, (_, c) =>
+      (r < oldRows && c < oldCols) ? old[r][c] : 0
+    )
+  );
+  rebuildTerrain();
 }
 
 /* =========================================================
@@ -1724,6 +2065,10 @@ function updateStatus(p) {
   $('#stSpawn').textContent = `${blue} / ${red}`;
   $('#stSnap').textContent = ED.snapping ? ED.snap : 'kapalı';
   $('#stMode').textContent = mapState.duel ? 'Duel' : (mapState.restricted ? 'Restricted' : 'Standart');
+  const T = mapState.terrain;
+  let maxH = 0;
+  if (T.enabled) for (const row of T.heights) for (const h of row) if (h > maxH) maxH = h;
+  $('#stTerrain').textContent = T.enabled ? `${T.cols}×${T.rows} (maks ${round(maxH)})` : 'kapalı';
   if (p) $('#stPos').innerHTML = `X: ${round(p.x).toFixed(1)} &nbsp; Z: ${round(p.z).toFixed(1)}`;
 }
 
@@ -1734,16 +2079,17 @@ let saveTimer = null;
 function saveLocal() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem('bs_editor_map_v2', JSON.stringify(mapState)); } catch (e) {}
+    try { localStorage.setItem('bs_editor_map_v3', JSON.stringify(mapState)); } catch (e) {}
   }, 400);
 }
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('bs_editor_map_v2');
+    const raw = localStorage.getItem('bs_editor_map_v3');
     if (!raw) return false;
     const d = JSON.parse(raw);
     if (!d || !d.objects) return false;
     mapState = d;
+    if (!mapState.terrain) mapState.terrain = defaultTerrain();
     mapState.objects.forEach(o => {
       const num = parseInt(String(o.id).slice(1), 10);
       if (num >= uid) uid = num + 1;
@@ -1771,6 +2117,7 @@ function generateCode() {
   const id = toIdent(S.name);
   const Cap = id.charAt(0).toUpperCase() + id.slice(1);
   const r = S.room;
+  const T = S.terrain;
   const out = [];
   const P = (s = '') => out.push(s);
 
@@ -1780,31 +2127,79 @@ function generateCode() {
   const mainBlue = blueSpawns[0] || { x: r.x + 2, z: r.z + r.d / 2, yaw: -Math.PI / 2 };
   const mainRed  = redSpawns[0]  || { x: r.x + r.w - 2, z: r.z + r.d / 2, yaw: Math.PI / 2 };
 
-  // Yardımcı fonksiyonlar
-  const needsVillageHelpers = ['house','tree','stall','fountain','well','haystack','cart','bench','fence','garden','lamp','planter','windmill','chapel','barn','sightBlock'].some(t => byType(t).length > 0);
-  const needsBananaHelpers = ['bananaPallet','bananaLowWall','bananaPillar','bananaLeanPallet','bananaLaundry','bananaBigDoor','bananaGate'].some(t => byType(t).length > 0);
-  const needsAwpHelpers = ['goldBox','plateZone','ladderX','ladderZ','climb','arch','darkCeil','ramp'].some(t => byType(t).length > 0);
+  const needsVillage = ['house','tree','stall','fountain','well','haystack','cart','bench','fence','garden','lamp','planter','windmill','chapel','barn','sightBlock'].some(t => byType(t).length > 0);
+  const needsBanana = ['bananaPallet','bananaLowWall','bananaPillar','bananaLeanPallet','bananaLaundry','bananaBigDoor','bananaGate'].some(t => byType(t).length > 0);
+  const needsAwp = ['goldBox','plateZone','ladderX','ladderZ','climb','arch','darkCeil','ramp'].some(t => byType(t).length > 0);
 
-  P(`/* ${S.name} — BASIC-STRIKE haritası · gelişmiş harita editörü ile üretildi */`);
+  const texUsed = new Set();
+  for (const o of S.objects) if (o.tex) texUsed.add(o.tex);
+  let terrainHas = false;
+  if (T.enabled) {
+    for (const row of T.heights) for (const h of row) if (h > 0.05) { terrainHas = true; break; }
+    if (terrainHas) texUsed.add(T.material);
+  }
+  const skyUsed = byType('skyDome').length > 0;
+  const matVars = {};
+  texUsed.forEach(t => { matVars[t] = '_mat_' + t; });
+
+  P(`/* ${S.name} — BASIC-STRIKE haritası · gelişmiş harita editörü v3 ile üretildi */`);
   P(`(function () {`);
   P(`  var M = window.BS_MAPS = window.BS_MAPS || {};`);
   P(``);
   P(`  function build${Cap}(K) {`);
   P(`    var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;`);
-  if (needsAwpHelpers) {
+  if (needsAwp) {
     P(`    var __V = K.MAPS.awp_lego_2.helpers(K);`);
     P(`    var goldBox = __V.goldBox, plateZone = __V.plateZone, ladderX = __V.ladderX, ladderZ = __V.ladderZ, addClimb = __V.addClimb, archTrimX = __V.archTrimX, darkCeil = __V.darkCeil, addRamp = __V.addRamp;`);
   }
-  if (needsVillageHelpers) {
+  if (needsVillage) {
     P(`    var __Vv = K.MAPS.village.helpers(K);`);
     P(`    var house = __Vv.house, tree = __Vv.tree, stall = __Vv.stall, fountain = __Vv.fountain, well = __Vv.villageWell, haystack = __Vv.villageHaystack, cart = __Vv.villageCart, bench = __Vv.villageBench, fence = __Vv.villageFence, garden = __Vv.villageGarden, lamp = __Vv.villageLamp, planter = __Vv.villagePlanter, windmill = __Vv.villageWindmill, chapel = __Vv.villageChapel, barn = __Vv.villageBarn, sightBlock = __Vv.villageSightBlock;`);
   }
-  if (needsBananaHelpers) {
+  if (needsBanana) {
     P(`    var __Vb = K.MAPS.banana_1v1.helpers(K);`);
     P(`    var bananaPallet = __Vb.bananaPallet, bananaLowWall = __Vb.bananaLowWall, bananaPillar = __Vb.bananaPillar, bananaLeanPallet = __Vb.bananaLeanPallet, bananaLaundry = __Vb.bananaLaundry, bananaBigDoor = __Vb.bananaBigDoor, bananaGate = __Vb.bananaGate;`);
   }
+  if (texUsed.size > 0) {
+    P(``);
+    P(`    // ---- Kaplamalar ----`);
+    for (const t of texUsed) {
+      P(`    var ${matVars[t]} = new THREE.MeshLambertMaterial({ map: K.${TEXTURES[t].key} });`);
+    }
+  }
   P(``);
   P(`    addRoom(${n(r.x)}, ${n(r.z)}, ${n(r.w)}, ${n(r.d)}, '${esc(r.name || 'Oda')}');`);
+
+  /* terrain */
+  if (terrainHas) {
+    P(``);
+    P(`    // ---- Arazi ----`);
+    P(`    var _tGrid = [`);
+    for (let rr = 0; rr < T.rows; rr++) {
+      P(`      [${T.heights[rr].map(h => round(h)).join(', ')}]${rr < T.rows - 1 ? ',' : ''}`);
+    }
+    P(`    ];`);
+    P(`    var _tX = ${n(T.x)}, _tZ = ${n(T.z)}, _tCS = ${n(T.cellSize)};`);
+    P(`    for (var _tr = 0; _tr < ${T.rows}; _tr++) {`);
+    P(`      for (var _tc = 0; _tc < ${T.cols}; _tc++) {`);
+    P(`        var _th = _tGrid[_tr][_tc];`);
+    P(`        if (_th > 0.05) addCrate(_tX + _tc*_tCS, _tZ + _tr*_tCS, _tCS, _tCS, _th, 0, ${matVars[T.material]});`);
+    P(`      }`);
+    P(`    }`);
+  }
+
+  /* sky */
+  if (skyUsed) {
+    P(``);
+    P(`    // ---- Gökyüzü ----`);
+    byType('skyDome').forEach(o => {
+      P(`    var _sky = new THREE.Mesh(new THREE.SphereGeometry(${n(o.radius || 250)}, 32, 16), new THREE.MeshBasicMaterial({ color: 0x${(o.color || '#87ceeb').replace('#','').padStart(6,'0')}, side: THREE.BackSide, depthWrite: false }));`);
+      P(`    _sky.position.set(${n(o.x)}, 0, ${n(o.z)});`);
+      P(`    _sky.userData.noHit = true;`);
+      P(`    worldRoot.add(_sky);`);
+    });
+  }
+
   P(``);
   P(`    // ---- zemin katmanı ----`);
 
@@ -1823,16 +2218,26 @@ function generateCode() {
   P(`    // ---- siperler / nesneler ----`);
 
   byType('metalCrate').forEach(o => {
-    P(`    addMetalCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${o.y ? ', ' + n(o.y) : ''});`);
+    const matArg = o.tex ? ', 0, ' + matVars[o.tex] : '';
+    P(`    addMetalCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${matArg});`);
   });
   byType('crate').forEach(o => {
-    P(`    addCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${o.y ? ', ' + n(o.y) : ''});`);
+    const matArg = o.tex ? ', 0, ' + matVars[o.tex] : '';
+    P(`    addCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${matArg});`);
+  });
+  byType('wall').forEach(o => {
+    const matArg = o.tex ? ', ' + matVars[o.tex] : '';
+    P(`    addCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}, ${n(o.y || 0)}${matArg});`);
+  });
+  byType('floorTile').forEach(o => {
+    const matArg = o.tex ? ', ' + matVars[o.tex] : '';
+    P(`    addCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, 0.08, 0${matArg});`);
   });
   byType('barrel').forEach(o => {
     P(`    addBarrel(${n(o.x)}, ${n(o.z)});`);
   });
 
-  // AWP helpers
+  /* AWP helpers */
   byType('goldBox').forEach(o => {
     P(`    goldBox(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.y || 0)}, ${n(o.h)});`);
   });
@@ -1840,97 +2245,39 @@ function generateCode() {
     const col = parseInt(String(o.color).replace('#', ''), 16) || 0x3f9a3a;
     P(`    plateZone(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, 0x${col.toString(16).padStart(6, '0')});`);
   });
-  byType('ladderX').forEach(o => {
-    P(`    ladderX(${n(o.x)}, ${n(o.z)}, ${n(o.y0)}, ${n(o.y1)});`);
-  });
-  byType('ladderZ').forEach(o => {
-    P(`    ladderZ(${n(o.x)}, ${n(o.z)}, ${n(o.y0)}, ${n(o.y1)});`);
-  });
-  byType('climb').forEach(o => {
-    P(`    addClimb(${n(o.x)}, ${n(o.z)}, ${n(o.y0)}, ${n(o.y1)}, ${n(o.hx)}, ${n(o.hz)});`);
-  });
-  byType('arch').forEach(o => {
-    P(`    archTrimX(${n(o.x)});`);
-  });
-  byType('darkCeil').forEach(o => {
-    P(`    darkCeil(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)});`);
-  });
-  byType('ramp').forEach(o => {
-    P(`    addRamp(${n(o.x0)}, ${n(o.x1)}, ${n(o.zA)}, ${n(o.zB)}, ${n(o.yA)}, ${n(o.yB)});`);
-  });
+  byType('ladderX').forEach(o => P(`    ladderX(${n(o.x)}, ${n(o.z)}, ${n(o.y0)}, ${n(o.y1)});`));
+  byType('ladderZ').forEach(o => P(`    ladderZ(${n(o.x)}, ${n(o.z)}, ${n(o.y0)}, ${n(o.y1)});`));
+  byType('climb').forEach(o => P(`    addClimb(${n(o.x)}, ${n(o.z)}, ${n(o.y0)}, ${n(o.y1)}, ${n(o.hx)}, ${n(o.hz)});`));
+  byType('arch').forEach(o => P(`    archTrimX(${n(o.x)});`));
+  byType('darkCeil').forEach(o => P(`    darkCeil(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)});`));
+  byType('ramp').forEach(o => P(`    addRamp(${n(o.x0)}, ${n(o.x1)}, ${n(o.zA)}, ${n(o.zB)}, ${n(o.yA)}, ${n(o.yB)});`));
 
-  // Village helpers
-  byType('house').forEach(o => {
-    P(`    house(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}, '${esc(o.wallColor || '#d9ccb2')}', '${esc(o.roofColor || '#8a4b32')}');`);
-  });
-  byType('tree').forEach(o => {
-    P(`    tree(${n(o.x)}, ${n(o.z)}, ${n(o.scale || 1)});`);
-  });
-  byType('stall').forEach(o => {
-    P(`    stall(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, '${esc(o.color || '#cf9f3a')}');`);
-  });
-  byType('fountain').forEach(o => {
-    P(`    fountain(${n(o.x)}, ${n(o.z)});`);
-  });
-  byType('well').forEach(o => {
-    P(`    well(${n(o.x)}, ${n(o.z)});`);
-  });
-  byType('haystack').forEach(o => {
-    P(`    haystack(${n(o.x)}, ${n(o.z)}, ${n(o.scale || 1)});`);
-  });
-  byType('cart').forEach(o => {
-    P(`    cart(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`);
-  });
-  byType('bench').forEach(o => {
-    P(`    bench(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`);
-  });
-  byType('fence').forEach(o => {
-    P(`    fence(${n(o.x)}, ${n(o.z)}, ${n(o.len)}, ${o.alongX ? 'true' : 'false'});`);
-  });
-  byType('garden').forEach(o => {
-    P(`    garden(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)});`);
-  });
-  byType('lamp').forEach(o => {
-    P(`    lamp(${n(o.x)}, ${n(o.z)});`);
-  });
-  byType('planter').forEach(o => {
-    P(`    planter(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`);
-  });
-  byType('windmill').forEach(o => {
-    P(`    windmill(${n(o.x)}, ${n(o.z)});`);
-  });
-  byType('chapel').forEach(o => {
-    P(`    chapel(${n(o.x)}, ${n(o.z)});`);
-  });
-  byType('barn').forEach(o => {
-    P(`    barn(${n(o.x)}, ${n(o.z)});`);
-  });
-  byType('sightBlock').forEach(o => {
-    P(`    sightBlock(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)});`);
-  });
+  /* Village helpers */
+  byType('house').forEach(o => P(`    house(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}, '${esc(o.wallColor || '#d9ccb2')}', '${esc(o.roofColor || '#8a4b32')}');`));
+  byType('tree').forEach(o => P(`    tree(${n(o.x)}, ${n(o.z)}, ${n(o.scale || 1)});`));
+  byType('stall').forEach(o => P(`    stall(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, '${esc(o.color || '#cf9f3a')}');`));
+  byType('fountain').forEach(o => P(`    fountain(${n(o.x)}, ${n(o.z)});`));
+  byType('well').forEach(o => P(`    well(${n(o.x)}, ${n(o.z)});`));
+  byType('haystack').forEach(o => P(`    haystack(${n(o.x)}, ${n(o.z)}, ${n(o.scale || 1)});`));
+  byType('cart').forEach(o => P(`    cart(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
+  byType('bench').forEach(o => P(`    bench(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
+  byType('fence').forEach(o => P(`    fence(${n(o.x)}, ${n(o.z)}, ${n(o.len)}, ${o.alongX ? 'true' : 'false'});`));
+  byType('garden').forEach(o => P(`    garden(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)});`));
+  byType('lamp').forEach(o => P(`    lamp(${n(o.x)}, ${n(o.z)});`));
+  byType('planter').forEach(o => P(`    planter(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
+  byType('windmill').forEach(o => P(`    windmill(${n(o.x)}, ${n(o.z)});`));
+  byType('chapel').forEach(o => P(`    chapel(${n(o.x)}, ${n(o.z)});`));
+  byType('barn').forEach(o => P(`    barn(${n(o.x)}, ${n(o.z)});`));
+  byType('sightBlock').forEach(o => P(`    sightBlock(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)});`));
 
-  // Banana helpers
-  byType('bananaPallet').forEach(o => {
-    P(`    bananaPallet(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`);
-  });
-  byType('bananaLowWall').forEach(o => {
-    P(`    bananaLowWall(${n(o.x)}, ${n(o.z)}, ${n(o.len)}, ${o.alongX ? 'true' : 'false'}, ${n(o.h)});`);
-  });
-  byType('bananaPillar').forEach(o => {
-    P(`    bananaPillar(${n(o.x)}, ${n(o.z)}, ${n(o.h)});`);
-  });
-  byType('bananaLeanPallet').forEach(o => {
-    P(`    bananaLeanPallet(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`);
-  });
-  byType('bananaLaundry').forEach(o => {
-    P(`    bananaLaundry(${n(o.x)}, ${n(o.z)}, ${n(o.x + o.len)}, ${n(o.z)}, ${n(o.y)});`);
-  });
-  byType('bananaBigDoor').forEach(o => {
-    P(`    bananaBigDoor(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, ${o.double ? 'true' : 'false'}, ${o.arched ? 'true' : 'false'});`);
-  });
-  byType('bananaGate').forEach(o => {
-    P(`    bananaGate(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`);
-  });
+  /* Banana helpers */
+  byType('bananaPallet').forEach(o => P(`    bananaPallet(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
+  byType('bananaLowWall').forEach(o => P(`    bananaLowWall(${n(o.x)}, ${n(o.z)}, ${n(o.len)}, ${o.alongX ? 'true' : 'false'}, ${n(o.h)});`));
+  byType('bananaPillar').forEach(o => P(`    bananaPillar(${n(o.x)}, ${n(o.z)}, ${n(o.h)});`));
+  byType('bananaLeanPallet').forEach(o => P(`    bananaLeanPallet(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
+  byType('bananaLaundry').forEach(o => P(`    bananaLaundry(${n(o.x)}, ${n(o.z)}, ${n(o.x + o.len)}, ${n(o.z)}, ${n(o.y)});`));
+  byType('bananaBigDoor').forEach(o => P(`    bananaBigDoor(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, ${o.double ? 'true' : 'false'}, ${o.arched ? 'true' : 'false'});`));
+  byType('bananaGate').forEach(o => P(`    bananaGate(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
 
   P(``);
   P(`    // ---- tavan + aydınlatma ----`);
@@ -2002,7 +2349,7 @@ function openModal(code) {
 }
 
 /* =========================================================
-   ÜST BAR AKSİYONLARI
+   ÜST BAR
    ========================================================= */
 $('#btnGrid').addEventListener('click', () => {
   ED.showGrid = !ED.showGrid;
@@ -2019,15 +2366,14 @@ $('#btnTop').addEventListener('click', () => {
   toast('Üst bakış');
 });
 
-$('#btnFly').addEventListener('click', () => {
-  toggleFly(!flyMode);
-});
+$('#btnFly').addEventListener('click', () => toggleFly(!flyMode));
 
 $('#btnNew').addEventListener('click', () => {
   if (!confirm('Yeni harita oluşturulsun mu? Kaydedilmemiş değişiklikler kaybolur.')) return;
   mapState = defaultMap();
   selectedId = null;
   setPending(null);
+  toggleTerrainBrush(false);
   rebuild();
   renderInspector();
   renderMapTab();
@@ -2057,6 +2403,7 @@ $('#btnLoad').addEventListener('click', () => {
         const d = JSON.parse(reader.result);
         if (!d.objects || !d.room) throw new Error('geçersiz');
         mapState = d;
+        if (!mapState.terrain) mapState.terrain = defaultTerrain();
         mapState.objects.forEach(o => {
           const num = parseInt(String(o.id).slice(1), 10);
           if (num >= uid) uid = num + 1;
@@ -2118,10 +2465,37 @@ function resize() {
 }
 new ResizeObserver(resize).observe(viewport);
 
+const flyVelocity = new THREE.Vector3();
+const flyForward = new THREE.Vector3();
+const flyRight = new THREE.Vector3();
+const clock = new THREE.Clock();
+
 function animate() {
   requestAnimationFrame(animate);
-  if (flyMode) fly.update(0.016);
-  else orbit.update();
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (flyMode) {
+    /* FPS-style fly with WASD + QE */
+    camera.getWorldDirection(flyForward);
+    flyRight.crossVectors(flyForward, camera.up).normalize();
+
+    flyVelocity.set(0, 0, 0);
+    if (flyKeys['w']) flyVelocity.add(flyForward);
+    if (flyKeys['s']) flyVelocity.sub(flyForward);
+    if (flyKeys['d']) flyVelocity.add(flyRight);
+    if (flyKeys['a']) flyVelocity.sub(flyRight);
+    if (flyKeys['e'] || flyKeys[' ']) flyVelocity.y += 1;
+    if (flyKeys['q'] || flyKeys['control']) flyVelocity.y -= 1;
+
+    if (flyVelocity.lengthSq() > 0) {
+      const speed = flyKeys['shift'] ? 55 : 18;
+      flyVelocity.normalize().multiplyScalar(speed * dt);
+      camera.position.add(flyVelocity);
+    }
+  } else {
+    orbit.update();
+  }
+
   if (selHelper) selHelper.update();
   renderer.render(scene, camera);
 }
@@ -2137,7 +2511,7 @@ renderMapTab();
 resize();
 animate();
 
-toast('Gelişmiş editör hazır — fly için F veya Fly Kamera butonu');
+toast('Editör v3 hazır — Fly: F · Terrain: paletten seç');
 </script>
 </body>
 </html>
