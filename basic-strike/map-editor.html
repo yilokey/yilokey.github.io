@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>BASIC-STRIKE · Gelişmiş Harita Editörü v4</title>
+<title>BASIC-STRIKE · Gelişmiş Harita Editörü v5</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -15,19 +15,19 @@
     grid-template-rows:46px 1fr 26px;
     grid-template-areas:"top top top" "left view right" "stat stat stat"}
 
-  #topbar{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;
+  #topbar{grid-area:top;display:flex;align-items:center;gap:8px;padding:0 12px;
     background:linear-gradient(#141a22,#0f141a);border-bottom:1px solid #1e2733}
   .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.6px;font-size:12px}
   .brand .dot{width:9px;height:9px;border-radius:50%;background:#4ea1ff;box-shadow:0 0 10px #4ea1ff}
   .brand .sub{font-weight:500;color:#5d7186;letter-spacing:0}
-  .tools{margin-left:auto;display:flex;gap:6px;align-items:center}
-  .tools button{background:#1b2431;color:#c9d6e4;padding:7px 12px;border-radius:7px;
-    border:1px solid #263243;transition:.15s}
+  .tools{margin-left:auto;display:flex;gap:5px;align-items:center}
+  .tools button{background:#1b2431;color:#c9d6e4;padding:6px 10px;border-radius:7px;
+    border:1px solid #263243;transition:.15s;font-size:11px}
   .tools button:hover{background:#243040;border-color:#33506e;color:#fff}
   .tools button.primary{background:linear-gradient(#2d7fe0,#1f61b4);border-color:#3a8ae8;color:#fff;font-weight:600}
   .tools button.primary:hover{background:linear-gradient(#3a8ff2,#2a70c6)}
-  .tools button.active{background:#17325a;border-color:#3f7fd4;color:#fff}
-  .sep{width:1px;height:22px;background:#22303f;margin:0 4px}
+  .tools button.active{background:#17325a;border-color:#3f7fd4;color:#fff;box-shadow:0 0 0 1px #4ea1ff inset}
+  .sep{width:1px;height:20px;background:#22303f;margin:0 3px}
 
   #left{grid-area:left;background:#0f141a;border-right:1px solid #1e2733;overflow-y:auto;padding:10px 10px 20px}
   .ptitle{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#546a80;margin:12px 4px 6px}
@@ -133,29 +133,29 @@
     border:1px solid #263243;transition:.15s;font-size:11px}
   .btnrow button:hover{background:#243040;border-color:#33506e;color:#fff}
 
-  /* parser log */
-  #parseLog{background:#080b0f;border:1px solid #1e2733;border-radius:6px;
-    padding:8px;margin-top:8px;max-height:200px;overflow:auto;
-    font-family:ui-monospace,monospace;font-size:11px;color:#8fd18f;display:none}
-  #parseLog.on{display:block}
-  #parseLog .warn{color:#e0b07a}
-  #parseLog .err{color:#ff7a8c}
+  .info-note{background:#111923;border:1px solid #23303f;border-radius:6px;
+    padding:8px 10px;margin-bottom:10px;color:#8fb0cc;font-size:11px;line-height:1.5}
+  .info-note b{color:#cfe6ff}
 </style>
 </head>
 <body>
 <div id="app">
   <header id="topbar">
-    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· Editör v4</span></div>
+    <div class="brand"><span class="dot"></span>BASIC-STRIKE<span class="sub">· v5</span></div>
     <div class="tools">
       <button id="btnNew">Yeni</button>
-      <button id="btnLoadJs">.js Harita Yükle</button>
-      <button id="btnSaveJs" class="primary">.js Harita İndir</button>
+      <button id="btnLoadJs">.js Yükle</button>
+      <button id="btnSaveJs" class="primary">.js İndir</button>
+      <div class="sep"></div>
+      <button id="btnWalls" class="active" title="Duvar görünürlüğü">Duvarlar</button>
+      <button id="btnCeil" class="active" title="Tavan görünürlüğü">Tavan</button>
+      <button id="btnSky" class="active" title="Gökyüzü görünürlüğü">Gökyüzü</button>
       <div class="sep"></div>
       <button id="btnGrid">Izgara</button>
       <button id="btnTop">Üst Bakış</button>
-      <button id="btnFly">Fly Kamera</button>
+      <button id="btnFly">Fly</button>
       <div class="sep"></div>
-      <button id="btnExport">Kod Önizle</button>
+      <button id="btnExport">Kod</button>
     </div>
   </header>
 
@@ -166,16 +166,14 @@
       <div><span>Kamera döndür</span><b>Sağ tık</b></div>
       <div><span>Kamera kaydır</span><b>Orta tuş</b></div>
       <div><span>Yakınlaş</span><b>Tekerlek</b></div>
-      <div><span>Fly modu</span><b>F / Fly butonu</b></div>
-      <div><span>Fly hareket</span><b>W A S D</b></div>
-      <div><span>Fly yukarı/aşağı</span><b>E / Q</b></div>
-      <div><span>Fly hız</span><b>Shift</b></div>
+      <div><span>Fly modu</span><b>F</b></div>
+      <div><span>Fly hareket</span><b>W A S D / Q E</b></div>
       <div><span>Sil</span><b>Delete</b></div>
-      <div><span>Kopyala</span><b>Ctrl + D</b></div>
-      <div><span>Terrain: yükselt</span><b>Sol tık</b></div>
-      <div><span>Terrain: alçalt</span><b>Shift + Sol tık</b></div>
+      <div><span>Kopyala</span><b>Ctrl+D</b></div>
+      <div><span>Terrain yükselt</span><b>Sol tık</b></div>
+      <div><span>Terrain alçalt</span><b>Shift+tık</b></div>
       <div><span>Izgara</span><b>G</b></div>
-      <div><span>İptal / Fly çık</span><b>ESC</b></div>
+      <div><span>İptal</span><b>ESC</b></div>
     </div>
   </aside>
 
@@ -200,7 +198,7 @@
   <footer id="stat">
     <span>Nesne: <b id="stCount">0</b></span>
     <span>Spawn: <b id="stSpawn">0 / 0</b></span>
-    <span>Izgara: <b id="stSnap">0.5</b></span>
+    <span>Oda: <b id="stRooms">1</b></span>
     <span>Mod: <b id="stMode">—</b></span>
     <span>Terrain: <b id="stTerrain">—</b></span>
     <span class="right" id="stPos">X: 0.0 &nbsp; Z: 0.0</span>
@@ -251,11 +249,11 @@ const nid = () => 'o' + (uid++);
 
 const TYPE_LABEL = {
   crate:'Ahşap Kasa', metalCrate:'Metal Kasa', barrel:'Varil',
-  wall:'Duvar', floorTile:'Zemin Döşemesi', skyDome:'Gökyüzü Kubbesi',
+  wall:'Duvar', floorTile:'Zemin', skyDome:'Gökyüzü Kubbesi', block:'Blok',
   groundTint:'Takım Alanı', hazardStrip:'Tehlike Şeridi', groundDecal:'Silah Decal',
   spawn:'Spawn Noktası', label:'Etiket',
   goldBox:'Altın Kutu', plateZone:'Lego Plaka', ladderX:'Merdiven X', ladderZ:'Merdiven Z',
-  climb:'Tırmanma', arch:'Kemer Süsü', darkCeil:'Karanlık Tavan', ramp:'Rampa',
+  climb:'Tırmanma', arch:'Kemer', darkCeil:'Karanlık Tavan', ramp:'Rampa',
   house:'Ev', tree:'Ağaç', stall:'Tezgah', fountain:'Çeşme', well:'Kuyu',
   haystack:'Saman Yığını', cart:'Araba', bench:'Bank', fence:'Çit', garden:'Bahçe',
   lamp:'Sokak Lambası', planter:'Saksı', windmill:'Yel Değirmeni', chapel:'Şapel',
@@ -266,16 +264,16 @@ const TYPE_LABEL = {
 };
 
 const TEXTURES = {
-  stone:     { label:'Taş (Ashlar)',  key:'texAshlar' },
-  wood:      { label:'Ahşap',         key:'texDoorWood' },
-  plaster:   { label:'Sıva',          key:'texPlaster' },
-  roof:      { label:'Kiremit',       key:'texRoofTile' },
-  concrete:  { label:'Beton',         key:'texConcreteClean' },
+  stone:     { label:'Taş',         key:'texAshlar' },
+  wood:      { label:'Ahşap',       key:'texDoorWood' },
+  plaster:   { label:'Sıva',        key:'texPlaster' },
+  roof:      { label:'Kiremit',     key:'texRoofTile' },
+  concrete:  { label:'Beton',       key:'texConcreteClean' },
   brick:     { label:'Kırmızı Tuğla', key:'texBrickRed' },
-  sandbag:   { label:'Kum Torbası',   key:'texSandbag' },
-  barrel:    { label:'Varil Tahtası', key:'texWoodBarrel' },
-  grate:     { label:'Izgara',        key:'texGrate' },
-  legoPlate: { label:'Lego Plaka',    key:'texLegoPlate' }
+  sandbag:   { label:'Kum Torbası', key:'texSandbag' },
+  barrel:    { label:'Varil',       key:'texWoodBarrel' },
+  grate:     { label:'Izgara',      key:'texGrate' },
+  legoPlate: { label:'Lego Plaka',  key:'texLegoPlate' }
 };
 
 /* =========================================================
@@ -310,8 +308,6 @@ TEX.metal = makeCanvasTex((g, w, h) => {
     g.fillStyle = `rgba(255,255,255,${Math.random() * 0.08})`;
     g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
-  g.strokeStyle = '#4a5560'; g.lineWidth = 1;
-  for (let i = 0; i < w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
 });
 
 TEX.stone = makeCanvasTex((g, w, h) => {
@@ -343,10 +339,6 @@ TEX.roof = makeCanvasTex((g, w, h) => {
   g.strokeStyle = '#7a3018'; g.lineWidth = 2;
   for (let y = 0; y < h; y += 10) {
     g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-    const off = (y / 10) % 2 ? 12 : 0;
-    for (let x = off; x < w; x += 24) {
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 10); g.stroke();
-    }
   }
 });
 
@@ -394,8 +386,6 @@ TEX.grate = makeCanvasTex((g, w, h) => {
   g.strokeStyle = '#4a4a4a'; g.lineWidth = 2;
   for (let i = 0; i < w; i += 8) {
     g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke();
-  }
-  for (let i = 0; i < h; i += 8) {
     g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke();
   }
 });
@@ -406,9 +396,6 @@ TEX.legoPlate = makeCanvasTex((g, w, h) => {
   for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) {
     g.beginPath(); g.arc(x + 8, y + 8, 6, 0, Math.PI * 2); g.fill();
   }
-  g.strokeStyle = 'rgba(0,0,0,0.1)'; g.lineWidth = 1;
-  for (let i = 0; i < w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
-  for (let i = 0; i < h; i += 16) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
 });
 
 TEX.hazard = makeCanvasTex((g, w, h) => {
@@ -418,6 +405,26 @@ TEX.hazard = makeCanvasTex((g, w, h) => {
     g.beginPath(); g.moveTo(i, 0); g.lineTo(i + w, h); g.stroke();
   }
 });
+
+/* GÖKYÜZÜ GRADYAN — hemisfer için */
+TEX.skyGradient = makeCanvasTex((g, w, h) => {
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#2a5a8a');
+  grad.addColorStop(0.3, '#4a7fb0');
+  grad.addColorStop(0.6, '#7ab0d8');
+  grad.addColorStop(0.85, '#b8d8ec');
+  grad.addColorStop(1, '#d8e8f0');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, w, h);
+  // birkaç bulut lekesi
+  g.globalAlpha = 0.15;
+  g.fillStyle = '#ffffff';
+  for (let i = 0; i < 8; i++) {
+    g.beginPath();
+    g.ellipse(Math.random() * w, h * 0.15 + Math.random() * h * 0.3, 30 + Math.random() * 40, 8 + Math.random() * 12, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+}, 512, 256);
 
 /* =========================================================
    MALZEMELER
@@ -430,15 +437,13 @@ const MATS = {
   brick  : new THREE.MeshStandardMaterial({ map: TEX.brick, roughness:0.9 }),
   roof   : new THREE.MeshStandardMaterial({ map: TEX.roof, roughness:0.9 }),
   concrete: new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness:1 }),
+  concreteSand: new THREE.MeshStandardMaterial({ map: TEX.concrete, color:0xc8b088, roughness:1 }),
   sandbag: new THREE.MeshStandardMaterial({ map: TEX.sandbag, roughness:1 }),
   grate  : new THREE.MeshStandardMaterial({ map: TEX.grate, roughness:0.8 }),
   lego   : new THREE.MeshStandardMaterial({ map: TEX.legoPlate, roughness:0.8 }),
   gold   : new THREE.MeshStandardMaterial({ map: TEX.concrete, color:0xd9a72a, roughness:0.6, metalness:0.3 }),
   edge   : new THREE.LineBasicMaterial({ color:0x141a20, transparent:true, opacity:0.65 }),
-  floor  : new THREE.MeshStandardMaterial({ color:0x232a33, roughness:1, metalness:0 }),
-  wall   : new THREE.MeshStandardMaterial({ color:0x3d7fd4, transparent:true, opacity:0.055,
-                                            side:THREE.BackSide, depthWrite:false }),
-  wallLn : new THREE.LineBasicMaterial({ color:0x3f7fd4, transparent:true, opacity:0.55 }),
+  floor  : new THREE.MeshStandardMaterial({ map: TEX.concrete, roughness:1, metalness:0 }),
   glass  : new THREE.MeshBasicMaterial({ color:0xd9e6ea }),
   ladder : new THREE.MeshStandardMaterial({ color:0xc23a2a, roughness:0.6, metalness:0.3 }),
   lampGlow: new THREE.MeshBasicMaterial({ color:0xffd58a }),
@@ -446,8 +451,48 @@ const MATS = {
   bloom  : new THREE.MeshStandardMaterial({ color:0x4d100a, roughness:1 }),
   trunk  : new THREE.MeshStandardMaterial({ color:0x5a4020, roughness:1 }),
   water  : new THREE.MeshStandardMaterial({ color:0x3c7d9a, transparent:true, opacity:0.85 }),
-  cloth  : new THREE.MeshStandardMaterial({ color:0xdfe3e6, roughness:1, side:THREE.DoubleSide })
+  cloth  : new THREE.MeshStandardMaterial({ color:0xdfe3e6, roughness:1, side:THREE.DoubleSide }),
+  sky    : new THREE.MeshBasicMaterial({ map: TEX.skyGradient, side: THREE.BackSide, depthWrite: false, fog: false })
 };
+
+const themeMatCache = {};
+
+function themeFloorMat(theme) {
+  const key = 'floor_' + theme;
+  if (themeMatCache[key]) return themeMatCache[key];
+  let mat;
+  switch (theme) {
+    case 'village': mat = MATS.stone; break;
+    case 'kaldrix': mat = MATS.brick; break;
+    case 'legofield': mat = MATS.lego; break;
+    case 'sand': mat = MATS.concreteSand; break;
+    case 'warehouse':
+    default: mat = MATS.concrete;
+  }
+  themeMatCache[key] = mat;
+  return mat;
+}
+
+function themeWallMat(theme) {
+  const key = 'wall_' + theme;
+  if (themeMatCache[key]) return themeMatCache[key];
+  let map = TEX.concrete, color = 0xffffff;
+  switch (theme) {
+    case 'village': map = TEX.stone; color = 0xd8c9a8; break;
+    case 'kaldrix': map = TEX.brick; color = 0xb05040; break;
+    case 'legofield': map = TEX.concrete; color = 0xd9a72a; break;
+    case 'sand': map = TEX.concrete; color = 0xc8b088; break;
+    case 'warehouse':
+    default: map = TEX.concrete;
+  }
+  const mat = new THREE.MeshStandardMaterial({
+    map: map, color: color,
+    transparent: true, opacity: 0.32,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  themeMatCache[key] = mat;
+  return mat;
+}
 
 function matForTex(key) {
   return MATS[key] || MATS.concrete;
@@ -466,24 +511,20 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b0e12);
-scene.fog = new THREE.Fog(0x0b0e12, 120, 240);
+scene.background = new THREE.Color(0x1a2a3a); // dark blue-gray
+scene.fog = null;
 
-const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 900);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 1200);
 camera.position.set(26, 30, 36);
 
 const orbit = new OrbitControls(camera, renderer.domElement);
 orbit.enableDamping = true;
 orbit.dampingFactor = 0.08;
-orbit.maxPolarAngle = Math.PI / 2 - 0.02;
+orbit.maxPolarAngle = Math.PI / 2 + 0.4;
 orbit.minDistance = 2;
-orbit.maxDistance = 240;
+orbit.maxDistance = 400;
 orbit.target.set(0, 0, 0);
-orbit.mouseButtons = {
-  LEFT: null,
-  MIDDLE: THREE.MOUSE.PAN,
-  RIGHT: THREE.MOUSE.ROTATE
-};
+orbit.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
 
 const plControls = new PointerLockControls(camera, renderer.domElement);
 plControls.pointerSpeed = 1.4;
@@ -491,7 +532,7 @@ plControls.pointerSpeed = 1.4;
 let flyMode = false;
 const flyKeys = {};
 
-scene.add(new THREE.HemisphereLight(0x9fc5ff, 0x22282f, 1.1));
+scene.add(new THREE.HemisphereLight(0x9fc5ff, 0x22282f, 1.2));
 const sun = new THREE.DirectionalLight(0xffffff, 2.0);
 sun.position.set(26, 44, 20);
 sun.castShadow = true;
@@ -512,10 +553,10 @@ scene.add(world);
 const terrainGroup = new THREE.Group();
 scene.add(terrainGroup);
 
-const grid = new THREE.GridHelper(200, 200, 0x2f4356, 0x1a232c);
+const grid = new THREE.GridHelper(240, 240, 0x2f4356, 0x1a232c);
 grid.position.y = 0.003;
 grid.material.transparent = true;
-grid.material.opacity = 0.85;
+grid.material.opacity = 0.6;
 scene.add(grid);
 
 const pickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -529,23 +570,30 @@ brushHighlight.position.y = 0.05;
 brushHighlight.visible = false;
 scene.add(brushHighlight);
 
+/* SKY MESH (default) */
+let skyMesh = null;
+
 /* =========================================================
    DURUM
    ========================================================= */
-const ED = { snap: 0.5, snapping: true, chain: true, showGrid: true, brushSize: 1 };
+const ED = {
+  snap: 0.5, snapping: true, chain: true, showGrid: true, brushSize: 1,
+  showWalls: true, showCeiling: true, showSky: true
+};
+
+let currentRoomIdx = 0;
 
 function defaultTerrain() {
   return {
     enabled: false,
-    x: -20, z: -20,
-    cols: 20, rows: 20,
-    cellSize: 2,
+    x: -20, z: -20, cols: 20, rows: 20, cellSize: 2,
     heights: Array.from({length:20}, () => new Array(20).fill(0)),
     material: 'concrete'
   };
 }
 
 function defaultMap() {
+  const room0 = { x: -12, z: -17, w: 24, d: 34, name: 'Depo Salonu' };
   return {
     name: 'Yeni Harita',
     desc: 'Editörde oluşturuldu',
@@ -554,7 +602,9 @@ function defaultMap() {
     restricted: false,
     duel: false,
     street: false,
-    room: { x: -12, z: -17, w: 24, d: 34, name: 'Depo Salonu' },
+    rooms: [room0],
+    room: room0,
+    ceilings: [],
     objects: [
       { id: nid(), type: 'spawn', team: 'blue', x: -9, z: 0, yaw: -Math.PI/2 },
       { id: nid(), type: 'spawn', team: 'red',  x:  9, z: 0, yaw:  Math.PI/2 },
@@ -625,9 +675,18 @@ function buildMesh(o) {
       m.castShadow = m.receiveShadow = true;
       m.userData.objId = o.id;
       g.add(m);
-      const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), MATS.edge);
-      e.position.copy(m.position);
-      g.add(e);
+      break;
+    }
+    case 'block': {
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(o.color || '#8a5a2b'), roughness: 0.85, metalness: 0.05
+      });
+      const geo = new THREE.BoxGeometry(o.w, o.h, o.d);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.y = (o.y || 0) + o.h / 2;
+      m.castShadow = m.receiveShadow = true;
+      m.userData.objId = o.id;
+      g.add(m);
       break;
     }
     case 'floorTile': {
@@ -641,12 +700,10 @@ function buildMesh(o) {
       break;
     }
     case 'skyDome': {
-      const geo = new THREE.SphereGeometry(o.radius || 250, 32, 16);
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(o.color || '#87ceeb'),
-        side: THREE.BackSide,
-        depthWrite: false
-      });
+      const geo = new THREE.SphereGeometry(o.radius || 400, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+      const mat = o.color ? new THREE.MeshBasicMaterial({
+        color: new THREE.Color(o.color), side: THREE.BackSide, depthWrite: false, fog: false
+      }) : MATS.sky;
       const m = new THREE.Mesh(geo, mat);
       m.userData.objId = o.id;
       m.userData.noHit = true;
@@ -698,7 +755,7 @@ function buildMesh(o) {
     case 'groundDecal': {
       const geo = new THREE.PlaneGeometry(o.size, o.size);
       const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-        map: TEX.weaponDecal, transparent: true, opacity: 0.35, depthWrite: false,
+        map: TEX.weaponDecal, transparent: true, opacity: 0.45, depthWrite: false,
         side: THREE.DoubleSide, color: 0xffffff
       }));
       m.rotation.x = -Math.PI / 2;
@@ -801,16 +858,15 @@ function buildMesh(o) {
       break;
     }
     case 'arch': {
-      const mat = MATS.stone;
-      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.34, 0.22), mat);
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.34, 0.22), MATS.stone);
       b1.position.set(0, 1.17, 3.06); g.add(b1);
-      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.34, 0.22), mat);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.34, 0.22), MATS.stone);
       b2.position.set(0, 1.17, -3.06); g.add(b2);
       for (let i = 0; i <= 20; i++) {
         const t = i * Math.PI / 20;
         const z = 3.0 * Math.cos(t);
         const y = 2.3 + 0.55 * Math.sin(t);
-        const b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.22), mat);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, 0.22), MATS.stone);
         b.position.set(0, y, z);
         b.rotation.x = Math.atan2(-0.55 * Math.cos(t) * Math.PI / 20, -3.0 * Math.sin(t) * Math.PI / 20);
         g.add(b);
@@ -819,7 +875,7 @@ function buildMesh(o) {
     }
     case 'darkCeil': {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.d),
-        new THREE.MeshBasicMaterial({ color: 0x3a2f1d }));
+        new THREE.MeshBasicMaterial({ color: 0x3a2f1d, side: THREE.DoubleSide }));
       m.rotation.x = Math.PI / 2;
       m.position.set(0, o.y || 2.585, 0);
       m.userData.objId = o.id;
@@ -1144,7 +1200,7 @@ function roundRect(g, x, y, w, h, r) {
 }
 
 /* =========================================================
-   REBUILD
+   DISPOSE
    ========================================================= */
 function disposeNode(node) {
   node.traverse(n => {
@@ -1154,42 +1210,100 @@ function disposeNode(node) {
     if (n.isMesh && n.material && n.material.map && !Object.values(TEX).includes(n.material.map)) {
       n.material.map.dispose();
     }
-    if (n.isMesh && n.material && !Object.values(MATS).includes(n.material)) {
+    if (n.isMesh && n.material && !Object.values(MATS).includes(n.material) &&
+        !Object.values(themeMatCache).includes(n.material)) {
       n.material.dispose();
     }
   });
 }
 
+/* =========================================================
+   ODA + DUVARLAR + TAVAN + SKY
+   ========================================================= */
 function buildRoom() {
-  const r = mapState.room;
-  const cx = r.x + r.w / 2, cz = r.z + r.d / 2, h = mapState.wallH;
+  const rooms = mapState.rooms || [mapState.room];
+  const floorMat = themeFloorMat(mapState.theme);
+  const wallH = mapState.wallH || 7.5;
 
-  const floorGeo = new THREE.PlaneGeometry(r.w, r.d);
-  const floor = new THREE.Mesh(floorGeo, MATS.floor);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(cx, -0.005, cz);
-  floor.receiveShadow = true;
-  world.add(floor);
+  /* 1) Zeminler — her oda için bir düzlem */
+  for (let i = 0; i < rooms.length; i++) {
+    const r = rooms[i];
+    const cx = r.x + r.w / 2, cz = r.z + r.d / 2;
+    const floorGeo = new THREE.PlaneGeometry(r.w, r.d);
+    // texture'ı odanın boyutuna göre ölçekle
+    const t = floorMat.map ? floorMat.map.clone() : null;
+    let fm = floorMat;
+    if (t) {
+      t.needsUpdate = true;
+      t.repeat.set(Math.max(1, r.w / 4), Math.max(1, r.d / 4));
+      fm = floorMat.clone();
+      fm.map = t;
+    }
+    const floor = new THREE.Mesh(floorGeo, fm);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(cx, 0, cz);
+    floor.receiveShadow = true;
+    world.add(floor);
+  }
 
-  const boxGeo = new THREE.BoxGeometry(r.w, h, r.d);
-  const wallMesh = new THREE.Mesh(boxGeo, MATS.wall);
-  wallMesh.position.set(cx, h / 2, cz);
-  wallMesh.renderOrder = 1;
-  world.add(wallMesh);
+  /* 2) Duvarlar */
+  if (ED.showWalls) {
+    const wallMat = themeWallMat(mapState.theme);
+    if (rooms.length === 1) {
+      const r = rooms[0];
+      const cx = r.x + r.w / 2, cz = r.z + r.d / 2;
+      const wallGeo = new THREE.BoxGeometry(r.w, wallH, r.d);
+      const wall = new THREE.Mesh(wallGeo, wallMat);
+      wall.position.set(cx, wallH / 2, cz);
+      wall.renderOrder = 1;
+      world.add(wall);
+      // etiket
+      const lbl = makeTextSprite(r.name || 'ODA', '#8fb8e0', 1.1);
+      lbl.position.set(cx, wallH + 1.2, cz);
+      world.add(lbl);
+    } else {
+      // çoklu oda: sadece dış sınırları çiz
+      let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+      for (const r of rooms) {
+        minX = Math.min(minX, r.x);
+        minZ = Math.min(minZ, r.z);
+        maxX = Math.max(maxX, r.x + r.w);
+        maxZ = Math.max(maxZ, r.z + r.d);
+      }
+      const W = maxX - minX, D = maxZ - minZ;
+      const wallGeo = new THREE.BoxGeometry(W, wallH, D);
+      const wall = new THREE.Mesh(wallGeo, wallMat);
+      wall.position.set(minX + W/2, wallH / 2, minZ + D/2);
+      wall.renderOrder = 1;
+      world.add(wall);
+      // odaların isimlerini ayrı göster
+      for (const r of rooms) {
+        const lbl = makeTextSprite(r.name || '', '#8fb8e0', 0.7);
+        lbl.position.set(r.x + r.w/2, Math.min(3, wallH - 0.5), r.z + r.d/2);
+        world.add(lbl);
+      }
+    }
+  }
 
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo), MATS.wallLn);
-  edges.position.copy(wallMesh.position);
-  world.add(edges);
-
-  const lbl = makeTextSprite(r.name || 'ODA', '#8fb8e0', 1.1);
-  lbl.position.set(cx, h + 1.2, cz);
-  world.add(lbl);
-
-  boxGeo.dispose();
-  floorGeo.dispose();
+  /* 3) Tavanlar */
+  const ceilings = mapState.ceilings || [];
+  if (ED.showCeiling && ceilings.length) {
+    const ceilMat = new THREE.MeshStandardMaterial({
+      color: 0x3a2f1d, transparent: true, opacity: 0.55,
+      side: THREE.DoubleSide, depthWrite: false
+    });
+    for (const c of ceilings) {
+      const geo = new THREE.PlaneGeometry(c.w, c.d);
+      const m = new THREE.Mesh(geo, ceilMat);
+      m.rotation.x = Math.PI / 2;
+      m.position.set(c.x + c.w/2, c.h, c.z + c.d/2);
+      m.renderOrder = 2;
+      world.add(m);
+    }
+  }
 }
 
-function rebuildTerrain() {
+function buildTerrain() {
   while (terrainGroup.children.length) {
     const c = terrainGroup.children.pop();
     disposeNode(c);
@@ -1211,6 +1325,34 @@ function rebuildTerrain() {
   }
 }
 
+function setupSky() {
+  if (skyMesh) {
+    scene.remove(skyMesh);
+    skyMesh.geometry.dispose();
+    if (skyMesh.material !== MATS.sky) skyMesh.material.dispose();
+    skyMesh = null;
+  }
+  if (!ED.showSky) {
+    scene.background = new THREE.Color(0x0b0e12);
+    return;
+  }
+  // haritada custom skyDome varsa onu kullan, default'u ekleme
+  const hasCustom = mapState.objects.some(o => o.type === 'skyDome');
+  if (hasCustom) {
+    scene.background = new THREE.Color(0x1a2a3a);
+    return;
+  }
+  skyMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(500, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+    MATS.sky
+  );
+  scene.add(skyMesh);
+  scene.background = new THREE.Color(0x1a2a3a);
+}
+
+/* =========================================================
+   REBUILD
+   ========================================================= */
 let rebuildQueued = false;
 function scheduleRebuild() {
   if (rebuildQueued) return;
@@ -1226,14 +1368,16 @@ function rebuild() {
   meshById.clear();
 
   buildRoom();
+  buildTerrain();
 
   for (const o of mapState.objects) {
+    if (o.type === 'skyDome' && !ED.showSky) continue;
     const g = buildMesh(o);
     world.add(g);
     meshById.set(o.id, g);
   }
 
-  rebuildTerrain();
+  setupSky();
 
   updateSelectionHelper();
   refreshList();
@@ -1306,11 +1450,12 @@ function groundPoint() {
 const PALETTE = [
   { group:'Arazi', items:[
     { type:'terrainBrush', label:'Terrain Fırçası', icon:'⛰', color:'#4ea1ff', action:'terrainBrush' },
-    { type:'skyDome',      label:'Gökyüzü Kubbesi', icon:'☁', color:'#87ceeb', defaults:{ radius:250, color:'#87ceeb' } }
+    { type:'skyDome',      label:'Gökyüzü Kubbesi', icon:'☁', color:'#87ceeb', defaults:{ radius:400, color:'#87ceeb' } }
   ]},
   { group:'Yapı', items:[
-    { type:'wall',       label:'Duvar (kaplamalı)', icon:'▭', color:'#a0a0a0', defaults:{ w:4, d:0.3, h:3, y:0, tex:'stone' } },
-    { type:'floorTile',  label:'Zemin Döşemesi',    icon:'▦', color:'#a0a0a0', defaults:{ w:4, d:4, tex:'concrete' } },
+    { type:'wall',       label:'Duvar',              icon:'▭', color:'#a0a0a0', defaults:{ w:4, d:0.3, h:3, y:0, tex:'stone' } },
+    { type:'floorTile',  label:'Zemin Döşemesi',     icon:'▦', color:'#a0a0a0', defaults:{ w:4, d:4, tex:'concrete' } },
+    { type:'block',      label:'Blok',               icon:'■', color:'#8a5a2b', defaults:{ w:2, d:2, h:1.5, y:0, color:'#8a5a2b' } },
     { type:'crate',      label:'Ahşap Kasa',         icon:'▢', color:'#c08a52', defaults:{ w:1.5, d:1.5, h:1.5, y:0, tex:'wood' } },
     { type:'metalCrate', label:'Metal Kasa',         icon:'▣', color:'#8fa0ad', defaults:{ w:2.0, d:2.0, h:2.0, y:0 } },
     { type:'barrel',     label:'Varil',              icon:'◎', color:'#d0604a', defaults:{ r:0.5, h:1.2, y:0 } },
@@ -1378,12 +1523,8 @@ function buildPalette() {
   el.querySelectorAll('.pitem').forEach(b => {
     b.addEventListener('click', () => {
       const def = PALETTE[+b.dataset.g].items[+b.dataset.i];
-      if (def.action === 'terrainBrush') {
-        toggleTerrainBrush(pendingDef === def);
-      } else {
-        if (terrainPaintMode) toggleTerrainBrush(false);
-        setPending(pendingDef === def ? null : def);
-      }
+      if (def.action === 'terrainBrush') toggleTerrainBrush(pendingDef === def);
+      else { if (terrainPaintMode) toggleTerrainBrush(false); setPending(pendingDef === def ? null : def); }
     });
   });
 }
@@ -1395,9 +1536,9 @@ function toggleTerrainBrush(on) {
     if (!mapState.terrain.enabled) {
       mapState.terrain.enabled = true;
       renderMapTab();
-      rebuildTerrain();
+      buildTerrain();
     }
-    $('#hint').textContent = 'Terrain fırçası — Sol tık: yükselt · Shift+tık: alçalt · ESC iptal';
+    $('#hint').textContent = 'Terrain — Sol tık: yükselt · Shift+tık: alçalt · ESC iptal';
     $('#hint').classList.add('on');
     document.querySelectorAll('.pitem').forEach(b => {
       const d = PALETTE[+b.dataset.g].items[+b.dataset.i];
@@ -1416,9 +1557,7 @@ function toggleTerrainBrush(on) {
 function setPending(def) {
   pendingDef = def;
   document.querySelectorAll('.pitem').forEach(b => b.classList.remove('active'));
-
   if (ghost) { scene.remove(ghost); disposeNode(ghost); ghost = null; }
-
   const hint = $('#hint');
   if (def) {
     document.querySelectorAll('.pitem').forEach(b => {
@@ -1427,7 +1566,6 @@ function setPending(def) {
     });
     hint.textContent = `Yerleştiriliyor: ${def.label} — zemine tıklayın · ESC iptal`;
     hint.classList.add('on');
-
     const tmp = makeObject(def, 0, 0);
     ghost = buildMesh(tmp);
     ghost.traverse(nd => {
@@ -1440,9 +1578,7 @@ function setPending(def) {
     });
     ghost.visible = false;
     scene.add(ghost);
-  } else {
-    hint.classList.remove('on');
-  }
+  } else hint.classList.remove('on');
 }
 
 function makeObject(def, x, z) {
@@ -1492,15 +1628,12 @@ canvas.addEventListener('pointerdown', (e) => {
       drag = { id, offX: o.x - p.x, offZ: o.z - p.z };
       orbit.enabled = false;
     }
-  } else {
-    select(null);
-  }
+  } else select(null);
 });
 
 canvas.addEventListener('pointermove', (e) => {
   if (flyMode) return;
   setPointer(e);
-
   if (terrainPaintMode) {
     const p = groundPoint();
     if (p) {
@@ -1510,29 +1643,21 @@ canvas.addEventListener('pointermove', (e) => {
         brushHighlight.visible = true;
         brushHighlight.scale.set(T.cellSize, T.cellSize, 1);
         brushHighlight.position.set(
-          T.x + cell.c * T.cellSize + T.cellSize/2,
-          0.05,
+          T.x + cell.c * T.cellSize + T.cellSize/2, 0.05,
           T.z + cell.r * T.cellSize + T.cellSize/2
         );
-        brushHighlight.material.color.setHex(0x4ea1ff);
-      } else {
-        brushHighlight.visible = false;
-      }
+      } else brushHighlight.visible = false;
     }
     return;
   }
-
   if (pendingDef && ghost) {
     const p = groundPoint();
     if (p) {
       ghost.visible = true;
       const th = terrainHeightAt(snap(p.x), snap(p.z));
       ghost.position.set(snap(p.x), th, snap(p.z));
-    } else {
-      ghost.visible = false;
-    }
+    } else ghost.visible = false;
   }
-
   if (drag) {
     const p = groundPoint();
     if (!p) return;
@@ -1547,7 +1672,6 @@ canvas.addEventListener('pointermove', (e) => {
     updateStatus(p);
     return;
   }
-
   const gp = groundPoint();
   if (gp) updateStatus(gp);
 });
@@ -1564,15 +1688,14 @@ function paintTerrain(worldX, worldZ, dir) {
   const delta = dir * 0.25;
   for (let dr = -size + 1; dr <= size - 1; dr++) {
     for (let dc = -size + 1; dc <= size - 1; dc++) {
-      const r = cell.r + dr;
-      const c = cell.c + dc;
+      const r = cell.r + dr, c = cell.c + dc;
       if (r < 0 || r >= T.rows || c < 0 || c >= T.cols) continue;
       const dist = Math.sqrt(dr*dr + dc*dc);
       if (dist > size - 0.5) continue;
       T.heights[r][c] = Math.max(0, Math.min(20, T.heights[r][c] + delta * (1 - dist / size * 0.5)));
     }
   }
-  rebuildTerrain();
+  buildTerrain();
   updateStatus();
   saveLocal();
 }
@@ -1581,10 +1704,7 @@ function paintTerrain(worldX, worldZ, dir) {
    KLAVYE
    ========================================================= */
 window.addEventListener('keydown', (e) => {
-  if (flyMode) {
-    flyKeys[e.key.toLowerCase()] = true;
-    return;
-  }
+  if (flyMode) { flyKeys[e.key.toLowerCase()] = true; return; }
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') {
     if (e.key === 'Escape') e.target.blur();
@@ -1617,10 +1737,7 @@ window.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.key.toLowerCase() === 'f') {
-    toggleFly(!flyMode);
-    return;
-  }
+  if (e.key.toLowerCase() === 'f') { toggleFly(!flyMode); return; }
 });
 
 window.addEventListener('keyup', (e) => {
@@ -1628,11 +1745,10 @@ window.addEventListener('keyup', (e) => {
 });
 
 /* =========================================================
-   FLY KAMERA
+   FLY
    ========================================================= */
 plControls.addEventListener('lock', () => {
-  flyMode = true;
-  orbit.enabled = false;
+  flyMode = true; orbit.enabled = false;
   $('#btnFly').classList.add('active');
   $('#flyHint').classList.add('on');
   $('#flyCross').classList.add('on');
@@ -1642,8 +1758,7 @@ plControls.addEventListener('lock', () => {
 });
 
 plControls.addEventListener('unlock', () => {
-  flyMode = false;
-  orbit.enabled = true;
+  flyMode = false; orbit.enabled = true;
   $('#btnFly').classList.remove('active');
   $('#flyHint').classList.remove('on');
   $('#flyCross').classList.remove('on');
@@ -1664,8 +1779,7 @@ function deleteObject(id) {
   if (i < 0) return;
   mapState.objects.splice(i, 1);
   if (selectedId === id) selectedId = null;
-  rebuild();
-  renderInspector();
+  rebuild(); renderInspector();
   toast('Nesne silindi');
 }
 
@@ -1679,7 +1793,7 @@ function duplicateSelected() {
   mapState.objects.push(copy);
   rebuild();
   select(copy.id);
-  toast('Nesne kopyalandı');
+  toast('Kopyalandı');
 }
 
 /* =========================================================
@@ -1691,6 +1805,7 @@ const FIELDS = {
   wall       : [['x','X'],['z','Z'],['w','Genişlik'],['d','Kalınlık'],['h','Yükseklik'],['y','Y ofset']],
   floorTile  : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
   skyDome    : [['x','X'],['z','Z'],['radius','Yarıçap']],
+  block      : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik'],['h','Yükseklik'],['y','Y ofset']],
   barrel     : [['x','X'],['z','Z'],['r','Yarıçap'],['h','Yükseklik'],['y','Y ofset']],
   groundTint : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
   hazardStrip: [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
@@ -1701,7 +1816,7 @@ const FIELDS = {
   plateZone  : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik']],
   ladderX    : [['x','X'],['z','Z'],['y0','Y başlangıç'],['y1','Y bitiş']],
   ladderZ    : [['x','X'],['z','Z'],['y0','Y başlangıç'],['y1','Y bitiş']],
-  climb      : [['x','X'],['z','Z'],['y0','Y başlangıç'],['y1','Y bitiş'],['hx','Yarı genişlik X'],['hz','Yarı genişlik Z']],
+  climb      : [['x','X'],['z','Z'],['y0','Y başlangıç'],['y1','Y bitiş'],['hx','Yarı X'],['hz','Yarı Z']],
   arch       : [['x','X']],
   darkCeil   : [['x','X'],['z','Z'],['w','Genişlik'],['d','Derinlik'],['y','Y']],
   ramp       : [['x0','X başlangıç'],['x1','X bitiş'],['zA','Z A'],['zB','Z B'],['yA','Y A'],['yB','Y B']],
@@ -1735,17 +1850,14 @@ const TEX_OBJECTS = ['crate','metalCrate','wall','floorTile','goldBox'];
 function renderInspector() {
   const el = $('#tab-sel');
   const o = selectedObject();
-
   if (!o) {
     el.innerHTML = `<div class="empty">Sahnede bir nesneye tıklayın<br>ya da soldaki panelden yeni nesne ekleyin.</div>`;
     return;
   }
-
   let html = `<div class="objhead">
       <span class="badge">${TYPE_LABEL[o.type] || o.type}</span>
       <button class="mini" id="btnDel">Sil</button>
     </div>`;
-
   html += `<div class="row2">`;
   for (const [k, label] of (FIELDS[o.type] || [])) {
     html += `<label class="fld"><span>${label}</span>
@@ -1762,7 +1874,10 @@ function renderInspector() {
         ).join('')}
       </select></label>`;
   }
-
+  if (o.type === 'block') {
+    html += `<label class="fld"><span>Renk</span>
+        <input type="color" id="f_color" value="${o.color || '#8a5a2b'}"></label>`;
+  }
   if (o.type === 'skyDome') {
     html += `<label class="fld"><span>Renk</span>
         <input type="color" id="f_color" value="${o.color || '#87ceeb'}"></label>`;
@@ -1819,7 +1934,6 @@ function renderInspector() {
   }
 
   el.innerHTML = html;
-
   $('#btnDel')?.addEventListener('click', () => deleteObject(o.id));
 
   el.querySelectorAll('input, select').forEach(inp => {
@@ -1827,7 +1941,6 @@ function renderInspector() {
       const k = inp.id.slice(2);
       const obj = selectedObject();
       if (!obj) return;
-
       if (k === 'color')      obj.color = inp.value;
       else if (k === 'tex')   obj.tex = inp.value;
       else if (k === 'op')    { obj.op = +inp.value; $('#f_op_v').textContent = round(obj.op); }
@@ -1841,7 +1954,6 @@ function renderInspector() {
       else if (k === 'double') obj.double = inp.checked;
       else if (k === 'arched') obj.arched = inp.checked;
       else obj[k] = +inp.value || 0;
-
       scheduleRebuild();
       updateStatus();
     });
@@ -1862,8 +1974,14 @@ function syncInspectorValues() {
    ========================================================= */
 function renderMapTab() {
   const el = $('#tab-map');
-  const r = mapState.room;
+  const rooms = mapState.rooms || [mapState.room];
+  const curRoom = rooms[currentRoomIdx] || mapState.room;
   const T = mapState.terrain;
+
+  const roomOpts = rooms.map((r, i) =>
+    `<option value="${i}" ${i === currentRoomIdx ? 'selected' : ''}>${(r.name || 'Oda ' + (i+1)).replace(/</g,'&lt;')} (${round(r.w)}×${round(r.d)})</option>`
+  ).join('');
+
   el.innerHTML = `
     <label class="fld"><span>Harita adı</span>
       <input type="text" id="m_name" value="${mapState.name.replace(/"/g,'&quot;')}"></label>
@@ -1888,14 +2006,23 @@ function renderMapTab() {
     <label class="fld"><span>Street</span>
       <input type="checkbox" id="m_street" ${mapState.street ? 'checked' : ''} style="flex:1"></label>
 
-    <div class="ptitle" style="margin-top:16px">Oda (addRoom)</div>
+    <div class="ptitle" style="margin-top:16px">Odalar (${rooms.length})</div>
+    <div class="info-note">
+      Toplam <b>${rooms.length}</b> oda. Bir oda seçip düzenleyin.
+    </div>
+    <label class="fld"><span>Seçili oda</span>
+      <select id="roomSel">${roomOpts}</select></label>
     <label class="fld"><span>Ad</span>
-      <input type="text" id="r_name" value="${(r.name||'').replace(/"/g,'&quot;')}"></label>
+      <input type="text" id="r_name" value="${(curRoom.name||'').replace(/"/g,'&quot;')}"></label>
     <div class="row2">
-      <label class="fld"><span>X</span><input type="number" step="0.5" id="r_x" value="${r.x}"></label>
-      <label class="fld"><span>Z</span><input type="number" step="0.5" id="r_z" value="${r.z}"></label>
-      <label class="fld"><span>Genişlik</span><input type="number" step="0.5" id="r_w" value="${r.w}"></label>
-      <label class="fld"><span>Derinlik</span><input type="number" step="0.5" id="r_d" value="${r.d}"></label>
+      <label class="fld"><span>X</span><input type="number" step="0.5" id="r_x" value="${curRoom.x}"></label>
+      <label class="fld"><span>Z</span><input type="number" step="0.5" id="r_z" value="${curRoom.z}"></label>
+      <label class="fld"><span>Genişlik</span><input type="number" step="0.5" id="r_w" value="${curRoom.w}"></label>
+      <label class="fld"><span>Derinlik</span><input type="number" step="0.5" id="r_d" value="${curRoom.d}"></label>
+    </div>
+    <div class="btnrow">
+      <button id="roomAdd">+ Oda Ekle</button>
+      <button id="roomDel" ${rooms.length <= 1 ? 'disabled style="opacity:.4"' : ''}>Sil</button>
     </div>
 
     <div class="ptitle" style="margin-top:16px">Arazi (Terrain)</div>
@@ -1912,18 +2039,18 @@ function renderMapTab() {
       <label class="fld"><span>Z</span><input type="number" step="0.5" id="t_z" value="${T.z}"></label>
       <label class="fld"><span>Kolon</span><input type="number" step="1" min="4" id="t_cols" value="${T.cols}"></label>
       <label class="fld"><span>Satır</span><input type="number" step="1" min="4" id="t_rows" value="${T.rows}"></label>
-      <label class="fld"><span>Hücre boyut</span><input type="number" step="0.5" min="0.5" id="t_cell" value="${T.cellSize}"></label>
+      <label class="fld"><span>Hücre</span><input type="number" step="0.5" min="0.5" id="t_cell" value="${T.cellSize}"></label>
     </div>
     <div class="btnrow">
       <button id="t_clear">Sıfırla</button>
       <button id="t_fill">Doldur</button>
     </div>
     <div class="btnrow">
-      <button id="t_random">Rastgele Tepeler</button>
-      <button id="t_mountain">Dağ Oluştur</button>
+      <button id="t_random">Rastgele</button>
+      <button id="t_mountain">Dağ</button>
     </div>
 
-    <div class="ptitle" style="margin-top:16px">Terrain Fırçası</div>
+    <div class="ptitle" style="margin-top:16px">Fırça</div>
     <label class="fld"><span>Boyut</span>
       <input type="range" min="1" max="6" step="1" id="e_brush" value="${ED.brushSize}">
       <b id="e_brush_v">${ED.brushSize}</b></label>
@@ -1938,7 +2065,7 @@ function renderMapTab() {
   const bind = (id, fn) => $('#' + id)?.addEventListener('input', fn);
   bind('m_name',  e => { mapState.name = e.target.value; });
   bind('m_desc',  e => { mapState.desc = e.target.value; });
-  bind('m_theme', e => { mapState.theme = e.target.value; });
+  bind('m_theme', e => { mapState.theme = e.target.value; scheduleRebuild(); });
   bind('m_wallh', e => { mapState.wallH = +e.target.value || 7.5; scheduleRebuild(); });
   bind('m_mode',  e => {
     const v = e.target.value;
@@ -1947,19 +2074,36 @@ function renderMapTab() {
     updateStatus();
   });
   bind('m_street', e => { mapState.street = e.target.checked; });
-  bind('r_name',  e => { mapState.room.name = e.target.value; scheduleRebuild(); });
-  bind('r_x',     e => { mapState.room.x = +e.target.value || 0; scheduleRebuild(); });
-  bind('r_z',     e => { mapState.room.z = +e.target.value || 0; scheduleRebuild(); });
-  bind('r_w',     e => { mapState.room.w = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
-  bind('r_d',     e => { mapState.room.d = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
 
-  bind('t_enabled', e => { mapState.terrain.enabled = e.target.checked; rebuildTerrain(); updateStatus(); });
-  bind('t_material', e => { mapState.terrain.material = e.target.value; rebuildTerrain(); });
-  bind('t_x',     e => { mapState.terrain.x = +e.target.value || 0; rebuildTerrain(); });
-  bind('t_z',     e => { mapState.terrain.z = +e.target.value || 0; rebuildTerrain(); });
-  bind('t_cell',  e => { mapState.terrain.cellSize = Math.max(0.5, +e.target.value || 2); rebuildTerrain(); });
-  bind('t_cols',  e => { resizeTerrain(Math.max(4, +e.target.value || 20), mapState.terrain.rows); });
-  bind('t_rows',  e => { resizeTerrain(mapState.terrain.cols, Math.max(4, +e.target.value || 20)); });
+  bind('roomSel', e => { currentRoomIdx = +e.target.value; renderMapTab(); });
+  bind('r_name',  e => { curRoom.name = e.target.value; scheduleRebuild(); });
+  bind('r_x',     e => { curRoom.x = +e.target.value || 0; scheduleRebuild(); });
+  bind('r_z',     e => { curRoom.z = +e.target.value || 0; scheduleRebuild(); });
+  bind('r_w',     e => { curRoom.w = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
+  bind('r_d',     e => { curRoom.d = Math.max(2, +e.target.value || 2); scheduleRebuild(); });
+
+  $('#roomAdd')?.addEventListener('click', () => {
+    const last = rooms[rooms.length - 1];
+    const nr = { x: last.x + last.w + 2, z: last.z, w: 10, d: 10, name: 'Yeni Oda' };
+    mapState.rooms.push(nr);
+    currentRoomIdx = mapState.rooms.length - 1;
+    rebuild(); renderMapTab();
+  });
+  $('#roomDel')?.addEventListener('click', () => {
+    if (mapState.rooms.length <= 1) return;
+    mapState.rooms.splice(currentRoomIdx, 1);
+    currentRoomIdx = Math.max(0, currentRoomIdx - 1);
+    mapState.room = mapState.rooms[0];
+    rebuild(); renderMapTab();
+  });
+
+  bind('t_enabled', e => { mapState.terrain.enabled = e.target.checked; buildTerrain(); updateStatus(); });
+  bind('t_material', e => { mapState.terrain.material = e.target.value; buildTerrain(); });
+  bind('t_x',     e => { mapState.terrain.x = +e.target.value || 0; buildTerrain(); });
+  bind('t_z',     e => { mapState.terrain.z = +e.target.value || 0; buildTerrain(); });
+  bind('t_cell',  e => { mapState.terrain.cellSize = Math.max(0.5, +e.target.value || 2); buildTerrain(); });
+  bind('t_cols',  e => resizeTerrain(Math.max(4, +e.target.value || 20), mapState.terrain.rows));
+  bind('t_rows',  e => resizeTerrain(mapState.terrain.cols, Math.max(4, +e.target.value || 20)));
 
   bind('e_brush', e => { ED.brushSize = +e.target.value; $('#e_brush_v').textContent = ED.brushSize; });
   bind('e_snap',  e => { ED.snap = Math.max(0.1, +e.target.value || 0.5); updateStatus(); });
@@ -1968,32 +2112,31 @@ function renderMapTab() {
   $('#t_clear')?.addEventListener('click', () => {
     mapState.terrain.heights = Array.from({length: mapState.terrain.rows}, () =>
       new Array(mapState.terrain.cols).fill(0));
-    rebuildTerrain();
+    buildTerrain();
   });
   $('#t_fill')?.addEventListener('click', () => {
     mapState.terrain.heights = Array.from({length: mapState.terrain.rows}, () =>
       new Array(mapState.terrain.cols).fill(1));
-    rebuildTerrain();
+    buildTerrain();
   });
   $('#t_random')?.addEventListener('click', () => {
     const T = mapState.terrain;
     for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
       const cx = T.cols / 2, cz = T.rows / 2;
       const d = Math.sqrt((c - cx) ** 2 + (r - cz) ** 2);
-      const n = Math.sin(c * 0.5) * Math.cos(r * 0.7) + Math.sin(c * 0.3 + r * 0.4);
-      T.heights[r][c] = Math.max(0, (1 - d / (T.cols * 0.7)) * 2 + n * 0.8);
+      const nn = Math.sin(c * 0.5) * Math.cos(r * 0.7) + Math.sin(c * 0.3 + r * 0.4);
+      T.heights[r][c] = Math.max(0, (1 - d / (T.cols * 0.7)) * 2 + nn * 0.8);
     }
-    rebuildTerrain();
+    buildTerrain();
   });
   $('#t_mountain')?.addEventListener('click', () => {
     const T = mapState.terrain;
     const cx = Math.floor(T.cols / 2), cz = Math.floor(T.rows / 2);
     for (let r = 0; r < T.rows; r++) for (let c = 0; c < T.cols; c++) {
       const d = Math.sqrt((c - cx) ** 2 + (r - cz) ** 2);
-      const peak = Math.max(0, 6 - d * 0.5);
-      T.heights[r][c] = peak;
+      T.heights[r][c] = Math.max(0, 6 - d * 0.5);
     }
-    rebuildTerrain();
+    buildTerrain();
   });
 }
 
@@ -2001,28 +2144,25 @@ function resizeTerrain(newCols, newRows) {
   const T = mapState.terrain;
   const old = T.heights;
   const oldRows = T.rows, oldCols = T.cols;
-  T.cols = newCols;
-  T.rows = newRows;
+  T.cols = newCols; T.rows = newRows;
   T.heights = Array.from({length: newRows}, (_, r) =>
     Array.from({length: newCols}, (_, c) =>
       (r < oldRows && c < oldCols) ? old[r][c] : 0
     )
   );
-  rebuildTerrain();
+  buildTerrain();
 }
 
 /* =========================================================
-   LİSTE SEKMESİ
+   LİSTE
    ========================================================= */
 function refreshList() {
   const el = $('#tab-list');
   if (!el) return;
-
   if (!mapState.objects.length) {
     el.innerHTML = `<div class="empty">Henüz nesne yok.</div>`;
     return;
   }
-
   let html = '';
   mapState.objects.forEach(o => {
     const lbl = TYPE_LABEL[o.type] || o.type;
@@ -2034,7 +2174,6 @@ function refreshList() {
     </div>`;
   });
   el.innerHTML = html;
-
   el.querySelectorAll('.listrow').forEach(row => {
     row.addEventListener('click', (ev) => {
       if (ev.target.dataset.del) { deleteObject(ev.target.dataset.del); return; }
@@ -2051,33 +2190,36 @@ function updateStatus(p) {
   const blue = mapState.objects.filter(o => o.type === 'spawn' && o.team === 'blue').length;
   const red  = mapState.objects.filter(o => o.type === 'spawn' && o.team === 'red').length;
   $('#stSpawn').textContent = `${blue} / ${red}`;
-  $('#stSnap').textContent = ED.snapping ? ED.snap : 'kapalı';
+  $('#stRooms').textContent = (mapState.rooms || [mapState.room]).length;
   $('#stMode').textContent = mapState.duel ? 'Duel' : (mapState.restricted ? 'Restricted' : 'Standart');
   const T = mapState.terrain;
   let maxH = 0;
   if (T.enabled) for (const row of T.heights) for (const h of row) if (h > maxH) maxH = h;
-  $('#stTerrain').textContent = T.enabled ? `${T.cols}×${T.rows} (maks ${round(maxH)})` : 'kapalı';
+  $('#stTerrain').textContent = T.enabled ? `${T.cols}×${T.rows} (${round(maxH)})` : 'kapalı';
   if (p) $('#stPos').innerHTML = `X: ${round(p.x).toFixed(1)} &nbsp; Z: ${round(p.z).toFixed(1)}`;
 }
 
 /* =========================================================
-   YEREL OTOMATİK KAYIT
+   YEREL KAYIT
    ========================================================= */
 let saveTimer = null;
 function saveLocal() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    try { localStorage.setItem('bs_editor_map_v4', JSON.stringify(mapState)); } catch (e) {}
+    try { localStorage.setItem('bs_editor_map_v5', JSON.stringify(mapState)); } catch (e) {}
   }, 400);
 }
 function loadLocal() {
   try {
-    const raw = localStorage.getItem('bs_editor_map_v4');
+    const raw = localStorage.getItem('bs_editor_map_v5');
     if (!raw) return false;
     const d = JSON.parse(raw);
     if (!d || !d.objects) return false;
     mapState = d;
     if (!mapState.terrain) mapState.terrain = defaultTerrain();
+    if (!mapState.rooms) mapState.rooms = [mapState.room || { x:-12, z:-17, w:24, d:34, name:'Depo Salonu' }];
+    if (!mapState.ceilings) mapState.ceilings = [];
+    mapState.room = mapState.rooms[0];
     mapState.objects.forEach(o => {
       const num = parseInt(String(o.id).slice(1), 10);
       if (num >= uid) uid = num + 1;
@@ -2104,8 +2246,10 @@ function generateCode() {
   const S = mapState;
   const id = toIdent(S.name);
   const Cap = id.charAt(0).toUpperCase() + id.slice(1);
-  const r = S.room;
+  const rooms = S.rooms || [S.room];
+  const r = rooms[0];
   const T = S.terrain;
+  const ceilings = S.ceilings || [];
   const out = [];
   const P = (s = '') => out.push(s);
 
@@ -2130,12 +2274,12 @@ function generateCode() {
   const matVars = {};
   texUsed.forEach(t => { matVars[t] = '_mat_' + t; });
 
-  P(`/* ${S.name} — BASIC-STRIKE haritası · harita editörü v4 ile üretildi */`);
+  P(`/* ${S.name} — BASIC-STRIKE haritası · harita editörü v5 ile üretildi */`);
   P(`(function () {`);
   P(`  var M = window.BS_MAPS = window.BS_MAPS || {};`);
   P(``);
   P(`  function build${Cap}(K) {`);
-  P(`    var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;`);
+  P(`    var addBarrel = K.addBarrel, addBlock = K.addBlock, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;`);
   if (needsAwp) {
     P(`    var __V = K.MAPS.awp_lego_2.helpers(K);`);
     P(`    var goldBox = __V.goldBox, plateZone = __V.plateZone, ladderX = __V.ladderX, ladderZ = __V.ladderZ, addClimb = __V.addClimb, archTrimX = __V.archTrimX, darkCeil = __V.darkCeil, addRamp = __V.addRamp;`);
@@ -2156,12 +2300,22 @@ function generateCode() {
     }
   }
   P(``);
-  P(`    addRoom(${n(r.x)}, ${n(r.z)}, ${n(r.w)}, ${n(r.d)}, '${esc(r.name || 'Oda')}');`);
+  P(`    // ---- Odalar ----`);
+  rooms.forEach(rr => {
+    P(`    addRoom(${n(rr.x)}, ${n(rr.z)}, ${n(rr.w)}, ${n(rr.d)}, '${esc(rr.name || 'Oda')}');`);
+  });
 
-  /* terrain */
+  if (ceilings.length > 0) {
+    P(``);
+    P(`    // ---- Tavanlar ----`);
+    ceilings.forEach(c => {
+      P(`    warehouseCeiling(${n(c.x)}, ${n(c.z)}, ${n(c.w)}, ${n(c.d)}, ${n(c.h)});`);
+    });
+  }
+
   if (terrainHas) {
     P(``);
-    P(`    // ---- Arazi (terrain) ----`);
+    P(`    // ---- Arazi ----`);
     P(`    var _tGrid = [`);
     for (let rr = 0; rr < T.rows; rr++) {
       P(`      [${T.heights[rr].map(h => round(h)).join(', ')}]${rr < T.rows - 1 ? ',' : ''}`);
@@ -2176,13 +2330,12 @@ function generateCode() {
     P(`    }`);
   }
 
-  /* sky */
   if (skyUsed) {
     P(``);
-    P(`    // ---- Gökyüzü kubbesi ----`);
+    P(`    // ---- Gökyüzü ----`);
     byType('skyDome').forEach(o => {
       const colHex = (o.color || '#87ceeb').replace('#','').padStart(6,'0');
-      P(`    var _sky = new THREE.Mesh(new THREE.SphereGeometry(${n(o.radius || 250)}, 32, 16), new THREE.MeshBasicMaterial({ color: 0x${colHex}, side: THREE.BackSide, depthWrite: false }));`);
+      P(`    var _sky = new THREE.Mesh(new THREE.SphereGeometry(${n(o.radius || 400)}, 32, 16), new THREE.MeshBasicMaterial({ color: 0x${colHex}, side: THREE.BackSide, depthWrite: false }));`);
       P(`    _sky.position.set(${n(o.x)}, 0, ${n(o.z)});`);
       P(`    _sky.userData.noHit = true;`);
       P(`    worldRoot.add(_sky);`);
@@ -2190,8 +2343,7 @@ function generateCode() {
   }
 
   P(``);
-  P(`    // ---- zemin katmanı ----`);
-
+  P(`    // ---- Zemin katmanı ----`);
   byType('groundTint').forEach(o => {
     const col = parseInt(String(o.color).replace('#', ''), 16) || 0x3d7fd4;
     P(`    groundTint(${n(o.w)}, ${n(o.d)}, ${n(o.x)}, ${n(o.z)}, 0x${col.toString(16).padStart(6, '0')}, ${n(o.op)});`);
@@ -2204,8 +2356,11 @@ function generateCode() {
   });
 
   P(``);
-  P(`    // ---- siperler / nesneler ----`);
-
+  P(`    // ---- Siperler ----`);
+  byType('block').forEach(o => {
+    const col = parseInt(String(o.color || '#8a5a2b').replace('#', ''), 16) || 0x8a5a2b;
+    P(`    addBlock(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}, 0x${col.toString(16).padStart(6, '0')}${o.y ? ', ' + n(o.y) : ''});`);
+  });
   byType('metalCrate').forEach(o => {
     const matArg = o.tex ? ', 0, ' + matVars[o.tex] : '';
     P(`    addMetalCrate(${n(o.x)}, ${n(o.z)}, ${n(o.w)}, ${n(o.d)}, ${n(o.h)}${matArg});`);
@@ -2265,14 +2420,10 @@ function generateCode() {
   byType('bananaBigDoor').forEach(o => P(`    bananaBigDoor(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)}, ${o.double ? 'true' : 'false'}, ${o.arched ? 'true' : 'false'});`));
   byType('bananaGate').forEach(o => P(`    bananaGate(${n(o.x)}, ${n(o.z)}, ${n(o.rot || 0)});`));
 
-  P(``);
-  P(`    // ---- tavan + aydınlatma ----`);
-  P(`    warehouseCeiling(${n(r.x)}, ${n(r.z)}, ${n(r.w)}, ${n(r.d)}, ${n(S.wallH)});`);
-
   const labels = S.objects.filter(o => o.type === 'label');
   if (labels.length) {
     P(``);
-    P(`    // ---- etiketler ----`);
+    P(`    // ---- Etiketler ----`);
     labels.forEach(o => P(`    // ${esc(o.text)} @ (${n(o.x)}, ${n(o.z)})`));
   }
 
@@ -2320,16 +2471,21 @@ function generateCode() {
 }
 
 /* =========================================================
-   .JS HARİTA YÜKLEYİCİ (PARSER)
+   PARSER — .js harita dosyası okuyucu
    ========================================================= */
 function parseJsMap(code) {
-  const result = { objects: [], terrain: defaultTerrain(), meta: {}, logs: [] };
+  const result = {
+    objects: [],
+    rooms: [],
+    ceilings: [],
+    meta: {},
+    terrain: defaultTerrain(),
+    logs: []
+  };
   const log = (msg, cls) => result.logs.push({ msg, cls });
+  let cm;
 
-  /* meta alanları */
-  const metaRe = /M\.(\w+)\s*=\s*\{[\s\S]*?name:\s*'([^']*)'[\s\S]*?desc:\s*'([^']*)'/;
-  const nameMatch = code.match(/M\.(\w+)\s*=\s*\{/);
-  if (nameMatch) result.meta.id = nameMatch[1];
+  /* meta */
   const nameM = code.match(/name:\s*'([^']*)'/);
   const descM = code.match(/desc:\s*'([^']*)'/);
   const themeM = code.match(/theme:\s*'([^']*)'/);
@@ -2345,47 +2501,71 @@ function parseJsMap(code) {
   result.meta.restricted = restrictedM ? restrictedM[1] === 'true' : false;
   result.meta.street = streetM ? streetM[1] === 'true' : false;
 
-  /* oda */
-  const roomM = code.match(/addRoom\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*'([^']*)'/);
-  if (roomM) {
-    result.meta.room = {
-      x: parseFloat(roomM[1]), z: parseFloat(roomM[2]),
-      w: parseFloat(roomM[3]), d: parseFloat(roomM[4]),
-      name: roomM[5]
-    };
-    log(`Oda: ${roomM[5]} (${roomM[1]}, ${roomM[2]}) ${roomM[3]}×${roomM[4]}`);
-  } else {
-    log(`addRoom bulunamadı, varsayılan kullanılıyor`, 'warn');
+  /* ALL addRoom */
+  const roomRe = /addRoom\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*'([^']*)'\s*\)/g;
+  while ((cm = roomRe.exec(code))) {
+    result.rooms.push({
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      name: cm[5]
+    });
+  }
+  if (result.rooms.length > 0) {
+    result.meta.room = result.rooms[0];
+    log(`${result.rooms.length} oda`);
   }
 
-  /* spawn noktaları — spawnsFn içindeki findClearSpot çağrılarını oku */
-  const blueSpawnRe = /blue\.push\(\{\s*x:\s*s\.x,\s*z:\s*s\.z,\s*yaw:\s*bluePts\[i\]\.yaw\s*\}\)/g;
+  /* warehouseCeiling */
+  const ceilRe = /warehouseCeiling\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = ceilRe.exec(code))) {
+    result.ceilings.push({
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      h: parseFloat(cm[5])
+    });
+  }
+  if (result.ceilings.length > 0) log(`${result.ceilings.length} tavan`);
+
+  /* Spawn pts */
   const bluePtsM = code.match(/var\s+bluePts\s*=\s*\[([\s\S]*?)\]/);
   if (bluePtsM) {
     const pts = [...bluePtsM[1].matchAll(/\{\s*x:\s*(-?[\d.]+)\s*,\s*z:\s*(-?[\d.]+)\s*,\s*yaw:\s*(-?[\d.]+)\s*\}/g)];
-    pts.forEach(m => {
-      result.objects.push({
-        id: nid(), type:'spawn', team:'blue',
-        x: parseFloat(m[1]), z: parseFloat(m[2]), yaw: parseFloat(m[3])
-      });
-    });
-    log(`Mavi spawn: ${pts.length} nokta`);
+    pts.forEach(m => result.objects.push({
+      id: nid(), type:'spawn', team:'blue',
+      x: parseFloat(m[1]), z: parseFloat(m[2]), yaw: parseFloat(m[3])
+    }));
+    log(`Mavi spawn: ${pts.length}`);
   }
   const redPtsM = code.match(/var\s+redPts\s*=\s*\[([\s\S]*?)\]/);
   if (redPtsM) {
     const pts = [...redPtsM[1].matchAll(/\{\s*x:\s*(-?[\d.]+)\s*,\s*z:\s*(-?[\d.]+)\s*,\s*yaw:\s*(-?[\d.]+)\s*\}/g)];
-    pts.forEach(m => {
-      result.objects.push({
-        id: nid(), type:'spawn', team:'red',
-        x: parseFloat(m[1]), z: parseFloat(m[2]), yaw: parseFloat(m[3])
-      });
-    });
-    log(`Kırmızı spawn: ${pts.length} nokta`);
+    pts.forEach(m => result.objects.push({
+      id: nid(), type:'spawn', team:'red',
+      x: parseFloat(m[1]), z: parseFloat(m[2]), yaw: parseFloat(m[3])
+    }));
+    log(`Kırmızı spawn: ${pts.length}`);
   }
 
-  /* addCrate / addMetalCrate / addBarrel */
+  /* addBlock */
+  const blockRe = /addBlock\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([^,)\s]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = blockRe.exec(code))) {
+    const colorStr = cm[6].trim();
+    let colorHex = '#8a5a2b';
+    if (/^0x[0-9a-fA-F]+$/.test(colorStr)) {
+      colorHex = '#' + parseInt(colorStr.slice(2), 16).toString(16).padStart(6, '0');
+    }
+    result.objects.push({
+      id: nid(), type:'block',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]),
+      h: parseFloat(cm[5]),
+      color: colorHex,
+      y: cm[7] ? parseFloat(cm[7]) : 0
+    });
+  }
+
+  /* addCrate — 6 arg mat olabilir */
   const addCrateRe = /addCrate\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*(?:,\s*[^)]+)?\)/g;
-  let cm;
   while ((cm = addCrateRe.exec(code))) {
     result.objects.push({
       id: nid(), type:'crate',
@@ -2409,13 +2589,12 @@ function parseJsMap(code) {
       id: nid(), type:'barrel',
       x: parseFloat(cm[1]), z: parseFloat(cm[2]),
       r: cm[3] ? parseFloat(cm[3]) : 0.5,
-      h: cm[4] ? parseFloat(cm[4]) : 1.2,
-      y: 0
+      h: cm[4] ? parseFloat(cm[4]) : 1.2, y: 0
     });
   }
-  log(`Kasa: ${result.objects.filter(o => o.type === 'crate').length}, metal: ${result.objects.filter(o => o.type === 'metalCrate').length}, varil: ${result.objects.filter(o => o.type === 'barrel').length}`);
+  log(`Kasa: ${result.objects.filter(o=>o.type==='crate').length}, metal: ${result.objects.filter(o=>o.type==='metalCrate').length}, varil: ${result.objects.filter(o=>o.type==='barrel').length}, blok: ${result.objects.filter(o=>o.type==='block').length}`);
 
-  /* groundTint / hazardStrip / groundDecal */
+  /* ground */
   const gTintRe = /groundTint\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(0x[0-9a-fA-F]+)\s*,\s*([\d.]+)\s*\)/g;
   while ((cm = gTintRe.exec(code))) {
     result.objects.push({
@@ -2445,7 +2624,7 @@ function parseJsMap(code) {
     });
   }
 
-  /* goldBox */
+  /* goldBox, plateZone */
   const goldRe = /goldBox\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
   while ((cm = goldRe.exec(code))) {
     result.objects.push({
@@ -2455,8 +2634,6 @@ function parseJsMap(code) {
       y: parseFloat(cm[5]), h: parseFloat(cm[6])
     });
   }
-
-  /* plateZone */
   const plateRe = /plateZone\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*0x([0-9a-fA-F]+)\s*\)/g;
   while ((cm = plateRe.exec(code))) {
     result.objects.push({
@@ -2467,7 +2644,7 @@ function parseJsMap(code) {
     });
   }
 
-  /* ladder */
+  /* ladders, climb, ramp */
   const lXRe = /ladderX\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
   while ((cm = lXRe.exec(code))) {
     result.objects.push({
@@ -2484,8 +2661,6 @@ function parseJsMap(code) {
       y0: parseFloat(cm[3]), y1: parseFloat(cm[4])
     });
   }
-
-  /* climb */
   const climbRe = /addClimb\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
   while ((cm = climbRe.exec(code))) {
     result.objects.push({
@@ -2495,8 +2670,6 @@ function parseJsMap(code) {
       hx: parseFloat(cm[5]), hz: parseFloat(cm[6])
     });
   }
-
-  /* ramp */
   const rampRe = /addRamp\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
   while ((cm = rampRe.exec(code))) {
     result.objects.push({
@@ -2508,8 +2681,20 @@ function parseJsMap(code) {
       z: (parseFloat(cm[3]) + parseFloat(cm[4])) / 2
     });
   }
+  const archRe = /archTrimX\(\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = archRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'arch', x: parseFloat(cm[1]), z: 0 });
+  }
+  const dceilRe = /darkCeil\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = dceilRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'darkCeil',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]), y: 2.585
+    });
+  }
 
-  /* house/tree/vb — minimal */
+  /* village — eski isimlerle de eşleşsin */
   const houseRe = /house\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*\)/g;
   while ((cm = houseRe.exec(code))) {
     result.objects.push({
@@ -2521,13 +2706,160 @@ function parseJsMap(code) {
   }
   const treeRe = /tree\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*([\d.]+)\s*\)/g;
   while ((cm = treeRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'tree', x: parseFloat(cm[1]), z: parseFloat(cm[2]), scale: parseFloat(cm[3]) });
+  }
+  const stallRe = /stall\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*'([^']*)'\s*\)/g;
+  while ((cm = stallRe.exec(code))) {
     result.objects.push({
-      id: nid(), type:'tree',
-      x: parseFloat(cm[1]), z: parseFloat(cm[2]), scale: parseFloat(cm[3])
+      id: nid(), type:'stall',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: parseFloat(cm[3]), color: cm[4]
+    });
+  }
+  const fountainRe = /\bfountain\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = fountainRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'fountain', x: parseFloat(cm[1]), z: parseFloat(cm[2]) });
+  }
+  const wellRe = /\b(?:villageWell|well)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = wellRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'well', x: parseFloat(cm[1]), z: parseFloat(cm[2]) });
+  }
+  const haystackRe = /\b(?:villageHaystack|haystack)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*([\d.]+))?\s*\)/g;
+  while ((cm = haystackRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'haystack',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      scale: cm[3] ? parseFloat(cm[3]) : 1
+    });
+  }
+  const cartRe = /\b(?:villageCart|cart)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = cartRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'cart',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0
+    });
+  }
+  const benchRe = /\b(?:villageBench|bench)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = benchRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bench',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0
+    });
+  }
+  const fenceRe = /\b(?:villageFence|fence)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(true|false)\s*\)/g;
+  while ((cm = fenceRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'fence',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      len: parseFloat(cm[3]), alongX: cm[4] === 'true'
+    });
+  }
+  const gardenRe = /\b(?:villageGarden|garden)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = gardenRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'garden',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4])
+    });
+  }
+  const lampRe = /\b(?:villageLamp|lamp)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = lampRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'lamp', x: parseFloat(cm[1]), z: parseFloat(cm[2]) });
+  }
+  const planterRe = /\b(?:villagePlanter|planter|bananaPlanter)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = planterRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'planter',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0
+    });
+  }
+  const windmillRe = /\b(?:villageWindmill|windmill)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = windmillRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'windmill', x: parseFloat(cm[1]), z: parseFloat(cm[2]) });
+  }
+  const chapelRe = /\b(?:villageChapel|chapel)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = chapelRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'chapel', x: parseFloat(cm[1]), z: parseFloat(cm[2]) });
+  }
+  const barnRe = /\b(?:villageBarn|barn)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = barnRe.exec(code))) {
+    result.objects.push({ id: nid(), type:'barn', x: parseFloat(cm[1]), z: parseFloat(cm[2]) });
+  }
+  const sightRe = /\b(?:villageSightBlock|sightBlock)\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = sightRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'sightBlock',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      w: parseFloat(cm[3]), d: parseFloat(cm[4]), h: parseFloat(cm[5])
     });
   }
 
-  log(`Toplam: ${result.objects.length} nesne`, result.objects.length > 0 ? '' : 'err');
+  /* banana helpers */
+  const bPalletRe = /\bbananaPallet\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = bPalletRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaPallet',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0
+    });
+  }
+  const bWallRe = /\bbananaLowWall\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(true|false)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = bWallRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaLowWall',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      len: parseFloat(cm[3]), alongX: cm[4] === 'true',
+      h: cm[5] ? parseFloat(cm[5]) : 1
+    });
+  }
+  const bPillarRe = /\bbananaPillar\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = bPillarRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaPillar',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      h: cm[3] ? parseFloat(cm[3]) : 2.4
+    });
+  }
+  const bLeanRe = /\bbananaLeanPallet\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = bLeanRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaLeanPallet',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0
+    });
+  }
+  const bLaundryRe = /\bbananaLaundry\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\)/g;
+  while ((cm = bLaundryRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaLaundry',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      len: Math.abs(parseFloat(cm[3]) - parseFloat(cm[1])),
+      y: parseFloat(cm[5])
+    });
+  }
+  const bDoorRe = /\bbananaBigDoor\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*(?:,\s*(true|false))?\s*(?:,\s*(true|false))?\s*\)/g;
+  while ((cm = bDoorRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaBigDoor',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0,
+      double: cm[4] === 'true',
+      arched: cm[5] === 'true'
+    });
+  }
+  const bGateRe = /\bbananaGate\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?:,\s*(-?[\d.]+))?\s*\)/g;
+  while ((cm = bGateRe.exec(code))) {
+    result.objects.push({
+      id: nid(), type:'bananaGate',
+      x: parseFloat(cm[1]), z: parseFloat(cm[2]),
+      rot: cm[3] ? parseFloat(cm[3]) : 0
+    });
+  }
+
+  log(`TOPLAM: ${result.objects.length} nesne`, result.objects.length > 0 ? '' : 'err');
   return result;
 }
 
@@ -2549,18 +2881,40 @@ function openModal(code) {
 /* =========================================================
    ÜST BAR
    ========================================================= */
+$('#btnWalls').addEventListener('click', () => {
+  ED.showWalls = !ED.showWalls;
+  $('#btnWalls').classList.toggle('active', ED.showWalls);
+  scheduleRebuild();
+});
+$('#btnCeil').addEventListener('click', () => {
+  ED.showCeiling = !ED.showCeiling;
+  $('#btnCeil').classList.toggle('active', ED.showCeiling);
+  scheduleRebuild();
+});
+$('#btnSky').addEventListener('click', () => {
+  ED.showSky = !ED.showSky;
+  $('#btnSky').classList.toggle('active', ED.showSky);
+  scheduleRebuild();
+});
+
 $('#btnGrid').addEventListener('click', () => {
   ED.showGrid = !ED.showGrid;
   grid.visible = ED.showGrid;
+  $('#btnGrid').classList.toggle('active', ED.showGrid);
   toast(ED.showGrid ? 'Izgara açık' : 'Izgara kapalı');
 });
 
 $('#btnTop').addEventListener('click', () => {
-  const r = mapState.room;
-  const cx = r.x + r.w / 2, cz = r.z + r.d / 2;
-  const span = Math.max(r.w, r.d);
+  const rooms = mapState.rooms || [mapState.room];
+  let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
+  for (const r of rooms) {
+    minX = Math.min(minX, r.x); minZ = Math.min(minZ, r.z);
+    maxX = Math.max(maxX, r.x + r.w); maxZ = Math.max(maxZ, r.z + r.d);
+  }
+  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  const span = Math.max(maxX - minX, maxZ - minZ);
   orbit.target.set(cx, 0, cz);
-  camera.position.set(cx, span * 1.25, cz + 0.01);
+  camera.position.set(cx, span * 1.3, cz + 0.01);
   toast('Üst bakış');
 });
 
@@ -2569,6 +2923,7 @@ $('#btnFly').addEventListener('click', () => toggleFly(!flyMode));
 $('#btnNew').addEventListener('click', () => {
   if (!confirm('Yeni harita oluşturulsun mu? Kaydedilmemiş değişiklikler kaybolur.')) return;
   mapState = defaultMap();
+  currentRoomIdx = 0;
   selectedId = null;
   setPending(null);
   toggleTerrainBrush(false);
@@ -2578,9 +2933,6 @@ $('#btnNew').addEventListener('click', () => {
   toast('Yeni harita');
 });
 
-/* =========================================================
-   .JS HARİTA YÜKLE
-   ========================================================= */
 $('#btnLoadJs').addEventListener('click', () => {
   const inp = document.createElement('input');
   inp.type = 'file';
@@ -2593,18 +2945,16 @@ $('#btnLoadJs').addEventListener('click', () => {
       const code = reader.result;
       try {
         const parsed = parseJsMap(code);
-
-        /* log */
         console.group('Harita parse logu');
         parsed.logs.forEach(l => console.log(`[${l.cls || 'info'}] ${l.msg}`));
         console.groupEnd();
 
-        if (parsed.objects.length === 0) {
-          alert('UYARI: Hiçbir nesne okunamadı. Dosya formatı editör tarafından tanınmadı.\n\nKonsolu kontrol edin (F12).');
+        if (parsed.objects.length === 0 && parsed.rooms.length === 0) {
+          alert('Hiçbir şey okunamadı.\n\nDosya geçerli bir BASIC-STRIKE harita dosyası olmayabilir.\nKonsolu kontrol edin (F12).');
           return;
         }
 
-        const room = parsed.meta.room || { x:-12, z:-17, w:24, d:34, name:'Yüklenen' };
+        const rooms = parsed.rooms.length > 0 ? parsed.rooms : [{ x:-12, z:-17, w:24, d:34, name:'Yüklenen' }];
         mapState = {
           name: parsed.meta.name || 'Yüklenen Harita',
           desc: parsed.meta.desc || 'JS dosyasından yüklendi',
@@ -2613,19 +2963,22 @@ $('#btnLoadJs').addEventListener('click', () => {
           restricted: parsed.meta.restricted || false,
           duel: parsed.meta.duel || false,
           street: parsed.meta.street || false,
-          room: room,
+          rooms: rooms,
+          room: rooms[0],
+          ceilings: parsed.ceilings,
           objects: parsed.objects,
           labels: [],
           terrain: parsed.terrain
         };
+        currentRoomIdx = 0;
         selectedId = null;
         rebuild();
         renderInspector();
         renderMapTab();
-        toast(`${parsed.objects.length} nesne yüklendi — ${f.name}`);
+        toast(`${parsed.objects.length} nesne, ${rooms.length} oda yüklendi — ${f.name}`);
       } catch (e) {
         console.error(e);
-        alert('Parse hatası: ' + e.message + '\n\nDosya geçerli bir BASIC-STRIKE harita dosyası olmayabilir.');
+        alert('Parse hatası: ' + e.message);
       }
     };
     reader.readAsText(f);
@@ -2633,9 +2986,6 @@ $('#btnLoadJs').addEventListener('click', () => {
   inp.click();
 });
 
-/* =========================================================
-   .JS HARİTA İNDİR
-   ========================================================= */
 $('#btnSaveJs').addEventListener('click', () => {
   const code = generateCode();
   const blob = new Blob([code], { type: 'text/javascript' });
@@ -2644,15 +2994,13 @@ $('#btnSaveJs').addEventListener('click', () => {
   a.download = toIdent(mapState.name) + '.js';
   a.click();
   URL.revokeObjectURL(a.href);
-  toast(`.js harita indirildi — ${toIdent(mapState.name)}.js`);
+  toast(`${toIdent(mapState.name)}.js indirildi`);
 });
 
-$('#btnExport').addEventListener('click', () => {
-  openModal(generateCode());
-});
+$('#btnExport').addEventListener('click', () => openModal(generateCode()));
 
 $('#btnCopy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText($('#code').textContent); toast('Kod kopyalandı'); }
+  try { await navigator.clipboard.writeText($('#code').textContent); toast('Kopyalandı'); }
   catch (e) { toast('Kopyalama başarısız'); }
 });
 
@@ -2663,7 +3011,7 @@ $('#btnDownloadJs').addEventListener('click', () => {
   a.download = toIdent(mapState.name) + '.js';
   a.click();
   URL.revokeObjectURL(a.href);
-  toast('Harita kodu indirildi');
+  toast('İndirildi');
 });
 
 $('#btnCloseModal').addEventListener('click', () => $('#modal').classList.remove('on'));
@@ -2702,7 +3050,6 @@ function animate() {
   if (flyMode) {
     camera.getWorldDirection(flyForward);
     flyRight.crossVectors(flyForward, camera.up).normalize();
-
     flyVelocity.set(0, 0, 0);
     if (flyKeys['w']) flyVelocity.add(flyForward);
     if (flyKeys['s']) flyVelocity.sub(flyForward);
@@ -2710,15 +3057,12 @@ function animate() {
     if (flyKeys['a']) flyVelocity.sub(flyRight);
     if (flyKeys['e'] || flyKeys[' ']) flyVelocity.y += 1;
     if (flyKeys['q'] || flyKeys['control']) flyVelocity.y -= 1;
-
     if (flyVelocity.lengthSq() > 0) {
       const speed = flyKeys['shift'] ? 55 : 18;
       flyVelocity.normalize().multiplyScalar(speed * dt);
       camera.position.add(flyVelocity);
     }
-  } else {
-    orbit.update();
-  }
+  } else orbit.update();
 
   if (selHelper) selHelper.update();
   renderer.render(scene, camera);
@@ -2728,6 +3072,11 @@ function animate() {
    BAŞLAT
    ========================================================= */
 buildPalette();
+$('#btnWalls').classList.toggle('active', ED.showWalls);
+$('#btnCeil').classList.toggle('active', ED.showCeiling);
+$('#btnSky').classList.toggle('active', ED.showSky);
+$('#btnGrid').classList.toggle('active', ED.showGrid);
+
 loadLocal();
 rebuild();
 renderInspector();
@@ -2735,7 +3084,7 @@ renderMapTab();
 resize();
 animate();
 
-toast('Editör v4 hazır — .js harita yükle / indir');
+toast('Editör v5 — duvarlar, tavanlar, gökyüzü görünür');
 </script>
 </body>
 </html>
