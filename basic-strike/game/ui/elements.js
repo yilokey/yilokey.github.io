@@ -148,10 +148,6 @@ var chPrev = {
 };
 
 var mpStatusEl = document.getElementById('mpStatus');
-var mpHostCodeEl = document.getElementById('mpHostCode');
-var mpAnswerCodeEl = document.getElementById('mpAnswerCode');
-var mpJoinCodeEl = document.getElementById('mpJoinCode');
-var mpJoinAnswerEl = document.getElementById('mpJoinAnswer');
 var mpRoomCodeEl = document.getElementById('mpRoomCode');
 var mpRoomNameEl = document.getElementById('mpAskName');
 var mpRoomPassEl = document.getElementById('mpAskPass');

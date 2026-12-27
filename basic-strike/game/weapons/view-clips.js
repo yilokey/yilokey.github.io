@@ -44,7 +44,7 @@ function viewDrift(dt) {
   var now = performance.now() / 1000;
   swayX *= Math.max(0, 1 - dt * 5);
   swayY *= Math.max(0, 1 - dt * 5);
-  _drift.run = (!paused && player.grounded) ? Math.min(1, moveAmt) * (keys['shift'] ? 0.35 : 0.75) : 0;
+  _drift.run = (!paused && player.grounded) ? Math.min(1, moveAmt) * (held('walk') ? 0.35 : 0.75) : 0;
   _drift.x = Math.sin(bobT * 0.5) * 0.013 * bobAmt + swayX;
   _drift.y = Math.cos(bobT) * 0.012 * bobAmt + Math.sin(now * 1.7) * 0.0022 - player.crouch * 0.02 + swayY;
   _drift.z = _drift.run * 0.03;

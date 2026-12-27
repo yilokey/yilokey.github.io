@@ -4,20 +4,36 @@
   var W = window.BS_WEAPONS = window.BS_WEAPONS || {};
 
   function build(K) {
-    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ;
+    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, cylX = K.cylX, cylY = K.cylY, plateX = K.plateX, plateZ = K.plateZ, arcPts = K.arcPts;
     var mMat = K.mMat, wMat = K.wMat, bMat = K.bMat, oMat = K.oMat, kMat = K.kMat;
     var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat, lensMat = K.lensMat;
-    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat;
+    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat, matteMat = K.matteMat;
     var g = new THREE.Group();
     // alıcı + üst ray
     wp(g, 0.082, 0.098, 0.320, 0, 0.008, -0.02, bMat);
     wp(g, 0.074, 0.022, 0.300, 0, 0.068, -0.02, mMat);
-    // taşıma kolu
-    wp(g, 0.040, 0.020, 0.240, 0, 0.105, -0.10, bMat);
-    wp(g, 0.034, 0.050, 0.030, 0, 0.082, 0.02, bMat);
-    wp(g, 0.030, 0.062, 0.032, 0, 0.085, -0.24, bMat);
-    wp(g, 0.008, 0.024, 0.008, 0, 0.046, -0.28, mMat);       // arpacık
-    wp(g, 0.026, 0.026, 0.050, 0, 0.048, -0.34, mMat);       // gaz bloğu
+    // taşıma kolu: altı boş, üstünde nişan hattı için oluk
+    plateX(g, [[0.106, 0.076], [0.106, 0.122], [-0.112, 0.122], [-0.142, 0.110], [-0.164, 0.076]], 0.026, 0, matteMat,
+      [[[0.030, 0.086], [0.022, 0.107], [-0.106, 0.107], [-0.128, 0.086]]]);
+    for (var cr = -1; cr < 2; cr += 2) wp(g, 0.006, 0.008, 0.144, cr * 0.010, 0.1255, -0.040, matteMat);
+    cylX(g, 0.010, 0.012, -0.018, 0.088, -0.146, matteMat, 12);  // sıkma vidaları
+    cylX(g, 0.010, 0.012, -0.018, 0.088, 0.066, matteMat, 12);
+    // gez: koruyucu yan duvarlar, ortada delikli halka, yükseklik ve yan ayar düğmeleri (nişan hattı y 0.142)
+    for (var gw = -1; gw < 2; gw += 2) plateX(g, [[0.030, 0.120], [0.040, 0.143], [0.054, 0.153], [0.078, 0.153], [0.094, 0.140], [0.100, 0.120]], 0.007, gw * 0.0165, matteMat);
+    plateZ(g, [[-0.0055, 0.118], [0.0055, 0.118], [0.0055, 0.133]].concat(arcPts(0, 0.142, 0.0105, -58, 238, 18), [[-0.0055, 0.133]]), 0.006, 0, 0, 0.068, matteMat, [[0, 0.142, 0.0048]]);
+    cylY(g, 0.0155, 0.0155, 0.007, 0, 0.1155, 0.062, matteMat, 18);
+    cylX(g, 0.0100, 0.014, 0.027, 0.139, 0.068, matteMat, 14);
+    cylX(g, 0.0062, 0.006, 0.036, 0.139, 0.068, matteMat, 10);
+    // arpacık: namluya iki bilezikle oturan üçgen kule, kulaklar ve iğne
+    cylZ(g, 0.0235, 0.0235, 0.018, 0, 0.022, -0.486, matteMat, 14);
+    cylZ(g, 0.0235, 0.0235, 0.018, 0, 0.022, -0.445, matteMat, 14);
+    plateX(g, [[-0.496, 0.034], [-0.483, 0.118], [-0.457, 0.118], [-0.434, 0.034]], 0.016, 0, matteMat,
+      [[[-0.480, 0.050], [-0.4725, 0.098], [-0.465, 0.098], [-0.451, 0.050]]]);
+    for (var fe = -1; fe < 2; fe += 2) plateX(g, [[-0.485, 0.106], [-0.484, 0.140], [-0.478, 0.152], [-0.464, 0.152], [-0.456, 0.140], [-0.453, 0.106]], 0.0055, fe * 0.0118, matteMat);
+    cylY(g, 0.0060, 0.0060, 0.006, 0, 0.120, -0.470, matteMat, 10);
+    cylY(g, 0.0024, 0.0032, 0.024, 0, 0.130, -0.470, matteMat, 8);
+    wp(g, 0.012, 0.018, 0.034, 0, -0.008, -0.466, matteMat);     // süngü yuvası
+    wp(g, 0.066, 0.066, 0.010, 0, 0.000, -0.428, mMat);      // el kundağı kapağı
     // namlu
     cylZ(g, 0.017, 0.016, 0.26, 0, 0.022, -0.46, mMat, 10);
     cylZ(g, 0.024, 0.022, 0.06, 0, 0.022, -0.60, bMat, 10);  // alev gizleyici
@@ -44,9 +60,8 @@
     charge.userData.baseZ = 0.095;
     charge.userData.baseX = 0;
     g.userData.charge = charge;
-    // ince detaylar: kovan kapağı, arka gez, şarjör boğazı, askı halkası, ray kapağı
+    // ince detaylar: kovan kapağı, şarjör boğazı, askı halkası, ray kapağı
     wp(g, 0.006, 0.048, 0.110, 0.043, 0.010, -0.02, bMat);
-    wp(g, 0.020, 0.026, 0.014, 0, 0.118, 0.010, bMat);
     wp(g, 0.058, 0.026, 0.030, 0, -0.062, -0.115, bMat);
     wp(g, 0.014, 0.026, 0.012, 0, -0.052, 0.330, bMat);
     wp(g, 0.064, 0.008, 0.120, 0, 0.030, -0.305, kMat);

@@ -37,6 +37,7 @@ if (stored.crosshair && typeof stored.crosshair === 'object') {
   if (typeof sc2.dot === 'number') chCfg.dot = sc2.dot ? 1 : 0;
   if (typeof sc2.dynamic === 'number') chCfg.dynamic = sc2.dynamic ? 1 : 0;
 }
+bindLoad(stored.keys);
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
 if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsole;
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;
@@ -52,7 +53,7 @@ function persistSettings() {
       brightness: brightness, crosshair: chCfg, devconsole: devConsoleEnabled,
       map: selectedMapId, team: matchTeam, botsBlue: matchBots.blue, botsRed: matchBots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit,
-      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill
+      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, keys: bindSave()
     }));
   } catch (e) {}
 }
@@ -82,8 +83,8 @@ function syncToggles() {
   if (infEl) infEl.checked = infAmmo;
   if (devChkEl) devChkEl.checked = devConsoleEnabled;
   if (devMsgEl) devMsgEl.textContent = devConsoleEnabled
-    ? 'Konsol etkin. Oyun içinde " tuşuyla veya aşağıdaki düğmeyle açabilirsin.'
-    : 'Konsol kapalıyken " tuşu çalışmaz. Önce buradan etkinleştir.';
+    ? 'Oyun içinde ' + bindLabel('console') + ' tuşuyla veya yukarıdaki düğmeyle açılır.'
+    : 'Kapalıyken ' + bindLabel('console') + ' tuşu çalışmaz. Önce yukarıdan aç.';
   if (openConsoleEl) openConsoleEl.disabled = !devConsoleEnabled;
   updateHudAmmo();
 }

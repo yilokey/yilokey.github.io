@@ -5,8 +5,8 @@
   var W = window.BS_WEAPONS = window.BS_WEAPONS || {};
 
   function build(K) {
-    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ;
-    var mMat = K.mMat, bMat = K.bMat, kMat = K.kMat, steelDarkMat = K.steelDarkMat, sightMat = K.sightMat, holeMat = K.holeMat;
+    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, plateX = K.plateX, plateZ = K.plateZ, notchPts = K.notchPts;
+    var mMat = K.mMat, bMat = K.bMat, kMat = K.kMat, steelDarkMat = K.steelDarkMat, sightMat = K.sightMat, matteMat = K.matteMat, holeMat = K.holeMat;
     var g = new THREE.Group();
     // çerçeve + kabza
     wp(g, 0.044, 0.044, 0.216, 0, -0.004, -0.032, kMat);
@@ -26,9 +26,13 @@
     wp(slide, 0.036, 0.012, 0.262, 0, 0.071, -0.044, mMat);              // üst düzlük
     wp(slide, 0.004, 0.018, 0.050, 0.024, 0.054, -0.030, bMat);          // boş kovan yuvası
     for (var i = 0; i < 5; i++) wp(slide, 0.050, 0.040, 0.005, 0, 0.042, 0.036 + i * 0.011, bMat);     // arka tırtıklar
-    wp(slide, 0.010, 0.022, 0.016, 0, 0.084, -0.158, bMat);              // arpacık (susturucuya göre yüksek)
-    wp(slide, 0.032, 0.020, 0.016, 0, 0.083, 0.066, bMat);               // gez
-    wp(slide, 0.005, 0.005, 0.004, 0, 0.091, -0.149, sightMat);
+    // gez ve arpacık: üstleri aynı hizada (y 0.095), üç beyaz nokta. Susturucunun üstünden bakacak kadar yüksek
+    plateX(slide, [[-0.176, 0.075], [-0.160, 0.095], [-0.149, 0.095], [-0.147, 0.075]], 0.0070, 0, matteMat);
+    cylZ(slide, 0.0023, 0.0023, 0.001, 0, 0.0890, -0.1478, sightMat, 10);
+    wp(slide, 0.040, 0.007, 0.022, 0, 0.0785, 0.066, matteMat);              // gez yuvası
+    plateX(slide, [[0.044, 0.080], [0.058, 0.0865], [0.060, 0.080]], 0.034, 0, matteMat);
+    plateZ(slide, notchPts(0.036, 0.080, 0.095, 0.0092, 0.0095, 0.003), 0.015, 0, 0, 0.067, matteMat);
+    for (var sd = -1; sd < 2; sd += 2) cylZ(slide, 0.0023, 0.0023, 0.001, sd * 0.0110, 0.0885, 0.0749, sightMat, 10);
     slide.userData.baseZ = 0;
     slide.userData.travel = 0.045;
     g.userData.slide = slide;

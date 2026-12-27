@@ -23,11 +23,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tgl{font-size:13.5px;padding:10px 12px;border:1px solid var(--line);border-radius:4px}.tgl:hover{border-color:rgba(255,255,255,.4)}.tgl small{font-size:11.5px}
 .switch{width:44px;height:24px}.switch i::after{left:3px;top:3px;width:18px;height:18px}
 .switch input:checked + i{background:var(--go)}.switch input:checked + i::after{transform:translateX(20px);background:#fff}
-.keygrid{font-size:13px}.keyrow{padding:7px 0}.keyrow span:last-child{font-size:12.5px}
 .infoblock{font-size:12.5px;border-left:3px solid rgba(255,255,255,.45)}.infoblock b{color:#fff}
-.devstate{font-size:12px}.mpcode{font-size:12px}.mpstep{font-size:12.5px}.mpstep b,.mpguestnote{color:#fff;font-size:12px}
-.mpcodein,.mpcode{border-radius:4px}.mpcodein:focus,.mpcode:focus{border-color:#fff;box-shadow:none}
-.mpmanual{border-radius:6px}.mpmanual summary{font-size:13px}.mprow{font-size:13px;border-radius:4px}.mpempty{font-size:12.5px}
+.devstate{font-size:12px}.mpguestnote{color:#fff;font-size:12px}
+.mpcodein{border-radius:4px}.mpcodein:focus{border-color:#fff;box-shadow:none}
+.mprow{font-size:13px;border-radius:4px}.mpempty{font-size:12.5px}
 .mprow .mptag,.mprow .mpteam{font-size:11px}.mprow .mpteamsw button,.mprow .mpact button{font-size:10.5px}
 
 /* butonlar */

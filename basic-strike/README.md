@@ -39,7 +39,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | `game/ui/` | Menü, lobi, isim ekranı, silah menüsü, HUD, skor tablosu, ayarlar, sohbet |
 | `game/world/` | Harita motoru: çarpışma, tema, mini harita |
 | `game/effects/` | Kan, toz, mermi izi, namlu alevi, patlama |
-| `game/input/` | Klavye ve fare |
+| `game/input/` | Klavye, fare ve tuş atamaları |
 | `game/dev/` | Geliştirici konsolu ve `window.__dust2` |
 | `game/core/` | Oyun döngüsü, sahne, varsayılan değerler |
 | `libs/` | three.js (dokunma) |
@@ -62,11 +62,12 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
 | Vurulanın ne kadar savrulduğu (silaha göre), düşme hızı | `game/character/ragdoll.js` → `RAG_PUSH`, `RAG_GRAV` |
 | Elin silahı nereden tuttuğu | `weapons/` içindeki silah, `hold` satırları |
+| Gez ve arpacık | `weapons/` içindeki silah, `build` içinde "gez" ve "arpacık" yazan satırlar (mat siyah rengi `game/weapons/materials.js` → `matteMat`) |
 | Askerin eğilmesi, çömelme yüksekliği, adım boyu | `game/character/pose.js` → `AIM_LEAN`, `CROUCH_DROP`, `gaitLength` |
 | Haritada kasa, duvar, doğuş yeri, bot yolu | `maps/` içindeki harita |
 | Gökyüzü, sis, güneş rengi | `game/world/themes.js` |
 | İlk açılıştaki harita, bot sayısı, hedef, süre | `game/core/state.js` |
-| Tuşlar | `game/input/keyboard.js`, `game/input/mouse.js` |
+| Tuşlar | Oyunda **KONTROLLER** bölümü. Varsayılanlar `game/input/bindings.js` → `BINDS`, tuşun yaptığı iş `game/input/actions.js`, ekranı `game/ui/controls.js` |
 | Bomba sayısı | `nades` değerleri: `game/grenades/grenades.js` ve `game/player/spawn.js` (ikisi aynı olsun) |
 | Bombanın atılış hızı | `game/grenades/grenades.js` → `NADE_SPEED` |
 | Bombanın sekmesi, patlama süresi | `game/grenades/flight.js` → `NADE_FUSE`, `stepNade` |
@@ -79,7 +80,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Dönünce oyuncuları toplamak için en çok kaç saniye durulduğu (8 sn) | `game/multiplayer/state.js` → `MP_HOLD_S` |
 | Renkler, yazı boyutu, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
 | Öldürme akışındaki silah ve vuruş ikonları | `game/ui/feed-icons.js` (satırın düzeni `game/ui/killfeed.js`, renkleri `css/hud.css`) |
-| Konsol komutu | `game/dev/console.js` → `runCommand` |
+| Konsol komutu | `game/dev/commands.js` → `COMMANDS` (pencere `game/dev/console.js`, görünüş `css/console.css`) |
 
 ### Yeni harita eklemek
 
@@ -124,7 +125,11 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   önceki, `glock-oncesi` Glock-18 ve USP-S'ten önceki, `oda-ekrani-oncesi`
   yeni oda kurma ekranından önceki, `kopma-oncesi` oda sahibini bekleme
   özelliğinden önceki, `bicak-bomba-oncesi` yeni bıçak ve bombalardan önceki, `killfeed-oncesi`
-  yeni öldürme akışı ikonlarından önceki hâli. Oyun bunları kullanmaz.
+  yeni öldürme akışı ikonlarından önceki, `tus-konsol-oncesi` tuş değiştirme ve yeni
+  konsoldan önceki, `gez-arpacik-oncesi` yeni gez ve arpacıklardan önceki hâli.
+  Oyun bunları kullanmaz.
+- Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
+  değiştirirsen resim kendiliğinden değişmez.
 
 ## Lobi
 
@@ -163,6 +168,18 @@ oyunculu olduğu için **durmaz**, botlar ve maç saati arka planda devam eder.
 `DEVAM ET` ile menü kapanır, `LOBİYE DÖN` ile maç sıfırlanır.
 
 ## Kontroller
+
+Bütün tuşlar ana menüdeki **KONTROLLER** bölümünden değişir (`Esc` hariç):
+
+- Tuşun üstüne tıkla, açılan pencerede yeni tuşa bas. Fare düğmeleri ve tekerlek
+  de olur; her işe ikinci bir tuş verilebilir.
+- Bastığın tuş başka bir işteyse oradan alınır ve ekranda söylenir. **GERİ AL**
+  son değişikliği, satırdaki **↺** o tuşu, **HEPSİNİ SIFIRLA** hepsini eski hâline
+  getirir.
+- Tuşlar kaydedilir; oyun içindeki yazılar da yeni tuşu gösterir.
+- `F12`, Windows tuşu ve `AltGr` verilemez. Silah menüsündeki `1`–`6` sabittir.
+
+Varsayılan tuşlar:
 
 | Tuş | İşlev |
 | --- | --- |
@@ -205,7 +222,8 @@ Oyun sırasında `Space`/okların sayfa kaydırması, `Tab`, `Backspace`, `'` `/
 `Ctrl+W`, `Ctrl+T`, `Ctrl+N` tarayıcı tarafından ayrılmış kısayollardır; bir web
 sayfası bunları gerçekten iptal edemez. Bu yüzden maç sürerken sayfadan
 ayrılmak istendiğinde tarayıcının **“sayfadan ayrılmak istiyor musunuz?”**
-onay penceresi devreye girer.
+onay penceresi devreye girer. Eğilirken yanlışlıkla oluyorsa **Eğil** tuşunu
+KONTROLLER bölümünden değiştir (örneğin `C`).
 
 ## Takımlar, doğuş ve puan
 
@@ -267,6 +285,10 @@ onay penceresi devreye girer.
 - **M4A4:** Tam otomatik tüfek; AK-47'ye rakip, daha kontrollü geri tepme.
 - **Deagle:** Yarı otomatik ağır tabanca; kafaya tek atış potansiyeli,
   güçlü geri tepme.
+- **Gez ve arpacık:** AK-47'de halka korumalı arpacık ve U çentikli gez, M4A4'te
+  üçgen arpacık kulesi ve delikli gez, tabancalarda çentikli gez ve beyaz
+  noktalı arpacık (Glock-18'in gezinde beyaz U). Yalnızca görünüştür; isabeti
+  değiştirmez.
 - **Bıçak (3):** Yakın mesafe (2 m) silahı; şarjörsüz ve sınırsız. Sol tık bir
   sağdan bir soldan savurur, sağ tık saplar; duvara değerse iz bırakır.
   **Sol tık 35 hasar ve hızlı**, **sağ tık 75 hasar ama 2 kat yavaş**. Hedefin
@@ -338,9 +360,9 @@ onay penceresi devreye girer.
 Ana menüdeki **ÇOK OYUNCULU** bölümünden **kalabalık maç** yapılır: bir ana makine
 ve istediği kadar katılımcı aynı lobiye bağlanabilir. Bağlantı **WebRTC eşler
 arasıdır**: hareket, atış ve skor verileri sunucudan geçmez, doğrudan akar.
-İki mod vardır:
+Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 
-### Tek kodla bağlan (önerilen)
+### Oda kodu ile bağlan
 
 - **Ana makine:** ÇOK OYUNCULU bölümünde **ODA AÇ**'a bas. Açılan pencerede oda
   adını, şifreyi ve haritayı seç; ad ve şifre boş kalabilir. Kurallar MAÇ
@@ -392,32 +414,7 @@ arasıdır**: hareket, atış ve skor verileri sunucudan geçmez, doğrudan akar
 - **ODAYI KAPAT** ve **OYUNDAN ÇIK** bilerek çıkıştır; oyuncular bekletilmez.
 - Kopan oyuncu aynı kodla dönerse takımı ve sayıları kaldığı yerden sürer.
 
-### Manuel kod değişimi (çevrimdışı LAN)
-
-İnternet yoksa aynı yerel ağdaki makineler davet/cevap koduyla bağlanır.
-Bu mod tamamen sunucusuzdur; buz sunucuları dahil hiçbir sunucu kullanılmaz
-(taraflar aynı LAN'da olmalıdır). Her davet/cevap kod çifti **tek bir konuk**
-bağlar; kalabalık lobi için tek kod modunu kullan. Manuel modda da ana makine
-davet kodunu üretmeden önce lobi adı/şifresi penceresi açılır; konuk lobiye
-bağlanınca oda şifreliyse şifre ayrıca sorulur.
-
-**Maç kurmak (Ana Makine):**
-
-1. **DAVET KODU OLUŞTUR** — ekranda bir kod belirir. Bunu karşı tarafa gönder
-   (telefon, mesajlaşma vb.).
-2. Karşı taraf kendi ekranındaki **MAÇA KATIL** alanına bu kodu yapıştırıp
-   **KATIL** der; ona bir **cevap kodu** çıkar.
-3. Cevap kodunu al, **CEVAPLA BAĞLAN** alanına yapıştır ve **BAĞLAN**'a bas.
-4. Bağlantı kurulunca lobi listesi dolar; konuk **takım kartlarından** seçim
-   yapar. Ana makine haritayı, takımları, botları, skoru ve maç sonunu yönetir;
-   maçı **MAÇI BAŞLAT** ile o başlatır.
-
-**Maça katılmak (Konuk):**
-
-1. Davet kodunu **MAÇA KATIL** alanına yapıştır, **KATIL → CEVAP KODU AL**'a bas.
-2. Çıkan cevap kodunu ana makineye gönder; bağlantı onun onayıyla kurulur.
-
-Kurallar:
+### Maç kuralları
 
 - Ana makine **yetkilidir:** harita, botlar, skor, lobi ayarları ve maç sonu ona
   aittir; katılımcılar bu ayarları değiştiremez. Ölümsüzlük ve sınırsız şarjör
@@ -432,8 +429,6 @@ Kurallar:
 - Ana makine **KICK** ile oyuncuyu atabilir (tekrar bağlanabilir) veya **BAN**
   ile yasaklayabilir (aynı odaya geri giremez).
 - Skor, ölüm/öldürme akışı ve maç sonu kartı tüm istemcilerde senkron gider.
-- Kısa kopmalarda 15 saniye beklenir. Davet kodları tek kullanımlık olduğu için
-  bu modda oda sahibi sekmeyi kapatırsa maça dönülemez, oyuncular lobiye geçer.
 
 ## Haritalar
 
@@ -465,48 +460,28 @@ haritasını getirir. Oyuncu ve bot doğuşları takıma göre ayrıdır.
 
 ## Geliştirici konsolu
 
-Lobideki **Geliştirici → Geliştirici konsolu** anahtarını açtıktan sonra oyun
-içinde `"` tuşuyla konsolu açabilirsin. Konsol oyunu duraklatır; kapatmak için
-`Esc` (komut yazarken de çalışır) veya komut satırı odakta değilken `"` / `'`.
-Komut geçmişi `↑` / `↓` ile gezilir.
+Ana menüde **GELİŞTİRİCİ → Geliştirici konsolu** anahtarını aç; oyun içinde `"`
+tuşuyla (1'in solundaki tuş, KONTROLLER'den değişir) konsol açılır, aynı tuş ya
+da `Esc` kapatır. Tek başına oynarken oyun durur; çok oyunculuda maç sürer,
+yalnız sen durursun.
 
-Örnek komutlar:
+- Yazmaya başlayınca **öneriler** ve şu anki değerler çıkar. `Tab` tamamlar, `↓` ile
+  seçilir, `Enter` çalıştırır. Kutu boşken `↑` eski komutları getirir; oyun
+  kapansa da saklanır.
+- `help` bütün komutları, `help map` tek komutu anlatır. Satıra tıklayınca komut
+  kutuya yazılır. Birden çok komut `;` ile ayrılır: `god 1; give`.
+- Değer yazmazsan şu anki değeri gösterir (`sens`). Yanlış yazılan komutta doğrusunu
+  önerir. Türkçe adlar da olur: `harita`, `takım`, `zorluk`, `süre`, `ses`.
+- Oyunda çıkan hatalar kırmızı satır olarak düşer; **KOPYALA** hepsini kopyalar.
+- Çok oyunculuda maçı etkileyen komutları (`map`, `bots`, `god`, `noclip`, `tp`,
+  `give`, `heal` …) yalnız oda sahibi kullanır.
 
-```text
-help
-sens 1.2
-brightness 1.1
-volume 0.6
-fov 100
-crosshair color #00ff66
-crosshair size 9
-crosshair thickness 2
-crosshair gap 4
-crosshair dot 1
-crosshair dynamic 0
-crosshair reset
-map village
-team red
-bots blue 8
-bots red 10
-god 1
-inf 1
-noclip 1
-spawnprotect 5
-give
-tp 0 0
-respawn
-heal
-kill
-scope 2
-stats
-clear
-exit
-```
-
-Konsol açıldığında örnek komutlar ve `help` çıktısı görünür. `map` komutu
-haritayı anında değiştirir; `bots` ve `team` maç sırasında da uygulanır;
-`give` tüm silahların şarjörünü ve yedeğini doldurur.
+| Bölüm | Komutlar |
+| --- | --- |
+| Ayarlar | `sens` `fov` `brightness` `volume` `crosshair` `keys` |
+| Maç | `map` `team` `bots` `difficulty` `killlimit` `timelimit` `start` `restart` `endmatch` `stats` |
+| Deneme | `god` `infammo` `noclip` `give` `heal` `respawn` `kill` `pos` `tp` `scope` `spawnprotect` |
+| Konsol | `help` `copy` `clear` `exit` |
 
 ## Teknik notlar
 

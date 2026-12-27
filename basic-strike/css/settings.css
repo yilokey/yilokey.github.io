@@ -25,25 +25,13 @@
 .switch i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#d9d4c8;transition:transform .15s}
 .switch input:checked + i{background:#9a6418}
 .switch input:checked + i::after{transform:translateX(16px)}
-.keygrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;font-size:10.5px;color:#b5b2a9}
-.keyrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(255,255,255,.05);padding:5px 0}
-.keyrow .kk{min-width:82px}
-.keyrow span:last-child{color:#848d95;font-size:9.5px}
 .infoblock{border-left:2px solid rgba(240,162,51,.45);padding:2px 0 2px 10px;margin-top:11px;font-size:10px;line-height:1.55;color:#98a1a8}
 .infoblock b{color:#e0c79b}
 .devstate{font:10px/1.55 Consolas,"Courier New",monospace;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);border-radius:1px;padding:9px 10px;color:#95b69f;white-space:pre-wrap;min-height:92px}
 
-.mpcode{width:100%;background:#0a0d10;border:1px solid rgba(255,255,255,.12);border-radius:1px;color:#c9c2b4;font-family:Consolas,monospace;font-size:9px;line-height:1.45;padding:7px 8px;resize:vertical;margin-top:5px;display:block;box-sizing:border-box}
-.mpcode:focus{outline:none;border-color:rgba(240,162,51,.55)}
-.mpstep{font-size:9.5px;color:#a69a83;line-height:1.5;margin-top:10px;border-top:1px solid rgba(255,255,255,.06);padding-top:8px}
-.mpstep b{color:#d6b16d}
 .mpcodein{width:100%;background:#0a0d10;border:1px solid rgba(255,255,255,.13);border-radius:1px;color:#ffd89e;font-family:Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:3px;text-align:center;padding:9px 8px;margin-top:5px;display:block;box-sizing:border-box;text-transform:uppercase}
 .mpcodein:focus{outline:none;border-color:rgba(240,162,51,.6);box-shadow:0 0 0 2px rgba(240,162,51,.1)}
 .mppassin{text-transform:none;letter-spacing:1px;font-size:13px;font-weight:600}
-.mpmanual{margin-top:10px;border:1px solid rgba(255,255,255,.09);border-radius:1px;background:rgba(9,12,15,.58)}
-.mpmanual summary{cursor:pointer;font-size:10px;font-weight:800;letter-spacing:.5px;color:#a9a79f;padding:9px 11px;user-select:none}
-.mpmanual summary:hover{color:#e9e4da}
-.mpmanual .settings-grid{padding:0 11px 11px}
 .mproster{display:flex;flex-direction:column;gap:5px;margin-top:4px}
 .mpempty{font-size:10px;color:#757f87;padding:7px 2px}
 .mprow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-left:2px solid var(--blue);border-radius:1px;padding:6px 8px;font-size:10.5px}

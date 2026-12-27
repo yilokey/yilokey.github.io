@@ -4,10 +4,10 @@
   var W = window.BS_WEAPONS = window.BS_WEAPONS || {};
 
   function build(K) {
-    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ;
+    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, plateX = K.plateX, plateZ = K.plateZ, notchPts = K.notchPts;
     var mMat = K.mMat, wMat = K.wMat, bMat = K.bMat, oMat = K.oMat, kMat = K.kMat;
     var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat, lensMat = K.lensMat;
-    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat;
+    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat, matteMat = K.matteMat;
     var g = new THREE.Group();
     // çerçeve + kabza
     wp(g, 0.048, 0.046, 0.190, 0, -0.002, -0.03, kMat);
@@ -22,9 +22,14 @@
     wp(slide, 0.026, 0.014, 0.260, 0, 0.090, -0.06, steelDarkMat);
     wp(slide, 0.040, 0.060, 0.050, 0, 0.030, -0.225, steelDarkMat);
     cylZ(slide, 0.024, 0.024, 0.100, 0, 0.032, -0.300, steelDarkMat, 8);
-    wp(slide, 0.014, 0.020, 0.022, 0, 0.086, -0.190, bMat);  // arpacık
-    wp(slide, 0.034, 0.016, 0.018, 0, 0.090, 0.065, bMat);   // gez
-    wp(slide, 0.007, 0.005, 0.007, 0, 0.097, -0.190, sightMat); // arpacık noktası
+    // gez ve arpacık: üst kızağın üzerinde, üstleri aynı hizada (y 0.114)
+    for (var gr = 0; gr < 6; gr++) wp(slide, 0.0265, 0.005, 0.006, 0, 0.0955, -0.150 + gr * 0.022, matteMat);   // kızak olukları
+    wp(slide, 0.016, 0.004, 0.044, 0, 0.0985, -0.166, matteMat);
+    plateX(slide, [[-0.188, 0.098], [-0.162, 0.114], [-0.152, 0.114], [-0.149, 0.098]], 0.0080, 0, matteMat);
+    cylZ(slide, 0.0026, 0.0026, 0.001, 0, 0.1080, -0.1498, sightMat, 12);
+    wp(slide, 0.044, 0.012, 0.026, 0, 0.0920, 0.062, matteMat);  // gez yuvası
+    plateX(slide, [[0.040, 0.096], [0.056, 0.105], [0.058, 0.096]], 0.036, 0, matteMat);
+    plateZ(slide, notchPts(0.038, 0.097, 0.114, 0.0105, 0.0100, 0.004), 0.016, 0, 0, 0.064, matteMat);
     wp(g, 0.012, 0.012, 0.030, 0.032, 0.008, 0.020, steelDarkMat); // emniyet
     wp(g, 0.010, 0.010, 0.010, -0.030, -0.008, -0.040, steelDarkMat); // sökme pimi
     for (var p3 = 0; p3 < 3; p3++) wp(slide, 0.058, 0.046, 0.008, 0, 0.042, 0.055 + p3 * 0.015, steelDarkMat);

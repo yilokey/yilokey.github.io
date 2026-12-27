@@ -6,7 +6,7 @@ var dmgFlashT = 0, deathT = 0, shakeT = 0;
 
 function updateHudNades() {
   if (!nadesEl) return;
-  nadesEl.textContent = '4 Sis ' + nades.smoke + ' · 5 Flaş ' + nades.flash + ' · 6 HE ' + nades.he;
+  nadesEl.textContent = bindLabel('smoke') + ' Sis ' + nades.smoke + ' · ' + bindLabel('flash') + ' Flaş ' + nades.flash + ' · ' + bindLabel('he') + ' HE ' + nades.he;
 }
 function updateHudAmmo() {
   if (!ammoEl || !wepEl) return;

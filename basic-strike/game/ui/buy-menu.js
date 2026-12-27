@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Satın alma menüsü
-   Maça girince açılan ve doğuş bölgesinde B tuşuyla çağrılan silah seçimi.
+   Maça girince açılan ve doğuş bölgesinde tuşla (B) çağrılan silah seçimi.
    Süre dolarsa verilecek silahlar harita dosyasındaki "buy" satırından gelir (yoksa DEFAULT_BUY). */
 'use strict';
 
@@ -97,10 +97,10 @@ function buyWeapon(idx) {
   renderBuyMenu();
   return true;
 }
-// menü açıkken basılan tuş: işlendiyse true
-function buyMenuKey(k) {
-  if (k === 'b' || k === 'escape' || k === 'enter') { closeBuyMenu(); return true; }
-  var n = parseInt(k, 10);
+// menü açıkken basılan tuş: işlendiyse true. Kartlardaki 1-6 değişmez
+function buyMenuKey(code) {
+  if (bindOf[code] === 'buy' || code === 'Escape' || code === 'Enter' || code === 'NumpadEnter') { closeBuyMenu(); return true; }
+  var n = parseInt((/^(?:Digit|Numpad)(\d)$/.exec(code) || [])[1], 10);
   if (n >= 1 && n <= BUY_ITEMS.length) { buyWeapon(BUY_ITEMS[n - 1]); return true; }
   return false;
 }
@@ -173,7 +173,7 @@ function updateBuyMenu() {
   else {
     buyHintEl.classList.remove('note');
     if (playing && !locked && !dragFallback) text = 'Devam etmek için ekrana tıkla';
-    else if (playing && inBuyZone()) text = 'B · silah değiştir';
+    else if (playing && inBuyZone()) text = bindLabel('buy') + ' · silah değiştir';
   }
   if (buyHintEl.textContent !== text) buyHintEl.textContent = text;
   buyHintEl.style.display = text ? 'block' : 'none';

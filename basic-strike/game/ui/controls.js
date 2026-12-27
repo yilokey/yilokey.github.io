@@ -1,0 +1,208 @@
+/* BASIC-STRIKE · Kontroller ekranı
+   Tuşların listesi, yeni tuş bekleyen pencere, sıfırlama ve geri alma. Tuşların kendisi: game/input/bindings.js */
+'use strict';
+
+var bindListEl = document.getElementById('bindList');
+var bindMsgEl = document.getElementById('bindMsg');
+var bindMsgTextEl = document.getElementById('bindMsgText');
+var bindUndoEl = document.getElementById('bindUndo');
+var bindResetAllEl = document.getElementById('bindResetAll');
+var bindAskEl = document.getElementById('bindAsk');
+var bindAskTitleEl = document.getElementById('bindAskTitle');
+var bindAskNowEl = document.getElementById('bindAskNow');
+var bindAskWaitEl = document.getElementById('bindAskWait');
+var bindClearEl = document.getElementById('bindClear');
+var bindAsk = null;           // tuş beklenen iş: { id, slot, el }
+var bindBefore = null;        // GERİ AL için son değişiklikten önceki tuşlar
+var bindMouseDown = '', bindCtrlTimer = 0, bindMsgTimer = 0;
+
+// ---------- liste ----------
+function renderBinds() {
+  if (!bindListEl) return;
+  bindListEl.innerHTML = '';
+  var group = '', box = null;
+  for (var i = 0; i < BINDS.length; i++) {
+    var B = BINDS[i];
+    if (B.group !== group) {
+      group = B.group;
+      box = document.createElement('div');
+      box.className = 'panel bindgroup';
+      box.innerHTML = '<div class="bindhead"><b></b><span>Tuş</span><span>İkinci tuş</span><i></i></div>';
+      box.querySelector('b').textContent = group;
+      bindListEl.appendChild(box);
+    }
+    box.appendChild(bindRow(B));
+  }
+  var esc = document.createElement('div');
+  esc.className = 'bindrow';
+  esc.innerHTML = '<span class="bindname">Menü<small>değiştirilemez</small></span><span class="bindkey locked">Esc</span><span></span><i></i>';
+  box.appendChild(esc);
+  if (bindResetAllEl) {
+    var all = true;
+    for (var id in binds) if (!bindIsDefault(id)) all = false;
+    bindResetAllEl.disabled = all;
+  }
+}
+function bindRow(B) {
+  var row = document.createElement('div'), b = binds[B.id];
+  row.className = 'bindrow' + (b[0] || b[1] ? '' : ' none');
+  var name = document.createElement('span');
+  name.className = 'bindname';
+  name.textContent = B.name;
+  if (B.note) { var n = document.createElement('small'); n.textContent = B.note; name.appendChild(n); }
+  row.appendChild(name);
+  for (var s = 0; s < 2; s++) row.appendChild(bindKeyButton(B, s, b[s]));
+  if (bindIsDefault(B.id)) row.appendChild(document.createElement('i'));
+  else {
+    var r = document.createElement('button');
+    r.type = 'button'; r.className = 'bindreset'; r.textContent = '↺';
+    r.title = 'Varsayılan tuşa dön'; r.setAttribute('aria-label', B.name + ': varsayılan tuşa dön');
+    r.addEventListener('click', function () { bindResetOne(B.id); });
+    row.appendChild(r);
+  }
+  return row;
+}
+function bindKeyButton(B, slot, code) {
+  var k = document.createElement('button');
+  k.type = 'button';
+  k.className = 'bindkey' + (code ? '' : ' empty');
+  k.textContent = code ? keyName(code) : (slot ? '+' : 'tuş yok');
+  k.setAttribute('data-bind', B.id + ':' + slot);
+  k.setAttribute('aria-label', B.name + (slot ? ', ikinci tuş: ' : ', tuş: ') + (code ? keyName(code) : 'yok'));
+  k.addEventListener('click', function () { bindAskOpen(B.id, slot); });
+  return k;
+}
+
+// ekrandaki bütün tuş adları (data-key="iş") güncel tuşu gösterir
+function syncKeyLabels() {
+  var els = document.querySelectorAll('[data-key]');
+  for (var i = 0; i < els.length; i++) els[i].textContent = bindLabel(els[i].getAttribute('data-key'));
+  renderBinds();
+  syncToggles();
+  updateHudNades();
+}
+
+// ---------- değişiklik ----------
+function bindChange(work) {
+  var before = JSON.stringify(bindSave().b);
+  var text = work();
+  if (JSON.stringify(bindSave().b) === before) return;
+  bindBefore = before;
+  bindDone(text, true);
+}
+function bindDone(text, undo) {
+  for (var k in keys) keys[k] = false;
+  persistSettings();
+  syncKeyLabels();
+  bindMsgTextEl.textContent = text;
+  bindUndoEl.style.display = undo ? '' : 'none';
+  bindMsgEl.classList.add('on');
+  clearTimeout(bindMsgTimer);
+  bindMsgTimer = setTimeout(function () { bindMsgEl.classList.remove('on'); }, 12000);
+}
+// lost: tuşu elinden alınan işler
+function bindText(text, lost) {
+  if (!lost.length) return text;
+  var names = lost.map(function (id) { return bindDef[id].name + (binds[id][0] || binds[id][1] ? '' : ' (tuşu kalmadı)'); });
+  return text + ' Tuş şuradan alındı: ' + names.join(', ') + '.';
+}
+function bindAssign(id, slot, code) {
+  bindChange(function () {
+    var lost = bindSet(id, slot, code);
+    if (!code) return bindDef[id].name + ': tuş kaldırıldı.';
+    return bindText(bindDef[id].name + ' artık ' + keyName(code) + ' tuşunda.', lost ? [lost] : []);
+  });
+}
+function bindResetOne(id) {
+  bindChange(function () {
+    var lost = [];
+    binds[id] = ['', '']; bindIndex();
+    for (var s = 0; s < 2; s++) {
+      var from = bindSet(id, s, bindDef[id].def[s]);
+      if (from && lost.indexOf(from) < 0) lost.push(from);
+    }
+    return bindText(bindDef[id].name + ' varsayılan tuşuna döndü.', lost);
+  });
+}
+
+// ---------- yeni tuş bekleyen pencere ----------
+function bindAskOpen(id, slot) {
+  bindAsk = { id: id, slot: slot };
+  bindAskTitleEl.textContent = bindDef[id].name;
+  bindAskNowEl.textContent = binds[id][slot] ? 'Şu anki tuş: ' + keyName(binds[id][slot]) : 'Şu an tuş yok';
+  bindClearEl.style.display = binds[id][slot] ? '' : 'none';
+  bindAskWait('Yeni tuşa bas…');
+  bindMouseDown = '';
+  bindAskEl.classList.add('on');
+  bindAskEl.focus();
+}
+function bindAskWait(text, bad) {
+  bindAskWaitEl.textContent = text;
+  bindAskWaitEl.classList.toggle('bad', !!bad);
+}
+function bindAskClose() {
+  if (!bindAsk) return;
+  var id = bindAsk.id, slot = bindAsk.slot;
+  bindAsk = null;
+  clearTimeout(bindCtrlTimer);
+  bindAskEl.classList.remove('on');
+  var b = bindListEl.querySelector('[data-bind="' + id + ':' + slot + '"]');
+  if (b) b.focus();
+}
+function bindTake(code) {
+  if (!bindAsk) return;
+  if (!code || KEYS_LOCKED.indexOf(code) >= 0) { bindAskWait((keyName(code) || 'Bu tuş') + ' kullanılamaz, başka bir tuşa bas.', true); return; }
+  if (/^Wheel/.test(code) && bindDef[bindAsk.id].hold) { bindAskWait('Bu iş için basılı tutmak gerekir; tekerlek olmaz.', true); return; }
+  var a = bindAsk;
+  bindAssign(a.id, a.slot, code);
+  bindAskClose();
+}
+
+window.addEventListener('keydown', function (e) {
+  if (!bindAsk) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.repeat) return;
+  var code = keyCode(e);
+  if (code === 'Escape') { bindAskClose(); return; }
+  if (e.key && e.key.length === 1 && !e.shiftKey && !e.ctrlKey && !e.altKey && /^(Key|Quote|Back|Bracket|Semi|Comma|Period|Slash|Minus|Equal|Intl)/.test(code)) keyCaps[code] = e.key.toLowerCase();
+  clearTimeout(bindCtrlTimer);
+  // AltGr'ye basınca Windows önce sahte bir Sol Ctrl gönderir
+  if (code === 'ControlLeft') bindCtrlTimer = setTimeout(function () { bindTake('ControlLeft'); }, 40);
+  else bindTake(code);
+}, true);
+bindAskEl.addEventListener('mousedown', function (e) {
+  if (e.target.closest('button')) return;
+  e.preventDefault();
+  bindMouseDown = 'Mouse' + e.button;
+});
+// bırakınca alınır: yoksa aynı tıklama arkadaki düğmeye de gider
+bindAskEl.addEventListener('mouseup', function (e) {
+  if (e.button > 2) e.preventDefault();
+  if (bindMouseDown === 'Mouse' + e.button) { bindMouseDown = ''; bindTake('Mouse' + e.button); }
+});
+bindAskEl.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  if (e.deltaY) bindTake(e.deltaY < 0 ? 'WheelUp' : 'WheelDown');
+}, { passive: false });
+bindClearEl.addEventListener('click', function () { var a = bindAsk; bindAssign(a.id, a.slot, ''); bindAskClose(); });
+document.getElementById('bindCancel').addEventListener('click', bindAskClose);
+
+bindResetAllEl.addEventListener('click', function () {
+  bindChange(function () { bindResetAll(); return 'Bütün tuşlar varsayılana döndü.'; });
+});
+bindUndoEl.addEventListener('click', function () {
+  if (!bindBefore) return;
+  bindLoad({ b: JSON.parse(bindBefore) });
+  bindBefore = null;
+  bindDone('Son değişiklik geri alındı.', false);
+});
+
+// tuşların üstündeki harfler (Türkçe Q, F, İngilizce…): tarayıcı söylüyorsa oradan alınır
+if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
+  navigator.keyboard.getLayoutMap().then(function (map) {
+    map.forEach(function (ch, code) { if (ch.length === 1) keyCaps[code] = ch; });
+    syncKeyLabels();
+  }).catch(function () {});
+}
+syncKeyLabels();

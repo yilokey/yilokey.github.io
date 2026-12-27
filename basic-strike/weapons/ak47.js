@@ -4,24 +4,33 @@
   var W = window.BS_WEAPONS = window.BS_WEAPONS || {};
 
   function build(K) {
-    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ;
+    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, cylX = K.cylX, cylY = K.cylY, plateX = K.plateX, plateZ = K.plateZ, arcPts = K.arcPts;
     var mMat = K.mMat, wMat = K.wMat, bMat = K.bMat, oMat = K.oMat, kMat = K.kMat;
     var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat, lensMat = K.lensMat;
-    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat;
+    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat, matteMat = K.matteMat;
     var g = new THREE.Group();
     // alıcı + üst kapak
     wp(g, 0.086, 0.112, 0.34, 0, 0.005, -0.03, mMat);
-    wp(g, 0.078, 0.026, 0.30, 0, 0.072, -0.04, mMat);
-    wp(g, 0.070, 0.012, 0.26, 0, 0.088, -0.04, kMat);
+    plateZ(g, [[-0.039, 0.056]].concat([[0.039, 0.056]], arcPts(0.017, 0.072, 0.022, 0, 90, 4), arcPts(-0.017, 0.072, 0.022, 90, 180, 4)), 0.272, 0, 0, -0.036, mMat);   // yuvarlak üst kapak
+    for (var rb = 0; rb < 3; rb++) wp(g, 0.036, 0.003, 0.012, 0, 0.0945, -0.090 + rb * 0.055, kMat);   // kapak kaburgaları
     wp(g, 0.062, 0.050, 0.14, 0, -0.045, 0.06, mMat);
     // namlu + gaz sistemi
     cylZ(g, 0.021, 0.019, 0.40, 0, 0.022, -0.43, bMat, 10);
     cylZ(g, 0.013, 0.013, 0.30, 0, 0.056, -0.40, mMat, 8);
-    wp(g, 0.030, 0.070, 0.045, 0, 0.045, -0.61, mMat);       // arpacık kulesi
-    wp(g, 0.008, 0.034, 0.008, 0, 0.088, -0.615, bMat);      // arpacık
+    // arpacık: namluya geçen kule, iki yanı koruyan yuvarlak kulaklar, ortada iğne (ucu nişan hattında: y 0.116)
+    cylZ(g, 0.0265, 0.0265, 0.062, 0, 0.022, -0.608, matteMat, 14);
+    plateX(g, [[-0.637, 0.036], [-0.630, 0.086], [-0.600, 0.086], [-0.578, 0.036]], 0.018, 0, matteMat, [[-0.610, 0.061, 0.0095]]);
+    cylX(g, 0.0095, 0.030, 0, 0.088, -0.615, matteMat, 12);
+    plateZ(g, arcPts(0, 0.110, 0.0245, 58, -238, 20).concat(arcPts(0, 0.110, 0.0185, -238, 58, 20)), 0.018, 0, 0, -0.615, matteMat);
+    cylY(g, 0.0026, 0.0040, 0.030, 0, 0.101, -0.615, matteMat, 8);
     cylZ(g, 0.026, 0.024, 0.075, 0, 0.022, -0.665, bMat, 10); // namlu freni
-    wp(g, 0.050, 0.022, 0.050, 0, 0.090, -0.16, mMat);       // gez yatağı
-    wp(g, 0.016, 0.030, 0.014, 0, 0.108, -0.16, bMat);       // gez
+    // gez: alıcı ile kundağı bağlayan yatak, üstünde eğimli cetvel, mesafe sürgüsü ve U çentikli levha
+    plateX(g, [[-0.284, 0.000], [-0.284, 0.064], [-0.268, 0.080], [-0.172, 0.086], [-0.172, 0.000]], 0.058, 0, mMat);
+    for (var er = -1; er < 2; er += 2) plateX(g, [[-0.274, 0.070], [-0.262, 0.092], [-0.236, 0.099], [-0.204, 0.0995], [-0.178, 0.094], [-0.176, 0.070]], 0.008, er * 0.0225, mMat);
+    plateX(g, [[-0.268, 0.078], [-0.268, 0.096], [-0.180, 0.107], [-0.180, 0.084]], 0.026, 0, matteMat);
+    wpr(g, 0.038, 0.013, 0.015, 0, 0.1005, -0.226, 0.12, 0, 0, matteMat);
+    cylX(g, 0.0058, 0.054, 0, 0.1000, -0.226, matteMat, 10);
+    plateZ(g, [[-0.015, 0.098], [0.015, 0.098], [0.015, 0.115], [0.012, 0.118], [0.0042, 0.118], [0.0042, 0.1125]].concat(arcPts(0, 0.1125, 0.0042, 0, -180, 6), [[-0.0042, 0.118], [-0.012, 0.118], [-0.015, 0.115]]), 0.008, 0, 0, -0.183, matteMat);
     // ahşap el kundağı
     wp(g, 0.066, 0.062, 0.21, 0, -0.012, -0.33, wMat);
     wp(g, 0.052, 0.030, 0.13, 0, 0.058, -0.335, wMat);
@@ -53,10 +62,8 @@
     charge.userData.baseZ = 0.06;
     charge.userData.baseX = 0.058;
     g.userData.charge = charge;
-    // ince detaylar: arpacık kulakları, gaz borusu kelepçesi, yan kızak, askı halkası
-    wp(g, 0.006, 0.030, 0.010, -0.014, 0.100, -0.615, bMat);
-    wp(g, 0.006, 0.030, 0.010, 0.014, 0.100, -0.615, bMat);
-    wp(g, 0.038, 0.012, 0.026, 0, 0.048, -0.545, bMat);
+    // ince detaylar: gaz bloğu, yan kızak, askı halkası
+    plateX(g, [[-0.566, 0.020], [-0.560, 0.066], [-0.548, 0.074], [-0.528, 0.074], [-0.500, 0.040], [-0.500, 0.020]], 0.034, 0, matteMat);   // gaz bloğu
     wp(g, 0.008, 0.026, 0.090, -0.047, 0.010, -0.030, bMat);
     wp(g, 0.010, 0.010, 0.030, 0.040, -0.070, -0.090, bMat);
     wp(g, 0.014, 0.026, 0.012, 0, -0.070, 0.300, bMat);

@@ -4,8 +4,8 @@
   var W = window.BS_WEAPONS = window.BS_WEAPONS || {};
 
   function build(K) {
-    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ;
-    var mMat = K.mMat, bMat = K.bMat, kMat = K.kMat, steelDarkMat = K.steelDarkMat, sightMat = K.sightMat, holeMat = K.holeMat;
+    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, plateX = K.plateX, plateZ = K.plateZ, notchPts = K.notchPts;
+    var mMat = K.mMat, bMat = K.bMat, kMat = K.kMat, steelDarkMat = K.steelDarkMat, sightMat = K.sightMat, matteMat = K.matteMat, holeMat = K.holeMat;
     var g = new THREE.Group();
     // polimer çerçeve + dik eğimli kabza
     wp(g, 0.042, 0.036, 0.200, 0, -0.004, -0.050, kMat);
@@ -25,9 +25,12 @@
     wp(slide, 0.004, 0.020, 0.054, 0.025, 0.052, -0.040, bMat);          // boş kovan yuvası
     for (var i = 0; i < 6; i++) wp(slide, 0.052, 0.044, 0.0045, 0, 0.040, 0.026 + i * 0.010, bMat);    // arka tırtıklar
     wp(slide, 0.030, 0.034, 0.004, 0, 0.040, 0.085, kMat);               // arka kapak
-    wp(slide, 0.008, 0.012, 0.012, 0, 0.078, -0.172, bMat);              // arpacık
-    wp(slide, 0.034, 0.012, 0.014, 0, 0.078, 0.070, bMat);               // gez
-    wp(slide, 0.004, 0.005, 0.002, 0, 0.079, -0.165, sightMat);          // arpacıktaki beyaz nokta
+    // gez ve arpacık: üstleri aynı hizada (y 0.088). Glock'a özgü: gezde beyaz U çerçeve, arpacıkta beyaz nokta
+    plateX(slide, [[-0.186, 0.072], [-0.174, 0.088], [-0.164, 0.088], [-0.162, 0.072]], 0.0072, 0, matteMat);
+    cylZ(slide, 0.0026, 0.0026, 0.001, 0, 0.0820, -0.1628, sightMat, 12);
+    plateX(slide, [[0.050, 0.072], [0.062, 0.080], [0.064, 0.072]], 0.036, 0, matteMat);
+    plateZ(slide, notchPts(0.038, 0.072, 0.088, 0.0092, 0.0085, 0.004), 0.014, 0, 0, 0.070, matteMat);
+    plateZ(slide, [[-0.0072, 0.0765], [0.0072, 0.0765], [0.0072, 0.0875], [0.0050, 0.0875], [0.0050, 0.0787], [-0.0050, 0.0787], [-0.0050, 0.0875], [-0.0072, 0.0875]], 0.001, 0, 0, 0.0774, sightMat);
     slide.userData.baseZ = 0;
     slide.userData.travel = 0.050;
     g.userData.slide = slide;

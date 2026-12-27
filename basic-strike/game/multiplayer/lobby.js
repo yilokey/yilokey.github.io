@@ -167,7 +167,7 @@ function mpApplyMpLocks() {
       godLab.classList.toggle('hostonly-lock', guest);
       godLab.title = guest ? 'Bu ayarı yalnızca ana makine açabilir' : '';
     }
-    if (guest) { godMode = false; godEl.checked = false; }
+    if (guest) { godMode = false; noclip = false; godEl.checked = false; }
   }
   if (infEl) {
     infEl.disabled = guest;

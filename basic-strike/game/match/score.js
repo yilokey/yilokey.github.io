@@ -46,6 +46,7 @@ function checkMatchEnd() {
 function endMatch(reason) {
   if (!startedOnce || matchEnded) return;
   matchEnded = true;
+  dcClose(true);
   paused = true;
   closeChat(false, true);
   closeBuyMenu(true);

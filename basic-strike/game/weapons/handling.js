@@ -111,7 +111,7 @@ function computeSpread() {
   }
   var s = (w.spread + bloom) * (1 - crouch * 0.35);
   // hareket cezası: koşarken tüfekler belirgin seker, yürürken hafifler
-  s += mv * w.moveSpread * (keys['shift'] ? 0.8 : 2.4) * (1 - crouch * 0.45);
+  s += mv * w.moveSpread * (held('walk') ? 0.8 : 2.4) * (1 - crouch * 0.45);
   if (!player.grounded) s += w.moveSpread * 1.6 + 0.02;
   return s;
 }

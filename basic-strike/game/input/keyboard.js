@@ -1,68 +1,57 @@
 /* BASIC-STRIKE · Klavye
-   Oyun tuşları ve tarayıcı kısayollarını engelleme. */
+   Basılan tuşu oyuna iletir ve tarayıcı kısayollarını engeller.
+   Hangi tuşun ne yaptığı: game/input/bindings.js ve actions.js */
 'use strict';
 
 // --- oyun sırasında tarayıcı kısayollarını/scroll'u engelle ---
 window.addEventListener('keydown', function (e) {
   if (consoleOpen) return;
   var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
-  if (devConsoleEnabled && (e.key === '"' || e.key === "'" || e.code === 'Quote' || e.code === 'Backquote') &&
-      tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+  var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  var code = keyCode(e), act = bindOf[code];
+  if (devConsoleEnabled && act === 'console' && !typing) {
     e.preventDefault();
     e.stopPropagation();
-    openDevConsole();
+    if (!e.repeat) dcOpen();
     return;
   }
-  var k = e.key.toLowerCase();
   initAudio();
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (typing) return;
   if (chatOpen) {
-    if (e.key === 'Enter') { e.preventDefault(); closeChat(true); }
-    else if (e.key === 'Escape') { e.preventDefault(); closeChat(false); }
+    if (code === 'Enter') { e.preventDefault(); closeChat(true); }
+    else if (code === 'Escape') { e.preventDefault(); closeChat(false); }
     return;
   }
   if (buyOpen) {                        // menü açıkken yalnız seçim ve yürüme tuşları çalışır
-    if (k !== 'f12') e.preventDefault();
-    if (!e.repeat && buyMenuKey(k)) return;
-    if (k === 'w' || k === 'a' || k === 's' || k === 'd' || k === 'shift') keys[k] = true;
+    if (code !== 'F12') e.preventDefault();
+    if (!e.repeat && buyMenuKey(code)) return;
+    if (BUY_WALK.indexOf(act) >= 0) keys[code] = true;
     return;
   }
-  if (k === 'tab') {
-    e.preventDefault();
-    if (!paused && !menuOpen) showScoreboard();
-    return;
-  }
+  if (code === 'Tab') e.preventDefault();
   if (paused || menuOpen) {
-    if (k === ' ') e.preventDefault();
+    if (code === 'Space') e.preventDefault();
+    return;
+  }
+  if (act === 'score') {                // oda sahibi beklenirken de bakılabilir
+    e.preventDefault();
+    if (!e.repeat) showScoreboard();
     return;
   }
   if (mpFrozen()) {                     // oda sahibi bekleniyor: basılı tuşlar maç sürünce işler
     e.preventDefault();
-    if (k === 'escape') openMenu(); else keys[k] = true;
+    if (code === 'Escape') openMenu(); else keys[code] = true;
     return;
   }
-  if ((k === 'u' || k === 'y') && !e.repeat) {
-    if (openChat(k === 'y' ? 'all' : 'team')) { e.preventDefault(); return; }
-  }
   var combo = e.ctrlKey || e.metaKey || e.altKey;
-  var devKey = k === 'f12' || (combo && e.shiftKey && (k === 'i' || k === 'j' || k === 'c'));
+  var devKey = code === 'F12' || (combo && e.shiftKey && (code === 'KeyI' || code === 'KeyJ' || code === 'KeyC'));
   if (!devKey) e.preventDefault();
-  keys[k] = true;
-  if (k === '1') chooseSlot(1);
-  if (k === '2') chooseSlot(2);
-  if (k === '3') chooseSlot(3);
-  if (k === '4') chooseSlot(4);
-  if (k === '5') chooseSlot(5);
-  if (k === '6') chooseSlot(6);
-  if (k === 'r') startReload();
-  if (k === 'b' && !e.repeat) toggleBuyMenu();
-  if (k === 'escape') openMenu();
+  if (code === 'Escape') { openMenu(); return; }
+  inputDown(code, e.repeat);
 });
+var BUY_WALK = ['forward', 'back', 'left', 'right', 'walk'];
 
-window.addEventListener('keyup', function (e) {
-  keys[e.key.toLowerCase()] = false;
-  if (e.key === 'Tab' || e.key.toLowerCase() === 'tab') hideScoreboard();
-});
+window.addEventListener('keyup', function (e) { inputUp(keyCode(e)); });
 window.addEventListener('beforeunload', function (e) {
   // Ctrl+W, F5 vb.: tarayıcı "ayrılmak istiyor musun" diye sorar. Henüz kapanmadı; oyuncular yalnız beklemeye geçer
   if (leaveGuard && !leaveForGood && ((startedOnce && !paused) || (mpRole === 'host' && mpConnected))) {
@@ -81,10 +70,10 @@ window.addEventListener('pagehide', function () {
   }
 });
 
-window.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 window.addEventListener('dragstart', function (e) { e.preventDefault(); });
 window.addEventListener('selectstart', function (e) {
-  if (e.target === chatInputEl) return;
+  var t = e.target && e.target.nodeType === 3 ? e.target.parentNode : e.target;
+  if (t && t.closest && t.closest('input, textarea, #dcOut')) return;     // yazı kutuları ve konsol çıktısı seçilebilir
   e.preventDefault();
 });
 window.addEventListener('auxclick', function (e) { e.preventDefault(); });

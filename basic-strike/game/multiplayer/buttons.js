@@ -3,18 +3,10 @@
 'use strict';
 
 (function () {
-  var hb = document.getElementById('mpHost');
-  var ab = document.getElementById('mpAccept');
-  var jb = document.getElementById('mpJoin');
   var lb = document.getElementById('mpLeave');
-  var lb2 = document.getElementById('mpLeave2');
   var ob = document.getElementById('mpOpenRoom');
   var rb = document.getElementById('mpJoinRoom');
-  if (hb) hb.addEventListener('click', mpCreateHost);
-  if (ab) ab.addEventListener('click', mpAcceptAnswer);
-  if (jb) jb.addEventListener('click', mpJoinFromCode);
   if (lb) lb.addEventListener('click', mpLeave);
-  if (lb2) lb2.addEventListener('click', mpLeave);
   if (ob) ob.addEventListener('click', mpOpenRoom);
   if (rb) rb.addEventListener('click', mpJoinRoom);
   if (mpRoomCodeEl) mpRoomCodeEl.addEventListener('keydown', function (e) {

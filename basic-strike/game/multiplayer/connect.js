@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Çok oyunculu: oda aç / katıl / ayrıl
-   Tek kod modu ve manuel LAN kod değişimi. */
+   Altı haneli oda koduyla oda açma, katılma ve ayrılma. */
 'use strict';
 
 function mpCleanup() {
@@ -64,96 +64,6 @@ function mpHostAnnounce() {
     mpSendTo(id, mpRosterPayload());
   }
 }
-function mpCreateHost() {
-  if (!requireProfile()) return;
-  mpAskOpen('create', {
-    title: 'YEREL AĞDA ODA KUR',
-    showName: true, showPass: true, ok: 'ODAYI AÇ', name: mpRoomName
-  }, function (vals) {
-    if (!vals) return;
-    if (vals.map !== selectedMapId) selectMap(vals.map);
-    mpCreateHostStart(vals.name, vals.pass);
-  });
-}
-function mpCreateHostStart(name, pass) {
-  if (mpRole) mpCleanup();
-  if (typeof RTCPeerConnection === 'undefined') { mpSetStatus('Tarayıcın WebRTC desteklemiyor.', true); return; }
-  mpRoomName = mpSanitizeRoomName(name);
-  mpRoomPass = mpSanitizePass(pass);
-  mpRole = 'host';
-  mpName = userName;
-  mpSelfId = mpSelfId || mpGetClientId();
-  mpSetStatus('Davet kodu hazırlanıyor…');
-  try { mpPeer = new RTCPeerConnection({ iceServers: [] }); }
-  catch (e3) { mpSetStatus('WebRTC başlatılamadı: ' + e3.message, true); mpRole = null; return; }
-  var ch = mpPeer.createDataChannel('d2arena', { ordered: true });
-  mpHostAttach(ch);
-  var done = false;
-  var finish = function () {
-    if (done) return;
-    done = true;
-    var code = btoa(JSON.stringify({ sdp: mpPeer.localDescription }));
-    if (mpHostCodeEl) mpHostCodeEl.value = code;
-    mpSetStatus('Davet kodu hazır. Kodu arkadaşına gönder, onun cevap kodunu alttaki kutuya yapıştır. Bu yolla yalnız bir kişi bağlanabilir.');
-  };
-  mpPeer.onicecandidate = function (e) { if (!e.candidate) setTimeout(finish, 400); };
-  mpPeer.onicegatheringstatechange = function () { if (mpPeer.iceGatheringState === 'complete') finish(); };
-  mpPeer.onconnectionstatechange = function () {
-    if (mpPeer && mpPeer.connectionState === 'failed' && !mpConnected) {
-      mpSetStatus('Bağlantı kurulamadı. İki cihaz da aynı yerel ağda olmalı.', true);
-    }
-  };
-  mpPeer.createOffer().then(function (o) { return mpPeer.setLocalDescription(o); })
-    .catch(function (e4) { mpSetStatus('Davet kodu oluşturulamadı: ' + e4.message, true); });
-  mpApplyMpLocks(); mpRenderRoster();
-}
-function mpJoinFromCode() {
-  if (!requireProfile()) return;
-  var raw = (mpJoinCodeEl ? mpJoinCodeEl.value : '').trim();
-  var offer = null;
-  try { offer = JSON.parse(atob(raw)); } catch (e5) {}
-  if (!offer || !offer.sdp) { mpSetStatus('Davet kodu geçersiz. Kodu eksiksiz yapıştır.', true); return; }
-  if (mpRole) mpCleanup();
-  mpJoinPassVal = '';
-  mpRole = 'guest';
-  mpName = userName;
-  mpKicked = false;
-  mpMatchEntered = false;
-  mpSetStatus('Bağlanılıyor, cevap kodu hazırlanıyor…');
-  mpPeer = new RTCPeerConnection({ iceServers: [] });
-  mpPeer.ondatachannel = function (e) { mpGuestAttach(e.channel); };
-  var done = false;
-  var finish = function () {
-    if (done) return;
-    done = true;
-    var code = btoa(JSON.stringify({ sdp: mpPeer.localDescription }));
-    if (mpJoinAnswerEl) mpJoinAnswerEl.value = code;
-    mpSetStatus('Cevap kodu hazır. Bu kodu ana makineye gönder; bağlantı kurulunca takım kartları açılacak.');
-  };
-  mpPeer.onicecandidate = function (e) { if (!e.candidate) setTimeout(finish, 400); };
-  mpPeer.onicegatheringstatechange = function () { if (mpPeer.iceGatheringState === 'complete') finish(); };
-  mpPeer.onconnectionstatechange = function () {
-    if (mpPeer && mpPeer.connectionState === 'connected' && !mpConnected) mpSetStatus('Bağlandı! Takım kartları hazırlanıyor…');
-    if (mpPeer && mpPeer.connectionState === 'failed' && !mpConnected) {
-      mpSetStatus('Bağlantı kurulamadı. Aynı ağda olduğunuzdan emin ol.', true);
-    }
-  };
-  mpPeer.setRemoteDescription(offer.sdp).then(function () {
-    return mpPeer.createAnswer();
-  }).then(function (a) {
-    return mpPeer.setLocalDescription(a);
-  }).catch(function (e6) { mpSetStatus('Katılım hatası: ' + e6.message, true); });
-  mpApplyMpLocks(); mpRenderRoster();
-}
-function mpAcceptAnswer() {
-  var raw = (mpAnswerCodeEl ? mpAnswerCodeEl.value : '').trim();
-  var ans = null;
-  try { ans = JSON.parse(atob(raw)); } catch (e7) {}
-  if (!mpPeer || mpRole !== 'host') { mpSetStatus('Önce davet kodu oluştur.', true); return; }
-  if (!ans || !ans.sdp) { mpSetStatus('Cevap kodu geçersiz.', true); return; }
-  mpSetStatus('Cevap alındı, bağlanılıyor…');
-  mpPeer.setRemoteDescription(ans.sdp).catch(function (e8) { mpSetStatus('Bağlantı hatası: ' + e8.message, true); });
-}
 
 function mpOpenRoom() {
   if (!requireProfile()) return;
@@ -176,7 +86,7 @@ function mpOpenRoomStart(name, pass, backCode) {
   mpSetStatus('');
   loadPeerJS(function (err) {
     if (tryNo !== mpRoomTry) return;            // bu arada vazgeçildi
-    if (err) { mpRoomBusy = ''; mpSetStatus('Buluşma sunucusuna ulaşılamadı. İnternet yoksa aşağıdaki "Manuel kod değişimi"ni kullan.', true); return; }
+    if (err) { mpRoomBusy = ''; mpSetStatus('Buluşma sunucusuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.', true); return; }
     mpRole = 'host';
     mpName = userName;
     mpSelfId = mpSelfId || mpGetClientId();
@@ -216,7 +126,7 @@ function mpOpenRoomStart(name, pass, backCode) {
           return;
         }
         if (!opened && !mpConnected && (e5.type === 'network' || e5.type === 'server-error' || e5.type === 'socket-error' || e5.type === 'socket-closed')) {
-          mpSetStatus('Buluşma sunucusu yanıt vermedi (' + e5.type + '). Tekrar dene; internet yoksa manuel kod değişimini kullan.', true);
+          mpSetStatus('Buluşma sunucusu yanıt vermedi (' + e5.type + '). İnternet bağlantını kontrol edip tekrar dene.', true);
         }
       });
       mpPeer.on('disconnected', function () {
@@ -241,7 +151,7 @@ function mpJoinRoom() {
   loadPeerJS(function (err) {
     if (tryNo !== mpRoomTry) return;            // bu arada vazgeçildi
     mpRoomBusy = '';
-    if (err) { mpRoomCode = ''; mpSetStatus('Buluşma sunucusuna ulaşılamadı. İnternet yoksa aşağıdaki "Manuel kod değişimi"ni kullan.', true); return; }
+    if (err) { mpRoomCode = ''; mpSetStatus('Buluşma sunucusuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.', true); return; }
     mpRole = 'guest';
     mpName = userName;
     mpKicked = false;

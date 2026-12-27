@@ -1,5 +1,6 @@
 /* BASIC-STRIKE · Fare
-   İmleç kilidi, bakış, sol/sağ tık ve sürükleme modu. */
+   İmleç kilidi, bakış, fare düğmeleri, tekerlek ve sürükleme modu.
+   Düğmelerin ne yaptığı: game/input/bindings.js ve actions.js */
 'use strict';
 
 var lockSoft = false;   // imleç kilidi reddedilirse sürükleme moduna geçme, oyuncunun ekrana tıklamasını bekle
@@ -28,29 +29,31 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 renderer.domElement.addEventListener('mousedown', function (e) {
   if (consoleOpen) return;
   initAudio();
-  if (e.button === 1) { e.preventDefault(); return; }
-  if (paused || menuOpen || chatOpen || buyOpen || mpFrozen()) return;
-  if (e.button === 0) { triggerHeld = true; triggerQueued = true; }
-  else if (e.button === 2) {
-    heavyHeld = true;
-    if (gadgetSel) { triggerHeavyQueued = true; return; }
-    if (currentWeapon().melee) {
-      if (locked || dragFallback) triggerHeavyQueued = true;
-      else { dragging = true; dragMoved = 0; }
-      return;
-    }
-    if (locked) cycleScope();
-    else { dragging = true; dragMoved = 0; }
-  }
+  if (e.button) e.preventDefault();
+  if (inputBlocked()) return;
+  // imleç kilidi yoksa sağ tuş etrafa bakmak içindir; sürüklemeden bırakınca kendi işini yapar
+  if (e.button === 2 && !locked && !gadgetSel && !(currentWeapon().melee && dragFallback)) { dragging = true; dragMoved = 0; return; }
+  inputDown('Mouse' + e.button);
 });
 window.addEventListener('mouseup', function (e) {
-  if (e.button === 0) triggerHeld = false;
-  if (e.button === 2) {
-    heavyHeld = false;
-    if (dragging && !locked && dragMoved < 6 && currentWeapon().zoom) cycleScope();
+  if (e.button > 2) e.preventDefault();          // yan düğmeler sayfayı geri / ileri götürmesin
+  if (e.button === 2 && dragging) {
     dragging = false;
+    if (!locked && dragMoved < 6 && !inputBlocked()) inputDown('Mouse2');
   }
+  inputUp('Mouse' + e.button);
 });
+var wheelTimers = {};
+window.addEventListener('wheel', function (e) {
+  if (e.ctrlKey) e.preventDefault();
+  if (!e.deltaY || inputBlocked()) return;
+  var code = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
+  if (!bindOf[code]) return;
+  if (bindOf[code] === 'jump') jumpLatch = false;  // her tekerlek adımı yeni bir basıştır
+  inputDown(code);
+  clearTimeout(wheelTimers[code]);
+  wheelTimers[code] = setTimeout(function () { inputUp(code); }, 60);
+}, { passive: false });
 window.addEventListener('blur', function () {
   cancelNade();                         // elde pimi çekilmiş bomba varsa atma, vazgeç
   triggerHeld = false; triggerHeavyQueued = false; heavyHeld = false; dragging = false;

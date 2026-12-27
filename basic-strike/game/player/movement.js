@@ -6,11 +6,11 @@ function updatePlayer(dt) {
   var wasX = player.x, wasZ = player.z;
   var dead = player.hp <= 0;
   var ctl = !paused && !menuOpen && !chatOpen && !dead;
-  var crTarget = (ctl && keys['control']) ? 1 : 0;
+  var crTarget = (ctl && held('crouch')) ? 1 : 0;
   player.crouch += (crTarget - player.crouch) * Math.min(1, dt * (crTarget ? 10 : 8));
   if (player.crouch < 0.002) player.crouch = 0;
-  var f = (ctl && (keys['w'] || keys['arrowup']) ? 1 : 0) - (ctl && (keys['s'] || keys['arrowdown']) ? 1 : 0);
-  var s = (ctl && (keys['d'] || keys['arrowright']) ? 1 : 0) - (ctl && (keys['a'] || keys['arrowleft']) ? 1 : 0);
+  var f = (ctl && held('forward') ? 1 : 0) - (ctl && held('back') ? 1 : 0);
+  var s = (ctl && held('right') ? 1 : 0) - (ctl && held('left') ? 1 : 0);
   var climb = null, climbDir = 0;
   if (ctl) {
     for (var czi = 0; czi < climbZones.length; czi++) {
@@ -20,14 +20,14 @@ function updatePlayer(dt) {
           player.y > cz.y0 - 0.6 && player.y < cz.y1 + 0.1) { climb = cz; break; }
     }
     if (climb) {
-      var cup = (keys['w'] || keys['arrowup']) ? 1 : 0;
-      var cdn = (keys['s'] || keys['arrowdown']) ? 1 : 0;
+      var cup = held('forward') ? 1 : 0;
+      var cdn = held('back') ? 1 : 0;
       climbDir = (cup && player.y < climb.y1 - 0.04 ? 1 : 0) - (cdn && player.y > climb.y0 + 0.04 ? 1 : 0);
     }
   }
   // dürbün açık AWP ile yürürken %30 yavaşla
   var scopeSlow = (scoped && currentWeapon().zoom) ? 0.7 : 1;
-  var speed = (keys['shift'] ? WALK : RUN) * (1 - player.crouch * 0.62) * (currentWeapon().speedMul || 1) * scopeSlow;
+  var speed = (held('walk') ? WALK : RUN) * (1 - player.crouch * 0.62) * (currentWeapon().speedMul || 1) * scopeSlow;
   var wx = 0, wz = 0;
   var len = Math.sqrt(f * f + s * s);
   if (len > 0) {
@@ -60,12 +60,12 @@ function updatePlayer(dt) {
     if (player.y < climb.y0) player.y = climb.y0;
     if (player.y > climb.y1) player.y = climb.y1;
   } else {
-    if (ctl && keys[' '] && player.grounded && !jumpLatch) {
+    if (ctl && held('jump') && player.grounded && !jumpLatch) {
       player.vy = JUMP * (1 - player.crouch * 0.15);
       player.grounded = false;
       jumpLatch = true;
     }
-    if (!keys[' ']) jumpLatch = false;
+    if (!held('jump')) jumpLatch = false;
     player.vy -= GRAV * dt;
     var ny = player.y + player.vy * dt;
 

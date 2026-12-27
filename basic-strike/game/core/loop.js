@@ -36,7 +36,7 @@ function gameStep(draw) {
 
   if (player.grounded && movedDist > 0.0004) {
     stepAcc += movedDist;
-    if (stepAcc >= (keys['shift'] ? 1.9 : 2.6)) { stepAcc = 0; stepFlip = !stepFlip; playStep(stepFlip, !!keys['shift']); }
+    if (stepAcc >= (held('walk') ? 1.9 : 2.6)) { stepAcc = 0; stepFlip = !stepFlip; playStep(stepFlip, held('walk')); }
   }
   updateWeapon(dt);
   updateTargets(dt);

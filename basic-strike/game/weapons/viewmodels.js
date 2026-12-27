@@ -6,10 +6,11 @@ var weaponGroups = {};
 
 // --- silah modelleri: her silah kendi dosyasında kurulur ---
 var WEAPON_KIT = {
-  wp: wp, wpr: wpr, cylZ: cylZ,
+  wp: wp, wpr: wpr, cylZ: cylZ, cylX: cylX, cylY: cylY,
+  plateZ: plateZ, plateX: plateX, arcPts: arcPts, notchPts: notchPts,
   mMat: mMat, wMat: wMat, bMat: bMat, oMat: oMat, kMat: kMat,
   steelMat: steelMat, steelDarkMat: steelDarkMat, lensMat: lensMat,
-  bladeMat: bladeMat, bladeEdgeMat: bladeEdgeMat, sightMat: sightMat, holeMat: holeMat
+  bladeMat: bladeMat, bladeEdgeMat: bladeEdgeMat, sightMat: sightMat, matteMat: matteMat, holeMat: holeMat
 };
 var wid;
 for (wid = 0; wid < WEAPON_ORDER.length; wid++) {

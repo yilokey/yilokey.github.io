@@ -81,6 +81,7 @@ function startMatch() {
 function resumeGame() {
   if (!startedOnce) { startMatch(); return; }
   if (matchEnded) return;
+  dcClose(true);
   initAudio(); applySettings();
   overlayEl.style.display = 'none';
   overlayMode = 'playing';
@@ -122,6 +123,7 @@ function toLobby() {
   persistSettings();
 }
 function showOverlay(mode) {
+  dcClose(true);
   closeChat(false, true);
   closeBuyMenu(true);
   overlayMode = mode;

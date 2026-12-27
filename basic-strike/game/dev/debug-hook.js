@@ -106,7 +106,7 @@ window.__dust2 = {
   openBuy: openBuyMenu, closeBuy: closeBuyMenu, buy: buyWeapon, inBuyZone: inBuyZone,
   mpHostAttach: mpHostAttach, mpHostDropGuest: mpHostDropGuest, mpHostKick: mpHostKick, mpHostStartAll: mpHostStartAll,
   mpAuthority: function () { return { guests: mpGuests, damageGuest: mpHostDamageGuest, syncGuestHp: mpHostSyncGuestHp }; },
-  mpSend: mpSend, mpCreateHost: mpCreateHost, mpJoinFromCode: mpJoinFromCode, mpAcceptAnswer: mpAcceptAnswer, mpLeave: mpLeave,
+  mpSend: mpSend, mpCreateHostStart: mpCreateHostStart, mpJoinFromCode: mpJoinFromCode, mpAcceptAnswer: mpAcceptAnswer, mpLeave: mpLeave,
   mpOpenRoom: mpOpenRoom, mpJoinRoom: mpJoinRoom,
   setGod: function (v) { if (mpRole === 'guest') return false; godMode = !!v; persistSettings(); syncToggles(); return godMode; },
   setInf: function (v) { if (mpRole === 'guest') return false; infAmmo = !!v; persistSettings(); syncToggles(); return infAmmo; },
