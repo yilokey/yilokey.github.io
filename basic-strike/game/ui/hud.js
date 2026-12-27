@@ -10,6 +10,7 @@ function updateHudNades() {
 }
 function updateHudAmmo() {
   if (!ammoEl || !wepEl) return;
+  ammoEl.classList.toggle('rl', reloading && !gadgetSel);      // dönen halka: css/hud.css
   if (gadgetSel) {
     ammoEl.textContent = nades[gadgetSel] + ' ADET';
     wepEl.textContent = gadgetName(gadgetSel) + ' · SOL UZAĞA / SAĞ YAKINA';
@@ -24,7 +25,7 @@ function updateHudAmmo() {
     updateHudNades();
     return;
   }
-  ammoEl.textContent = (reloading ? '⟳ ' : '') + ammo[curW] + ' / ' + (infAmmo ? '∞' : reserve[curW]);
+  ammoEl.textContent = ammo[curW] + ' / ' + (infAmmo ? '∞' : reserve[curW]);
   if (wcur.id === 'sniper' && awpBoltT > 0) suf += ' · SÜRGÜ';
   wepEl.textContent = wcur.name + suf;
   updateHudNades();

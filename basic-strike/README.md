@@ -138,7 +138,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   yeni öldürme akışı ikonlarından önceki, `tus-konsol-oncesi` tuş değiştirme ve yeni
   konsoldan önceki, `gez-arpacik-oncesi` yeni gez ve arpacıklardan önceki,
   `fps-ayari-oncesi` FPS sınırı ve yazı gizleme ayarından önceki, `sarjor-oncesi`
-  yeni şarjör değiştirme ve botların mermisinden önceki hâli.
+  yeni şarjör değiştirme ve botların mermisinden önceki,
+  `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -315,6 +316,7 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 - Öteki oyuncuların ve botların şarjör değiştirmesi görünür, 15 metreden yakındaysa
   duyulur.
 
+### Silahlar ve bombalar
 
 - **AK-47:** Çok yönlü tam otomatik tüfek; dengeli hasar ve şarjör.
 - **USP-S:** Susturuculu tabanca, 12 mermi. Sesi yalnızca yaklaşık 22 metreye kadar
@@ -364,9 +366,15 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 - Silah animasyonları: ateş tepmesi, fare sallanması, koşarken silahın inmesi,
   nefes salınımı, **şarjör değiştirme** ve AWP'de her atıştan sonra sürgüyü çeken el. Aynı silaha geçişte
   kaldırma animasyonu oynamaz.
+- Her silahın ateş beklemesi kendinedir: AWP ile ateş edip tabancaya geçince hemen
+  sıkabilirsin, ama AWP'ye erken dönersen onun kalan süresini yine beklersin.
 - Mermi, askerin iskeletine bağlı 15 vuruş kutusuna çarpar; kutular kol, bacak ve
   başla birlikte hareket eder.
 - Namlu alevi namlu ucundan çıkar; iz mermisi, duvar izi ve toz parçacıkları vardır.
+  Haritada aynı anda en fazla 96 iz durur, yenisi gelince en eskisi silinir.
+- **Çok oyunculuda** öteki oyuncuların mermi çizgisi çarptığı yerde biter, duvarda iz ve toz
+  bırakır; botların çizgisi de herkeste görünür. AWP sıkan askerin (oyuncu ya da bot)
+  her atıştan sonra sürgüyü çektiği görünür, 15 metreden yakındaysa duyulur.
 - Tüm sesler (silah, ayak, şarjör, isabet, sis, patlama) WebAudio ile anlık
   üretilir.
 

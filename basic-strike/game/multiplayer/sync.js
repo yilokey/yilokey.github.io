@@ -161,6 +161,7 @@ function mpNetTick(dt) {
         ya: +wb.group.rotation.y.toFixed(3), st: wb.state,
         hp: Math.round(wb.hp), ar: Math.round(wb.armor), fl: wb.flashT > 0 ? 1 : 0,
         k: wb.kills || 0, d: wb.deaths || 0, as: wb.assists || 0 });
+      if (wb.flashT > 0 && wb.shotEnd) bots[bots.length - 1].se = packVec(wb.shotEnd);        // merminin bittiği yer
       if (wb.rl) { bots[bots.length - 1].rl = wb.rl.empty ? 2 : 1; bots[bots.length - 1].rt = +wb.rl.t.toFixed(2); }
       if (wb.state === 'falling' && wb.deathHit) bots[bots.length - 1].dh = packHit(wb.deathHit);
     }

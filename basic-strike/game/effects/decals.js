@@ -3,7 +3,13 @@
 
 var decalGeo = new THREE.PlaneGeometry(0.13, 0.13);
 var decalMat = new THREE.MeshBasicMaterial({ color: 0x241c12, transparent: true, opacity: 0.85, depthWrite: false });
-var decals = [];
+var decals = [], DECAL_MAX = 96;       // öteki oyuncuların mermi izleri de buna dahil
+
+function keepDecal(m) {
+  scene.add(m);
+  decals.push(m);
+  if (decals.length > DECAL_MAX) scene.remove(decals.shift());
+}
 
 function addDecal(point, normal) {
   var m = new THREE.Mesh(decalGeo, decalMat);
@@ -11,9 +17,7 @@ function addDecal(point, normal) {
   m.position.copy(point).addScaledVector(normal, 0.012);
   m.lookAt(m.position.clone().add(normal));
   m.rotateZ(Math.random() * Math.PI * 2);
-  scene.add(m);
-  decals.push(m);
-  if (decals.length > 64) scene.remove(decals.shift());
+  keepDecal(m);
 }
 
 // bıçak izi: savurmada uzun çizik, saplamada kısa yarık
@@ -25,7 +29,5 @@ function addKnifeMark(point, normal, heavy) {
   m.position.copy(point).addScaledVector(normal, 0.012);
   m.lookAt(m.position.clone().add(normal));
   m.rotateZ(heavy ? 1.4 : 0.35 + Math.random() * 0.4);
-  scene.add(m);
-  decals.push(m);
-  if (decals.length > 64) scene.remove(decals.shift());
+  keepDecal(m);
 }

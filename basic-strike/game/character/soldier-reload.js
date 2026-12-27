@@ -1,6 +1,7 @@
 /* BASIC-STRIKE · Karakter: şarjör değiştirme
    Botların ve diğer oyuncuların şarjör değiştirmesi: şarjör yerinden çıkar, eskisi düşer, yenisi takılır,
-   silah boşsa kurulur. Yakındaysan sesi duyulur. Zamanlaması senin elindekiyle aynıdır (game/weapons/reload.js). */
+   silah boşsa kurulur. AWP'de her atıştan sonra da sürgü çekilir. Yakındaysan sesi
+   duyulur. Zamanlaması senin elindekiyle aynıdır (game/weapons/reload.js). */
 'use strict';
 
 var RELOAD_HEAR = 15;              // şarjör sesinin duyulduğu uzaklık (m)
@@ -24,6 +25,7 @@ function startSoldierReload(t, empty, at) {
   t.rl = { K: K, empty: !!empty, t: at || 0, step: reloadSteps(K, !!empty, 0, at || 0, null) };
 }
 function endSoldierReload(t) {
+  t.boltQ = -1;
   if (!t.rl) return;
   var M = heldModel(t.rl.K.id), gm = t.gunModels[t.rl.K.id];
   t.rl = null;
@@ -31,12 +33,29 @@ function endSoldierReload(t) {
   if (t.magMesh) t.magMesh.visible = false;
   if (!t.rag) { setHandPose(t, -1, t.gripL ? t.gripL.pose : 'open'); setHandPose(t, 1, t.gripR.pose); }
 }
+// ateşten sonra sürgü çekme (AWP). t.boltQ: hareketin neresinde (0..1), yoksa -1
+function startSoldierBolt(t) {
+  var K = reloadKit(t.curGunId);
+  if (K && K.bolt && !t.rl && t.state === 'alive') t.boltQ = 0;
+}
+function stepSoldierBolt(t, dt) {
+  var a = t.boltQ, b = a + dt / AWP_BOLT_TIME, v = 1 - soldierDist(t) / RELOAD_HEAR;
+  if (v > 0 && a <= 0.20 && b > 0.20) playReloadStage('bolt', t.curGunId, v);
+  if (v > 0 && a <= 0.68 && b > 0.68) playReloadStage('boltSlam', t.curGunId, v);
+  t.boltQ = b < 1 ? b : -1;
+  if (b >= 1 && t.gripR) setHandPose(t, 1, t.gripR.pose);
+}
+function soldierDist(t) {
+  var g = t.group.position;
+  return Math.sqrt((g.x - player.x) * (g.x - player.x) + (g.z - player.z) * (g.z - player.z));
+}
 function stepSoldierReload(t, dt) {
   var R = t.rl;
+  if (t.boltQ >= 0) stepSoldierBolt(t, dt);
   if (!R) return;
   R.t += dt;
   R.step = reloadSteps(R.K, R.empty, R.step, R.t, function (kind) {
-    var g = t.group.position, d = Math.sqrt((g.x - player.x) * (g.x - player.x) + (g.z - player.z) * (g.z - player.z));
+    var d = soldierDist(t);
     if (kind === 'seat' && !t.isRemote && !t.isGhost) t.clip = botMagSize();
     if (kind === 'drop') { if (d < 45) dropSoldierMag(t); }
     else if (d < RELOAD_HEAR) playReloadStage(kind, R.K.id, 1 - d / RELOAD_HEAR);
@@ -51,7 +70,7 @@ function dropSoldierMag(t) {
 // ağdan gelen bilgi: mode 0 yok, 1 yalnız şarjör, 2 silah boş; at: geçen süre (eski sürümde yazmaz)
 function netSoldierReload(t, mode, at) {
   mode = mode | 0; at = +at || 0;
-  if (!mode || t.state !== 'alive') { endSoldierReload(t); t.rlDone = false; return; }
+  if (!mode || t.state !== 'alive') { if (t.rl) endSoldierReload(t); t.rlDone = false; return; }
   if (t.rl) {
     if ((mode === 2) !== t.rl.empty || at && at < t.rl.t - 0.5) startSoldierReload(t, mode === 2, at);
     else if (at > t.rl.t + 0.3) t.rl.t = at;
@@ -61,10 +80,19 @@ function netSoldierReload(t, mode, at) {
 // --- duruş (pose.js çağırır) ---
 // silahın yatması: P.reload şarjör takılırken, P.cock silah kurulurken 0..1
 function soldierReloadTilt(t, P) {
-  P.rl = t.rl || null; P.reload = P.cock = 0;
+  P.rl = t.rl || null; P.bolt = t.boltQ >= 0 ? t.boltQ : -1; P.reload = P.cock = 0;
   if (!t.rl) return;
   reloadPose(t.rl.K, t.rl.t, t.rl.empty, _srBelt.set(0, 0, 0), _srPose);
   P.reload = _srPose.tilt; P.cock = _srPose.cock;
+}
+// ateşten sonra: sağ el sürgü kolunda, sol el yerinde
+function soldierBoltPose(t, P) {
+  var K = reloadKit(t.curGunId), o = _srPose;
+  if (!K || !K.bolt) return null;
+  o.left.p.copy(K.base.p); o.left.q.copy(K.base.q); o.left.pose = K.base.pose;
+  boltPose(K, P.bolt, o);
+  if (t.handR.userData.pose !== o.right.pose) setHandPose(t, 1, o.right.pose);
+  return o;
 }
 // silah yerine konduktan sonra: eller ve şarjör silaha göre
 function soldierReloadPose(t, P, H) {

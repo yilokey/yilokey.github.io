@@ -144,6 +144,9 @@ function mpGhostApply(gh, b) {
       gh.recoil = 1; gh.flashT = 0.06;
       var mzg = gunMuzzleWorld(gh);
       if (gh.flash) { gh.flash.position.copy(mzg); gh.flash.visible = true; }
+      var gEnd = unpackVec(b.se);
+      if (gEnd) spawnTracer(mzg, gEnd);
+      startSoldierBolt(gh);
       var pdg = Math.sqrt(Math.pow(mzg.x - player.x, 2) + Math.pow(mzg.z - player.z, 2));
       playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - pdg / 55)));
     }
@@ -192,6 +195,11 @@ function mpRemoteUpdate(av, p) {
   netSoldierReload(av, p.rl, p.rt);
   drawBotBar(av);
 }
+// ağda nokta ve yön: üç sayı
+function packVec(v) { return [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]; }
+function unpackVec(a) {
+  return a && a.length === 3 && isFinite(a[0] + a[1] + a[2]) ? new THREE.Vector3(+a[0], +a[1], +a[2]) : null;
+}
 function mpShowRemoteShot(m, avatar) {
   if (!startedOnce) return;
   var mz = new THREE.Vector3(m.x, m.y, m.z);
@@ -201,13 +209,16 @@ function mpShowRemoteShot(m, avatar) {
     if (m.w) mpApplyRemoteWeapon(avatar, m.w, false);
     mz.copy(gunMuzzleWorld(avatar));
   }
-  spawnTracer(mz, mz.clone().addScaledVector(d2, 60));
+  var end = unpackVec(m.e), wall = unpackVec(m.n);
+  spawnTracer(mz, end || mz.clone().addScaledVector(d2, 60));
+  if (end && wall) { addDecal(end, wall); spawnPuff(end, wall); }
   var pd2 = Math.sqrt(Math.pow(m.x - player.x, 2) + Math.pow(m.y - (player.y + 1.5), 2) + Math.pow(m.z - player.z, 2));
   var wid = m.w || 'rifle';
   playShot(wid, Math.max(isSilenced(wid) ? 0 : 0.05, Math.min(1, 1 - pd2 / shotRange(wid))));
   if (avatar) {
     avatar.recoil = 1; avatar.flashT = 0.06;
     if (avatar.flash && !isSilenced(wid)) { avatar.flash.position.copy(mz); avatar.flash.visible = true; }
+    startSoldierBolt(avatar);              // AWP: sürgüyü çeker
   }
 }
 function mpShowRemoteMelee(m, avatar) {

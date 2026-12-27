@@ -199,8 +199,8 @@ function reachHand(t, side, target, handQ, px, py, pz) {
   boneTo(t, UA + 2, handQ);
 }
 function poseArms(t, P, H, now, mv, side, windup, fling) {
-  var g = t.gunG, cls = H.cls, R = t.gripR, Lg = t.gripL, RL = P.rl ? soldierReloadPose(t, P, H) : null;
-  // sağ el (AWP kurulurken sürgü kolunda)
+  var g = t.gunG, cls = H.cls, R = t.gripR, Lg = t.gripL, RL = P.rl ? soldierReloadPose(t, P, H) : P.bolt >= 0 ? soldierBoltPose(t, P) : null;
+  // sağ el (AWP'de sürgü çekilirken kolda)
   if (RL) _gR.copy(RL.right.p).multiplyScalar(H.k); else _gR.copy(R.pos);
   _gR.applyQuaternion(g.quaternion).add(g.position);
   _gRQ.multiplyQuaternions(g.quaternion, RL ? RL.right.q : R.quat);

@@ -55,7 +55,8 @@ function bindRow(B) {
   if (bindIsDefault(B.id)) row.appendChild(document.createElement('i'));
   else {
     var r = document.createElement('button');
-    r.type = 'button'; r.className = 'bindreset'; r.textContent = '↺';
+    r.type = 'button'; r.className = 'bindreset'; // çizim: '↺' karakteri yazı tipi aratıp menüyü 0,2 sn takıyordu
+    r.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 3.5v5h5"/></svg>';
     r.title = 'Varsayılan tuşa dön'; r.setAttribute('aria-label', B.name + ': varsayılan tuşa dön');
     r.addEventListener('click', function () { bindResetOne(B.id); });
     row.appendChild(r);

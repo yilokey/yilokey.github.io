@@ -61,7 +61,7 @@ function fireShot(heavy) {
   raycaster.far = w.melee ? 2.0 : 220;
   var hits = raycaster.intersectObjects(hittables, false);
   var end = camera.position.clone().addScaledVector(dir, w.melee ? 2.0 : 90);
-  var hit = firstSolidHit(hits);
+  var hit = firstSolidHit(hits), holeN = null;
   if (hit) {
     end.copy(hit.point);
     var nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize() : dir.clone().negate();
@@ -108,6 +108,7 @@ function fireShot(heavy) {
     } else if (w.melee) {
       meleeImpact = { p: hit.point.clone(), n: nrm, heavy: !!heavy };
     } else {
+      holeN = nrm;
       addDecal(hit.point, nrm);
       spawnPuff(hit.point, nrm);
     }
@@ -120,7 +121,8 @@ function fireShot(heavy) {
       else mpSendHost(meMsg);
     } else {
       var pfMsg = { t: 'pf', frm: mpSelfId, x: muzzleWorld.x, y: muzzleWorld.y, z: muzzleWorld.z,
-        dx: dir.x, dy: dir.y, dz: dir.z, w: w.id };
+        dx: dir.x, dy: dir.y, dz: dir.z, w: w.id, e: packVec(end) };       // e: merminin bittiği yer, n: duvarın yönü
+      if (holeN) pfMsg.n = packVec(holeN);
       if (mpRole === 'host') mpBroadcast(pfMsg);
       else mpSendHost(pfMsg);
     }

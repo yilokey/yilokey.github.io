@@ -173,13 +173,11 @@ function updateTargets(dt) {
               // bastırma ateşi: ilerlerken geniş saçılmalı atış
               t.nextShot = nowS + 0.7 + Math.random() * 0.8;
               botSpend(t);
-              t.recoil = 1; t.flashT = 0.06;
               var mzs2 = botMuzzle(t);
-              if (t.flash) { t.flash.position.copy(gunMuzzleWorld(t)); t.flash.visible = true; }
               var dirS = new THREE.Vector3(dxh, 0.15, dzh).normalize();
               dirS.x += (Math.random() - 0.5) * 0.28; dirS.z += (Math.random() - 0.5) * 0.28;
               var endS = mzs2.clone().addScaledVector(dirS, 60);
-              spawnTracer(gunMuzzleWorld(t), endS);
+              botShotLook(t, endS);
               playShot('rifle', Math.max(0.04, Math.min(1, 1 - dh / 55)));
             }
           } else {
@@ -194,12 +192,10 @@ function updateTargets(dt) {
               // uyarı atışı: köşeye doğru tek el
               t.nextShot = nowS + (botAwpMode() ? 3 : 2) + Math.random() * 3;
               botSpend(t);
-              t.recoil = 1; t.flashT = 0.06;
               var mzs3 = botMuzzle(t);
-              if (t.flash) { t.flash.position.copy(gunMuzzleWorld(t)); t.flash.visible = true; }
               var dirW = new THREE.Vector3(dxh, 0.2, dzh).normalize();
               var endW = mzs3.clone().addScaledVector(dirW, 60);
-              spawnTracer(gunMuzzleWorld(t), endW);
+              botShotLook(t, endW);
               playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - dh / 55)));
             }
           }
@@ -328,5 +324,5 @@ function animateTarget(t, dt, nowS, tgt) {
   soldierReloadTilt(t, P); P.sw = 1 - t.switchT;
   P.melee = t.meleeT; P.heavy = !!t.meleeHeavy; P.thr = t.throwT; P.prime = t.primeAmt;
   poseSoldier(t, dt, P, nowS);
-  P.rl = null; P.reload = P.cock = 0;              // menüdeki asker aynı kaydı kullanır
+  P.rl = null; P.bolt = -1; P.reload = P.cock = 0;              // menüdeki asker aynı kaydı kullanır
 }

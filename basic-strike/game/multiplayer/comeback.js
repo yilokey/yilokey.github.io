@@ -25,6 +25,7 @@ function mpFreezeStep(dt) {
 function mpShiftClocks(ms) {
   var s = ms / 1000, i, id;
   reloadAt += s; nextShotTime += s; nextThrowTime += s; player.protectUntil += s;
+  for (i in shotReady) shotReady[i] += s;
   buyEndsAt += ms; buyNoteUntil += ms;
   for (i = 0; i < targets.length; i++) {
     var t = targets[i];

@@ -46,16 +46,20 @@ function botFindTarget(t) {
   }
   return best;
 }
+// ateşin görünen yanı: tepme, alev, mermi çizgisi, AWP'de sürgü
+function botShotLook(t, end) {
+  var mz = gunMuzzleWorld(t);
+  t.recoil = 1; t.flashT = 0.06; t.shotEnd = end;
+  if (t.flash) { t.flash.position.copy(mz); t.flash.visible = true; }
+  spawnTracer(mz, end);
+  startSoldierBolt(t);
+}
 function botShoot(t, tgt) {
   if (!tgt) return;
   var tgtTeam = tgt.kind === 'player' ? player.team : (tgt.bot ? tgt.bot.team : null);
   if (tgtTeam === t.team) return;   // dost ateşi yok
   botSpend(t);
   var mz = botMuzzle(t);
-  t.recoil = 1;
-  t.flashT = 0.06;
-  var mzv = gunMuzzleWorld(t);
-  if (t.flash) { t.flash.position.copy(mzv); t.flash.visible = true; }
   var tx, ty, tz;
   if (tgt.kind === 'player') {
     tx = player.x; ty = 1.25; tz = player.z;
@@ -93,7 +97,7 @@ function botShoot(t, tgt) {
           // karşı oyuncu: ana makine otoriter uygular, konuğa da sonucu bildirir
           var remoteRec = mpGuests[hitBot.netId];
           if (remoteRec) {
-            mpSendAuthPd(remoteRec, dmg * (isHead ? 2.5 : 1), isHead, wid, t.name, t.team, t.id, false, false, t.flashT > 0, bHit);
+            mpSendAuthPd(remoteRec, dmg * (isHead ? 2.5 : 1), isHead, wid, t.name, t.team, t.id, false, false, t.stunT > 0, bHit);
           } else {
             mpSendTo(hitBot.netId, { t: 'pd', to: hitBot.netId,
               dmg: dmg * (isHead ? 2.5 : 1), head: isHead, w: wid,
@@ -130,5 +134,5 @@ function botShoot(t, tgt) {
   }
   var pdist = Math.sqrt(Math.pow(player.x - mz.x, 2) + Math.pow(player.z - mz.z, 2));
   playShot(wid, Math.max(0.04, Math.min(1, 1 - pdist / 55)));
-  spawnTracer(mzv, end);
+  botShotLook(t, end);
 }

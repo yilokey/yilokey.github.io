@@ -270,7 +270,7 @@ function mpHostHandleMessage(rec, m) {
   if (m.t === 'sw') {
     var swId = resolveHeldItemId(m.w);
     rec.pendingW = swId;
-    if (rec.last) rec.last.w = swId;
+    if (rec.last) { rec.last.w = swId; rec.last.rl = 0; }      // yarım kalan şarjör eski silahındı
     if (rec.avatar) mpApplyRemoteWeapon(rec.avatar, swId, !m.inst && rec.avatar.state === 'alive');
     mpBroadcast({ t: 'sw', frm: rec.id, w: swId, inst: m.inst ? 1 : 0 }, rec.id);
     return;
@@ -342,11 +342,11 @@ function mpHostHandleMessage(rec, m) {
     if (typeof victim.hp !== 'number' || victim.hp > 0) victim.hp = 0;
     if (victim.last) victim.last.hp = 0;
     if (victim.avatar && victim.avatar.state === 'alive') { victim.avatar.state = 'falling'; victim.avatar.fallT = 0; victim.avatar.dead = true; victim.avatar.deathHit = unpackHit(m.h) || (victim.last && unpackHit(victim.last.dh)); }
-    addKillFeed(m.kn || 'BOT', victim.name, kt, victim.team, m.head, !!(m.kid === mpSelfId), m.w || 'rifle', !!m.ns, !!m.sm);
+    addKillFeed(m.kn || 'BOT', victim.name, kt, victim.team, m.head, !!(m.kid === mpSelfId), m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
     addTeamScore(kt, 1);
     if (m.kid === mpSelfId) { stats.kills++; if (m.head) stats.headshots++; playKill(); updateHudScore(); }
     else creditKill(m.kid && mpGuests[m.kid] ? 'p:' + m.kid : null, m.kn, kt);
-    mpBroadcastKf(m.kn || 'BOT', kt, victim.name, victim.team, m.head, m.kid || null, victim.id, m.w || 'rifle', m.ns, m.sm);
+    mpBroadcastKf(m.kn || 'BOT', kt, victim.name, victim.team, m.head, m.kid || null, victim.id, m.w || 'rifle', m.ns, m.sm, !!m.bl);
     return;
   }
   if (m.t === 'play') {

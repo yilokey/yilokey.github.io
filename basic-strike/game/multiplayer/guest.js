@@ -250,7 +250,7 @@ function mpGuestHandleMessage(m) {
     var wasAlive = player.hp > 0;
     hurtPlayer(m.dmg, m.head, m.w, m.kid ? 'p:' + m.kid : null, m.kn, m.kt);
     if (wasAlive && player.hp <= 0) {
-      mpSendHost({ t: 'dth', kn: m.kn || 'OYUNCU', kt: m.kt || 'red', kid: m.kid || null, head: !!m.head, w: m.w || 'rifle', ns: !!m.ns, sm: !!m.sm, h: m.h || null });
+      mpSendHost({ t: 'dth', kn: m.kn || 'OYUNCU', kt: m.kt || 'red', kid: m.kid || null, head: !!m.head, w: m.w || 'rifle', ns: !!m.ns, sm: !!m.sm, bl: !!m.bl, h: m.h || null });
     }
     return;
   }

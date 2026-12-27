@@ -4,6 +4,7 @@
 
 var raiseT = 1, gunKick = 0, bloom = 0;
 var nextShotTime = 0, triggerHeld = false, triggerQueued = false, triggerHeavyQueued = false, heavyHeld = false;
+var shotReady = {};                // elde olmayan silahların ne zaman ateş edebileceği; her silahın beklemesi kendine
 
 function updateViewModelVisibility() {
   for (var gid in weaponGroups) weaponGroups[gid].visible = false;
@@ -52,7 +53,9 @@ function switchWeapon(idx, instant, force) {
     gadgetSel = null;
     resetNade();
   }
+  shotReady[curW] = nextShotTime;
   curW = idx;
+  nextShotTime = shotReady[idx] || 0;
   updateViewModelVisibility();
   scopeLevel = 0;
   applyScope();

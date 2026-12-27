@@ -22,10 +22,10 @@ var WEAPON_BARS = {
   pistol2: [88, 38, 60, 30]
 };
 var WEAPON_IMAGES = {
-  rifle: 'previews/weapons/ak47.png?v=20261227o',
-  sniper: 'previews/weapons/awp.png?v=20261227o',
-  rifle2: 'previews/weapons/m4a4.png?v=20261227o',
-  pistol: 'previews/weapons/usps.png?v=20261227o',
-  glock: 'previews/weapons/glock.png?v=20261227o',
-  pistol2: 'previews/weapons/deagle.png?v=20261227o'
+  rifle: 'previews/weapons/ak47.png?v=20261227p',
+  sniper: 'previews/weapons/awp.png?v=20261227p',
+  rifle2: 'previews/weapons/m4a4.png?v=20261227p',
+  pistol: 'previews/weapons/usps.png?v=20261227p',
+  glock: 'previews/weapons/glock.png?v=20261227p',
+  pistol2: 'previews/weapons/deagle.png?v=20261227p'
 };
