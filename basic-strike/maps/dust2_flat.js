@@ -1,4 +1,5 @@
-/* BASIC-STRIKE harita: dust2_flat — game.js içinden ayrıldı */
+/* BASIC-STRIKE · Harita: Dust II Flat
+   build: yerleşim (oda, kasa, duvar) · spawns: doğuş noktaları · routes: bot devriye yolları */
 (function () {
   var M = window.BS_MAPS = window.BS_MAPS || {};
 
@@ -142,6 +143,7 @@
 
   M.dust2_flat = {
       name: 'Dust II Flat', desc: 'Radar düzeni · düz zemin · A/B, Long, Mid, Tünel hatları', theme: 'sand',
+      buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
       restricted: false, build: buildDust2Flat, spawnsFn: dust2FlatSpawnList,
       spawns: { blue: { x: -11, z: 44, yaw: 0, name: 'T Spawn' }, red: { x: 8.5, z: -30, yaw: Math.PI, name: 'CT Spawn' } },
       miniLabels: [{ t: 'A', x: 31.5, z: -34.5 }, { t: 'B', x: -31, z: -38.5 }],

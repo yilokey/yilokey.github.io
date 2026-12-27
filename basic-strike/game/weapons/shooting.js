@@ -1,0 +1,127 @@
+/* BASIC-STRIKE · Ateş etme
+   Oyuncunun ateşi, isabet, kafa vuruşu ve bıçakta arkadan vurma. */
+'use strict';
+
+function isBehindTarget(t) {
+  if (!t || !t.group) return false;
+  var dx = player.x - t.group.position.x, dz = player.z - t.group.position.z;
+  var d = Math.sqrt(dx * dx + dz * dz);
+  if (d < 0.001) return false;
+  var fx = -Math.sin(t.group.rotation.y), fz = -Math.cos(t.group.rotation.y);
+  return (dx * fx + dz * fz) / d < -0.3;
+}
+function fireShot(heavy) {
+  var w = currentWeapon();
+  if (player.hp <= 0 || gadgetSel) return;
+  if (reloading || raiseT < 0.9) return;
+  if (w.id === 'sniper' && awpBoltT > 0) return;
+  var wasScoped = scopeLevel;
+  var nowS = performance.now() / 1000;
+  if (nowS < nextShotTime) return;
+  if (!w.melee && ammo[curW] <= 0) {
+    nextShotTime = nowS + 0.35;
+    if (reserve[curW] > 0) startReload();
+    else playClack(240, 0.05, 0.05);
+    return;
+  }
+  if (!w.melee) heavy = false;
+  nextShotTime = nowS + 60 / (w.melee && heavy ? (w.heavyRpm || w.rpm * 0.5) : w.rpm);
+  if (w.melee) {
+    playSwing(!!heavy);
+    startKnifeSwing(!!heavy);
+  } else {
+    if (infAmmo) ammo[curW] = w.magSize; else ammo[curW]--;
+    updateHudAmmo();
+    playShot(w.id);
+    bloom = Math.min(bloom + w.bloom, w.bloomMax);
+  }
+  player.pitch = Math.min(player.pitch + w.kickUp * DEG, 1.45);
+  player.yaw += (Math.random() - 0.5) * 2 * w.kickSide * DEG;
+  gunKick = 1;
+  if (w.cls === 'pistol') slideT = 1;
+  camera.updateMatrixWorld(true);
+  var spread = w.melee ? 0 : computeSpread();
+  var fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd);
+  var rgt = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();
+  var upv = new THREE.Vector3().crossVectors(rgt, fwd).normalize();
+  var ang = Math.random() * Math.PI * 2, rad = Math.random() * spread;
+  var dir = fwd.clone().addScaledVector(rgt, Math.cos(ang) * rad).addScaledVector(upv, Math.sin(ang) * rad).normalize();
+  var gw3 = weaponGroups[w.id];
+  var muzzleWorld;
+  if (gw3.userData.muzzle) {
+    muzzleWorld = gw3.userData.muzzle.getWorldPosition(new THREE.Vector3());
+  } else {
+    muzzleWorld = new THREE.Vector3(w.muzzle.x, w.muzzle.y, w.muzzle.z).applyMatrix4(gw3.matrixWorld);
+  }
+  if (!w.melee && !w.silenced) showFlash(camera.worldToLocal(muzzleWorld.clone()));
+  raycaster.set(camera.position, dir);
+  raycaster.far = w.melee ? 2.0 : 220;
+  var hits = raycaster.intersectObjects(hittables, false);
+  var end = camera.position.clone().addScaledVector(dir, w.melee ? 2.0 : 90);
+  var hit = firstSolidHit(hits);
+  if (hit) {
+    end.copy(hit.point);
+    var nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize() : dir.clone().negate();
+    var tgt = hit.object.__tgt;
+    if (tgt) {
+      if (tgt.team !== player.team) {
+        var noScope = w.id === 'sniper' && !wasScoped;
+        var throughSmoke = smokeBlocks(camera.position.x, camera.position.y, camera.position.z, hit.point.x, hit.point.y, hit.point.z);
+        var hitPart = hit.object.userData.part;
+        var isHead = hitPart === 'head';
+        var dmg, headHit, bodyHit = makeHit(hit.point, dir, w.id, hitPart);
+        if (w.melee) {
+          var behind = isBehindTarget(tgt);
+          dmg = heavy ? (behind ? w.heavyBackstab : w.heavyDmg) : (behind ? w.backstabDmg : w.dmg);
+          headHit = false;
+        } else if (w.id === 'sniper') {
+          // AWP: gövde/kafa tek atış, bacak/ayak sabit 85
+          dmg = hitPart === 'leg' ? (w.legDmg || 85) : w.dmg;
+          headHit = isHead;
+        } else {
+          dmg = w.dmg * (isHead ? w.headMul : 1);
+          headHit = isHead;
+        }
+        if (tgt.isRemote) {
+          if (mpRole === 'host') {
+            mpSendAuthPd(mpGuests[tgt.netId], dmg, headHit, w.id, userName || 'ANA MAKİNE', player.team, mpSelfId, noScope, throughSmoke, flashBlindT > 0, bodyHit);
+            if (headHit) mpBroadcast({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z }, mpSelfId);
+          } else {
+            mpSendHost({ t: 'pd', to: tgt.netId, dmg: dmg, head: headHit, w: w.id,
+              kn: userName || 'ANA MAKİNE', kt: player.team, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) });
+            if (headHit) mpSendHost({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z });
+          }
+          spawnBlood(hit.point, headHit, false);
+          playDink(headHit);
+        } else if (tgt.isGhost) {
+          mpSendHost({ t: 'bd', id: tgt.id, dmg: dmg, head: headHit, w: w.id, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) });
+          spawnBlood(hit.point, headHit, false);
+          if (headHit) mpSendHost({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z });
+          playDink(headHit);
+        } else {
+          damageTarget(tgt, dmg, headHit, true, null, null, w.id, noScope, throughSmoke, null, bodyHit);
+        }
+      }
+    } else if (w.melee) {
+      meleeImpact = { p: hit.point.clone(), n: nrm, heavy: !!heavy };
+    } else {
+      addDecal(hit.point, nrm);
+      spawnPuff(hit.point, nrm);
+    }
+  }
+  if (!w.melee) spawnTracer(muzzleWorld, end);
+  if (mpConnected && mpRole) {
+    if (w.melee) {
+      var meMsg = { t: 'me', frm: mpSelfId, hv: heavy ? 1 : 0 };
+      if (mpRole === 'host') mpBroadcast(meMsg);
+      else mpSendHost(meMsg);
+    } else {
+      var pfMsg = { t: 'pf', frm: mpSelfId, x: muzzleWorld.x, y: muzzleWorld.y, z: muzzleWorld.z,
+        dx: dir.x, dy: dir.y, dz: dir.z, w: w.id };
+      if (mpRole === 'host') mpBroadcast(pfMsg);
+      else mpSendHost(pfMsg);
+    }
+  }
+  if (w.id === 'sniper' && !matchEnded) beginSniperBolt(wasScoped);
+}

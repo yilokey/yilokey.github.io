@@ -1,0 +1,182 @@
+/* BASIC-STRIKE · Menü
+   Sekmeler, maç başlatma, duraklatma ve lobiye dönme. */
+'use strict';
+
+// --- sekmeler ---
+function setMenuTab(name) {
+  var found = false;
+  for (var i = 0; i < tabPanes.length; i++) {
+    var on = tabPanes[i].getAttribute('data-pane') === name;
+    tabPanes[i].classList.toggle('active', on);
+    if (on) { found = true; tabPanes[i].scrollTop = 0; }
+  }
+  if (!found) return;
+  selectedMenuTab = name;
+  for (var j = 0; j < navBtns.length; j++)
+    navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === name);
+  if (name === 'dev') updateDevState();
+}
+
+for (var nbI = 0; nbI < navBtns.length; nbI++) {
+  (function (btn) {
+    btn.addEventListener('click', function () {
+      initAudio();
+      setMenuTab(btn.getAttribute('data-tab'));
+      playTick(620, 0.03, 0.02);
+    });
+  })(navBtns[nbI]);
+}
+if (matchLineEl) matchLineEl.addEventListener('click', function () { setMenuTab('rules'); });
+setMenuTab('play');
+
+// --- oyun başlat / devam / lobi ---
+function startMatch() {
+  // Konuk, ana makinenin başlattığı maça her koşulda girebilsin (yerel yükleme kapısı atlanır)
+  var guestBoot = mpRole === 'guest' && (mpAllowGuestStart || mpStarted);
+  if (!guestBoot && !requireProfile()) return false;
+  if (mpRole === 'guest' && !mpAllowGuestStart) {
+    if (!mpStarted) {
+      mpSendHost({ t: 'play' });
+      mpSetStatus('Ana makine maçı başlatınca otomatik olarak gireceksin.', true);
+      return false;
+    }
+    mpSendHost({ t: 'play' });        // ana makineden taze başlatma durumu iste
+  }
+  initAudio(); applySettings();
+  hideScoreboard();
+  if (!currentMap || (mpRole && currentMapId !== selectedMapId)) loadMap(selectedMapId);
+  if (currentMap && currentMap.duel) {
+    duelSwap = 0; duelRound = 1; duelRoundOver = false; duelEndT = 0;
+    rebuildMapSpawns();
+  }
+  startedOnce = true;
+  matchEnded = false;
+  matchScore = { blue: 0, red: 0 };
+  matchClock = 0;
+  matchTimeLeft = timeLimit * 60;
+  clearKillFeed();
+  if (!mpRole) clearBots();
+  if (typeof clearEffects === 'function') clearEffects();
+  warmPending = true;
+  stats.kills = 0; stats.headshots = 0; stats.deaths = 0; stats.assists = 0;
+  assistLedger = {};
+  clampBotCounts();
+  player.team = matchTeam;
+  var given = recommendedLoadout(player.team);   // haritaya ve takıma göre hazır silahlar
+  loadout.rifle = given.rifle; loadout.pistol = given.pistol;
+  spawnClass = 'rifle';
+  if (mpRole) mpSpawnNetEntities(); else spawnBotsForMatch();
+  respawn();
+  updateHudHealth(); updateMapHud(); updateHudAmmo();
+  updateTeamScoreHud();
+  updateMatchHudVisibility();
+  // ana makine maçı her durumda "başladı" işaretler: henüz hello göndermemiş / sonradan
+  // kodla katılan konuklar da otomatik takım + start paketi alsın
+  if (mpRole === 'host') mpHostStartAll();
+  if (mpRole === 'guest') mpMatchEntered = true;
+  resumeGame();
+  openBuyMenu(true);
+  return true;
+}
+function resumeGame() {
+  if (!startedOnce) { startMatch(); return; }
+  if (matchEnded) return;
+  initAudio(); applySettings();
+  overlayEl.style.display = 'none';
+  overlayMode = 'playing';
+  menuOpen = false;
+  paused = false;
+  dragging = false;
+  dragFallback = false;
+  updateMatchHudVisibility();
+  syncLobbyUI();
+  requestLock();
+  setTimeout(function () {
+    if (!locked && !dragFallback && !paused && !buyOpen && !lockSoft) enableDragFallback();
+  }, 900);
+}
+function toLobby() {
+  startedOnce = false;
+  matchEnded = false;
+  matchScore = { blue: 0, red: 0 };
+  matchClock = 0;
+  matchTimeLeft = timeLimit * 60;
+  clearKillFeed();
+  dragFallback = false;
+  clearBots();
+  if (typeof clearEffects === 'function') clearEffects();
+  if (mpRole) {
+    mpAvatars = {}; mpRemote = null; mpBotGhosts = {};
+    for (var gidL in mpGuests) mpGuests[gidL].avatar = null;
+    if (mpRole === 'host') mpHostLobbyAll();
+    mpStarted = false;
+  }
+  mpMatchEntered = false;
+  paused = true;
+  menuOpen = false;
+  triggerHeld = false; triggerQueued = false;
+  for (var kk in keys) keys[kk] = false;
+  respawn();
+  updateMapHud();
+  showOverlay('lobby');
+  persistSettings();
+}
+function showOverlay(mode) {
+  closeChat(false, true);
+  closeBuyMenu(true);
+  overlayMode = mode;
+  menuOpen = mode === 'pause' && startedOnce && !matchEnded;
+  paused = !menuOpen;
+  hideScoreboard();
+  triggerHeld = false; triggerQueued = false;
+  for (var kk2 in keys) keys[kk2] = false;
+  overlayEl.className = 'mode-' + mode;
+  overlayEl.style.display = 'flex';
+  if (!consoleOpen && document.pointerLockElement && document.exitPointerLock) {
+    try { document.exitPointerLock(); } catch (e4) {}
+  }
+  if (mode === 'lobby' || mode === 'pause') setMenuTab('play');
+  syncLobbyUI();
+  syncSettingLabels();
+  updateMatchHudVisibility();
+  var pmEl = document.getElementById('pausemap');
+  if (pmEl) pmEl.textContent = currentMap ? currentMap.name : '';
+  applySettings();
+}
+
+function updateDevState() {
+  if (!devStateEl) return;
+  var aliveB = 0, aliveR = 0;
+  for (var di = 0; di < targets.length; di++) {
+    if (targets[di].state === 'alive') {
+      if (targets[di].team === 'blue') aliveB++; else aliveR++;
+    }
+  }
+  var state = overlayMode === 'end' ? 'Maç sonu' : (startedOnce ? (paused ? 'Duraklatıldı' : 'Maçta') : 'Lobi');
+  devStateEl.textContent = 'Harita: ' + (currentMap ? currentMap.name : '-') + '\n' +
+    'Takım: ' + (player.team === 'blue' ? 'Mavi' : 'Kırmızı') + '\n' +
+    'Silah: ' + currentWeapon().name + '\n' +
+    'Durum: ' + state + '\n' +
+    'Skor: ' + matchScore.blue + ' : ' + matchScore.red + ' · ' + (killLimit > 0 ? killLimit + ' hedef' : 'sınırsız') + '\n' +
+    'Canlı bot: ' + aliveB + ' mavi / ' + aliveR + ' kırmızı\n' +
+    'Konsol: ' + (devConsoleEnabled ? 'etkin' : 'kapalı') + ' · FPS: ' + (typeof fpsVal === 'number' ? fpsVal.toFixed(0) : '-');
+  if (devStateLabelEl) devStateLabelEl.textContent = state.toUpperCase();
+}
+function beginPlay() { if (!startedOnce) startMatch(); else resumeGame(); }
+function openMenu() {
+  if (consoleOpen) return;
+  if (overlayEl.style.display === 'flex') return;
+  showOverlay(startedOnce ? 'pause' : 'lobby');
+}
+
+if (playEl) playEl.addEventListener('click', function () { initAudio(); startMatch(); });
+if (resumeEl) resumeEl.addEventListener('click', function () { initAudio(); resumeGame(); });
+if (toLobbyEl) toLobbyEl.addEventListener('click', function () { initAudio(); toLobby(); });
+if (rematchEl) rematchEl.addEventListener('click', function () { initAudio(); startMatch(); });
+if (endLobbyEl) endLobbyEl.addEventListener('click', function () { initAudio(); toLobby(); });
+if (openConsoleEl) openConsoleEl.addEventListener('click', function () {
+  initAudio();
+  if (!devConsoleEnabled) { syncToggles(); return; }
+  setMenuTab('dev');
+  dcOpen();
+});

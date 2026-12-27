@@ -1,0 +1,42 @@
+/* BASIC-STRIKE · Küçük pencerelere uyarlama */
+
+@media (max-width:1180px){
+  .rail{width:196px;padding-left:22px}
+  .rail .logo{font-size:19px;letter-spacing:2px}
+  .navbtn{font-size:15.5px}
+  .content{left:218px}
+  .lobby-head{left:20px}
+  .lobby-head h1{font-size:46px}
+  .playbox{right:20px;bottom:20px;width:230px}
+  .maps{left:20px;right:272px;bottom:20px;grid-template-columns:repeat(3,minmax(0,150px));gap:8px}
+  .tabpane:not([data-pane=play]){width:calc(100% - 270px)}
+  .settings-grid,.teamstage{grid-template-columns:1fr}
+}
+@media (max-height:640px){
+  .rail{padding-top:20px;padding-bottom:14px}
+  .rail .logo{margin-bottom:16px}
+  .navbtn{padding:7px 0}
+  .lobby-head{top:18px}
+  .lobby-head h1{font-size:40px}
+  .mthumb{aspect-ratio:16/8}
+}
+/* dar ya da dikey pencere: menü üstte, içerik altında akar */
+@media (max-width:820px){
+  #card{display:flex;flex-direction:column;overflow-y:auto}
+  .menu-bg{position:fixed}
+  .rail,.content,.playbox,.lobby-head,.maps{position:static;width:auto;max-width:none}
+  .rail{position:relative;flex-flow:row wrap;align-items:center;gap:0 18px;padding:14px 16px 6px}
+  .rail .logo{width:100%;margin-bottom:6px}
+  .navbtn.active{transform:none;text-decoration:underline;text-decoration-color:var(--go);text-decoration-thickness:3px;text-underline-offset:7px}
+  .navbtn.active::before{display:none}
+  .navbtn.profile{text-decoration:none}
+  .railfoot{width:100%;margin:8px 0 0}
+  .content{flex:1;padding:0 16px}
+  .lobby-head{margin-top:16px}
+  .maps{margin-top:20px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tabpane:not([data-pane=play]){width:auto;height:auto;margin:10px -16px 0;padding:20px 16px}
+  .playbox{padding:18px 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+}

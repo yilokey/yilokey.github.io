@@ -1,0 +1,38 @@
+/* BASIC-STRIKE · Harita motoru: temalar
+   Gökyüzü, sis, güneş ve mini harita renkleri. Bir haritanın havasını buradan değiştirirsin. */
+'use strict';
+
+var THEMES = {
+  sand: { skyTop: 0x4a7db5, skyMid: 0xbcd2e6, skyBot: 0xe6d7b6, fog: 0xd9c9a4, fogNear: 55, fogFar: 235,
+    sunColor: 0xffeccb, sunInt: 1.1, hemiSky: 0xcfe0f5, hemiGround: 0x8a7550, hemiInt: 0.75, dust: 0xe8dcbc,
+    miniBg: '#20242b', miniFloor: '#c8b083', miniProp: '#463f36' },
+  concrete: { skyTop: 0x5b7c9c, skyMid: 0xaebfcc, skyBot: 0xc9c3b6, fog: 0xb9b6ae, fogNear: 50, fogFar: 200,
+    sunColor: 0xfff2dd, sunInt: 1.0, hemiSky: 0xc7d6e2, hemiGround: 0x6f6d66, hemiInt: 0.8, dust: 0xd8d4c8,
+    miniBg: '#1d2024', miniFloor: '#7a7f84', miniProp: '#3a3d42' },
+  lego: { skyTop: 0x3f7fd6, skyMid: 0x9dc9f0, skyBot: 0xeaf2fb, fog: 0xdbe9f7, fogNear: 70, fogFar: 260,
+    sunColor: 0xffffff, sunInt: 1.15, hemiSky: 0xdceafb, hemiGround: 0x8c8f96, hemiInt: 0.9, dust: 0xf0f4f8,
+    miniBg: '#252134', miniFloor: '#a9b3cf', miniProp: '#4b4660' },
+  legofield: { skyTop: 0x4d87c7, skyMid: 0xa9cbe8, skyBot: 0xeaf0f6, fog: 0xdfe8f0, fogNear: 85, fogFar: 320,
+    sunColor: 0xffffff, sunInt: 1.2, hemiSky: 0xdfeaf7, hemiGround: 0x8d9298, hemiInt: 0.95, dust: 0xf4f7fa,
+    miniBg: '#1e2430', miniFloor: '#9aa6bb', miniProp: '#b08a2e' },
+  village: { skyTop: 0x5a8fbe, skyMid: 0xbfd7e6, skyBot: 0xf0e3c6, fog: 0xdfd6c2, fogNear: 60, fogFar: 220,
+    sunColor: 0xffe7bd, sunInt: 1.2, hemiSky: 0xd8e6f2, hemiGround: 0x7c8a5b, hemiInt: 0.85, dust: 0xf2ead2,
+    miniBg: '#1f261f', miniFloor: '#9a9a7e', miniProp: '#4c5a3c' },
+  warehouse: { skyTop: 0x6f7c88, skyMid: 0xaeb8c0, skyBot: 0xd6d2c6, fog: 0xc4c6c4, fogNear: 34, fogFar: 170,
+    sunColor: 0xfff4e2, sunInt: 0.55, hemiSky: 0xdfe6ea, hemiGround: 0x8d8778, hemiInt: 1.0, dust: 0xe8e4da,
+    miniBg: '#1a1d20', miniFloor: '#8f9498', miniProp: '#464c53' },
+  kaldrix: { skyTop: 0x93a3b0, skyMid: 0xdfe4e7, skyBot: 0xf7f7f3, fog: 0xe8e9e7, fogNear: 140, fogFar: 520,
+    sunColor: 0xffffff, sunInt: 1.15, hemiSky: 0xe4ecf2, hemiGround: 0x9a9a94, hemiInt: 0.9, dust: 0xeceae4,
+    miniBg: '#1b1e22', miniFloor: '#8a9094', miniProp: '#5c6165' }
+};
+
+function applyTheme(name) {
+  var t = THEMES[name] || THEMES.sand;
+  skyMat.uniforms.cTop.value.setHex(t.skyTop);
+  skyMat.uniforms.cMid.value.setHex(t.skyMid);
+  skyMat.uniforms.cBot.value.setHex(t.skyBot);
+  scene.fog.color.setHex(t.fog); scene.fog.near = t.fogNear; scene.fog.far = t.fogFar;
+  sun.color.setHex(t.sunColor); sun.intensity = t.sunInt;
+  hemi.color.setHex(t.hemiSky); hemi.groundColor.setHex(t.hemiGround); hemi.intensity = t.hemiInt;
+  dustPoints.material.color.setHex(t.dust);
+}

@@ -1,11 +1,10 @@
-/* BASIC-STRIKE harita: redline — game.js içinden ayrıldı */
+/* BASIC-STRIKE · Harita: Aim Redline
+   build: yerleşim (oda, kasa, duvar) · spawns: doğuş noktaları · routes: bot devriye yolları */
 (function () {
   var M = window.BS_MAPS = window.BS_MAPS || {};
 
   function buildRedline(K) {
     var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;
-    var __V = K.MAPS.awp_lego_2.helpers(K);
-    var goldBox = __V.goldBox, plateZone = __V.plateZone, ladderX = __V.ladderX, ladderZ = __V.ladderZ, addClimb = __V.addClimb, archTrimX = __V.archTrimX, darkCeil = __V.darkCeil;
     addRoom(-12, -17, 24, 34, 'Depo Salonu');
 
     // zemin: takım alanları, silah siluetleri, tehlike şeridi
@@ -87,8 +86,6 @@
 
   function redlineSpawnList(K) {
     var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;
-    var __V = K.MAPS.awp_lego_2.helpers(K);
-    var goldBox = __V.goldBox, plateZone = __V.plateZone, ladderX = __V.ladderX, ladderZ = __V.ladderZ, addClimb = __V.addClimb, archTrimX = __V.archTrimX, darkCeil = __V.darkCeil;
     var blue = [], red = [], cols = [-11.2, -9.5, -7.8], rows = [5.0, 2.5, 0, -2.5, -5.0, -8.0], i, j, s;
     for (i = 0; i < cols.length; i++)
       for (j = 0; j < rows.length; j++) {
@@ -102,6 +99,7 @@
 
   M.redline = {
       name: 'Aim Redline', desc: 'Depo salonu · kasa düelloları · hızlı tempo', theme: 'warehouse',
+      buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
       wallH: 7.5, restricted: false, build: buildRedline, spawnsFn: redlineSpawnList,
       spawns: { blue: { x: -10.4, z: 0, yaw: -Math.PI / 2, name: 'Mavi Spawn' }, red: { x: 10.4, z: 0, yaw: Math.PI / 2, name: 'Kırmızı Spawn' } },
       miniLabels: [{ t: 'MAVİ', x: -4.2, z: 9.5 }, { t: 'KIRMIZI', x: 3.2, z: -9.5 }],

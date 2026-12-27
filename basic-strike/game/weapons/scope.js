@@ -1,0 +1,63 @@
+/* BASIC-STRIKE · Dürbün
+   AWP dürbünü (1x, 2x) ve ateş sonrası sürgü hareketi. */
+'use strict';
+
+var baseFov = 75, scopeLevel = 0;
+var AWP_BOLT_TIME = 0.9, awpBoltT = 0, awpRescopeLevel = 0, awpRescopePending = false, awpBoltSnd = 0;
+
+function scopeFovFor(level) {
+  if (level <= 0) return baseFov;
+  return Math.max(8, Math.round(baseFov * (level === 1 ? 0.36 : 0.14)));
+}
+function applyScope() {
+  scoped = scopeLevel > 0;
+  camera.fov = scopeFovFor(scopeLevel);
+  camera.updateProjectionMatrix();
+  if (typeof scopeEl !== 'undefined' && scopeEl) scopeEl.style.display = scoped ? 'block' : 'none';
+  // AWP dürbünsüzken de crosshair gösterme (CS2 davranışı)
+  var noCross = scoped || (typeof currentWeapon === 'function' && currentWeapon().id === 'sniper');
+  if (typeof crossEl !== 'undefined' && crossEl) crossEl.style.display = noCross ? 'none' : 'block';
+  updateViewModelVisibility();
+  updateHudAmmo();
+}
+function resetBoltHandle() {
+  var gw = weaponGroups.sniper;
+  var bolt = gw && gw.userData.bolt;
+  if (bolt) {
+    bolt.position.z = bolt.userData.baseZ;
+    bolt.rotation.z = bolt.userData.baseRotZ || 0;
+  }
+}
+function cancelSniperBolt() {
+  awpBoltT = 0;
+  awpRescopePending = false;
+  awpRescopeLevel = 0;
+  awpBoltSnd = 0;
+  resetBoltHandle();
+}
+function beginSniperBolt(scopeBeforeShot) {
+  awpBoltT = AWP_BOLT_TIME;
+  awpRescopeLevel = scopeBeforeShot || 0;
+  awpRescopePending = scopeBeforeShot > 0;
+  awpBoltSnd = 0;
+  scopeLevel = 0;
+  applyScope();
+  playClack(430, 0.06, 0.04);
+  updateHudAmmo();
+}
+function setScoped(on) {
+  if (on && (player.hp <= 0 || !currentWeapon().zoom)) on = false;
+  if (awpBoltT > 0) awpRescopePending = false;
+  scopeLevel = on ? 1 : 0;
+  applyScope();
+}
+
+// AWP: 1. basış 1x, 2. basış 2x, 3. basış dürbünden çıkar
+function cycleScope() {
+  if (player.hp <= 0) return;
+  if (!currentWeapon().zoom || reloading) return;
+  if (awpBoltT > 0) awpRescopePending = false; // kullanıcı müdahale etti
+  scopeLevel = (scopeLevel + 1) % 3;
+  applyScope();
+  playClack(scopeLevel ? 1350 - scopeLevel * 120 : 900, 0.032, 0.022);
+}

@@ -1,0 +1,159 @@
+/* BASIC-STRIKE · Sohbet
+   Takım (U) ve herkes (Y) sohbeti. */
+'use strict';
+
+function chatSanitize(t) {
+  return String(t || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+function chatAllowed() {
+  return startedOnce && !paused && !menuOpen && !consoleOpen && overlayEl.style.display !== 'flex';
+}
+
+var chatHistory = [];            // son mesajlar (sohbet açılınca tekrar gösterilir)
+var chatFadeTimers = [];
+var CHAT_HISTORY_MAX = 60;
+
+function chatClearFadeTimers() {
+  for (var i = 0; i < chatFadeTimers.length; i++) clearTimeout(chatFadeTimers[i]);
+  chatFadeTimers = [];
+}
+function chatBuildLine(e) {
+  var line = document.createElement('div');
+  if (e.sys) {
+    line.className = 'chatline sys';
+    var st = document.createElement('span');
+    st.className = 'chat-sys';
+    st.textContent = e.text;
+    line.appendChild(st);
+    return line;
+  }
+  line.className = 'chatline' + (e.mode === 'team' ? ' team' : '');
+  var tag = document.createElement('span');
+  tag.className = 'chat-tag';
+  tag.textContent = e.mode === 'team' ? 'TAKIM' : 'HERKES';
+  var nm = document.createElement('span');
+  nm.className = 'chat-name ' + (e.isYou ? 'you' : (e.team === 'red' ? 'red' : 'blue'));
+  nm.textContent = e.name || 'OYUNCU';
+  var tx = document.createElement('span');
+  tx.className = 'chat-text';
+  tx.textContent = ': ' + e.text;
+  line.appendChild(tag); line.appendChild(nm); line.appendChild(tx);
+  return line;
+}
+function chatFadeLine(line, delay) {
+  chatFadeTimers.push(setTimeout(function () {
+    line.classList.add('out');
+    chatFadeTimers.push(setTimeout(function () {
+      if (line.parentNode) line.parentNode.removeChild(line);
+    }, 400));
+  }, delay));
+}
+function chatRestoreTransient() {
+  if (!chatLogEl) return;
+  chatClearFadeTimers();
+  chatLogEl.classList.remove('open');
+  chatLogEl.innerHTML = '';
+  var start = Math.max(0, chatHistory.length - 3);
+  for (var i = start; i < chatHistory.length; i++) {
+    var line = chatBuildLine(chatHistory[i]);
+    chatLogEl.appendChild(line);
+    chatFadeLine(line, 6500);
+  }
+}
+function chatShowHistory() {
+  if (!chatLogEl) return;
+  chatClearFadeTimers();
+  chatLogEl.innerHTML = '';
+  chatLogEl.classList.add('open');
+  for (var i = 0; i < chatHistory.length; i++) chatLogEl.appendChild(chatBuildLine(chatHistory[i]));
+  chatLogEl.scrollTop = chatLogEl.scrollHeight;
+}
+function chatPush(entry) {
+  chatHistory.push(entry);
+  while (chatHistory.length > CHAT_HISTORY_MAX) chatHistory.shift();
+  if (!chatLogEl) return;
+  if (chatOpen) {
+    var nearBottom = chatLogEl.scrollHeight - chatLogEl.scrollTop - chatLogEl.clientHeight < 30;
+    chatLogEl.appendChild(chatBuildLine(entry));
+    while (chatLogEl.children.length > CHAT_HISTORY_MAX) chatLogEl.removeChild(chatLogEl.firstChild);
+    if (nearBottom) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+  } else {
+    var line = chatBuildLine(entry);
+    chatLogEl.appendChild(line);
+    while (chatLogEl.children.length > 3) chatLogEl.removeChild(chatLogEl.firstChild);
+    chatFadeLine(line, 6500);
+  }
+}
+function chatAddLine(name, team, text, mode, isYou) {
+  chatPush({ name: name, team: team, text: text, mode: mode, isYou: !!isYou });
+}
+function chatAddSystem(text) {
+  if (!text) return;
+  chatPush({ sys: true, text: text });
+}
+function mpChatRelay(fromTeam, fromName, mode, msg, exceptCid) {
+  if (mpRole !== 'host') return;
+  for (var id in mpGuests) {
+    if (exceptCid && id === exceptCid) continue;
+    if (mode === 'team' && mpGuests[id].team !== fromTeam) continue;
+    mpConnSend(mpGuests[id].conn, { t: 'ch', m: msg, md: mode, nm: fromName, tm: fromTeam });
+  }
+}
+function chatSend(text, mode) {
+  var msg = chatSanitize(text);
+  if (!msg) return false;
+  mode = mode === 'all' ? 'all' : 'team';
+  chatAddLine(userName || 'SEN', player.team, msg, mode, true);
+  if (mpRole === 'host') mpChatRelay(player.team, userName || 'ANA MAKİNE', mode, msg, null);
+  else if (mpRole === 'guest') mpSendHost({ t: 'ch', m: msg, md: mode });
+  return true;
+}
+function openChat(mode) {
+  if (chatOpen || !chatAllowed()) return false;
+  chatMode = mode === 'all' ? 'all' : 'team';
+  chatOpen = true;
+  chatWasLocked = !!locked;
+  triggerHeld = false; triggerQueued = false; triggerHeavyQueued = false;
+  dragging = false; dragMoved = 0;
+  for (var ck in keys) keys[ck] = false;
+  if (chatModeEl) {
+    chatModeEl.textContent = chatMode === 'all' ? 'HERKES' : 'TAKIM';
+    chatModeEl.className = chatMode === 'all' ? 'all' : '';
+  }
+  if (chatBarEl) chatBarEl.classList.remove('hidden');
+  if (chatInputEl) chatInputEl.value = '';
+  chatShowHistory();
+  hideScoreboard();
+  if (chatWasLocked && document.exitPointerLock) {
+    try { document.exitPointerLock(); } catch (ce1) {}
+  }
+  setTimeout(function () { if (chatInputEl && chatOpen) chatInputEl.focus(); }, 0);
+  return true;
+}
+function closeChat(sendMsg, noRelock) {
+  if (!chatOpen) return;
+  var text = chatInputEl ? chatInputEl.value : '';
+  var mode = chatMode;
+  chatOpen = false;
+  if (chatBarEl) chatBarEl.classList.add('hidden');
+  if (chatInputEl) { chatInputEl.value = ''; chatInputEl.blur(); }
+  if (sendMsg) chatSend(text, mode);
+  chatRestoreTransient();
+  if (chatWasLocked) {
+    chatWasLocked = false;
+    if (!noRelock && !paused && !menuOpen && !consoleOpen) requestLock();
+  }
+}
+
+if (chatInputEl) {
+  chatInputEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault(); e.stopPropagation();
+      closeChat(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault(); e.stopPropagation();
+      closeChat(false);
+    }
+  });
+  chatInputEl.addEventListener('keyup', function (e) { e.stopPropagation(); });
+}

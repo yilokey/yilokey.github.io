@@ -1,0 +1,23 @@
+/* BASIC-STRIKE · Başlatma
+   Seçili haritayı yükler, arayüzü hazırlar ve döngüyü çalıştırır. */
+'use strict';
+
+loadMap(selectedMapId);
+player.team = matchTeam;
+menuWeapon = effectiveRifle();
+syncWeaponCards();
+syncProfileUI();
+switchWeapon(effectiveRifle(), true, true);
+applySettings();
+applyCrosshair();
+syncLobbyUI();
+syncToggles();
+updateHudHealth();
+updateMapHud();
+updateHudAmmo();
+camera.position.set(player.x, EYE, player.z);
+camera.rotation.set(0, 0, 0);
+showOverlay('lobby');
+if (!hasPlayerName()) showNameScreen();
+animate();
+mpResumeRoom();        // oda sahibi oyunu az önce kapattıysa odasına ve maçına döner

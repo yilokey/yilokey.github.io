@@ -1,0 +1,31 @@
+/* BASIC-STRIKE · Efekt hazırlığı
+   Silahlar, bombalar ve patlamalar maç açılırken görünmeden bir kez çizilir.
+   Böylece ilk bıçak çekişinde ya da ilk bombada oyun takılmaz. */
+'use strict';
+
+var warmPending = false;                 // startMatch açar, ilk maç karesi (loop.js) hazırlığı yapar
+
+function warmEffects() {
+  warmPending = false;
+  var g = new THREE.Group(), shown = [], id, k;
+  function show(o) { shown.push([o, o.visible]); o.visible = true; }
+  function put(o) { o.position.set((g.children.length % 5) * 0.3 - 0.6, 0, -3); g.add(o); }
+  for (id in weaponGroups) show(weaponGroups[id]);
+  show(gadgetGroup); show(gadgetLeft); show(knifeTrail);
+  for (k in gadgetGroup.userData.parts) {
+    show(gadgetGroup.userData.parts[k].all);
+    var M = nadeFlyModel(k), body = new THREE.Mesh(M.body.geo, M.body.mats);
+    body.castShadow = true;
+    put(body); put(new THREE.Mesh(M.lever.geo, M.lever.mats));
+  }
+  [[smokeTex, false], [fireTex, false], [glowTex, true], [flashMat.map, true]].forEach(function (s) {
+    put(new THREE.Sprite(new THREE.SpriteMaterial({ map: s[0], transparent: true, depthWrite: false, blending: s[1] ? THREE.AdditiveBlending : THREE.NormalBlending })));
+  });
+  put(new THREE.Mesh(knifeMarkGeo, decalMat));
+  put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  camera.add(g);
+  renderer.render(scene, camera);        // hemen ardından gelen ilk gerçek kare bunun üstüne çizilir
+  camera.remove(g);
+  for (k = 0; k < shown.length; k++) shown[k][0].visible = shown[k][1];
+  g.children.forEach(function (o) { if (o.isSprite) o.material.dispose(); });
+}

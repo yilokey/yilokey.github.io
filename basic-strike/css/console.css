@@ -1,0 +1,13 @@
+/* BASIC-STRIKE · Geliştirici konsolu */
+
+/* geliştirici konsolu */
+#devpanel{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;justify-content:flex-end;padding:14px 18px 18px;background:rgba(3,8,5,.8);font:12.5px/1.45 Consolas,"Courier New",monospace;color:#b8ffc8;backdrop-filter:blur(2px)}
+#devpanel .dcbar{display:flex;align-items:center;gap:8px;font-family:var(--ui);font-size:10px;letter-spacing:1px;color:#8fd8a5;margin-bottom:6px}
+#devpanel .dcbar b{color:#d6ffe2;letter-spacing:2px}
+#devpanel .dcbar span{margin-left:auto;opacity:.6}
+#dcOut{max-height:56vh;overflow:auto;background:rgba(5,12,7,.96);border:1px solid rgba(90,255,150,.3);border-bottom:0;border-radius:2px 2px 0 0;padding:9px 12px;white-space:pre-wrap;word-break:break-word}
+#dcRow{display:flex;align-items:center;gap:8px;background:rgba(5,12,7,.98);border:1px solid rgba(90,255,150,.3);border-top:1px solid rgba(90,255,150,.14);border-radius:0 0 2px 2px;padding:8px 12px}
+#dcRow .prompt{color:#5dff96;font-weight:800}
+#dcIn{flex:1;background:none;border:0;outline:0;color:#d8ffe2;font:13px Consolas,"Courier New",monospace}
+#devpanel .dchint{font-family:var(--ui);font-size:9.5px;opacity:.55;margin-top:6px;letter-spacing:.3px}
+.dcline{min-height:16px}.dcline.cmd{color:#d8ffe2}.dcline.ok{color:#7dffa9}.dcline.err{color:#ff9a8a}.dcline.dim{color:#6f9d7e}

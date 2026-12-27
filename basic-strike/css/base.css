@@ -1,0 +1,17 @@
+/* BASIC-STRIKE · Temel: renkler, yazı tipi ve genel kurallar */
+
+:root{
+  color-scheme:dark;
+  --bg:#07090b; --bg2:#0b0e11; --ink:#e9e6e0; --ink2:#c9c4bb; --dim:#8b939b; --dim2:#6d757d;
+  --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.05);
+  --orange:#f0a233; --orange2:#ffc061; --blue:#4a9bf0; --red:#e45c4f; --green:#6dd48a;
+  --panel:rgba(13,17,20,.72); --panel-solid:#0e1216;
+  --ui:"Bahnschrift SemiCondensed","Bahnschrift","Segoe UI",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);font-family:var(--ui);color:var(--ink);overscroll-behavior:none;user-select:none}
+#app{position:fixed;inset:0}
+canvas{display:block}
+button,input,textarea{font-family:inherit}
+button{color:inherit}
+.hidden{display:none!important}

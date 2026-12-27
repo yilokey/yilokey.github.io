@@ -1,0 +1,25 @@
+/* BASIC-STRIKE · Pencereler: takım seçimi, oda açma, şifre */
+
+/* takım seçim */
+#mpTeamPick{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(4,6,9,.8);backdrop-filter:blur(4px)}
+#mpTeamPick.on{display:flex}
+.mtp-card{width:min(640px,94vw);background:linear-gradient(160deg,rgba(20,24,28,.99),rgba(8,10,12,.995));border:1px solid rgba(255,255,255,.14);border-radius:2px;padding:26px 28px 22px;box-shadow:0 30px 90px rgba(0,0,0,.8);text-align:center;position:relative}
+.mtp-eyebrow{font-size:8px;letter-spacing:3px;color:#9a8f7c;text-transform:uppercase}
+#mpTeamPick h2{margin:7px 0 3px;font-size:27px;letter-spacing:3px;color:#fff;text-transform:uppercase}
+#mpTeamPick p{margin:0;font-size:10.5px;color:#8f918a;line-height:1.5}
+.mtp-teams{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
+.mtp-team{appearance:none;text-align:left;padding:16px 15px;border-radius:1px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.025);color:#ece5d8;cursor:pointer;transition:border-color .15s,background .15s,transform .12s;position:relative;overflow:hidden}
+.mtp-team b{display:block;font-size:16px;letter-spacing:1px}
+.mtp-team small{display:block;font-size:9px;color:#8b8d86;margin-top:3px}
+.mtp-team span{display:inline-block;margin-top:12px;font-size:9px;font-weight:900;letter-spacing:1.2px;color:var(--orange)}
+.mtp-team.blue{border-left:3px solid var(--blue)}
+.mtp-team.red{border-left:3px solid var(--red)}
+.mtp-team.blue:hover{background:rgba(50,120,210,.18);border-color:rgba(90,170,255,.65)}
+.mtp-team.red:hover{background:rgba(190,60,45,.18);border-color:rgba(255,120,100,.65)}
+.mtp-team.blue.sel{background:rgba(50,120,210,.22);border-color:rgba(90,170,255,.8)}
+.mtp-team.red.sel{background:rgba(190,60,45,.22);border-color:rgba(255,120,100,.8)}
+#mpTeamPickStatus{margin-top:14px;font-size:9.5px;color:#a69a83;min-height:15px}
+#mpTeamPickStatus b{color:#ffd89e}
+/* lobi soru penceresi (oda aç / şifre sor) */
+.mpask-card{width:min(430px,92vw);background:linear-gradient(160deg,rgba(20,24,28,.99),rgba(8,10,12,.995));border:1px solid rgba(255,255,255,.14);border-radius:2px;padding:24px 26px 20px;box-shadow:0 30px 90px rgba(0,0,0,.8);text-align:left;position:relative}
+.mpask-eyebrow{font-size:8px;letter-spacing:3px;color:#9a8f7c;text-transform:uppercase}

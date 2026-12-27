@@ -1,0 +1,63 @@
+/* BASIC-STRIKE · Oyuncu sesleri
+   Ayak sesi, isabet, öldürme ve hasar alma sesleri. */
+'use strict';
+
+function playStep(low, quiet) {
+  if (!actx) return;
+  var t0 = actx.currentTime;
+  var src = actx.createBufferSource(); src.buffer = noiseBuffer(0.09);
+  var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = low ? 650 : 1050;
+  var g = env(t0, quiet ? 0.05 : 0.1, 0.005, 0.085);
+  src.connect(lp); lp.connect(g); g.connect(masterGain);
+  src.start(t0); src.stop(t0 + 0.12);
+}
+
+// mermi isabeti: et/ten sesi (gövde tok darbe, kafa ek çatlama) - ton yok
+function playDink(head, vol) {
+  if (!actx) return;
+  vol = vol === undefined ? 1 : Math.max(0, Math.min(1, vol));
+  if (vol <= 0.02) return;
+  var t0 = actx.currentTime;
+  var o = actx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(head ? 165 : 120, t0);
+  o.frequency.exponentialRampToValueAtTime(head ? 62 : 46, t0 + 0.13);
+  var g = env(t0, (head ? 0.2 : 0.16) * vol, 0.002, head ? 0.14 : 0.11);
+  o.connect(g); g.connect(masterGain);
+  o.start(t0); o.stop(t0 + 0.17);
+  playNoiseSweep(head ? 1100 : 620, head ? 240 : 150, head ? 0.1 : 0.12, 0.055 * vol, 0.9);
+  if (head) playClack(300, 0.1 * vol, 0.05);
+}
+
+// öldürme teyidi: ton yerine kısa tok darbe
+function playKill() {
+  if (!actx) return;
+  var t0 = actx.currentTime;
+  var o = actx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(100, t0);
+  o.frequency.exponentialRampToValueAtTime(42, t0 + 0.2);
+  var g = env(t0, 0.16, 0.003, 0.2);
+  o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0 + 0.24);
+  playNoiseSweep(520, 180, 0.18, 0.04, 0.8);
+}
+
+function playHurt() {
+  if (!actx) return;
+  var t0 = actx.currentTime;
+  var src = actx.createBufferSource(); src.buffer = noiseBuffer(0.22);
+  var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+  var g = env(t0, 0.3, 0.004, 0.18);
+  src.connect(lp); lp.connect(g); g.connect(masterGain);
+  src.start(t0); src.stop(t0 + 0.26);
+  var o = actx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(180, t0);
+  o.frequency.exponentialRampToValueAtTime(90, t0 + 0.18);
+  var g2 = env(t0, 0.22, 0.003, 0.16);
+  o.connect(g2); g2.connect(masterGain); o.start(t0); o.stop(t0 + 0.22);
+}
+
+// yakın oyunculara hafif kafa vuruşu sesi (MP istemcileri)
+function mpHeadshotCue(x, y, z) {
+  if (!actx || typeof x !== 'number') return;
+  var d = Math.sqrt(Math.pow(x - player.x, 2) + Math.pow(y - (player.y + 1.5), 2) + Math.pow(z - player.z, 2));
+  playDink(true, 0.55 * Math.max(0, 1 - d / 28));
+}

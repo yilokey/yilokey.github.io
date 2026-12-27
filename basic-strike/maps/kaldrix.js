@@ -1,4 +1,5 @@
-/* BASIC-STRIKE harita: KALDRIX — görsellerden yeniden kurulmuş arena */
+/* BASIC-STRIKE · Harita: Kaldrix
+   build: yerleşim (oda, kasa, duvar) · spawns: doğuş noktaları · routes: bot devriye yolları */
 (function () {
   var M = window.BS_MAPS = window.BS_MAPS || {};
 
@@ -162,6 +163,7 @@
   M.kaldrix = {
     name: 'KALDRIX',
     desc: 'Arena · tuğla köprü teras · iki merdiven · beton ve kasa siperleri',
+    buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
     theme: 'kaldrix', wallH: 4.6,
     restricted: false, duel: false, street: false,
     spawns: { blue: { x: 0, z: 47.8, yaw: 0, name: 'Mavi Doğuş' },

@@ -1,0 +1,23 @@
+/* BASIC-STRIKE · PROFİL ekranı: oyuncu adı, simge, kariyer, son maçlar */
+
+.namefield{display:flex}
+#playerName{flex:1;min-width:0;padding:12px 13px;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:#0a0d10;font:700 16px var(--ui);color:#fff}
+#playerName:focus{outline:none;border-color:#fff}
+#playerName::placeholder{color:#7f8a94;font-weight:500}
+#playerNameSave,#avatarAuto{width:100%;margin-top:9px}
+.avpick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.avopt{appearance:none;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#0b0f13;font-size:20px;line-height:1;cursor:pointer;transition:border-color .12s,background .12s}
+.avopt:hover{border-color:rgba(255,255,255,.5)}
+.avopt.sel{border-color:#fff;background:rgba(255,255,255,.14)}
+.career-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.career-stats small{display:block;font-size:12.5px;color:#aeb7c0}
+.career-stats b{display:block;margin-top:2px;font-size:30px;font-weight:800;line-height:1.1;color:#fff}
+.career-sub{display:flex;flex-direction:column;gap:5px;margin-top:14px;font-size:13px;color:#aeb7c0}
+.career-sub b{color:#fff}
+.recent-empty{font-size:13px;color:#97a1ab}
+.recent-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:11px;padding:6px 0;font-size:13.5px}
+.recent-row .rr{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:3px;background:rgba(255,255,255,.12);font-size:12px;font-weight:800;color:#fff}
+.recent-row.win .rr{background:#3c7a26}
+.recent-row.loss .rr{background:#8a3228}
+.recent-row .rmap{color:#eef1f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-row .rscore{font-weight:700;color:#aeb7c0}
