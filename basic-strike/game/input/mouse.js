@@ -5,9 +5,11 @@
 
 var lockSoft = false;   // imleç kilidi reddedilirse sürükleme moduna geçme, oyuncunun ekrana tıklamasını bekle
 var lockPromise = false, rawMissing = false;      // tarayıcı söz (promise) veriyor mu, ham girişi hiç desteklemiyor mu
+var lockBusy = false, lockAgain = false;          // yanıt beklenen istek var mı, bu sırada yenisi istendi mi
 function requestLock(soft) {
   lockSoft = !!soft;
   if (dragFallback) return;
+  if (lockBusy) { lockAgain = true; return; }     // iki istek çakışırsa tarayıcı kilidi bırakıldı sayar, oyun duraklar
   askLock(rawMouse && !rawMissing);
 }
 /* raw: ham fare girişi. Kilitliyken tarayıcı gizli imleci pencerenin ortasına geri çeker; bu çekişi bazen fare
@@ -19,16 +21,15 @@ function askLock(raw) {
   if (!el.requestPointerLock) return;
   try {
     p = raw ? el.requestPointerLock({ unadjustedMovement: true }) : el.requestPointerLock();
-  } catch (e2) {
-    if (raw) askLock(false); else enableDragFallback();
-    return;
-  }
+  } catch (e2) { enableDragFallback(); return; }
   if (!p || !p.catch) return;
-  lockPromise = true;
-  p.catch(function (err) {
-    if (!raw) { enableDragFallback(); return; }
-    if (err && err.name === 'NotSupportedError') rawMissing = true;
-    askLock(false);
+  lockPromise = lockBusy = true;
+  p.then(function () { lockBusy = lockAgain = false; }, function (err) {
+    var again = lockAgain && !paused && !menuOpen && !buyOpen;
+    lockBusy = lockAgain = false;
+    if (raw && err && err.name === 'NotSupportedError') { rawMissing = true; askLock(false); }
+    else if (again) askLock(raw);
+    else enableDragFallback();
   });
 }
 function enableDragFallback() {
@@ -82,6 +83,7 @@ window.addEventListener('blur', function () {
 });
 
 document.addEventListener('pointerlockchange', function () {
+  var was = locked;
   locked = document.pointerLockElement === renderer.domElement;
   if (locked) {
     lockSoft = false;
@@ -95,7 +97,7 @@ document.addEventListener('pointerlockchange', function () {
       overlayEl.style.display = 'none';
       overlayMode = 'playing';
     }
-  } else if (!dragFallback && !consoleOpen && !chatOpen && !buyOpen && overlayEl.style.display !== 'flex') {
+  } else if (was && !dragFallback && !consoleOpen && !chatOpen && !buyOpen && overlayEl.style.display !== 'flex') {
     openMenu();
   }
 });
@@ -139,6 +141,7 @@ function lookMove(x, y, now) {
 function turnView(x, y) {
   var zoomFactor = camera.fov / baseFov;          // dürbün seviyesine göre hassasiyet
   var s = 0.0022 * sens * Math.max(0.12, zoomFactor);
+  recoilPulled(-x * s, -y * s);            // tepmeyi elle indirdiysen nişan bir daha inmesin
   player.yaw -= x * s;
   player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - y * s));
   // silah sallanması (sway)

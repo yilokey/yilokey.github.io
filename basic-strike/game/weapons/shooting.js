@@ -26,8 +26,8 @@ function fireShot(heavy) {
   }
   if (!w.melee) heavy = false;
   // otomatik silahta kare aralığından doğan gecikme sonraki mermiden düşülür: atış hızı FPS'e göre değişmez
-  var late = nowS - nextShotTime;
-  nextShotTime = (w.auto && late < 0.05 ? nextShotTime : nowS) + 60 / (w.melee && heavy ? (w.heavyRpm || w.rpm * 0.5) : w.rpm);
+  var late = nowS - nextShotTime, interval = 60 / (w.melee && heavy ? (w.heavyRpm || w.rpm * 0.5) : w.rpm);
+  nextShotTime = (w.auto && late < 0.05 ? nextShotTime : nowS) + interval;
   if (w.melee) {
     playSwing(!!heavy);
     startKnifeSwing(!!heavy);
@@ -35,14 +35,13 @@ function fireShot(heavy) {
     if (infAmmo) ammo[curW] = w.magSize; else ammo[curW]--;
     updateHudAmmo();
     playShot(w.id);
-    bloom = Math.min(bloom + w.bloom, w.bloomMax);
   }
-  player.pitch = Math.min(player.pitch + w.kickUp * DEG, 1.45);
-  player.yaw += (Math.random() - 0.5) * 2 * w.kickSide * DEG;
+  kickView(w, interval);                   // game/weapons/recoil.js; bu mermi tepmeden önceki nişana gider
   gunKick = 1;
   if (w.cls === 'pistol') slideT = 1;
   camera.updateMatrixWorld(true);
   var spread = w.melee ? 0 : computeSpread();
+  if (!w.melee) { bloom = Math.min(bloom + w.bloom, w.bloomMax); shotHeat = 1; }      // hesaptan sonra: ilk mermiyi değil sonrakileri saçar
   var fwd = new THREE.Vector3();
   camera.getWorldDirection(fwd);
   var rgt = new THREE.Vector3().crossVectors(fwd, camera.up).normalize();

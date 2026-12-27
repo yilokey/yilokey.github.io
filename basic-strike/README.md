@@ -67,6 +67,9 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
 | Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
 | Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
+| Ateşten sonra nişanın geri inme hızı ve beklemesi | `game/weapons/recoil.js` → `RECOIL_BACK`, `RECOIL_WAIT` |
+| Dururken ilk merminin sapması | `game/weapons/handling.js` → `STILL_SPREAD` |
+| Silahın ateşten sonra dinlenme süresi | `game/weapons/recoil.js` → `HEAT_COOL` |
 | Ani dönme süzgecinin ayarı | `game/input/mouse.js` → `LOOK_JUMP`, `LOOK_FIT` |
 | Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
 | Bot isimleri | `game/bots/bot-list.js` |
@@ -142,7 +145,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   `fps-ayari-oncesi` FPS sınırı ve yazı gizleme ayarından önceki, `sarjor-oncesi`
   yeni şarjör değiştirme ve botların mermisinden önceki,
   `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki,
-  `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki hâli.
+  `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki,
+  `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -375,6 +379,11 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 - **Hareket isabeti:** AWP koşarken neredeyse hiç isabet etmez; dürbünlüyken
   durmak gerekir. Glock-18 hareket halinde en bağışlayıcı silahtır. `Shift` cezayı
   azaltır, `Ctrl` ile eğilmek hem saçılmayı hem geri tepmeyi düşürür.
+- **İlk mermi:** dururken atılan ilk mermi nişanın gösterdiği yere gider; seri ateşte
+  mermiler saçılır, silah yarım saniye dinlenince yine isabetli olur. Yürüyünce, koşunca ve zıplayınca sapma büyür.
+- **Geri tepme:** her atış nişanı yukarı iter. Ateşi kesince nişan yarım saniye içinde eski
+  yerine iner, basılı tutup tararken inmez. Tepmeyi fareyle kendin indirdiysen o kadarı
+  düşülür, nişan aşağı kaçmaz.
 - Crosshair, nişan saçılmasına göre açılıp kapanır; dinamik seçeneği kapatılabilir.
 - Silah animasyonları: ateş tepmesi, fare sallanması, koşarken silahın inmesi,
   nefes salınımı, **şarjör değiştirme** ve AWP'de her atıştan sonra sürgüyü çeken el. Aynı silaha geçişte

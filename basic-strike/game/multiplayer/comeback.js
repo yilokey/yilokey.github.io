@@ -261,7 +261,7 @@ function mpRestoreMatch(s) {
   var me = s.me;
   if (me && me.hp > 0) {                      // tam bıraktığın yerde, aynı can ve mermiyle
     player.x = me.x; player.y = me.y; player.z = me.z;
-    player.yaw = me.ya; player.pitch = me.pi;
+    player.yaw = me.ya; player.pitch = me.pi; clearRecoil();
     player.hp = me.hp; player.armor = me.ar; player.protectUntil = 0;
     for (var a = 0; a < WEAPONS.length; a++) { ammo[a] = me.ammo[a]; reserve[a] = me.reserve[a]; }
     for (var n2 in nades) nades[n2] = me.nades[n2];

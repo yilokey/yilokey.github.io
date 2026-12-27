@@ -83,6 +83,7 @@ function chooseSlot(slot) {
   else if (slot === 6) equipGadget('he');
 }
 
+var STILL_SPREAD = 0.6;            // dururken atılan ilk mermide silahın sapmasının ne kadarı kalır; yürüyünce ve seri ateşte tamamı döner
 // hareket/eğilme/dürbüne göre anlık nişan saçılması (radyan)
 function computeSpread() {
   var w = currentWeapon();
@@ -101,7 +102,8 @@ function computeSpread() {
     if (!player.grounded) sc += 0.045 + Math.abs(player.vy) * 0.012;
     return sc;
   }
-  var s = (w.spread + bloom) * (1 - crouch * 0.35);
+  var own = w.spread * (player.grounded ? STILL_SPREAD + (1 - STILL_SPREAD) * Math.max(Math.min(1, mv * 3), shotHeat) : 1);
+  var s = (own + Math.min(w.bloomMax, bloom + shotHeat * w.bloom)) * (1 - crouch * 0.35);
   // hareket cezası: koşarken tüfekler belirgin seker, yürürken hafifler
   s += mv * w.moveSpread * (held('walk') ? 0.8 : 2.4) * (1 - crouch * 0.45);
   if (!player.grounded) s += w.moveSpread * 1.6 + 0.02;

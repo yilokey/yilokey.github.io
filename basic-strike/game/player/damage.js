@@ -29,7 +29,7 @@ function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam
 function playerDie() {
   player.deathHit = packHit(player.lastHit);     // karşı ekranda ragdoll bu vuruşa göre düşer
   player.lastHit = null;
-  player.hp = 0;
+  player.hp = 0; clearRecoil();
   deathT = duelMap() ? DUEL_ROUND_DELAY : RESPAWN_DELAY;
   triggerHeld = false; triggerQueued = false; triggerHeavyQueued = false;
   if (gadgetSel) { gadgetSel = null; resetNade(); }

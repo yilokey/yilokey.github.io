@@ -82,6 +82,7 @@ function respawn() {
   player.x = sp.x; player.y = 0; player.z = sp.z;
   player.vx = player.vy = player.vz = 0;
   player.yaw = sp.yaw || 0; player.pitch = 0;
+  clearRecoil();
   player.crouch = 0;
   player.hp = 100; player.armor = 100;
   nades.smoke = 1; nades.flash = 2; nades.he = 1;

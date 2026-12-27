@@ -24,6 +24,7 @@ function viewWallPush() {
 function updateWeapon(dt) {
   if (raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
   gunKick = Math.max(0, gunKick - dt * 7);
+  stepRecoil(dt);                          // ateş kesildiyse nişan eski yerine iner
   // tabancalarda nişan bloom'u daha çabuk toparlanır (tekli/seri atışta isabet hissi)
   bloom = Math.max(0, bloom - dt * (currentWeapon().cls === 'pistol' ? 0.2 : 0.09));
   var w = currentWeapon();
