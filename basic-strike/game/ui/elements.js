@@ -50,7 +50,7 @@ var areaEl = document.getElementById('area');
 var statsEl = document.getElementById('stats');
 var volEl = document.getElementById('vol');
 var fovEl = document.getElementById('fov');
-var sensValEl = document.getElementById('sensVal');
+var sensValEl = document.getElementById('sensVal'), rawMouseEl = document.getElementById('rawMouse');
 var volValEl = document.getElementById('volVal');
 var fovValEl = document.getElementById('fovVal');
 var brightEl = document.getElementById('bright');

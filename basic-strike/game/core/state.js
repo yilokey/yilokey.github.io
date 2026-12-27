@@ -4,6 +4,11 @@
 
 var userName = '';
 
+// fare hassasiyeti: en az, en çok ve ekranda yazılışı
+var SENS_MIN = 0.01, SENS_MAX = 3;
+function sensClean(v) { return Math.max(SENS_MIN, Math.min(SENS_MAX, Math.round(v * 1000) / 1000)); }
+function sensText(v) { return v.toFixed(3).replace(/0$/, ''); }
+var rawMouse = true;      // ham fare girişi: game/input/mouse.js
 var keys = {}, locked = false, sens = 1, dragFallback = false, dragging = false, dragMoved = 0;
 var paused = true, menuOpen = false, startedOnce = false, menuWeapon = 0, vol = 0.5;
 var chatOpen = false, chatMode = 'team', chatWasLocked = false;

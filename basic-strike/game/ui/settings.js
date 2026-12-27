@@ -18,7 +18,8 @@ try {
     delete stored.fov;
   }
 } catch (e) { stored = {}; }
-if (typeof stored.sens === 'number') sens = stored.sens;
+if (stored.sens > 0) sens = sensClean(stored.sens);
+if (typeof stored.rawMouse === 'boolean') rawMouse = stored.rawMouse;
 if (typeof stored.fov === 'number') baseFov = stored.fov;
 if (typeof stored.vol === 'number') vol = stored.vol;
 // eski sürümün kendiliğinden verdiği "OYUNCU42" gibi adlar girilmiş sayılmaz, oyuncuya sorulur
@@ -57,7 +58,7 @@ clampBotCounts();
 function persistSettings() {
   try {
     localStorage.setItem('dust2-settings-r7', JSON.stringify({
-      sens: sens, fov: baseFov, vol: vol, god: godMode, inf: infAmmo,
+      sens: sens, rawMouse: rawMouse, fov: baseFov, vol: vol, god: godMode, inf: infAmmo,
       brightness: brightness, crosshair: chCfg, devconsole: devConsoleEnabled,
       map: selectedMapId, team: matchTeam, botsBlue: matchBots.blue, botsRed: matchBots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit,
@@ -71,7 +72,8 @@ function syncSettingLabels() {
   if (fovEl) fovEl.value = baseFov;
   if (volEl) volEl.value = vol;
   if (brightEl) brightEl.value = brightness;
-  if (sensValEl) sensValEl.textContent = sens.toFixed(2);
+  if (sensValEl) sensValEl.value = sensText(sens);
+  if (rawMouseEl) rawMouseEl.checked = rawMouse;
   if (fovValEl) fovValEl.textContent = baseFov;
   if (volValEl) volValEl.textContent = Math.round(vol * 100) + '%';
   if (brightValEl) brightValEl.textContent = brightness.toFixed(2);
@@ -133,9 +135,18 @@ if (devChkEl) devChkEl.addEventListener('change', function () {
 syncToggles();
 
 sensEl.addEventListener('input', function () {
-  sens = Math.max(0.2, Math.min(3, parseFloat(sensEl.value) || 1));
+  sens = sensClean(parseFloat(sensEl.value) || 1);
   syncSettingLabels(); persistSettings();
 });
+// kutuya elle de yazılır; 0,35 ile 0.35 aynıdır, sayı değilse eski değer kalır
+sensValEl.addEventListener('change', function () {
+  var v = parseFloat(sensValEl.value.trim().replace(',', '.'));
+  if (isFinite(v)) sens = sensClean(v);
+  syncSettingLabels(); persistSettings();
+});
+sensValEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') sensValEl.blur(); });
+// yeni seçim, imleç bir sonraki kez kilitlenince geçerli olur
+rawMouseEl.addEventListener('change', function () { rawMouse = rawMouseEl.checked; persistSettings(); });
 if (volEl) volEl.addEventListener('input', function () {
   vol = Math.max(0, Math.min(1, parseFloat(volEl.value)));
   if (masterGain) masterGain.gain.value = vol;

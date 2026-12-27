@@ -8,7 +8,7 @@
    host: çok oyunculuda yalnız oda sahibi kullanır · match: maç gerekir · run(a): a = yazılan değerler */
 var COMMANDS = [
   // ---------- ayarlar ----------
-  cmdNumber('sens', [], 'fare hassasiyeti', 0.2, 3, 2, function () { return sens; }, function (v) { sens = v; }),
+  cmdNumber('sens', [], 'fare hassasiyeti', SENS_MIN, SENS_MAX, sensText, function () { return sens; }, function (v) { sens = sensClean(v); }),
   cmdNumber('fov', [], 'görüş açısı', 60, 120, 0, function () { return baseFov; }, function (v) { baseFov = Math.round(v); }),
   cmdNumber('brightness', ['parlaklik'], 'ekran parlaklığı', 0.6, 1.8, 2, function () { return brightness; }, function (v) { brightness = v; }),
   cmdNumber('volume', ['vol', 'ses'], 'ses (0.5 ya da 50 yaz)', 0, 1, 2, function () { return vol; }, function (v) { vol = v; }, function (v) { return v > 1 ? v / 100 : v; }),
@@ -164,7 +164,7 @@ function cmdOnOff(v, cur) {
   return null;
 }
 function cmdNumber(name, alias, desc, lo, hi, digits, get, set, fix) {
-  function show(v) { return v.toFixed(digits); }
+  function show(v) { return typeof digits === 'function' ? digits(v) : v.toFixed(digits); }
   return { name: name, alias: alias, group: 'AYARLAR', args: '<' + lo + '-' + hi + '>', desc: desc, now: function () { return show(get()); },
     run: function (a) {
       if (!a.length) { dcLog(name + ' = ' + show(get()) + '   (' + lo + ' ile ' + hi + ' arası)', 'ok'); return; }

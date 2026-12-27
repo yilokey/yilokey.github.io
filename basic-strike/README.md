@@ -66,6 +66,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js` |
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
 | Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
+| Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
+| Ani dönme süzgecinin ayarı | `game/input/mouse.js` → `LOOK_JUMP`, `LOOK_FIT` |
 | Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
 | Bot isimleri | `game/bots/bot-list.js` |
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
@@ -139,7 +141,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   konsoldan önceki, `gez-arpacik-oncesi` yeni gez ve arpacıklardan önceki,
   `fps-ayari-oncesi` FPS sınırı ve yazı gizleme ayarından önceki, `sarjor-oncesi`
   yeni şarjör değiştirme ve botların mermisinden önceki,
-  `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki hâli.
+  `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki,
+  `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -352,6 +355,16 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
   değerin 3 katı). **Arkasını dönen veya arada duvar olan etkilenmez.**
 - **HE:** alan hasarı verir; dost takımına zarar vermez. HUD'daki ekipman
   sayacı (Sis / Flaş / HE) kalan bombaları gösterir.
+
+## Fare
+
+- **Hassasiyet** 0.01 ile 3 arasındadır; sürgüyle ya da yanındaki kutuya yazarak değişir.
+  CS2'de 1.00 kullanan burada yaklaşık 0.17 yazar (CS2 değerini 5,7'ye böl).
+- **Ham fare girişi** varsayılan açıktır: hareket doğrudan fareden okunur, Windows'un fare
+  hızı ve ivme ayarı karışmaz. Kapatılırsa ya da tarayıcı desteklemezse (Firefox gibi)
+  olağan yönteme dönülür. Değişiklik imleç bir sonraki kez kilitlenince geçerli olur.
+- **Ani dönme süzgeci** her zaman çalışır: tarayıcının tek karede verdiği dev hareketi atar,
+  gerçek hızlı savurmaya dokunmaz.
 
 ## Atış mekaniği
 

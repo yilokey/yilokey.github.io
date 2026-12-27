@@ -58,3 +58,7 @@
 .mpguestnote.on{display:block}
 .hudall{appearance:none;border:0;background:none;padding:2px 0;font:inherit;font-size:12px;font-weight:700;letter-spacing:.4px;color:#cfd5db;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .hudall:hover{color:#fff}
+/* elle sayı yazılan kutu */
+.numbox{width:68px;padding:3px 8px;text-align:right;font:inherit;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.24);border-radius:3px}
+.numbox:hover{border-color:rgba(255,255,255,.45)}
+.numbox:focus{outline:2px solid #fff;outline-offset:1px}
