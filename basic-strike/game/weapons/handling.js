@@ -61,7 +61,7 @@ function switchWeapon(idx, instant, force) {
   applyScope();
   raiseT = instant ? 1 : 0;
   meleeSwingT = 0;
-  slideT = 0;
+  slideT = gunRise = gunRiseV = 0;
   triggerHeavyQueued = false;
   if (!instant) playEquip(WEAPONS[idx].id);
   finishCocking();                        // şarjörü takılıp kurulmadan bırakıldıysa şimdi kurulur

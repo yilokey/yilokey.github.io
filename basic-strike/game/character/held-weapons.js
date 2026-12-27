@@ -42,7 +42,7 @@ function heldModel(id) {
   var def = nade ? null : WEAPON_DEFS[id].def;
   return HELD_MODELS[id] = { geo: geo, mats: mats, body: body, mag: mag, span: [geo.boundingBox.min.z, geo.boundingBox.max.z],
     muzzle: mz && mz.isObject3D ? mz.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0, -0.06),
-    hold: { cls: nade ? 'nade' : def.cls === 'rifle' ? 'long' : def.cls, k: hold.k, butt: hold.butt, roll: id === 'rifle' ? 0.35 : 0,
+    hold: { cls: nade ? 'nade' : def.cls === 'rifle' ? 'long' : def.cls, k: hold.k, butt: hold.butt, roll: id === 'rifle' ? 0.35 : 0, rise: hold.rise || 0,
       right: solveGrip(hold.right, false, hold.k), left: solveGrip(hold.left, true, hold.k) } };
 }
 

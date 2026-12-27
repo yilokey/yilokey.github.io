@@ -173,7 +173,7 @@ function poseHeldItem(t, P, H, now, windup, fling) {
     g.position.y += br - Math.max(rl, ck) * 0.045 - sw * 0.10;
     g.position.z += P.recoil * 0.022;
   } else if (cls === 'pistol') {
-    eulerQ(g.quaternion, 0.02 + sw * 0.4, P.pitch - sw * 0.9 + P.recoil * 0.09 + rl * 0.22, -rl * 0.5);
+    eulerQ(g.quaternion, 0.02 + sw * 0.4, P.pitch - sw * 0.9 + P.recoil * (0.09 + H.rise * 0.7) + rl * 0.22, -rl * 0.5);
     _pV3.set(0.030 - sw * 0.02, 0.055 - sw * 0.20 - rl * 0.045, -0.470 + sw * 0.13 + rl * 0.13 + P.recoil * 0.030);
     eulerQ(_pQ, 0, P.pitch, 0);
     g.position.copy(_pV3.applyQuaternion(_pQ)); g.position.x += ax; g.position.y += ay + br; g.position.z += az;

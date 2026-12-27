@@ -70,6 +70,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Ateşten sonra nişanın geri inme hızı ve beklemesi | `game/weapons/recoil.js` → `RECOIL_BACK`, `RECOIL_WAIT` |
 | Dururken ilk merminin sapması | `game/weapons/handling.js` → `STILL_SPREAD` |
 | Silahın ateşten sonra dinlenme süresi | `game/weapons/recoil.js` → `HEAT_COOL` |
+| AWP'nin ateşten sonra kurulma süresi | `game/weapons/scope.js` → `AWP_BOLT_TIME`; `weapons/awp.js` içindeki `rpm` de buna uymalı (60 / süre) |
+| Deagle'ın elde şahlanması | `weapons/deagle.js` → `rise` (silah), `kickUp` (nişan) |
 | Ani dönme süzgecinin ayarı | `game/input/mouse.js` → `LOOK_JUMP`, `LOOK_FIT` |
 | Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
 | Bot isimleri | `game/bots/bot-list.js` |
@@ -146,7 +148,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   yeni şarjör değiştirme ve botların mermisinden önceki,
   `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki,
   `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki,
-  `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki hâli.
+  `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki,
+  `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -332,10 +335,11 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
   tabancaların en hızlısı ve hareket halinde en bağışlayıcı silah.
 - **AWP:** Tek atışlık keskin nişancı; **gövde ve kafa tek atış**, **bacak ve
   ayak 85 hasar** (zırhı deler). Koşarken neredeyse hiç isabet etmez, dürbün
-  döngüsü 1x → 2x → çık.
+  döngüsü 1x → 2x → çık. Her atıştan sonra silah 0,9 saniyede kurulur, dürbün kendiliğinden
+  açılır ve açıldığı an yeniden sıkabilirsin.
 - **M4A4:** Tam otomatik tüfek; AK-47'ye rakip, daha kontrollü geri tepme.
 - **Deagle:** Yarı otomatik ağır tabanca; kafaya tek atış potansiyeli,
-  güçlü geri tepme.
+  güçlü geri tepme: her atışta namlusu yukarı şahlanır.
 - **Gez ve arpacık:** AK-47'de halka korumalı arpacık ve U çentikli gez, M4A4'te
   üçgen arpacık kulesi ve delikli gez, tabancalarda çentikli gez ve beyaz
   noktalı arpacık (Glock-18'in gezinde beyaz U). Yalnızca görünüştür; isabeti

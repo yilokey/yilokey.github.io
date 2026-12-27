@@ -25,6 +25,7 @@ function updateWeapon(dt) {
   if (raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
   gunKick = Math.max(0, gunKick - dt * 7);
   stepRecoil(dt);                          // ateş kesildiyse nişan eski yerine iner
+  stepRise(dt);                            // silahın elde şahlanması
   // tabancalarda nişan bloom'u daha çabuk toparlanır (tekli/seri atışta isabet hissi)
   bloom = Math.max(0, bloom - dt * (currentWeapon().cls === 'pistol' ? 0.2 : 0.09));
   var w = currentWeapon();
@@ -51,6 +52,7 @@ function updateWeapon(dt) {
     if (!paused && awpBoltSnd === 1 && boltQ > 0.68) { awpBoltSnd = 2; playBoltSlam(true); }
     if (awpBoltT <= 0) {
       boltQ = -1;
+      nextShotTime = 0;                    // silah kuruldu: beklemeden ateş edilebilir
       if (awpRescopePending && player.hp > 0 && !reloading && currentWeapon().id === 'sniper') {
         scopeLevel = awpRescopeLevel;
         applyScope();
@@ -69,7 +71,7 @@ function updateWeapon(dt) {
   if (active && (w.auto ? triggerHeld : triggerQueued)) {
     fireShot(false);
   }
-  triggerQueued = false;
+  triggerQueued = active && triggerQueued && awpBoltT > 0 && awpBoltT < AWP_EARLY;
   triggerHeavyQueued = false;
   var gw = weaponGroups[w.id];
   if (gw) {
@@ -84,10 +86,10 @@ function updateWeapon(dt) {
     var base = w.pos;
     gw.position.set(
       base.x + Math.sin(bobT * 0.5) * 0.01 * bobAmt + swayX * sw - sprint * 0.05 + rv[0],
-      base.y + Math.cos(bobT) * 0.012 * bobAmt - (1 - raiseT) * 0.3 - player.crouch * 0.02 + breath + swayY * sw + rv[1],
-      base.z + gunKick * 0.07 + sprint * 0.05 + rv[2]
+      base.y + Math.cos(bobT) * 0.012 * bobAmt - (1 - raiseT) * 0.3 - player.crouch * 0.02 + breath + swayY * sw + rv[1] + gunRise * 0.06,
+      base.z + gunKick * 0.07 + gunRise * 0.10 + sprint * 0.05 + rv[2]
     );
-    gw.rotation.x = gunKick * 0.09 + sprint * 0.1 + rv[3];
+    gw.rotation.x = gunKick * 0.09 + gunRise + sprint * 0.1 + rv[3];
     gw.rotation.y = rv[4];
     gw.rotation.z = sprint * 0.09 + swayX * sw * 2.5 + rv[5];
     // duvara/kutuya yaklaşınca silahı kameraya çek, namlu içeri girmesin
@@ -102,6 +104,10 @@ function updateWeapon(dt) {
         gw.rotation.x -= wp2 * 0.55;
         gw.rotation.z += wp2 * 0.22;
       }
+    }
+    if (gunRise && flashT > 0) {           // namlu alevi şahlanan namluyla birlikte kalkar
+      gw.updateMatrix();
+      flashGroup.position.copy(gw.userData.muzzle.position).applyMatrix4(gw.matrix);
     }
     if (!paused) slideT = Math.max(0, slideT - dt / 0.09);
     updateReloadView(gw, w, boltQ);        // eller, şarjör, kurma kolu, sürgü
