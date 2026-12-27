@@ -55,8 +55,8 @@
   }
 
   W.sniper = {
-    // rpm sürgünün süresine uyar: 60 / 0.9 sn (game/weapons/scope.js → AWP_BOLT_TIME). Sürgü bitip dürbün açılınca hemen ateş edilir
-    def: { id: 'sniper', name: 'AWP', cls: 'rifle', speedMul: 1, auto: false, dmg: 115, headMul: 4, legDmg: 85, rpm: 67, magSize: 10, reserveMax: 30,
+    // rpm sürgünün süresine uyar: 60 / 1.2 sn (game/weapons/scope.js → AWP_BOLT_TIME). Sürgü bitip dürbün açılınca hemen ateş edilir
+    def: { id: 'sniper', name: 'AWP', cls: 'rifle', speedMul: 1, auto: false, dmg: 115, headMul: 4, legDmg: 85, rpm: 50, magSize: 10, reserveMax: 30,
       spread: 0.002, bloom: 0.03, bloomMax: 0.09, kickUp: 2.6, kickSide: 0.5, reloadTime: 3.0, reloadFast: 2.4, zoom: true, moveSpread: 0.09,
       pos: { x: 0.34, y: -0.25, z: -0.66 }, muzzle: { x: 0.2, y: -0.16, z: -1.0 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)

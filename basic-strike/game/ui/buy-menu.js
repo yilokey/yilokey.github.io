@@ -64,9 +64,8 @@ function openBuyMenu(first) {
   triggerHeld = false; triggerQueued = false; triggerHeavyQueued = false; dragging = false;
   if (scopeLevel) setScoped(false);
   hideScoreboard();
-  if (locked && document.exitPointerLock) {
-    try { document.exitPointerLock(); } catch (e) {}
-  }
+  setLockWait(false);
+  freeLock();
   renderBuyMenu();
   if (buyMenuEl) {
     buyMenuEl.classList.toggle('first', buyFirst);
@@ -172,7 +171,7 @@ function updateBuyMenu() {
   if (playing && performance.now() < buyNoteUntil) text = buyHintEl.textContent;
   else {
     buyHintEl.classList.remove('note');
-    if (playing && !locked && !dragFallback) text = 'Devam etmek için ekrana tıkla';
+    if (playing && !locked && !dragFallback) text = lockTimer || lockBusy || escHeld ? '' : 'Fareyi kilitlemek için bir tuşa bas ya da tıkla';
     else if (playing && hudShow.help && inBuyZone()) text = bindLabel('buy') + ' · silah değiştir';
   }
   if (buyHintEl.textContent !== text) buyHintEl.textContent = text;

@@ -56,9 +56,7 @@ function endMatch(reason) {
   cancelSniperBolt();
   scopeLevel = 0;
   applyScope();
-  if (document.pointerLockElement && document.exitPointerLock) {
-    try { document.exitPointerLock(); } catch (e5) {}
-  }
+  freeLock();
   overlayMode = 'end';
   overlayEl.className = 'mode-end';
   overlayEl.style.display = 'flex';

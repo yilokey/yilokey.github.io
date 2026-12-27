@@ -3,7 +3,7 @@
 'use strict';
 
 var baseFov = 75, scopeLevel = 0;
-var AWP_BOLT_TIME = 0.9;           // ateşten sonra silahın kurulma süresi (sn); bitince dürbün açılır ve hemen ateş edilebilir
+var AWP_BOLT_TIME = 1.2;           // ateşten sonra silahın kurulma süresi (sn); bitince dürbün açılır ve hemen ateş edilebilir
 var AWP_EARLY = 0.15;              // kurulmaya bu kadar kala basılan ateş boşa gitmez, silah kurulur kurulmaz atılır
 var awpBoltT = 0, awpRescopeLevel = 0, awpRescopePending = false, awpBoltSnd = 0;
 

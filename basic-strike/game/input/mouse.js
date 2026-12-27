@@ -3,15 +3,65 @@
    Düğmelerin ne yaptığı: game/input/bindings.js ve actions.js */
 'use strict';
 
-var lockSoft = false;   // imleç kilidi reddedilirse sürükleme moduna geçme, oyuncunun ekrana tıklamasını bekle
+/* ---------- imleç kilidi ----------
+   Tarayıcının kuralları: oyunda Esc'e basınca kilidi kendisi çözer (tuş oyuna gelmez, menüyü kilidin çözülmesi açar).
+   Esc basılıyken alınan kilit tuş bırakılınca geri gider. Esc ile çözülen kilit 1,25 saniye geri verilmez, sonra da
+   son saniyelerde bir tuşa ya da fareye basılmış olması istenir. Bu yüzden istek uygun ana kadar bekler (lockWait):
+   oyun o sırada durmaz, fare kilitsizken de etrafa bakar, ilk tuş ya da tıklama kilidi tamamlar. */
+var LOCK_COOL = 1300;   // Esc ile çözülen kilit bu kadar ms sonra yeniden istenir
+var lockWait = false, lockTimer = 0, lockLost = -1e9, lockFreed = -1e9, lockEver = false, escHeld = false;
+var lockSoft = false;   // kilit reddedilirse sürükleme moduna geçme, oyuncunun bir tuşa basmasını ya da tıklamasını bekle
 var lockPromise = false, rawMissing = false;      // tarayıcı söz (promise) veriyor mu, ham girişi hiç desteklemiyor mu
 var lockBusy = false, lockAgain = false;          // yanıt beklenen istek var mı, bu sırada yenisi istendi mi
+function lockWanted() { return startedOnce && !matchEnded && !paused && !menuOpen && !buyOpen && !consoleOpen && !chatOpen; }
+function setLockWait(on) {
+  clearTimeout(lockTimer);
+  lockTimer = 0;
+  lockWait = on;
+  renderer.domElement.style.cursor = on ? 'none' : '';
+}
 function requestLock(soft) {
-  lockSoft = !!soft;
+  lockSoft = !!soft || lockEver;                  // bir kez kilitlenebildiyse ret geçicidir
   if (dragFallback) return;
   if (lockBusy) { lockAgain = true; return; }     // iki istek çakışırsa tarayıcı kilidi bırakıldı sayar, oyun duraklar
+  var rest = lockLost + LOCK_COOL - performance.now();
+  if (escHeld || rest > 0) {
+    setLockWait(true);
+    if (!escHeld) lockTimer = setTimeout(lockTry, rest);
+    return;
+  }
   askLock(rawMouse && !rawMissing);
 }
+// kilidi oyunun kendisi bırakır (menü, konsol, sohbet açılınca). Çözülme haberi gecikebilir; o arada oyuna dönülmüşse
+// oyuncunun Esc'i sanılmasın diye zamanı yazılır. Haber gelmeden ikinci kez bırakılmaz: fazladan haber Esc sanılır
+var LOCK_FREE = 2000;   // haber en çok bu kadar ms beklenir
+function lockFreeing() { return performance.now() - lockFreed < LOCK_FREE; }
+function freeLock() {
+  if (!document.pointerLockElement || !document.exitPointerLock || lockFreeing()) return;
+  lockFreed = performance.now();
+  try { document.exitPointerLock(); } catch (e) {}
+}
+function lockTry() {
+  lockTimer = 0;
+  if (!lockWait) return;
+  if (lockWanted() && !dragFallback) requestLock();
+  else setLockWait(false);
+}
+function lockTouch() { if (lockWait && !lockTimer && !escHeld && !lockBusy) lockTry(); }
+function lockFailed() {
+  if (!lockSoft) enableDragFallback();
+  else if (lockWanted()) setLockWait(true);
+}
+window.addEventListener('keydown', function (e) {
+  if (e.code === 'Escape') escHeld = true;
+  else if (lockWait) setTimeout(lockTouch, 0);    // tuş önce kendi işini yapsın (konsol, sohbet, silah menüsü açabilir)
+}, true);
+window.addEventListener('keyup', function (e) {
+  if (e.code !== 'Escape') return;
+  escHeld = false;
+  lockTry();
+}, true);
+window.addEventListener('mousedown', function () { if (lockWait) setTimeout(lockTouch, 0); }, true);
 /* raw: ham fare girişi. Kilitliyken tarayıcı gizli imleci pencerenin ortasına geri çeker; bu çekişi bazen fare
    hareketi sanıp görüşü bir anda döndürür. Ham girişte hareket doğrudan fareden okunur, imlecin yeri karışmaz.
    Desteklemeyen tarayıcıda olağan kilide dönülür */
@@ -21,31 +71,31 @@ function askLock(raw) {
   if (!el.requestPointerLock) return;
   try {
     p = raw ? el.requestPointerLock({ unadjustedMovement: true }) : el.requestPointerLock();
-  } catch (e2) { enableDragFallback(); return; }
+  } catch (e2) { lockFailed(); return; }
   if (!p || !p.catch) return;
   lockPromise = lockBusy = true;
   p.then(function () { lockBusy = lockAgain = false; }, function (err) {
-    var again = lockAgain && !paused && !menuOpen && !buyOpen;
+    var again = lockAgain && lockWanted();
     lockBusy = lockAgain = false;
     if (raw && err && err.name === 'NotSupportedError') { rawMissing = true; askLock(false); }
-    else if (again) askLock(raw);
-    else enableDragFallback();
+    else if (again) requestLock(lockSoft);
+    else lockFailed();
   });
 }
+// kilit hiç alınamıyorsa (gömülü tarayıcı): etrafa sağ tuşla sürükleyerek bakılır
 function enableDragFallback() {
-  if (!startedOnce || buyOpen || lockSoft) return;
+  if (!lockWanted() || lockSoft || lockEver) return;
+  setLockWait(false);
   dragFallback = true;
-  menuOpen = false;
-  paused = false;
   overlayEl.style.display = 'none';
   overlayMode = 'playing';
 }
 
 renderer.domElement.addEventListener('click', function () {
-  if (!locked && !paused && !menuOpen && !consoleOpen && !chatOpen && !buyOpen) { initAudio(); requestLock(); }
+  if (!locked && lockWanted()) { initAudio(); requestLock(); }
 });
 // söz veren tarayıcıda hatayı askLock karşılar
-document.addEventListener('pointerlockerror', function () { if (!lockPromise && !paused && !menuOpen && !chatOpen) enableDragFallback(); });
+document.addEventListener('pointerlockerror', function () { if (!lockPromise && lockWanted()) lockFailed(); });
 document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 renderer.domElement.addEventListener('mousedown', function (e) {
   if (consoleOpen) return;
@@ -53,7 +103,7 @@ renderer.domElement.addEventListener('mousedown', function (e) {
   if (e.button) e.preventDefault();
   if (inputBlocked()) return;
   // imleç kilidi yoksa sağ tuş etrafa bakmak içindir; sürüklemeden bırakınca kendi işini yapar
-  if (e.button === 2 && !locked && !gadgetSel && !(currentWeapon().melee && dragFallback)) { dragging = true; dragMoved = 0; return; }
+  if (e.button === 2 && !locked && !lockWait && !gadgetSel && !(currentWeapon().melee && dragFallback)) { dragging = true; dragMoved = 0; return; }
   inputDown('Mouse' + e.button);
 });
 window.addEventListener('mouseup', function (e) {
@@ -77,7 +127,7 @@ window.addEventListener('wheel', function (e) {
 }, { passive: false });
 window.addEventListener('blur', function () {
   cancelNade();                         // elde pimi çekilmiş bomba varsa atma, vazgeç
-  triggerHeld = false; triggerHeavyQueued = false; heavyHeld = false; dragging = false;
+  triggerHeld = false; triggerHeavyQueued = false; heavyHeld = false; dragging = false; escHeld = false;
   hideScoreboard();
   for (var kb in keys) keys[kb] = false;
 });
@@ -86,19 +136,22 @@ document.addEventListener('pointerlockchange', function () {
   var was = locked;
   locked = document.pointerLockElement === renderer.domElement;
   if (locked) {
+    lockEver = true;
     lockSoft = false;
+    setLockWait(false);
     lookSkip = true; lookHeld = null; lookVX = lookVY = 0;       // kilitten hemen sonraki ilk hareket imlecin eski yerinden gelir
-    if (buyOpen) {                       // satın alma menüsünde imleç serbest kalmalı
-      try { document.exitPointerLock(); } catch (e6) {}
+    if (!lockWanted()) {                 // kilit gelene kadar menü, konsol ya da sohbet açıldı: imleç serbest kalmalı
+      freeLock();
+      return;
     }
-    if (startedOnce) {
-      menuOpen = false;
-      paused = false;
-      overlayEl.style.display = 'none';
-      overlayMode = 'playing';
-    }
-  } else if (was && !dragFallback && !consoleOpen && !chatOpen && !buyOpen && overlayEl.style.display !== 'flex') {
-    openMenu();
+    overlayEl.style.display = 'none';
+    overlayMode = 'playing';
+  } else if (was && !dragFallback) {
+    var ours = lockFreeing();
+    lockFreed = -1e9;
+    if (!lockWanted()) return;
+    if (ours) requestLock(true);
+    else { lockLost = performance.now(); openMenu(); }
   }
 });
 
@@ -151,6 +204,6 @@ function turnView(x, y) {
 document.addEventListener('mousemove', function (e) {
   if (dragging) dragMoved += Math.abs(e.movementX) + Math.abs(e.movementY);
   if (paused || menuOpen || consoleOpen || chatOpen || buyOpen || mpFrozen()) return;
-  if (!locked && !(dragFallback && dragging)) return;
+  if (!locked && !lockWait && !(dragFallback && dragging)) return;
   lookMove(e.movementX, e.movementY, e.timeStamp);
 });

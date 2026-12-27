@@ -93,7 +93,7 @@ function resumeGame() {
   syncLobbyUI();
   requestLock();
   setTimeout(function () {
-    if (!locked && !dragFallback && !paused && !buyOpen && !lockSoft) enableDragFallback();
+    if (!locked && !dragFallback) enableDragFallback();
   }, 900);
 }
 function toLobby() {
@@ -126,6 +126,7 @@ function showOverlay(mode) {
   dcClose(true);
   closeChat(false, true);
   closeBuyMenu(true);
+  setLockWait(false);
   overlayMode = mode;
   menuOpen = mode === 'pause' && startedOnce && !matchEnded;
   paused = !menuOpen;
@@ -134,9 +135,7 @@ function showOverlay(mode) {
   for (var kk2 in keys) keys[kk2] = false;
   overlayEl.className = 'mode-' + mode;
   overlayEl.style.display = 'flex';
-  if (!consoleOpen && document.pointerLockElement && document.exitPointerLock) {
-    try { document.exitPointerLock(); } catch (e4) {}
-  }
+  freeLock();
   if (mode === 'lobby' || mode === 'pause') setMenuTab('play');
   syncLobbyUI();
   syncSettingLabels();
@@ -169,6 +168,15 @@ function openMenu() {
   if (consoleOpen) return;
   if (overlayEl.style.display === 'flex') return;
   showOverlay(startedOnce ? 'pause' : 'lobby');
+}
+// Esc ile açılan menü yine Esc ile kapanır, oyuna dönülür. Lobide ve maç sonunda kapatacak bir şey yoktur
+function closeMenu() {
+  if (overlayMode !== 'pause' || overlayEl.style.display !== 'flex' || !startedOnce || matchEnded) return;
+  if (nameScreenEl.classList.contains('on')) return;
+  if (performance.now() - lockLost < 150) return;        // menüyü açan basışın kendisi: bazı tarayıcılar tuşu sayfaya da verir
+  if (document.activeElement) document.activeElement.blur();      // kutuya yazılmış ayar kaydedilsin
+  initAudio();
+  resumeGame();
 }
 
 if (playEl) playEl.addEventListener('click', function () { initAudio(); startMatch(); });

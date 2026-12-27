@@ -64,9 +64,8 @@ function dcOpen() {
   triggerHeld = false; triggerQueued = false; triggerHeavyQueued = false; heavyHeld = false; dragging = false;
   hideScoreboard();
   for (var k in keys) keys[k] = false;
-  if (locked && document.exitPointerLock) {
-    try { document.exitPointerLock(); } catch (e) {}
-  }
+  setLockWait(false);
+  freeLock();
   dcEl.classList.add('on');
   if (!dcOutEl.children.length) dcLog('Komut listesi için help yaz. Yazmaya başlayınca öneriler çıkar.', 'dim');
   dcFill('');

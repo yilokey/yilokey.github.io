@@ -149,7 +149,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki,
   `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki,
   `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki,
-  `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki hâli.
+  `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki,
+  `esc-oncesi` `Esc` ve fare kilidi düzeltmesinden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -197,7 +198,7 @@ Ayarlar anında uygulanır ve kaydedilir. Maçtayken de `Esc` ile aynı ekrana g
 
 `OYNA` düğmesi maçı başlatır. Oyun sırasında `Esc` menüyü açar; oyun çok
 oyunculu olduğu için **durmaz**, botlar ve maç saati arka planda devam eder.
-`DEVAM ET` ile menü kapanır, `LOBİYE DÖN` ile maç sıfırlanır.
+Yeniden `Esc` ya da `DEVAM ET` ile menü kapanır, `LOBİYE DÖN` ile maç sıfırlanır.
 
 ## Kontroller
 
@@ -232,10 +233,17 @@ Varsayılan tuşlar:
 | `Shift` | Sessiz / yavaş yürü |
 | `U` | **Takım sohbeti** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
 | `Y` | **Herkese açık sohbet** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
-| `Esc` | Menüyü aç / kapat (oyun durmaz, sohbet açıkken önce sohbeti kapatır) |
+| `Esc` | Oynarken menüyü aç / kapat (oyun durmaz). Konsol, sohbet ya da silah menüsü açıksa yalnız onu kapatır |
 
 `Q` ile dürbün ve `K` ile başlangıca dönme kaldırıldı. Aynı silahı yeniden
 seçmek kaldırma animasyonunu tekrar oynatmaz.
+
+### Oyuna dönünce fare
+
+Menü, konsol, sohbet ya da silah menüsü kapanınca fare kendiliğinden kilitlenir. Tarayıcı,
+`Esc` ile çözülen kilidi yaklaşık 1,3 saniye geri vermez; o sırada oyun beklemez, etrafa
+bakabilir ve ateş edebilirsin. Menüde uzun süre hiçbir şeye dokunmadan durduysan kilit,
+bastığın ilk tuşla ya da tıklamayla gelir. Ayarı: `game/input/mouse.js` → `LOCK_COOL`.
 
 ### İmleç kilidi engellenirse
 
@@ -335,7 +343,7 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
   tabancaların en hızlısı ve hareket halinde en bağışlayıcı silah.
 - **AWP:** Tek atışlık keskin nişancı; **gövde ve kafa tek atış**, **bacak ve
   ayak 85 hasar** (zırhı deler). Koşarken neredeyse hiç isabet etmez, dürbün
-  döngüsü 1x → 2x → çık. Her atıştan sonra silah 0,9 saniyede kurulur, dürbün kendiliğinden
+  döngüsü 1x → 2x → çık. Her atıştan sonra silah 1,2 saniyede kurulur, dürbün kendiliğinden
   açılır ve açıldığı an yeniden sıkabilirsin.
 - **M4A4:** Tam otomatik tüfek; AK-47'ye rakip, daha kontrollü geri tepme.
 - **Deagle:** Yarı otomatik ağır tabanca; kafaya tek atış potansiyeli,

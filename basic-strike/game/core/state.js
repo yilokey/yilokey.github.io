@@ -11,7 +11,7 @@ function sensText(v) { return v.toFixed(3).replace(/0$/, ''); }
 var rawMouse = true;      // ham fare girişi: game/input/mouse.js
 var keys = {}, locked = false, sens = 1, dragFallback = false, dragging = false, dragMoved = 0;
 var paused = true, menuOpen = false, startedOnce = false, menuWeapon = 0, vol = 0.5;
-var chatOpen = false, chatMode = 'team', chatWasLocked = false;
+var chatOpen = false, chatMode = 'team';
 var buyOpen = false, buyFirst = false;   // satın alma menüsü: açık mı, maça girişteki ilk seçim mi
 var jumpLatch = false;
 var godMode = false, infAmmo = false, brightness = 1;

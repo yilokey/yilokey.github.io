@@ -112,7 +112,6 @@ function openChat(mode) {
   if (chatOpen || !chatAllowed()) return false;
   chatMode = mode === 'all' ? 'all' : 'team';
   chatOpen = true;
-  chatWasLocked = !!locked;
   triggerHeld = false; triggerQueued = false; triggerHeavyQueued = false;
   dragging = false; dragMoved = 0;
   for (var ck in keys) keys[ck] = false;
@@ -124,9 +123,8 @@ function openChat(mode) {
   if (chatInputEl) chatInputEl.value = '';
   chatShowHistory();
   hideScoreboard();
-  if (chatWasLocked && document.exitPointerLock) {
-    try { document.exitPointerLock(); } catch (ce1) {}
-  }
+  setLockWait(false);
+  freeLock();
   setTimeout(function () { if (chatInputEl && chatOpen) chatInputEl.focus(); }, 0);
   return true;
 }
@@ -139,10 +137,7 @@ function closeChat(sendMsg, noRelock) {
   if (chatInputEl) { chatInputEl.value = ''; chatInputEl.blur(); }
   if (sendMsg) chatSend(text, mode);
   chatRestoreTransient();
-  if (chatWasLocked) {
-    chatWasLocked = false;
-    if (!noRelock && !paused && !menuOpen && !consoleOpen) requestLock();
-  }
+  if (!noRelock && lockWanted()) requestLock(true);
 }
 
 if (chatInputEl) {

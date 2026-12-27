@@ -16,7 +16,7 @@ window.addEventListener('keydown', function (e) {
     return;
   }
   initAudio();
-  if (typing) return;
+  if (typing) { if (code === 'Escape' && !e.repeat) closeMenu(); return; }
   if (chatOpen) {
     if (code === 'Enter') { e.preventDefault(); closeChat(true); }
     else if (code === 'Escape') { e.preventDefault(); closeChat(false); }
@@ -30,7 +30,8 @@ window.addEventListener('keydown', function (e) {
   }
   if (code === 'Tab') e.preventDefault();
   if (paused || menuOpen) {
-    if (code === 'Space') e.preventDefault();
+    if (code === 'Space' || code === 'Escape') e.preventDefault();
+    if (code === 'Escape' && !e.repeat) closeMenu();
     return;
   }
   if (act === 'score') {                // oda sahibi beklenirken de bakılabilir
@@ -46,7 +47,7 @@ window.addEventListener('keydown', function (e) {
   var combo = e.ctrlKey || e.metaKey || e.altKey;
   var devKey = code === 'F12' || (combo && e.shiftKey && (code === 'KeyI' || code === 'KeyJ' || code === 'KeyC'));
   if (!devKey) e.preventDefault();
-  if (code === 'Escape') { openMenu(); return; }
+  if (code === 'Escape') { if (!e.repeat) openMenu(); return; }
   inputDown(code, e.repeat);
 });
 var BUY_WALK = ['forward', 'back', 'left', 'right', 'walk'];

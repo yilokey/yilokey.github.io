@@ -7,6 +7,7 @@
 
 var RELOAD_PUSH = 0.17;            // şarjörün yuvaya itilme süresi (sn)
 var RELOAD_BACK = 0.36;            // elin tutuş yerine dönme süresi (sn)
+var RELOAD_BOLT = 0.9;             // boş AWP'ye şarjör takınca sürgünün çekilme süresi (sn)
 
 /* silahın şarjör çizelgesi. t (sn): grab sol el şarjörü tutar, out şarjör çıkar ve düşer, fresh yenisi kemerden alınır,
    seat yerine oturur, cock kurma başlar, slam sürgü yerine çarpar */
@@ -25,7 +26,7 @@ function reloadKit(id) {
   if (R.bolt) K.bolt = grip(R.bolt, false);
   // sesler ve olaylar, sırasıyla
   K.steps = [[T.grab, 'release'], [T.grab + 0.05, 'out'], [T.out, 'drop'], [T.seat, 'seat']];
-  if (K.bolt) K.steps.push([T.cock + 0.20 * AWP_BOLT_TIME, 'bolt', 1], [T.slam, 'boltSlam', 1]);
+  if (K.bolt) K.steps.push([T.cock + 0.20 * RELOAD_BOLT, 'bolt', 1], [T.slam, 'boltSlam', 1]);
   else if (K.cock) { if (R.cock.handle) K.steps.push([T.cock, 'bolt', 1]); K.steps.push([T.slam, 'boltSlam', 1]); }
   else K.steps.push([T.slam, 'slideSlam', 1]);
   for (i = 0; i < K.steps.length; i++) K.steps[i][2] = !!K.steps[i][2];       // true: yalnız silah boşken
@@ -101,7 +102,7 @@ function reloadPose(K, t, empty, belt, o) {
     }
   }
   // --- sağ el: sürgü kolu (AWP) ---
-  if (empty && K.bolt) boltPose(K, (t - T.cock) / AWP_BOLT_TIME, o);
+  if (empty && K.bolt) boltPose(K, (t - T.cock) / RELOAD_BOLT, o);
   else { o.right.p.copy(K.right.p); o.right.q.copy(K.right.q); o.right.pose = K.right.pose; }
   // --- silahın yatması: tilt şarjör için, cock kurmak için, jolt parça yerine otururken sarsıntı ---
   o.tilt = smooth01(t / (T.grab + 0.08)) * (1 - smooth01((t - T.seat - 0.10) / Math.min(0.40, len - T.seat - 0.12)));
