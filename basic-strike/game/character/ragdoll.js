@@ -35,6 +35,7 @@ function floorLift() { return currentMap && currentMap.theme === 'village' ? 0.0
 
 /* hit: { x, y, z: merminin girdiği nokta, dx, dy, dz: gidiş yönü, w: silah, part: 'head' | 'body' | 'leg' } */
 function startRagdoll(t, hit) {
+  endSoldierReload(t);
   var i, B = SOLDIER_BONES, g = t.group.position, yaw = t.group.rotation.y, c = Math.cos(yaw), s = Math.sin(yaw);
   // iskeletin o anki hâli (model uzayı)
   for (i = 0; i < B.length; i++) {

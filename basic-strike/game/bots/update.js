@@ -49,7 +49,7 @@ function updateTargets(dt) {
       } else {
       if (t.stunT > 0) {
         t.stunT -= dt;
-        t.group.rotation.y += (Math.random() - 0.5) * 0.05;   // sersemlemiş: hafif yön savrulması
+        t.group.rotation.y += (Math.random() - 0.5) * 0.6 * Math.sqrt(dt);   // sersemlemiş: hafif yön savrulması
       }
       if (t.nextThink <= nowS) {
         t.nextThink = nowS + botTuning().think + Math.random() * 0.35;
@@ -59,20 +59,22 @@ function updateTargets(dt) {
       if (tgt && tgt.kind === 'bot' && tgt.bot.state !== 'alive') { tgt = null; t.target = null; }
       if (tgt && tgt.kind === 'player' && player.hp <= 0) { tgt = null; t.target = null; }
       if (t.retreatT > 0) t.retreatT -= dt;
+      botAmmoTick(t, tgt, nowS);                   // game/bots/ammo.js
       if (tgt && t.stunT <= 0) {
         var tx, tz;
         if (tgt.kind === 'player') { tx = player.x; tz = player.z; }
         else { tx = tgt.bot.group.position.x; tz = tgt.bot.group.position.z; }
         // son görülen konumu hatırla (köşe tutma / baskı için)
         t.lastSeenX = tx; t.lastSeenZ = tz; t.lastSeenT = nowS;
-        var lowHp = t.hp < 38 || t.retreatT > 0;
+        // canı azken ya da şarjör değiştirirken geri çekilir (kolay bot olduğu yerde değiştirir)
+        var lowHp = t.hp < 38 || t.retreatT > 0 || (t.rl && botDifficulty !== 'easy');
         var wantYaw2 = Math.atan2(-(tx - t.group.position.x), -(tz - t.group.position.z));
         var dy2 = wantYaw2 - t.group.rotation.y;
         while (dy2 > Math.PI) dy2 -= Math.PI * 2;
         while (dy2 < -Math.PI) dy2 += Math.PI * 2;
         t.group.rotation.y += dy2 * Math.min(1, dt * (lowHp ? 6 : 7));
         if (lowHp) {
-          // --- geri çekilme: hedeften uzaklaşırken ateş etmeye devam ---
+          // --- geri çekilme: hedeften uzaklaşırken, mermisi varsa ateş etmeye devam ---
           var ax2 = t.group.position.x - tx, az2 = t.group.position.z - tz;
           var al = Math.sqrt(ax2 * ax2 + az2 * az2) || 1;
           // kaçış noktası: hedeften uzağa, engelleri A* ile dolaş
@@ -115,7 +117,7 @@ function updateTargets(dt) {
             t.moveSpread = 0.025;
           }
         }
-        if (Math.abs(dy2) < 0.28) {
+        if (Math.abs(dy2) < 0.28 && botCanShoot(t)) {
           if (botAwpMode()) {
             // AWP: sürgü ritmiyle tek isabetli atış, tarama yok
             if (nowS >= t.nextShot) {
@@ -167,9 +169,10 @@ function updateTargets(dt) {
             while (dyh > Math.PI) dyh -= Math.PI * 2;
             while (dyh < -Math.PI) dyh += Math.PI * 2;
             t.group.rotation.y += dyh * Math.min(1, dt * 8);
-            if (hard && !botAwpMode() && nowS >= t.nextShot) {
+            if (hard && !botAwpMode() && botCanShoot(t) && nowS >= t.nextShot) {
               // bastırma ateşi: ilerlerken geniş saçılmalı atış
               t.nextShot = nowS + 0.7 + Math.random() * 0.8;
+              botSpend(t);
               t.recoil = 1; t.flashT = 0.06;
               var mzs2 = botMuzzle(t);
               if (t.flash) { t.flash.position.copy(gunMuzzleWorld(t)); t.flash.visible = true; }
@@ -187,9 +190,10 @@ function updateTargets(dt) {
             while (dyh2 > Math.PI) dyh2 -= Math.PI * 2;
             while (dyh2 < -Math.PI) dyh2 += Math.PI * 2;
             t.group.rotation.y += dyh2 * Math.min(1, dt * 3.2);
-            if (nowS >= t.nextShot && Math.random() < (botAwpMode() ? 0.0015 : 0.004)) {
+            if (botCanShoot(t) && nowS >= t.nextShot && Math.random() < (botAwpMode() ? 0.22 : 0.58) * dt) {
               // uyarı atışı: köşeye doğru tek el
               t.nextShot = nowS + (botAwpMode() ? 3 : 2) + Math.random() * 3;
+              botSpend(t);
               t.recoil = 1; t.flashT = 0.06;
               var mzs3 = botMuzzle(t);
               if (t.flash) { t.flash.position.copy(gunMuzzleWorld(t)); t.flash.visible = true; }
@@ -311,8 +315,7 @@ function animateTarget(t, dt, nowS, tgt) {
     desiredPitch = Math.atan2(-0.15, Math.max(0.8, Math.sqrt((o.x - g.x) * (o.x - g.x) + (o.z - g.z) * (o.z - g.z))));
   }
   t.aimPitch += (Math.max(-1.1, Math.min(1.1, desiredPitch)) - t.aimPitch) * Math.min(1, dt * 10);
-  var canRl = t.hold.cls === 'long' || t.hold.cls === 'pistol';
-  t.reloadAmt += ((t.isRemote && canRl && t.netReload ? 1 : 0) - t.reloadAmt) * Math.min(1, dt * 7);
+  stepSoldierReload(t, dt);                        // game/character/soldier-reload.js
   if (t.switchT < 1) t.switchT = Math.min(1, t.switchT + dt / 0.28);
   if (t.meleeT > 0) t.meleeT = Math.max(0, t.meleeT - dt * (t.meleeHeavy ? 2.0 : 3.2));
   if (t.throwT > 0) t.throwT = Math.max(0, t.throwT - dt / 0.5);
@@ -322,7 +325,8 @@ function animateTarget(t, dt, nowS, tgt) {
   var P = _poseP;
   P.pitch = t.aimPitch; P.crouch = t.crouchAmt; P.recoil = t.recoil;
   P.vx = t.velX * c - t.velZ * s; P.vz = t.velX * s + t.velZ * c;
-  P.reload = canRl ? t.reloadAmt : 0; P.sw = 1 - t.switchT;
+  soldierReloadTilt(t, P); P.sw = 1 - t.switchT;
   P.melee = t.meleeT; P.heavy = !!t.meleeHeavy; P.thr = t.throwT; P.prime = t.primeAmt;
   poseSoldier(t, dt, P, nowS);
+  P.rl = null; P.reload = P.cock = 0;              // menüdeki asker aynı kaydı kullanır
 }

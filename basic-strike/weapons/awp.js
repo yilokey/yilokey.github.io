@@ -42,13 +42,11 @@
     // cıvata kolu
     var bolt = wp(g, 0.050, 0.050, 0.085, 0.042, 0.045, 0.05, mMat);
     bolt.userData.baseZ = 0.05;
-    bolt.userData.baseRotZ = 0;
     var knob = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), bMat);
     knob.position.set(0.055, 0, 0.045); knob.userData.noHit = true; bolt.add(knob);
     g.userData.bolt = bolt;
     // şarjör + tetik
     var mag = wp(g, 0.052, 0.105, 0.085, 0, -0.095, -0.075, kMat);
-    mag.userData.baseY = -0.095;
     g.userData.mag = mag;
     wp(g, 0.020, 0.012, 0.100, 0, -0.060, 0.010, mMat);
     wp(g, 0.010, 0.028, 0.012, 0, -0.045, 0.005, bMat);
@@ -58,13 +56,16 @@
 
   W.sniper = {
     def: { id: 'sniper', name: 'AWP', cls: 'rifle', speedMul: 1, auto: false, dmg: 115, headMul: 4, legDmg: 85, rpm: 41, magSize: 10, reserveMax: 30,
-      spread: 0.002, bloom: 0.03, bloomMax: 0.09, kickUp: 2.6, kickSide: 0.5, reloadTime: 3.0, zoom: true, moveSpread: 0.09,
+      spread: 0.002, bloom: 0.03, bloomMax: 0.09, kickUp: 2.6, kickSide: 0.5, reloadTime: 3.0, reloadFast: 2.4, zoom: true, moveSpread: 0.09,
       pos: { x: 0.34, y: -0.25, z: -0.66 }, muzzle: { x: 0.2, y: -0.16, z: -1.0 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.88, butt: [0, -0.02, 0.389],
       right: { at: [0, -0.108, 0.058], f: [-0.20, -0.28, -0.94], p: [-1, 0, 0.18], pose: 'grip' },
       left: { at: [0, -0.016, -0.250], f: [0.72, 0.10, -0.68], p: [-0.10, 1, 0.04], pose: 'fore' }, mag: [0, -0.130, -0.075] },
-    reloadSfx: [[0.05, 'release'], [0.16, 'out'], [0.48, 'seat'], [0.64, 'bolt'], [0.80, 'boltSlam']],
+    // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
+    reload: { t: { grab: 0.30, out: 0.50, fresh: 0.92, seat: 1.62, cock: 2.02, slam: 2.64 }, pull: [0, -0.140, 0], pullRx: 0,
+      mag: { at: [-0.004, -0.142, -0.080], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
+      bolt: { at: [0.099, 0.045, 0.095], f: [-0.42, 0.34, -0.84], p: [-0.70, 0.10, 0.70], pose: 'hook' } },
     build: build
   };
 })();

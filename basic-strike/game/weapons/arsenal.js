@@ -5,11 +5,9 @@
 // silah tanımları weapons/ klasöründeki dosyalardan gelir (index.html'de bu dosyadan önce yüklenir)
 var WEAPON_ORDER = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'knife', 'glock'];
 var WEAPON_DEFS = window.BS_WEAPONS || {};
-var WEAPONS = [], RELOAD_SFX = {};
+var WEAPONS = [];
 for (var wd = 0; wd < WEAPON_ORDER.length; wd++) {
-  var wdef = WEAPON_DEFS[WEAPON_ORDER[wd]];
-  WEAPONS.push(wdef.def);
-  if (wdef.reloadSfx) RELOAD_SFX[wdef.def.id] = wdef.reloadSfx;
+  WEAPONS.push(WEAPON_DEFS[WEAPON_ORDER[wd]].def);
 }
 var ammo = [], reserve = [], curW = 0, scoped = false, wi;
 

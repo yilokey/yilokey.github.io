@@ -30,11 +30,19 @@ function heldModel(id) {
   var mz = root.userData.muzzle;
   if (src.parent) src.parent.remove(src);
   src.position.set(0, 0, 0); src.rotation.set(0, 0, 0); src.scale.set(nade ? 1 : hold.k * 0.84, hold.k, hold.k);      // askerde biraz daha ince durur
-  var mm = mergeModel(src), geo = mm.geo, mats = mm.mats;
+  var mm = mergeModel(src), geo = mm.geo, mats = mm.mats, body = null, mag = null, mo = root.userData.mag;
+  if (mo) {                                // şarjör değiştirirken kullanılan parçalar (soldier-reload.js, dropped-mags.js)
+    var pv = mo.getWorldPosition(new THREE.Vector3());
+    mag = mergeModel(mo);
+    mag.geo.translate(-pv.x, -pv.y, -pv.z);
+    mag.pivot = pv;
+    mo.parent.remove(mo);
+    body = mergeModel(src);
+  }
   var def = nade ? null : WEAPON_DEFS[id].def;
-  return HELD_MODELS[id] = { geo: geo, mats: mats, span: [geo.boundingBox.min.z, geo.boundingBox.max.z],
+  return HELD_MODELS[id] = { geo: geo, mats: mats, body: body, mag: mag, span: [geo.boundingBox.min.z, geo.boundingBox.max.z],
     muzzle: mz && mz.isObject3D ? mz.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0, -0.06),
-    hold: { cls: nade ? 'nade' : def.cls === 'rifle' ? 'long' : def.cls, k: hold.k, butt: hold.butt, mag: hold.mag || [0, -0.1, 0],
+    hold: { cls: nade ? 'nade' : def.cls === 'rifle' ? 'long' : def.cls, k: hold.k, butt: hold.butt, roll: id === 'rifle' ? 0.35 : 0,
       right: solveGrip(hold.right, false, hold.k), left: solveGrip(hold.left, true, hold.k) } };
 }
 
@@ -57,6 +65,7 @@ function setAvatarWeapon(t, id, animate) {
     t.gunG.add(gm);
   }
   if (t.rag) return;                       // ölünün elindeki silah değişmez; doğunca yenisi gelir
+  if (changed) endSoldierReload(t);
   for (k in t.gunModels) t.gunModels[k].visible = k === id;
   t.curGunId = id;
   t.hold = M.hold; t.gripR = M.hold.right; t.gripL = M.hold.left;

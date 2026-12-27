@@ -38,7 +38,6 @@
     slide.userData.travel = 0.052;
     g.userData.slide = slide;
     var mag = wp(g, 0.046, 0.120, 0.050, 0, -0.080, 0.042, kMat);
-    mag.userData.baseY = -0.080;
     g.userData.mag = mag;
     var mzP2 = new THREE.Object3D(); mzP2.position.set(0, 0.032, -0.37); g.add(mzP2); g.userData.muzzle = mzP2;
     return g;
@@ -46,13 +45,15 @@
 
   W.pistol2 = {
     def: { id: 'pistol2', name: 'Deagle', cls: 'pistol', speedMul: 1.1, auto: false, dmg: 53, headMul: 4, rpm: 267, magSize: 7, reserveMax: 35,
-      spread: 0.008, bloom: 0.011, bloomMax: 0.055, kickUp: 0.95, kickSide: 0.26, reloadTime: 2.3, moveSpread: 0.03,
+      spread: 0.008, bloom: 0.011, bloomMax: 0.055, kickUp: 0.95, kickSide: 0.26, reloadTime: 2.3, reloadFast: 1.8, moveSpread: 0.03,
       pos: { x: 0.3, y: -0.23, z: -0.54 }, muzzle: { x: 0.16, y: -0.16, z: -0.68 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.78,
       right: { at: [0, -0.080, 0.042], f: [-0.10, -0.20, -0.97], p: [-1, 0, 0.10], pose: 'grip' },
       left: { at: [0.004, -0.094, 0.024], f: [0.34, -0.30, -0.90], p: [1, 0.05, 0.36], pose: 'support' }, mag: [0, -0.155, 0.048] },
-    reloadSfx: [[0.06, 'release'], [0.18, 'out'], [0.46, 'seat'], [0.68, 'slide'], [0.80, 'slideSlam']],
+    // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
+    reload: { t: { grab: 0.22, out: 0.38, fresh: 0.72, seat: 1.32, cock: 1.74, slam: 1.76 }, pull: [0, -0.160, 0.032], pullRx: 0, back: 0.32,
+      mag: { at: [0.002, -0.156, 0.056], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' } },
     build: build
   };
 })();

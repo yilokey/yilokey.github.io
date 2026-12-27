@@ -2,6 +2,10 @@
    Ayarları tarayıcıdan yükler, kaydeder ve ayar sürgülerini çalıştırır. */
 'use strict';
 
+// FPS sürgülerinin durakları; en küçük ve en büyük sınır da buradan gelir
+var FPS_STEPS = [30, 45, 60, 75, 90, 100, 120, 144, 160, 165, 180, 200, 240, 280, 300, 320, 360, 400];
+function fpsClean(v) { return Math.max(FPS_STEPS[0], Math.min(FPS_STEPS[FPS_STEPS.length - 1], Math.round(v))); }
+
 // --- ayarlar: yükle / kaydet ---
 var stored = {};
 try {
@@ -38,6 +42,10 @@ if (stored.crosshair && typeof stored.crosshair === 'object') {
   if (typeof sc2.dynamic === 'number') chCfg.dynamic = sc2.dynamic ? 1 : 0;
 }
 bindLoad(stored.keys);
+if (stored.fpsGame > 0) fpsGame = fpsClean(stored.fpsGame);
+if (stored.fpsMenu > 0) fpsMenu = fpsClean(stored.fpsMenu);
+if (stored.hudShow && typeof stored.hudShow === 'object')
+  for (var hk in hudShow) if (typeof stored.hudShow[hk] === 'boolean') hudShow[hk] = stored.hudShow[hk];
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
 if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsole;
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;
@@ -53,7 +61,8 @@ function persistSettings() {
       brightness: brightness, crosshair: chCfg, devconsole: devConsoleEnabled,
       map: selectedMapId, team: matchTeam, botsBlue: matchBots.blue, botsRed: matchBots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit,
-      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, keys: bindSave()
+      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, keys: bindSave(),
+      fpsGame: fpsGame, fpsMenu: fpsMenu, hudShow: hudShow
     }));
   } catch (e) {}
 }
@@ -66,6 +75,24 @@ function syncSettingLabels() {
   if (fovValEl) fovValEl.textContent = baseFov;
   if (volValEl) volValEl.textContent = Math.round(vol * 100) + '%';
   if (brightValEl) brightValEl.textContent = brightness.toFixed(2);
+  syncFpsSlider(fpsGameEl, fpsGameValEl, fpsGame);
+  syncFpsSlider(fpsMenuEl, fpsMenuValEl, fpsMenu);
+}
+function syncFpsSlider(el, valEl, fps) {
+  var at = 0;
+  for (var i = 1; i < FPS_STEPS.length; i++) if (Math.abs(FPS_STEPS[i] - fps) < Math.abs(FPS_STEPS[at] - fps)) at = i;
+  if (el) { el.max = FPS_STEPS.length - 1; el.value = at; el.setAttribute('aria-valuetext', fps + ' FPS'); }
+  if (valEl) valEl.textContent = fps;
+}
+// ölçülen değeri bilinen ekran hızlarına yuvarlar (143,9 → 144)
+function screenHzName() {
+  var known = [60, 75, 90, 100, 120, 144, 165, 180, 200, 240, 280, 300, 360, 480];
+  for (var i = 0; i < known.length; i++) if (Math.abs(known[i] - screenHz) < known[i] * 0.02) return known[i];
+  return Math.round(screenHz);
+}
+// ayarlar ekranı açıkken: o anki FPS ve ekranın yenileme hızı
+function updateFpsNow() {
+  if (fpsNowEl) fpsNowEl.textContent = 'Şu an ' + fpsVal.toFixed(0) + ' FPS · Ekranın ' + screenHzName() + ' Hz';
 }
 
 function applySettings() {
@@ -122,5 +149,13 @@ if (fovEl) fovEl.addEventListener('input', function () {
 if (brightEl) brightEl.addEventListener('input', function () {
   brightness = Math.max(0.6, Math.min(1.8, parseFloat(brightEl.value) || 1));
   applySettings();
+  syncSettingLabels(); persistSettings();
+});
+if (fpsGameEl) fpsGameEl.addEventListener('input', function () {
+  fpsGame = FPS_STEPS[+fpsGameEl.value] || 120;
+  syncSettingLabels(); persistSettings();
+});
+if (fpsMenuEl) fpsMenuEl.addEventListener('input', function () {
+  fpsMenu = FPS_STEPS[+fpsMenuEl.value] || 120;
   syncSettingLabels(); persistSettings();
 });

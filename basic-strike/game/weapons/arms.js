@@ -46,24 +46,17 @@ function addViewArm(parent, hold, left, k, elbow) {
   viewArmParts.push(hand, sleeve);
   arm.userData.base = arm.position.clone();
   arm.userData.hand = hand; arm.userData.sleeve = sleeve;
+  // dinlenme hâli: şarjör değiştirme bitince buna dönülür (reload-view.js)
+  arm.userData.elbow = new THREE.Vector3(elbow[0], elbow[1], elbow[2]);
+  arm.userData.baseQ = hand.quaternion.clone(); arm.userData.sleeveQ = sleeve.quaternion.clone(); arm.userData.basePose = hold.pose;
   return arm;
 }
 function addViewArms(g, id) {
   g.updateMatrixWorld(true);
+  var mag = g.userData.mag;
+  if (mag) { mag.userData.base = mag.position.clone(); mag.userData.baseQ = mag.quaternion.clone(); }
   var h = WEAPON_DEFS[id].hold, long = !!h.butt;
   g.userData.rightArm = addViewArm(g, h.right, false, h.k, long ? [0.27, -0.34, 0.74] : [0.24, -0.32, 0.62]);
   if (!h.left) return;                 // bıçak: ön kolu her karede knife-motion.js çevirir
-  var arm = addViewArm(g, h.left, true, h.k, long ? [-0.36, -0.58, 0.24] : [-0.30, -0.38, 0.52]);
-  // şarjör değiştirirken sol el buraya iner
-  arm.userData.mag = new THREE.Vector3(h.mag[0], h.mag[1], h.mag[2]).sub(new THREE.Vector3(h.left.at[0], h.left.at[1], h.left.at[2]));
-  arm.userData.mag.y -= long ? 0.02 : 0.05;
-  g.userData.leftArm = arm;
-}
-// rl: şarjör değiştirme ilerlemesi (0..1), out: şarjörün indiği miktar (0..1)
-function moveReloadHand(g, rl, out, drop) {
-  var a = g.userData.leftArm;
-  if (!a) return;
-  var k = rl <= 0 || rl >= 1 ? 0 : smooth01(rl / 0.12) * (1 - smooth01((rl - 0.84) / 0.14));
-  a.position.copy(a.userData.base).addScaledVector(a.userData.mag, k);
-  a.position.y -= out * drop * 1.15 * k;
+  g.userData.leftArm = addViewArm(g, h.left, true, h.k, long ? [-0.36, -0.58, 0.24] : [-0.30, -0.38, 0.52]);
 }

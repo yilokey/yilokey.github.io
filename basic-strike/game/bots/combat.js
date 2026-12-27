@@ -50,6 +50,7 @@ function botShoot(t, tgt) {
   if (!tgt) return;
   var tgtTeam = tgt.kind === 'player' ? player.team : (tgt.bot ? tgt.bot.team : null);
   if (tgtTeam === t.team) return;   // dost ateşi yok
+  botSpend(t);
   var mz = botMuzzle(t);
   t.recoil = 1;
   t.flashT = 0.06;

@@ -46,7 +46,6 @@
     // şarjör
     var mag = wp(g, 0.036, 0.110, 0.042, 0, -0.080, 0.038, bMat);
     wpr(mag, 0.048, 0.012, 0.064, 0, -0.068, 0.015, -0.22, 0, 0, bMat);  // şarjör tabanı
-    mag.userData.baseY = -0.080;
     g.userData.mag = mag;
     var mz = new THREE.Object3D(); mz.position.set(0, 0.044, -0.41); g.add(mz); g.userData.muzzle = mz;
     return g;
@@ -54,13 +53,15 @@
 
   W.pistol = {
     def: { id: 'pistol', name: 'USP-S', cls: 'pistol', silenced: true, speedMul: 1.1, auto: false, dmg: 25, headMul: 4, rpm: 380, magSize: 12, reserveMax: 60,
-      spread: 0.007, bloom: 0.006, bloomMax: 0.03, kickUp: 0.45, kickSide: 0.16, reloadTime: 2.1, moveSpread: 0.024,
+      spread: 0.007, bloom: 0.006, bloomMax: 0.03, kickUp: 0.45, kickSide: 0.16, reloadTime: 2.1, reloadFast: 1.65, moveSpread: 0.024,
       pos: { x: 0.30, y: -0.23, z: -0.52 }, muzzle: { x: 0.16, y: -0.17, z: -0.62 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.80,
       right: { at: [0, -0.078, 0.038], f: [-0.10, -0.20, -0.97], p: [-1, 0, 0.10], pose: 'grip' },
       left: { at: [0.004, -0.092, 0.020], f: [0.34, -0.30, -0.90], p: [1, 0.05, 0.36], pose: 'support' }, mag: [0, -0.150, 0.045] },
-    reloadSfx: [[0.06, 'release'], [0.18, 'out'], [0.44, 'seat'], [0.66, 'slide'], [0.78, 'slideSlam']],
+    // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
+    reload: { t: { grab: 0.20, out: 0.34, fresh: 0.66, seat: 1.20, cock: 1.60, slam: 1.62 }, pull: [0, -0.150, 0.034], pullRx: 0, back: 0.32,
+      mag: { at: [0.002, -0.150, 0.052], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' } },
     build: build
   };
 })();

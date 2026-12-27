@@ -67,7 +67,7 @@ function updatePlayer(dt) {
     }
     if (!held('jump')) jumpLatch = false;
     player.vy -= GRAV * dt;
-    var ny = player.y + player.vy * dt;
+    var ny = player.y + (player.vy + GRAV * dt * 0.5) * dt;      // yarım adım payı: zıplama yüksekliği FPS'e göre değişmez
 
     if (player.vy > 0) {
       for (var k = 0; k < props.length; k++) {

@@ -56,3 +56,5 @@
 .hostonly-lock{opacity:.45;pointer-events:none;filter:saturate(.6)}
 .mpguestnote{font-size:9px;color:#d6b16d;letter-spacing:.3px;margin-top:6px;display:none}
 .mpguestnote.on{display:block}
+.hudall{appearance:none;border:0;background:none;padding:2px 0;font:inherit;font-size:12px;font-weight:700;letter-spacing:.4px;color:#cfd5db;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.hudall:hover{color:#fff}

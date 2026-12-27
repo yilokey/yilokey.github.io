@@ -63,7 +63,7 @@ function reviveBotAtSpawn(t, nowS) {
   t.group.rotation.set(0, t.spawnYaw !== undefined ? t.spawnYaw : 0, 0);
   if (t.rag) endRagdoll(t);
   setAvatarGunVisible(t, true);
-  t.crouchAmt = 0; t.reloadAmt = 0; t.netReload = 0;
+  t.crouchAmt = 0; botFillMag(t);
   t.switchT = 1; t.meleeT = 0; t.meleeHeavy = false; t.throwT = 0;
   t.protectUntil = duelMap() ? 0 : nowS + SPAWN_PROTECT;
   t.target = null; t.burstLeft = 0; t.nextShot = nowS + 1.2;

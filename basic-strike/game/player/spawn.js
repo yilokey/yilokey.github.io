@@ -91,7 +91,7 @@ function respawn() {
     ammo[rwi] = WEAPONS[rwi].magSize;
     reserve[rwi] = WEAPONS[rwi].reserveMax;
   }
-  reloading = false;
+  reloading = false; uncocked = {};
   triggerHeavyQueued = false;
   player.protectUntil = duelMap() ? 0 : performance.now() / 1000 + SPAWN_PROTECT;
   if (typeof deathT !== 'undefined') deathT = 0;

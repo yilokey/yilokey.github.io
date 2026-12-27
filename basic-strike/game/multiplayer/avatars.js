@@ -137,6 +137,7 @@ function mpGhostApply(gh, b) {
       if (wasGone) { scene.add(gh.group); rebuildHittables(); }
     }
   }
+  netSoldierReload(gh, b.rl, b.rt);
   if (b.fl) {
     if (!gh.netFiring) {
       gh.netFiring = true;
@@ -167,7 +168,6 @@ function mpRemoteUpdate(av, p) {
   }
   av.netCrouch = p.c || 0;
   av.netPitch = p.pi || 0;
-  av.netReload = p.rl ? 1 : 0;
   av.netPrime = p.pn ? 1 : 0;            // pimi çekti, kolu gergin bekliyor
   av.hp = p.hp; av.armor = p.ar;
   var alive = av.state === 'alive';
@@ -189,6 +189,7 @@ function mpRemoteUpdate(av, p) {
   if (p.w !== undefined && p.w !== null) {
     mpApplyRemoteWeapon(av, p.w, alive && !respawned && !!av.hasNetW);
   }
+  netSoldierReload(av, p.rl, p.rt);
   drawBotBar(av);
 }
 function mpShowRemoteShot(m, avatar) {

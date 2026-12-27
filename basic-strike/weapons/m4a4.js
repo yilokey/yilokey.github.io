@@ -53,13 +53,13 @@
     wp(g, 0.020, 0.030, 0.020, 0.045, 0.012, -0.01, mMat);   // forward assist
     // şarjör
     var mag = wp(g, 0.048, 0.165, 0.082, 0, -0.125, -0.115, kMat);
-    mag.userData.baseY = -0.125;
     g.userData.mag = mag;
-    // sürgü kolu
-    var charge = wp(g, 0.046, 0.018, 0.026, 0, 0.060, 0.095, mMat);
-    charge.userData.baseZ = 0.095;
-    charge.userData.baseX = 0;
-    g.userData.charge = charge;
+    wp(g, 0.046, 0.018, 0.026, 0, 0.060, 0.095, mMat);       // kurma kolu
+    // sürgü mandalı: silah boşken şarjörden sonra sol el buna vurur
+    var bcatch = wp(g, 0.008, 0.034, 0.020, -0.044, 0.004, -0.052, mMat);
+    wp(bcatch, 0.006, 0.016, 0.026, -0.002, 0.012, 0, mMat);
+    bcatch.userData.baseX = -0.044;
+    g.userData.catch = bcatch;
     // ince detaylar: kovan kapağı, şarjör boğazı, askı halkası, ray kapağı
     wp(g, 0.006, 0.048, 0.110, 0.043, 0.010, -0.02, bMat);
     wp(g, 0.058, 0.026, 0.030, 0, -0.062, -0.115, bMat);
@@ -71,13 +71,16 @@
 
   W.rifle2 = {
     def: { id: 'rifle2', name: 'M4A4', cls: 'rifle', speedMul: 1, auto: true, dmg: 33, headMul: 4, rpm: 666, magSize: 30, reserveMax: 90,
-      spread: 0.009, bloom: 0.0055, bloomMax: 0.047, kickUp: 0.7, kickSide: 0.28, reloadTime: 2.6, moveSpread: 0.03,
+      spread: 0.009, bloom: 0.0055, bloomMax: 0.047, kickUp: 0.7, kickSide: 0.28, reloadTime: 2.6, reloadFast: 2.1, moveSpread: 0.03,
       pos: { x: 0.33, y: -0.24, z: -0.6 }, muzzle: { x: 0.24, y: -0.16, z: -0.88 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.86, butt: [0, -0.01, 0.386],
       right: { at: [0, -0.102, 0.068], f: [-0.20, -0.30, -0.93], p: [-1, 0, 0.18], pose: 'grip' },
       left: { at: [0, -0.008, -0.265], f: [0.72, 0.10, -0.68], p: [-0.10, 1, 0.04], pose: 'fore' }, mag: [0, -0.150, -0.115] },
-    reloadSfx: [[0.04, 'release'], [0.12, 'out'], [0.43, 'seat'], [0.62, 'bolt'], [0.74, 'boltSlam']],
+    // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
+    reload: { t: { grab: 0.26, out: 0.44, fresh: 0.80, seat: 1.44, cock: 1.84, slam: 1.98 }, pull: [0, -0.180, 0], pullRx: 0,
+      mag: { at: [-0.004, -0.165, -0.115], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
+      cock: { at: [-0.050, -0.004, 0.012], f: [0.16, 0.34, -0.93], p: [1, 0.02, 0.10], pose: 'open', a: [-0.085, -0.010, 0.020], b: [0, 0, 0] } },
     build: build
   };
 })();

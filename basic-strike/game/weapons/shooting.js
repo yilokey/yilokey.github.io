@@ -25,7 +25,9 @@ function fireShot(heavy) {
     return;
   }
   if (!w.melee) heavy = false;
-  nextShotTime = nowS + 60 / (w.melee && heavy ? (w.heavyRpm || w.rpm * 0.5) : w.rpm);
+  // otomatik silahta kare aralığından doğan gecikme sonraki mermiden düşülür: atış hızı FPS'e göre değişmez
+  var late = nowS - nextShotTime;
+  nextShotTime = (w.auto && late < 0.05 ? nextShotTime : nowS) + 60 / (w.melee && heavy ? (w.heavyRpm || w.rpm * 0.5) : w.rpm);
   if (w.melee) {
     playSwing(!!heavy);
     startKnifeSwing(!!heavy);

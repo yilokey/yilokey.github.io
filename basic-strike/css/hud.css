@@ -80,3 +80,6 @@
 #chatinput{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f0ebe1;font-size:13px;letter-spacing:.3px;padding:2px 2px;user-select:text}
 #chatinput::placeholder{color:#777c80}
 #chathint{font-size:8.5px;letter-spacing:.8px;color:#8a8b84;white-space:nowrap}
+
+/* ayarlardan gizlenen yazılar (game/ui/hud-options.js) */
+.hide-place #area,.hide-team #teambadge,.hide-help #bottombar,.hide-score #score,#stats:empty{display:none}

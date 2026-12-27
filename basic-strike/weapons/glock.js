@@ -40,7 +40,6 @@
     // 20'lik şarjör: tabanı kabzadan taşar
     var mag = wpr(g, 0.034, 0.128, 0.040, 0, -0.086, 0.045, -0.34, 0, 0, bMat);
     wp(mag, 0.048, 0.024, 0.062, 0, -0.070, 0.001, bMat);
-    mag.userData.baseY = -0.086;
     g.userData.mag = mag;
     var mz = new THREE.Object3D(); mz.position.set(0, 0.044, -0.21); g.add(mz); g.userData.muzzle = mz;
     return g;
@@ -48,13 +47,15 @@
 
   W.glock = {
     def: { id: 'glock', name: 'Glock-18', cls: 'pistol', speedMul: 1.1, auto: false, dmg: 22, headMul: 4, rpm: 420, magSize: 20, reserveMax: 80,
-      spread: 0.009, bloom: 0.0065, bloomMax: 0.034, kickUp: 0.38, kickSide: 0.18, reloadTime: 2.0, moveSpread: 0.018,
+      spread: 0.009, bloom: 0.0065, bloomMax: 0.034, kickUp: 0.38, kickSide: 0.18, reloadTime: 2.0, reloadFast: 1.55, moveSpread: 0.018,
       pos: { x: 0.30, y: -0.23, z: -0.52 }, muzzle: { x: 0.16, y: -0.17, z: -0.62 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.80,
       right: { at: [0, -0.076, 0.042], f: [-0.10, -0.32, -0.94], p: [-1, 0, 0.10], pose: 'grip' },
       left: { at: [0.004, -0.090, 0.026], f: [0.34, -0.40, -0.85], p: [1, 0.05, 0.36], pose: 'support' }, mag: [0, -0.155, 0.062] },
-    reloadSfx: [[0.05, 'release'], [0.17, 'out'], [0.43, 'seat'], [0.64, 'slide'], [0.75, 'slideSlam']],
+    // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
+    reload: { t: { grab: 0.20, out: 0.34, fresh: 0.62, seat: 1.12, cock: 1.50, slam: 1.52 }, pull: [0, -0.155, 0.055], pullRx: 0, back: 0.32,
+      mag: { at: [0.002, -0.156, 0.070], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' } },
     build: build
   };
 })();

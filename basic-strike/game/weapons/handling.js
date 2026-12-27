@@ -1,8 +1,8 @@
 /* BASIC-STRIKE · Silah kullanımı
-   Silah değiştirme, şarjör doldurma, tuş yuvaları ve mermi saçılması. */
+   Silah değiştirme, tuş yuvaları ve mermi saçılması. Şarjör değiştirme: game/weapons/reload.js */
 'use strict';
 
-var raiseT = 1, gunKick = 0, bloom = 0, reloading = false, reloadEnd = 0, reloadSfxIdx = 0;
+var raiseT = 1, gunKick = 0, bloom = 0;
 var nextShotTime = 0, triggerHeld = false, triggerQueued = false, triggerHeavyQueued = false, heavyHeld = false;
 
 function updateViewModelVisibility() {
@@ -47,7 +47,7 @@ function switchWeapon(idx, instant, force) {
   if (idx === curW && !force && !gadgetSel) return;   // zaten elde: kaldırma animasyonu yok
   var wasGadget = !!gadgetSel;
   cancelSniperBolt();
-  reloading = false;
+  cancelReload();
   if (gadgetSel) {
     gadgetSel = null;
     resetNade();
@@ -61,20 +61,9 @@ function switchWeapon(idx, instant, force) {
   slideT = 0;
   triggerHeavyQueued = false;
   if (!instant) playEquip(WEAPONS[idx].id);
+  finishCocking();                        // şarjörü takılıp kurulmadan bırakıldıysa şimdi kurulur
   updateHudAmmo();
   mpNotifyWeaponSwitch(instant && !wasGadget);
-}
-function startReload() {
-  if (player.hp <= 0) return;
-  var w = currentWeapon();
-  if (w.melee || reloading || ammo[curW] >= w.magSize || (reserve[curW] <= 0 && !infAmmo)) return;
-  cancelSniperBolt();
-  reloading = true;
-  reloadSfxIdx = 0;
-  reloadEnd = performance.now() / 1000 + w.reloadTime;
-  if (scopeLevel) { scopeLevel = 0; applyScope(); }
-  playMagRelease();
-  updateHudAmmo();
 }
 
 function chooseSlot(slot) {

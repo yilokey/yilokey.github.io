@@ -25,7 +25,7 @@ function clipLength(c) { return c[c.length - 1].t; }
 function viewPose() { return { p: new THREE.Vector3(), q: new THREE.Quaternion(), el: new THREE.Vector3() }; }
 function blendPose(out, a, b, k) {
   out.p.lerpVectors(a.p, b.p, k);
-  THREE.Quaternion.slerp(a.q, b.q, out.q, k);
+  out.q.slerpQuaternions(a.q, b.q, k);
   out.el.lerpVectors(a.el, b.el, k);
   return out;
 }

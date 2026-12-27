@@ -1,13 +1,9 @@
 /* BASIC-STRIKE · Oyun döngüsü
-   Her karede çalışan ana döngü. */
+   Her karede yapılan işler. Saniyede kaç kez çalışacağı: game/core/frame-rate.js */
 'use strict';
 
 var clock = new THREE.Clock();
 
-function animate() {
-  requestAnimationFrame(animate);
-  gameStep(true);
-}
 // draw false: sekme gizli, yalnız oyun ilerler (game/core/background.js)
 function gameStep(draw) {
   var dt = Math.min(clock.getDelta(), 0.05);
@@ -17,6 +13,7 @@ function gameStep(draw) {
   }
   var t = clock.elapsedTime;
 
+  mpPingTick(dt);                   // en önce: donma olduysa oyun saatlerini düzeltir, botlar beklemede kalmaz
   var wasX = player.x, wasZ = player.z;
   updatePlayer(dt);
   tickMatchClock(dt);
@@ -41,7 +38,6 @@ function gameStep(draw) {
   updateWeapon(dt);
   updateTargets(dt);
   mpNetTick(dt);
-  mpPingTick(dt);
   updatePuffs(dt);
   updateBlood(dt);
   updateTracers(dt);
@@ -50,6 +46,7 @@ function gameStep(draw) {
   updateSmokes(dt);
   updateFlashBlind(dt);
   updateBlasts(dt);
+  updateDroppedMags(dt);
   if (dmgFlashT > 0) {
     dmgFlashT -= dt;
     if (dmgFlashEl) dmgFlashEl.style.opacity = String(Math.max(0, dmgFlashT / 0.55) * 0.5);
@@ -92,16 +89,12 @@ function gameStep(draw) {
   if (hudAcc >= 0.25) {
     hudAcc = 0;
     if (areaEl) areaEl.textContent = currentArea();
-    var mpPingText = '';
-    if (mpConnected && mpRole) {
-      var ownPing = mpRole === 'host' ? 0 : mpPingMs;
-      mpPingText = ' · ' + (typeof ownPing === 'number' ? Math.round(ownPing) + ' MS' : '— MS');
-    }
-    if (statsEl) statsEl.textContent = fpsVal.toFixed(0) + ' FPS' + mpPingText + ' · X:' + player.x.toFixed(0) + ' Z:' + player.z.toFixed(0);
+    updateHudStats();
     updateHudAmmo();
     updateTeamScoreHud();
     if (scoreboardVisible) renderScoreboard();
-    if (overlayEl.style.display === 'flex' && selectedMenuTab === 'dev') updateDevState();
+    if (menuVisible() && selectedMenuTab === 'dev') updateDevState();
+    if (menuVisible() && selectedMenuTab === 'settings') updateFpsNow();
   }
 
   if (draw) drawFrame(dt);

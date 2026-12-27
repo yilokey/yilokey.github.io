@@ -64,6 +64,8 @@ function setLoadoutWeapon(idx) {
   var w = WEAPONS[idx];
   if (!w || (w.cls !== 'rifle' && w.cls !== 'pistol') || !weaponAllowed(idx)) return false;
   loadout[w.cls] = idx;
+  if (idx === curW) reloading = false;
+  uncocked[idx] = false;
   ammo[idx] = w.magSize;
   reserve[idx] = w.reserveMax;
   // tüfek hemen ele alınır; tabanca yalnızca elinde zaten tabanca varsa

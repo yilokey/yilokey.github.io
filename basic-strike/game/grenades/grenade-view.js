@@ -110,7 +110,7 @@ function equipGadget(type) {
   if (!nades[type] || nades[type] <= 0) { playClack(240, 0.05, 0.05); updateHudAmmo(); return false; }
   if (gadgetSel === type) { switchWeapon(curW, false, true); return true; }
   cancelSniperBolt();
-  reloading = false;
+  cancelReload();
   scopeLevel = 0;
   gadgetSel = type;
   resetNade();

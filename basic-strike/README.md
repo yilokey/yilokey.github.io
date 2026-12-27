@@ -49,6 +49,12 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Değiştirmek istediğin | Dosya |
 | --- | --- |
 | Silah hasarı, atış hızı, şarjör, geri tepme | `weapons/` içindeki silah, en alttaki `def` |
+| Şarjör değiştirme süresi | `weapons/` içindeki silah: `reloadFast` (şarjörde mermi varken), `reloadTime` (silah boşken) |
+| Şarjör değiştirirken elin yeri ve adımların zamanı | `weapons/` içindeki silah, `reload` satırları (`t` zamanlar, `mag` şarjörü tutan el, `cock` / `bolt` silahı kuran el) |
+| Şarjör değiştirirken silahın elde duruşu | `game/weapons/reload-view.js` → `RELOAD_VIEW` |
+| Şarjör kuralları (mermi ne zaman dolar, yarıda kesilince ne olur) | `game/weapons/reload.js` |
+| Rakibin şarjör sesinin duyulduğu uzaklık (15 m) | `game/character/soldier-reload.js` → `RELOAD_HEAR` |
+| Yere düşen şarjörün kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
 | Silahın ateş sesi | `sounds/weapons.js` → `playShot` (USP-S için `playSilencedShot`) |
 | Silahı susturuculu yapmak (kısık ses, namlu alevi yok) | `weapons/` içindeki silah, `def` satırına `silenced: true` |
 | Silah menüsünün süresi (15 sn), doğuş bölgesinin genişliği | `game/ui/buy-menu.js` → `BUY_TIME`, `buyRadius` |
@@ -56,8 +62,11 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Menüdeki silah açıklaması ve çubukları | `game/ui/weapon-info.js` ve `index.html` (`wcard`) |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
 | Ana menüde askerin durduğu yer | `maps/` içindeki harita, `menu: [x, z]` satırı (yoksa oyun açık bir yer seçer) |
+| İlk FPS sınırları (120) | `game/core/state.js` → `fpsGame`, `fpsMenu`; seçilebilen değerler `game/ui/settings.js` → `FPS_STEPS` |
+| Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js` |
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
 | Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
+| Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
 | Bot isimleri | `game/bots/bot-list.js` |
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
 | Vurulanın ne kadar savrulduğu (silaha göre), düşme hızı | `game/character/ragdoll.js` → `RAG_PUSH`, `RAG_GRAV` |
@@ -98,7 +107,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
    `def` içindeki `id` değerini `yeni` yap, `name` ve değerleri düzenle.
    `hold` satırları ellerin yerini söyler: `right` ve `left` içinde `at` tutulan
    nokta, `f` parmakların, `p` avucun baktığı yön; `butt` omza dayanan uç.
-   Asker ve senin ellerin aynı satırları kullanır.
+   Asker ve senin ellerin aynı satırları kullanır. `reload` satırları da şarjör
+   değiştirirken ellerin yerini ve zamanını söyler.
 2. `index.html` altındaki "Silahlar" grubuna `weapons/yeni.js` satırını ekle.
 3. `game/weapons/arsenal.js`: `WEAPON_ORDER` listesinin **sonuna** `'yeni'`
    ekle (araya ekleme, sıra numaraları kayar). Yeni numara 7 olur; tüfekse
@@ -126,7 +136,9 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   yeni oda kurma ekranından önceki, `kopma-oncesi` oda sahibini bekleme
   özelliğinden önceki, `bicak-bomba-oncesi` yeni bıçak ve bombalardan önceki, `killfeed-oncesi`
   yeni öldürme akışı ikonlarından önceki, `tus-konsol-oncesi` tuş değiştirme ve yeni
-  konsoldan önceki, `gez-arpacik-oncesi` yeni gez ve arpacıklardan önceki hâli.
+  konsoldan önceki, `gez-arpacik-oncesi` yeni gez ve arpacıklardan önceki,
+  `fps-ayari-oncesi` FPS sınırı ve yazı gizleme ayarından önceki, `sarjor-oncesi`
+  yeni şarjör değiştirme ve botların mermisinden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -161,7 +173,16 @@ silah değişince sahne de değişir. Bölümler soldadır:
   skor tablosu, öldürme akışı ve çok oyunculu maçta görünür. Boş bırakılamaz;
   çok kısa yazarsan eski adın kalır.
 
-Ayarlar anında uygulanır ve kaydedilir.
+**FPS sınırı** (AYARLAR): oyun ve lobi için ayrı ayrı 30–400, başlangıçta ikisi de
+120. Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı artar
+ama ekran saniyede 144 kareden fazlasını gösteremez. Atış hızı ve zıplama her
+FPS'te aynıdır.
+
+**Oyun içi yazılar** (AYARLAR): FPS ve ping, bölge adı ve konum, takım adı, tuş
+yardımı, harita ve öldürme sayısı ayrı ayrı ya da **HEPSİNİ GİZLE** ile kapatılır.
+Can, mermi, skor ve mini harita her zaman görünür.
+
+Ayarlar anında uygulanır ve kaydedilir. Maçtayken de `Esc` ile aynı ekrana girilir.
 
 `OYNA` düğmesi maçı başlatır. Oyun sırasında `Esc` menüyü açar; oyun çok
 oyunculu olduğu için **durmaz**, botlar ve maç saati arka planda devam eder.
@@ -193,7 +214,7 @@ Varsayılan tuşlar:
 | `3` | Bıçak |
 | `4` `5` `6` | Sis / Flaş / HE bombasını **ele al** (aynı tuş: bırak) |
 | `Tab` (basılı) | Skor tablosunu göster |
-| `R` | Şarjör değiştir (animasyonlu) |
+| `R` | Şarjör değiştir (mermi bitmeden değiştirmek daha hızlıdır) |
 | `Ctrl` (basılı) | Eğil: alçal, yavaşla, isabeti artır |
 | `Sağ tık` | AWP dürbünü (**1x → 2x → çık**); bıçakta **saplama (75, 2 kat yavaş)**; bombada **yakına at** |
 | `Space` | Zıpla (basılı tutsan da her basışta bir kez) |
@@ -274,6 +295,27 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 `5` flaş, `6` HE. **Şarjör boşalınca yedek mermi varsa otomatik olarak
 şarjör değiştirilir**; AWP'de bu, sürgü hareketi bittikten sonra olur.
 
+### Şarjör değiştirme
+
+- **Şarjörde mermi varsa** yalnız şarjör değişir. **Silah boşsa** ayrıca kurulur ve
+  yarım saniye kadar daha uzun sürer:
+
+| Silah | Mermi varken | Silah boşken | Boşken nasıl kurulur |
+| --- | --- | --- | --- |
+| AK-47 | 1,9 sn | 2,4 sn | Sol el sağdaki kurma kolunu çeker |
+| M4A4 | 2,1 sn | 2,6 sn | Sol el yandaki mandala vurur |
+| AWP | 2,4 sn | 3,0 sn | Sağ el sürgüyü çevirip çeker |
+| USP-S | 1,65 sn | 2,1 sn | Geride kalan sürgü öne kapanır |
+| Glock-18 | 1,55 sn | 2,0 sn | Geride kalan sürgü öne kapanır |
+| Deagle | 1,8 sn | 2,3 sn | Geride kalan sürgü öne kapanır |
+
+- Eski şarjör yere düşer, sol el yenisini takar. **Mermi, şarjör yerine oturunca dolar.**
+- Şarjör oturmadan silah değiştirirsen mermi dolmaz. Oturduktan sonra ama silah
+  kurulmadan değiştirirsen mermi durur; silahı yeniden eline alınca kurarsın.
+- Öteki oyuncuların ve botların şarjör değiştirmesi görünür, 15 metreden yakındaysa
+  duyulur.
+
+
 - **AK-47:** Çok yönlü tam otomatik tüfek; dengeli hasar ve şarjör.
 - **USP-S:** Susturuculu tabanca, 12 mermi. Sesi yalnızca yaklaşık 22 metreye kadar
   duyulur (öteki silahlar 55 m) ve namlu alevi çıkmaz.
@@ -320,7 +362,7 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
   azaltır, `Ctrl` ile eğilmek hem saçılmayı hem geri tepmeyi düşürür.
 - Crosshair, nişan saçılmasına göre açılıp kapanır; dinamik seçeneği kapatılabilir.
 - Silah animasyonları: ateş tepmesi, fare sallanması, koşarken silahın inmesi,
-  nefes salınımı ve **şarjör değiştirme animasyonu**. Aynı silaha geçişte
+  nefes salınımı, **şarjör değiştirme** ve AWP'de her atıştan sonra sürgüyü çeken el. Aynı silaha geçişte
   kaldırma animasyonu oynamaz.
 - Mermi, askerin iskeletine bağlı 15 vuruş kutusuna çarpar; kutular kol, bacak ve
   başla birlikte hareket eder.
@@ -348,6 +390,9 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
   alınca **geri çekilip** siper arar, koridor ve kapı gibi dar geçitlerde
   **köşe tutar**; yüksek zorlukta hedefe doğru yan adım atarak (strafe)
   ateş eder.
+- **Mermileri biter:** şarjör boşalınca, ya da ortalık sakinken yarıdan azı kaldıysa
+  şarjör değiştirirler. Bu sırada ateş edemezler; Kolay dışındaki zorluklarda geri
+  çekilirler. Yedek mermileri bitmez.
 - Vurulunca düşerler; başlarının üstündeki can/zırh barları ve doğuş koruması
   çerçevesi durumlarını gösterir. 5 saniye sonra kendi doğuşlarında yeniden
   doğarlar.

@@ -173,7 +173,7 @@ function updateBuyMenu() {
   else {
     buyHintEl.classList.remove('note');
     if (playing && !locked && !dragFallback) text = 'Devam etmek için ekrana tıkla';
-    else if (playing && inBuyZone()) text = bindLabel('buy') + ' · silah değiştir';
+    else if (playing && hudShow.help && inBuyZone()) text = bindLabel('buy') + ' · silah değiştir';
   }
   if (buyHintEl.textContent !== text) buyHintEl.textContent = text;
   buyHintEl.style.display = text ? 'block' : 'none';

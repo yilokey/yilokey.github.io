@@ -73,4 +73,19 @@ function updateHudHealth() {
   if (armorNumEl) armorNumEl.textContent = Math.max(0, Math.round(player.armor));
 }
 
+// sol üstteki satır: FPS, ping ve konum (hangisinin görüneceği ayarlardan)
+function updateHudStats() {
+  if (!statsEl) return;
+  var parts = [];
+  if (hudShow.fps) {
+    parts.push(fpsVal.toFixed(0) + ' FPS');
+    if (mpConnected && mpRole) {
+      var ping = mpRole === 'host' ? 0 : mpPingMs;
+      parts.push(typeof ping === 'number' ? Math.round(ping) + ' MS' : '— MS');
+    }
+  }
+  if (hudShow.place) parts.push('X:' + player.x.toFixed(0) + ' Z:' + player.z.toFixed(0));
+  statsEl.textContent = parts.join(' · ');
+}
+
 var fpsAcc = 0, fpsFrames = 0, fpsVal = 60, hudAcc = 0;

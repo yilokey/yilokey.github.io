@@ -92,7 +92,8 @@ function mpWorldUpdate(m) {
 function mpPlayerState() {
   var st = { x: +player.x.toFixed(2), y: +player.y.toFixed(2), z: +player.z.toFixed(2),
     ya: +player.yaw.toFixed(3), pi: +player.pitch.toFixed(3), c: +player.crouch.toFixed(2),
-    hp: Math.round(player.hp), ar: Math.round(player.armor), w: heldItemId(), g: scopeLevel, rl: reloading ? 1 : 0,
+    hp: Math.round(player.hp), ar: Math.round(player.armor), w: heldItemId(), g: scopeLevel,
+    rl: reloading ? (reloadEmpty ? 2 : 1) : 0, rt: reloading ? +reloadTime().toFixed(2) : 0,       // 1: yalnız şarjör, 2: silah boş; rt: geçen süre
     fb: flashBlindT > 0 ? 1 : 0, bz: buyShield() ? 1 : 0, pn: nadePrimed() ? 1 : 0 };
   if (player.hp <= 0 && player.deathHit) st.dh = player.deathHit;       // ölüm vuruşu
   return st;
@@ -160,6 +161,7 @@ function mpNetTick(dt) {
         ya: +wb.group.rotation.y.toFixed(3), st: wb.state,
         hp: Math.round(wb.hp), ar: Math.round(wb.armor), fl: wb.flashT > 0 ? 1 : 0,
         k: wb.kills || 0, d: wb.deaths || 0, as: wb.assists || 0 });
+      if (wb.rl) { bots[bots.length - 1].rl = wb.rl.empty ? 2 : 1; bots[bots.length - 1].rt = +wb.rl.t.toFixed(2); }
       if (wb.state === 'falling' && wb.deathHit) bots[bots.length - 1].dh = packHit(wb.deathHit);
     }
     var players = [{ id: mpSelfId, name: userName || 'ANA MAKİNE', team: player.team }];
@@ -179,7 +181,7 @@ function mpNetTick(dt) {
       players.push({ id: id, name: g.name, team: g.team, x: gs.x, y: gs.y || 0, z: gs.z,
         ya: gs.ya || 0, pi: gs.pi || 0, c: gs.c || 0,
         hp: typeof g.hp === 'number' ? g.hp : gs.hp, ar: typeof g.ar === 'number' ? g.ar : gs.ar,
-        w: resolveHeldItemId(gs.w !== undefined ? gs.w : defW), g: gs.g || 0, rl: gs.rl ? 1 : 0, pn: gs.pn ? 1 : 0,
+        w: resolveHeldItemId(gs.w !== undefined ? gs.w : defW), g: gs.g || 0, rl: gs.rl | 0, rt: +gs.rt || 0, pn: gs.pn ? 1 : 0,
         k: g.kills || 0, d: g.deaths || 0, as: g.assists || 0,
         dh: g.dead ? (g.deathHit || gs.dh || undefined) : undefined });
     }

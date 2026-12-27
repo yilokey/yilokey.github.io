@@ -114,11 +114,10 @@
   W.knife = {
     def: { id: 'knife', name: 'BIÇAK', cls: 'knife', speedMul: 1.2, melee: true, auto: false, dmg: 35, headMul: 1, rpm: 130,
       heavyDmg: 75, heavyRpm: 65, backstabDmg: 50, heavyBackstab: 9999,
-      magSize: 0, reserveMax: 0, spread: 0.02, bloom: 0, bloomMax: 0, kickUp: 0.35, kickSide: 0.15, reloadTime: 0.5, moveSpread: 0,
+      magSize: 0, reserveMax: 0, spread: 0.02, bloom: 0, bloomMax: 0, kickUp: 0.35, kickSide: 0.15, moveSpread: 0,
       pos: { x: 0.28, y: -0.20, z: -0.55 }, muzzle: { x: 0.16, y: -0.2, z: -0.62 } },
     // tutuş: k askerdeki ölçek, right elin yeri: at kabzanın tutulan yeri, f parmakların, p avucun yönü (game/character/hands.js)
     hold: { k: 0.80, right: { at: [0, -0.001, 0.072], f: [-0.10, -0.96, -0.24], p: [-1, 0.10, 0], pose: 'fist' }, left: null },
-    reloadSfx: null,
     build: build
   };
 })();

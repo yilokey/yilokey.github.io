@@ -61,18 +61,24 @@ function playSwing(heavy, vol) {
   src.start(t0); src.stop(t0 + (heavy ? 0.36 : 0.26));
 }
 
-function playMagRelease() { playClack(1700, 0.045, 0.028); }
-function playMagOut() {
-  playNoiseSweep(2100, 520, 0.16, 0.05, 1.3);
-  playClack(260, 0.028, 0.045);
+// şarjör ve kurma sesleri; v: ses düzeyi (kendi silahında 1, uzaktaki askerde uzaklığa göre azalır)
+function playMagRelease(v) { playClack(1700, 0.045 * v, 0.028); }
+function playMagOut(v) {
+  playNoiseSweep(2100, 520, 0.16, 0.05 * v, 1.3);
+  playClack(260, 0.028 * v, 0.045);
 }
-function playMagSeat(heavy) {
-  playClack(heavy ? 170 : 230, heavy ? 0.13 : 0.095, heavy ? 0.075 : 0.06);
-  playNoiseSweep(900, 260, 0.05, 0.028, 2);
+function playMagSeat(heavy, v) {
+  playClack(heavy ? 170 : 230, (heavy ? 0.13 : 0.095) * v, heavy ? 0.075 : 0.06);
+  playNoiseSweep(900, 260, 0.05, 0.028 * v, 2);
 }
-function playBoltPull() { playNoiseSweep(1200, 2700, 0.075, 0.05, 2.8); }
-function playBoltSlam(heavy) { playClack(heavy ? 380 : 470, heavy ? 0.14 : 0.12, 0.07); }
-function playSlideRelease(heavy) { playClack(heavy ? 520 : 640, heavy ? 0.11 : 0.09, 0.05); }
+function playBoltPull(v) { playNoiseSweep(1200, 2700, 0.075, 0.05 * (v === undefined ? 1 : v), 2.8); }
+function playBoltSlam(heavy, v) { playClack(heavy ? 380 : 470, (heavy ? 0.14 : 0.12) * (v === undefined ? 1 : v), 0.07); }
+function playSlideRelease(heavy, v) { playClack(heavy ? 520 : 640, (heavy ? 0.11 : 0.09) * v, 0.05); }
+function playMagDrop(v) {                  // boş şarjör yere çarptı
+  if (!actx || v <= 0.02) return;
+  playClack(820, 0.030 * v, 0.035);
+  playClack(610, 0.016 * v, 0.030, 0.085);
+}
 
 // silahı çekme/kurma: her silahın kendine özgü mekanik sesi
 function playEquip(id) {
@@ -103,12 +109,14 @@ function playEquip(id) {
   }
 }
 
-function playReloadStage(kind, id) {
+// kind: şarjör çizelgesindeki adım (game/weapons/reload.js)
+function playReloadStage(kind, id, v) {
+  if (!actx || v <= 0.02) return;
   var heavy = id === 'pistol2' || id === 'sniper';
-  if (kind === 'release') playMagRelease();
-  else if (kind === 'out') playMagOut();
-  else if (kind === 'seat') playMagSeat(heavy);
-  else if (kind === 'bolt' || kind === 'slide') playBoltPull();
-  else if (kind === 'boltSlam') playBoltSlam(heavy);
-  else if (kind === 'slideSlam') playSlideRelease(heavy);
+  if (kind === 'release') playMagRelease(v);
+  else if (kind === 'out') playMagOut(v);
+  else if (kind === 'seat') playMagSeat(heavy, v);
+  else if (kind === 'bolt') playBoltPull(v);
+  else if (kind === 'boltSlam') playBoltSlam(heavy, v);
+  else if (kind === 'slideSlam') playSlideRelease(heavy, v);
 }

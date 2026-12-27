@@ -55,12 +55,10 @@
       magA += 0.09;
     }
     wpr(mag, 0.056, 0.016, 0.112, 0, magY + dStepY * 0.007, magZ + dStepZ * 0.007, magA, 0, 0, kMat);
-    mag.userData.baseY = -0.058;
     g.userData.mag = mag;
-    // sürgü kolu (reload animasyonu)
+    // kurma kolu: silah boşken şarjörden sonra sol el çeker
     var charge = wp(g, 0.024, 0.024, 0.055, 0.058, 0.030, 0.06, mMat);
     charge.userData.baseZ = 0.06;
-    charge.userData.baseX = 0.058;
     g.userData.charge = charge;
     // ince detaylar: gaz bloğu, yan kızak, askı halkası
     plateX(g, [[-0.566, 0.020], [-0.560, 0.066], [-0.548, 0.074], [-0.528, 0.074], [-0.500, 0.040], [-0.500, 0.020]], 0.034, 0, matteMat);   // gaz bloğu
@@ -73,13 +71,16 @@
 
   W.rifle = {
     def: { id: 'rifle', name: 'AK-47', cls: 'rifle', speedMul: 1, auto: true, dmg: 36, headMul: 4, rpm: 600, magSize: 30, reserveMax: 90,
-      spread: 0.010, bloom: 0.006, bloomMax: 0.05, kickUp: 0.75, kickSide: 0.3, reloadTime: 2.4, moveSpread: 0.032,
+      spread: 0.010, bloom: 0.006, bloomMax: 0.05, kickUp: 0.75, kickSide: 0.3, reloadTime: 2.4, reloadFast: 1.9, moveSpread: 0.032,
       pos: { x: 0.33, y: -0.24, z: -0.62 }, muzzle: { x: 0.24, y: -0.17, z: -0.86 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.86, butt: [0, -0.02, 0.349],
       right: { at: [0, -0.110, 0.078], f: [-0.20, -0.30, -0.93], p: [-1, 0, 0.18], pose: 'grip' },
       left: { at: [0, -0.012, -0.295], f: [0.72, 0.10, -0.68], p: [-0.10, 1, 0.04], pose: 'fore' }, mag: [0, -0.150, -0.150] },
-    reloadSfx: [[0.04, 'release'], [0.12, 'out'], [0.45, 'seat'], [0.64, 'bolt'], [0.76, 'boltSlam']],
+    // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
+    reload: { t: { grab: 0.26, out: 0.46, fresh: 0.80, seat: 1.36, cock: 1.72, slam: 1.90 }, pull: [0, -0.150, -0.045], pullRx: 0.42,
+      mag: { at: [-0.004, -0.225, -0.164], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
+      cock: { at: [0.072, 0.036, 0.052], f: [0.84, -0.48, -0.25], p: [-0.28, -0.30, 0.91], pose: 'hook', handle: true, a: [0, 0, 0], b: [0.006, 0, 0.060], arc: [-0.120, 0.100, 0.020] } },
     build: build
   };
 })();

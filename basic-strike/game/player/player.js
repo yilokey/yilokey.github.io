@@ -3,7 +3,7 @@
 'use strict';
 
 var PR = 0.42, PH = 1.8, EYE = 1.62;
-var GRAV = 20, JUMP = 6.4, RUN = 4.7, WALK = 2.5, CLIMB = 2.4;
+var GRAV = 20, JUMP = 6.33, RUN = 4.7, WALK = 2.5, CLIMB = 2.4;
 var SPAWN_PROTECT = 3, RESPAWN_DELAY = 5;
 
 var noclip = false;

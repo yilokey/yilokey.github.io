@@ -20,20 +20,11 @@ function applyScope() {
   updateViewModelVisibility();
   updateHudAmmo();
 }
-function resetBoltHandle() {
-  var gw = weaponGroups.sniper;
-  var bolt = gw && gw.userData.bolt;
-  if (bolt) {
-    bolt.position.z = bolt.userData.baseZ;
-    bolt.rotation.z = bolt.userData.baseRotZ || 0;
-  }
-}
 function cancelSniperBolt() {
   awpBoltT = 0;
   awpRescopePending = false;
   awpRescopeLevel = 0;
   awpBoltSnd = 0;
-  resetBoltHandle();
 }
 function beginSniperBolt(scopeBeforeShot) {
   awpBoltT = AWP_BOLT_TIME;

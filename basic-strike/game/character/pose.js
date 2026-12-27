@@ -81,8 +81,8 @@ function gaitFoot(f, ph, v, dx, dz, amt, bx, bz) {
 }
 function gaitLength(v) { return 0.62 + 0.42 * v; }          // iki adımın toplam boyu (m)
 
-/* P: { pitch, crouch, vx, vz (yerel hız), recoil, reload, sw, melee, thr } */
-var _poseP = { pitch: 0, crouch: 0, vx: 0, vz: 0, recoil: 0, reload: 0, sw: 0, melee: 0, heavy: false, thr: 0, prime: 0 };
+/* P: { pitch, crouch, vx, vz (yerel hız), recoil, reload, cock, rl (şarjör: soldier-reload.js), sw, melee, thr } */
+var _poseP = { pitch: 0, crouch: 0, vx: 0, vz: 0, recoil: 0, reload: 0, cock: 0, rl: null, sw: 0, melee: 0, heavy: false, thr: 0, prime: 0 };
 function poseSoldier(t, dt, P, now) {
   var H = t.hold, cls = H.cls, cr = P.crouch, i;
   var v = Math.sqrt(P.vx * P.vx + P.vz * P.vz), want = clamp01((v - 0.12) / 0.5);
@@ -162,15 +162,15 @@ function poseSoldier(t, dt, P, now) {
 
 // silahın gövdeye göre yeri: tüfek omuzda, tabanca iki elle ileride, bıçak ve bomba sağ elde
 function poseHeldItem(t, P, H, now, windup, fling) {
-  var g = t.gunG, k = H.k, rl = P.reload, sw = smooth01(P.sw), ms = P.melee, cls = H.cls;
+  var g = t.gunG, k = H.k, rl = P.reload, ck = P.cock, sw = smooth01(P.sw), ms = P.melee, cls = H.cls;
   var A = _pV.set(0, 1.46 - 1.26, -0.01).applyQuaternion(_mq[BN.chest]).add(_mp[BN.chest]);     // göğsün üst ortası
   var ax = A.x, ay = A.y, az = A.z, br = Math.sin(now * 1.7 + t.seed) * 0.003;
   if (cls === 'long') {
     _pV2.set(0.108, 1.462 - 1.26, -0.118).applyQuaternion(_mq[BN.chest]).add(_mp[BN.chest]);     // omuz çukuru
-    eulerQ(g.quaternion, 0.03 + sw * 0.55, P.pitch - rl * 0.20 - sw * 0.75 + P.recoil * 0.022, -rl * 0.42 - sw * 0.25);
+    eulerQ(g.quaternion, 0.03 + sw * 0.55, P.pitch - rl * 0.20 - sw * 0.75 + P.recoil * 0.022, -rl * 0.42 + ck * (H.roll || 0) - sw * 0.25);
     _pV3.set(H.butt[0] * k, H.butt[1] * k, H.butt[2] * k).applyQuaternion(g.quaternion);
     g.position.copy(_pV2).sub(_pV3);
-    g.position.y += br - rl * 0.045 - sw * 0.10;
+    g.position.y += br - Math.max(rl, ck) * 0.045 - sw * 0.10;
     g.position.z += P.recoil * 0.022;
   } else if (cls === 'pistol') {
     eulerQ(g.quaternion, 0.02 + sw * 0.4, P.pitch - sw * 0.9 + P.recoil * 0.09 + rl * 0.22, -rl * 0.5);
@@ -199,24 +199,20 @@ function reachHand(t, side, target, handQ, px, py, pz) {
   boneTo(t, UA + 2, handQ);
 }
 function poseArms(t, P, H, now, mv, side, windup, fling) {
-  var g = t.gunG, cls = H.cls, R = t.gripR, Lg = t.gripL;
-  // sağ el
-  _gR.copy(R.pos).applyQuaternion(g.quaternion).add(g.position);
-  _gRQ.multiplyQuaternions(g.quaternion, R.quat);
+  var g = t.gunG, cls = H.cls, R = t.gripR, Lg = t.gripL, RL = P.rl ? soldierReloadPose(t, P, H) : null;
+  // sağ el (AWP kurulurken sürgü kolunda)
+  if (RL) _gR.copy(RL.right.p).multiplyScalar(H.k); else _gR.copy(R.pos);
+  _gR.applyQuaternion(g.quaternion).add(g.position);
+  _gRQ.multiplyQuaternions(g.quaternion, RL ? RL.right.q : R.quat);
   if (cls === 'long') reachHand(t, 1, _gR, _gRQ, 0.62, -0.78, 0.12);
   else if (cls === 'pistol') reachHand(t, 1, _gR, _gRQ, 0.60, -0.80, 0.05);
   else if (cls === 'knife') reachHand(t, 1, _gR, _gRQ, 0.55, -0.70, 0.45);
   else reachHand(t, 1, _gR, _gRQ, 0.75, -0.65 + windup * 0.5, 0.25);
   // sol el
   if (Lg) {
-    _gR.copy(Lg.pos);
-    if (P.reload > 0.01) {                 // şarjöre uzanır, kemere iner, yeni şarjörü takar
-      var c = (now * 0.62 + t.seed) % 1, down = Math.sin(Math.PI * clamp01((c - 0.1) / 0.7));
-      _pV3.set(H.mag[0] * H.k - 0.02, H.mag[1] * H.k - 0.07 - down * 0.20, H.mag[2] * H.k + 0.07 + down * 0.10);
-      _gR.lerp(_pV3, smooth01(P.reload));
-    }
+    if (RL) _gR.copy(RL.left.p).multiplyScalar(H.k); else _gR.copy(Lg.pos);
     _gR.applyQuaternion(g.quaternion).add(g.position);
-    _gRQ.multiplyQuaternions(g.quaternion, Lg.quat);
+    _gRQ.multiplyQuaternions(g.quaternion, RL ? RL.left.q : Lg.quat);
     if (cls === 'long') reachHand(t, -1, _gR, _gRQ, -0.40, -0.90, 0.10);
     else reachHand(t, -1, _gR, _gRQ, -0.62, -0.78, 0.05);
     return;

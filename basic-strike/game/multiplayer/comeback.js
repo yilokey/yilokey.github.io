@@ -24,7 +24,7 @@ function mpFreezeStep(dt) {
 // saate bağlı süreler (şarjör, doğuş koruması, silah menüsü, cesetler) duran süre kadar ötelenir
 function mpShiftClocks(ms) {
   var s = ms / 1000, i, id;
-  reloadEnd += s; nextShotTime += s; nextThrowTime += s; player.protectUntil += s;
+  reloadAt += s; nextShotTime += s; nextThrowTime += s; player.protectUntil += s;
   buyEndsAt += ms; buyNoteUntil += ms;
   for (i = 0; i < targets.length; i++) {
     var t = targets[i];
