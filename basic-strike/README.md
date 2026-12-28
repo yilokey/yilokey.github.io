@@ -42,6 +42,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | `game/input/` | Klavye, fare ve tuş atamaları |
 | `game/dev/` | Geliştirici konsolu ve `window.__dust2` |
 | `game/core/` | Oyun döngüsü, sahne, varsayılan değerler |
+| `map-editor/` | Harita editörü (`map-editor/index.html`, çift tıkla): harita kurma, düzenleme, JS alma ve verme. Oyun bunu yüklemez |
 | `libs/` | three.js (dokunma) |
 
 ### Neyi nereden değiştiririm?
@@ -108,7 +109,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Elin silahı nereden tuttuğu | `weapons/` içindeki silah, `hold` satırları |
 | Gez ve arpacık | `weapons/` içindeki silah, `build` içinde "gez" ve "arpacık" yazan satırlar (mat siyah rengi `game/weapons/materials.js` → `matteMat`) |
 | Askerin eğilmesi, çömelme yüksekliği, adım boyu | `game/character/pose.js` → `AIM_LEAN`, `CROUCH_DROP`, `gaitLength` |
-| Haritada kasa, duvar, doğuş yeri, bot yolu | `maps/` içindeki harita |
+| Haritada kasa, duvar, doğuş yeri, bot yolu | `map-editor/index.html` ya da `maps/` içindeki harita |
 | Gökyüzü, sis, güneş rengi | `game/world/themes.js` |
 | İlk açılıştaki harita, bot sayısı, hedef, süre | `game/core/state.js` |
 | Tuşlar | Oyunda **KONTROLLER** bölümü. Varsayılanlar `game/input/bindings.js` → `BINDS`, tuşun yaptığı iş `game/input/actions.js`, ekranı `game/ui/controls.js` |
@@ -129,6 +130,9 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Konsol komutu | `game/dev/commands.js` → `COMMANDS` (pencere `game/dev/console.js`, görünüş `css/console.css`) |
 
 ### Yeni harita eklemek
+
+En kolayı `map-editor/index.html`: haritayı çiz, **Dışa aktar → Oyuna ekle** de; aşağıdaki adımları
+kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
 
 1. `maps/kaldrix.js` dosyasını kopyala (ör. `maps/yeni.js`). En alttaki
    `M.kaldrix` adını `M.yeni` yap; `name`, `desc`, doğuşlar ve yolları düzenle.

@@ -4,7 +4,8 @@
 'use strict';
 
 var actx = null, masterGain = null;
-var sfxOut = null;                         // sesin bağlandığı yer: masterGain ya da soundFrom'un yön süzgeci
+var worldGain = null, worldQuiet = false;  // oyunun içinden gelen sesler; yükleme ekranında susar, arayüz sesleri susmaz
+var sfxOut = null;                         // sesin bağlandığı yer: worldGain ya da soundFrom'un yön süzgeci
 
 function initAudio() {
   if (!actx) {
@@ -17,10 +18,17 @@ function initAudio() {
       lim.threshold.value = -7; lim.knee.value = 5; lim.ratio.value = 14; lim.attack.value = 0.002; lim.release.value = 0.12;
       fix.gain.value = 0.72;               // sıkıştırıcının kendiliğinden eklediği yükseltmeyi geri alır
       masterGain.connect(lim); lim.connect(fix); fix.connect(actx.destination);
-      sfxOut = masterGain;
+      worldGain = actx.createGain(); worldGain.gain.value = worldQuiet ? 0 : 1; worldGain.connect(masterGain);
+      sfxOut = worldGain;
     }
   }
   if (actx && actx.state === 'suspended') actx.resume();
+}
+
+// on: haritadan gelen sesleri susturur; açılırken yumuşak gelir (game/ui/match-loading.js)
+function quietWorld(on) {
+  worldQuiet = on;
+  if (worldGain) worldGain.gain.setTargetAtTime(on ? 0 : 1, actx.currentTime, on ? 0.02 : 0.12);
 }
 
 /* hazır sesi çalar. v: düzey 0..1, o: wait gecikme (sn), rate hız, jitter hızın rastgele oynaması. Çalan sesi verir */
@@ -33,7 +41,7 @@ function playSnd(name, v, o) {
   src.buffer = sndBuffer(name, i);
   src.playbackRate.value = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * (o.jitter === undefined ? 0.02 : o.jitter));
   g.gain.value = v;
-  src.connect(g); g.connect(sfxOut);
+  src.connect(g); g.connect(name.indexOf('ui:') ? sfxOut : masterGain);
   src.start(t0);
   return { src: src, gain: g };
 }

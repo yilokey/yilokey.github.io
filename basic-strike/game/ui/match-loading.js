@@ -56,6 +56,7 @@ function loadBar(part, sn) {
 // thenBuy: kapanınca silah seçme menüsü açılsın (maça giriş)
 function showMatchLoad(thenBuy) {
   loadThenBuy = !!thenBuy || (loadOpen && loadThenBuy);
+  quietWorld(true);
   loadOpen = true; loadPainted = false; loadFrames = 0; loadAt = performance.now();
   warmPending = true;                                   // efektler bu ekranın arkasında bir kez çizilir
   triggerHeld = false; triggerQueued = false; triggerHeavyQueued = false; dragging = false;
@@ -93,6 +94,7 @@ function stepMatchLoad(draw) {
 function endMatchLoad() {
   var buy = loadThenBuy;
   loadOpen = loadThenBuy = false;
+  quietWorld(false);
   loadEl.className = 'off';
   var turn = ++loadTurn;
   setTimeout(function () { if (turn === loadTurn) loadEl.className = ''; }, 340);
@@ -105,6 +107,7 @@ function endMatchLoad() {
 // maç bitti, lobiye dönüldü ya da kopan maç geri yüklendi: iz bırakmadan kapan
 function cancelMatchLoad() {
   loadOpen = loadThenBuy = false;
+  quietWorld(false);
   loadTurn++;
   loadEl.className = '';
 }

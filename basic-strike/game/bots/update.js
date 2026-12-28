@@ -26,8 +26,8 @@ function updateTargets(dt) {
         netPlay(t, dt);                    // yeri ağdan gelir (game/multiplayer/smooth.js)
       } else if (casualOn()) {
         tgt = casualBot(t, dt, nowS);      // game/bots/casual-bot.js
-      } else if (duelFrozen()) {
-        t.target = null; t.nextShot = Math.max(t.nextShot, nowS + 0.3);        // 1v1 tur başı: bot da bekler
+      } else if (duelFrozen() || loadOpen) {
+        t.target = null; t.nextShot = Math.max(t.nextShot, nowS + 0.3);        // 1v1 tur başı, harita yükleniyor: bot da bekler
       } else {
       if (t.stunT > 0) {
         t.stunT -= dt;
