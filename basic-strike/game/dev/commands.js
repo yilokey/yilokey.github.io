@@ -70,6 +70,7 @@ var COMMANDS = [
       if (!setTimeLimit(a[0])) return cmdErr('Kullanım: timelimit 5, 10, 15 ya da 0');
       dcLog('Maç süresi: ' + (timeLimit ? timeLimit + ' dk' : 'sınırsız'), 'ok');
     } },
+  cmdSwitch('friendlyfire', ['ff', 'mp_friendlyfire', 'dostatesi'], 'dost ateşi', function () { return friendlyFire; }, setFriendlyFire, 'MAÇ'),
   { name: 'start', alias: ['baslat'], group: 'MAÇ', desc: 'maçı başlat', run: function () {
     if (startedOnce) return cmdErr('Maç zaten sürüyor. Baştan başlatmak için: restart');
     dcClose(true); startMatch();
@@ -176,8 +177,18 @@ function cmdNumber(name, alias, desc, lo, hi, digits, get, set, fix) {
       dcLog(name + ' = ' + show(get()) + (v < lo || v > hi ? '   (en az ' + lo + ', en çok ' + hi + ')' : ''), 'ok');
     } };
 }
-function cmdSwitch(name, alias, desc, get, set) {
-  return { name: name, alias: alias, group: 'DENEME', args: '<0|1>', desc: desc, host: true, opts: function (i) { return i ? [] : ONOFF; },
+// takım arkadaşları birbirine hasar verebilsin; odadaki herkese duyurulur
+function setFriendlyFire(v) {
+  var was = friendlyFire;
+  friendlyFire = v;
+  if (mpRole !== 'host' || was === v) return;
+  mpBroadcastCfg();
+  var text = 'Dost ateşi ' + (v ? 'açıldı: takım arkadaşların da hasar alır' : 'kapandı');
+  chatAddSystem(text);
+  mpBroadcast({ t: 'sys', m: text });
+}
+function cmdSwitch(name, alias, desc, get, set, group) {
+  return { name: name, alias: alias, group: group || 'DENEME', args: '<0|1>', desc: desc, host: true, opts: function (i) { return i ? [] : ONOFF; },
     now: function () { return get() ? 'açık' : 'kapalı'; },
     run: function (a) {
       var v = cmdOnOff(a[0], get());

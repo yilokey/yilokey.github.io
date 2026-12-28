@@ -31,7 +31,7 @@ function saveCareer() {
 function recordCareerMatch() {
   if (!currentMap) return;
   career.matches++;
-  career.kills += stats.kills;
+  career.kills += Math.max(0, stats.kills);      // dost ateşiyle eksiye düşebilir
   career.headshots += stats.headshots;
   career.deaths += stats.deaths || 0;
   var myScore = player.team === 'blue' ? matchScore.blue : matchScore.red;

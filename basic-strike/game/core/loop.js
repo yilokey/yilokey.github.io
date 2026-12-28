@@ -21,7 +21,7 @@ function gameStep(draw) {
 
   var eye = EYE - player.crouch * (EYE - 1.02);
   var bob = Math.sin(bobT) * 0.038 * bobAmt * (1 - player.crouch * 0.55);
-  camera.position.set(player.x, player.y + eye + bob, player.z);
+  camera.position.set(player.x, player.y + eye + bob - stepEase, player.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
   if (shakeT > 0) {
     shakeT = Math.max(0, shakeT - dt);

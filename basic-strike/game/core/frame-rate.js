@@ -24,6 +24,7 @@ function measureScreen(stamp) {
   for (var i = 0; i < rafGaps.length && rafGaps[i] < rafGaps[12] * 1.3; i++) { sum += rafGaps[i]; n++; }
   screenHz = 1000 * n / sum;
   rafGaps.length = 0;
+  if (fpsLooks > 0) fpsFromScreen();             // game/ui/settings.js
 }
 
 // zamanı geldiyse bir kare çalıştırır. early: ne kadar erken sayılabilir (ms)

@@ -43,8 +43,22 @@ if (stored.crosshair && typeof stored.crosshair === 'object') {
   if (typeof sc2.dynamic === 'number') chCfg.dynamic = sc2.dynamic ? 1 : 0;
 }
 bindLoad(stored.keys);
+/* FPS sınırı ilk açılışta ekranın Hz değerine ayarlanır. Bilgisayar açılışta meşgulken ekran yavaş ölçülebilir:
+   birkaç ölçümün en yükseği alınır, sonra kaydedilir ve bir daha kendiliğinden değişmez.
+   Eski sürüm 120'yi herkese kendisi yazıyordu; o 120 seçilmiş sayılmaz */
+var fpsPicked = { game: false, menu: false };
+if (stored.fpsPicked && typeof stored.fpsPicked === 'object') fpsPicked = { game: !!stored.fpsPicked.game, menu: !!stored.fpsPicked.menu };
+else fpsPicked = { game: stored.fpsGame > 0 && stored.fpsGame !== 120, menu: stored.fpsMenu > 0 && stored.fpsMenu !== 120 };
 if (stored.fpsGame > 0) fpsGame = fpsClean(stored.fpsGame);
 if (stored.fpsMenu > 0) fpsMenu = fpsClean(stored.fpsMenu);
+var fpsLooks = fpsPicked.game && fpsPicked.menu ? 0 : 6, fpsBest = 60;      // kalan ölçüm, şimdiye kadarki en yüksek Hz
+function fpsFromScreen() {
+  fpsBest = Math.max(fpsBest, screenHzName());
+  if (!fpsPicked.game) fpsGame = fpsClean(fpsBest);
+  if (!fpsPicked.menu) fpsMenu = fpsClean(fpsBest);
+  if (--fpsLooks <= 0) { fpsPicked.game = fpsPicked.menu = true; persistSettings(); }
+  syncSettingLabels();
+}
 if (stored.hudShow && typeof stored.hudShow === 'object')
   for (var hk in hudShow) if (typeof stored.hudShow[hk] === 'boolean') hudShow[hk] = stored.hudShow[hk];
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
@@ -63,7 +77,7 @@ function persistSettings() {
       map: selectedMapId, team: matchTeam, botsBlue: matchBots.blue, botsRed: matchBots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit,
       name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, keys: bindSave(),
-      fpsGame: fpsGame, fpsMenu: fpsMenu, hudShow: hudShow
+      fpsGame: fpsGame, fpsMenu: fpsMenu, fpsPicked: fpsPicked, hudShow: hudShow
     }));
   } catch (e) {}
 }
@@ -163,10 +177,10 @@ if (brightEl) brightEl.addEventListener('input', function () {
   syncSettingLabels(); persistSettings();
 });
 if (fpsGameEl) fpsGameEl.addEventListener('input', function () {
-  fpsGame = FPS_STEPS[+fpsGameEl.value] || 120;
+  fpsGame = FPS_STEPS[+fpsGameEl.value] || 120; fpsPicked.game = true;
   syncSettingLabels(); persistSettings();
 });
 if (fpsMenuEl) fpsMenuEl.addEventListener('input', function () {
-  fpsMenu = FPS_STEPS[+fpsMenuEl.value] || 120;
+  fpsMenu = FPS_STEPS[+fpsMenuEl.value] || 120; fpsPicked.menu = true;
   syncSettingLabels(); persistSettings();
 });

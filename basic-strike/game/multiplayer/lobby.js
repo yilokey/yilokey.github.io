@@ -5,7 +5,7 @@
 function mpTeamLabel(team) { return team === 'red' ? 'KIRMIZI' : 'MAVİ'; }
 function mpRulesPayload() {
   return { map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-    diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance };
+    diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire };
 }
 function mpRosterPayload() {
   var players = [];
@@ -119,12 +119,13 @@ function mpApplyHostCfg(m) {
   if (typeof m.kill === 'number') killLimit = m.kill;
   if (typeof m.time === 'number') timeLimit = m.time;
   if (typeof m.balance === 'boolean') mpBalance = m.balance;
+  if (typeof m.ff === 'boolean') friendlyFire = m.ff;
   syncLobbyUI(); syncSettingLabels(); syncWeaponCards(); mpApplyMpLocks(); mpRenderRoster();
 }
 function mpBroadcastCfg() {
   if (mpRole !== 'host' || !mpConnected) return;
   mpBroadcast({ t: 'cfg', map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-    diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance });
+    diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire });
 }
 function mpBroadcastRoster() {
   if (mpRole !== 'host') return;

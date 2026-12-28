@@ -16,10 +16,7 @@ function mpApplyKf(m) {
   if (!m || !startedOnce) return;
   addKillFeed(m.kn || 'BOT', m.vn || 'OYUNCU', m.kt || 'blue', m.vt || 'red', !!m.head,
     (m.kid && m.kid === mpSelfId) || (m.vid && m.vid === mpSelfId), m.w || null, !!m.ns, !!m.sm, !!m.bl);
-  if (m.kid && m.kid === mpSelfId) {
-    stats.kills++; if (m.head) stats.headshots++;
-    playKill(); updateHudScore();
-  }
+  if (m.kid && m.kid === mpSelfId) countMyKill(m.head, m.kt === m.vt);
 }
 function mpBroadcastKf(kn, kt, vn, vt, head, kid, vid, weaponId, noScope, throughSmoke, blind) {
   if (mpRole !== 'host' || !mpConnected) return;

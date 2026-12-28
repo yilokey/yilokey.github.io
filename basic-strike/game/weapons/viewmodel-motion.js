@@ -77,8 +77,7 @@ function updateWeapon(dt) {
   if (gw) {
     var nowS = performance.now() / 1000;
     var rv = reloadViewMove(w, boltQ);
-    var sprint = (!scoped && !reloading && player.grounded && !paused)
-      ? Math.min(1, moveAmt) * (held('walk') ? 0.35 : 0.75) : 0;
+    var sprint = stepRunPose(dt, !scoped && !reloading);      // game/weapons/view-clips.js
     var breath = Math.sin(nowS * 1.7) * 0.0016;
     var sw = scoped ? 0.3 : 1;
     swayX *= Math.max(0, 1 - dt * 5);

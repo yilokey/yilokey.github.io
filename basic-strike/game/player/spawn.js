@@ -79,7 +79,7 @@ function pickSpawnSpot(team, forPlayer, includePlayer) {
 }
 function respawn() {
   var sp = pickSpawnSpot(player.team, true, false);
-  player.x = sp.x; player.y = 0; player.z = sp.z;
+  player.x = sp.x; player.y = 0; player.z = sp.z; stepEase = 0;
   player.vx = player.vy = player.vz = 0;
   player.yaw = sp.yaw || 0; player.pitch = 0;
   clearRecoil();

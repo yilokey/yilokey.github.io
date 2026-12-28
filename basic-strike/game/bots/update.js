@@ -93,7 +93,7 @@ function updateTargets(dt) {
             t.moveSpread = 0.025;
           }
         }
-        if (Math.abs(dy2) < 0.28 && botCanShoot(t)) {
+        if (Math.abs(dy2) < 0.28 && botCanShoot(t) && !botFriendAhead(t, tgt)) {
           if (botAwpMode()) {
             // AWP: sürgü ritmiyle tek isabetli atış, tarama yok
             if (nowS >= t.nextShot) {

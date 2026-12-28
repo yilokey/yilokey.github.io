@@ -55,10 +55,47 @@ function botShotLook(t, end) {
   spawnTracer(mz, end);
   startSoldierBolt(t);
 }
+// dost ateşi açıkken: hedefe giden yolda takım arkadaşı varsa bot ateş etmez
+function botFriendAhead(t, tgt) {
+  if (!friendlyFire) return false;
+  var g = t.group.position, o = tgt.kind === 'player' ? player : tgt.bot.group.position;
+  var dx = o.x - g.x, dz = o.z - g.z, d = Math.sqrt(dx * dx + dz * dz) || 1;
+  function inWay(x, z) {
+    var along = ((x - g.x) * dx + (z - g.z) * dz) / d, side = Math.abs((x - g.x) * dz - (z - g.z) * dx) / d;
+    return along > 0 && along < d && side < 0.55 + along * 0.02;
+  }
+  if (player.team === t.team && startedOnce && player.hp > 0 && inWay(player.x, player.z)) return true;
+  for (var i = 0; i < targets.length; i++) {
+    var f = targets[i];
+    if (f !== t && f.state === 'alive' && f.team === t.team && inWay(f.group.position.x, f.group.position.z)) return true;
+  }
+  return false;
+}
+// bot mermisi oyuncuya değdiyse hasarı işler, end'i merminin durduğu yere taşır ve true döner
+function botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end) {
+  var tAlong = new THREE.Vector3(player.x - mz.x, 1.2 - mz.y, player.z - mz.z).dot(dir);
+  if (tAlong <= 0 || tAlong >= wallDist) return false;
+  var closest = mz.clone().addScaledVector(dir, tAlong);
+  var hm = Math.sqrt(Math.pow(closest.x - player.x, 2) + Math.pow(closest.z - player.z, 2));
+  if (hm >= 0.45 || Math.abs(closest.y - 1.2) >= 0.95) return false;
+  var headHit = closest.y > 1.45, wasAlive = player.hp > 0, own = t.team === player.team;
+  player.lastHit = makeHit(closest, dir, wid, headHit ? 'head' : closest.y < 0.85 ? 'leg' : 'body');
+  hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team);
+  if (wasAlive && player.hp <= 0) {
+    t.kills = (t.kills || 0) + (own ? -1 : 1);
+    addKillFeed(t.name, (userName || 'SEN'), t.team, player.team, headHit, true, wid, false, false, t.stunT > 0);
+    if (mpRole === 'host' && mpConnected) {
+      mpBroadcastKf(t.name, t.team, (userName || 'SEN'), player.team, headHit, null, mpSelfId, wid, false, false, t.stunT > 0);
+    }
+    if (!own) addTeamScore(t.team, 1);
+  }
+  end.copy(closest);
+  return true;
+}
 function botShoot(t, tgt) {
   if (!tgt) return;
   var tgtTeam = tgt.kind === 'player' ? player.team : (tgt.bot ? tgt.bot.team : null);
-  if (tgtTeam === t.team) return;   // dost ateşi yok
+  if (tgtTeam === t.team) return;   // takım arkadaşını hedef almaz
   botSpend(t);
   var mz = botMuzzle(t);
   var tx, ty, tz;
@@ -89,10 +126,11 @@ function botShoot(t, tgt) {
   var wallDist = solid ? solid.distance : 90;
   var end = mz.clone().addScaledVector(dir, wallDist);
   var dmg = D.dmgMin + Math.random() * (D.dmgMax - D.dmgMin);
-  if (tgt.kind === 'bot') {
+  var meToo = tgt.kind === 'player' || (friendlyFire && player.team === t.team && player.hp > 0);     // mermi sana da değebilir
+  if (!(meToo && botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end)) && (tgt.kind === 'bot' || friendlyFire)) {
     if (solid && solid.object.__tgt) {
       var hitBot = solid.object.__tgt;
-      if (hitBot.state === 'alive' && hitBot.team !== t.team) {
+      if (hitBot.state === 'alive' && canHurt(t.team, hitBot.team)) {
         var isHead = solid.object.userData.part === 'head', bHit = makeHit(solid.point, dir, wid, solid.object.userData.part);
         if (hitBot.isRemote && hitBot.netId) {
           // karşı oyuncu: ana makine otoriter uygular, konuğa da sonucu bildirir
@@ -108,28 +146,6 @@ function botShoot(t, tgt) {
           damageTarget(hitBot, dmg * (isHead ? 3 : 1), isHead, false, t.team, t.name, wid, false, false, null, bHit);
         }
         end.copy(solid.point);
-      }
-    }
-  } else {
-    var toP = new THREE.Vector3(player.x - mz.x, 1.2 - mz.y, player.z - mz.z);
-    var tAlong = toP.dot(dir);
-    if (tAlong > 0 && tAlong < wallDist) {
-      var closest = mz.clone().addScaledVector(dir, tAlong);
-      var hm = Math.sqrt(Math.pow(closest.x - player.x, 2) + Math.pow(closest.z - player.z, 2));
-      if (hm < 0.45 && Math.abs(closest.y - 1.2) < 0.95) {
-        var headHit = closest.y > 1.45;
-        var wasAlive = player.hp > 0;
-        player.lastHit = makeHit(closest, dir, wid, headHit ? 'head' : closest.y < 0.85 ? 'leg' : 'body');
-        hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team);
-        if (wasAlive && player.hp <= 0) {
-          t.kills = (t.kills || 0) + 1;
-          addKillFeed(t.name, (userName || 'SEN'), t.team, player.team, headHit, true, wid, false, false, t.stunT > 0);
-          if (mpRole === 'host' && mpConnected) {
-            mpBroadcastKf(t.name, t.team, (userName || 'SEN'), player.team, headHit, null, mpSelfId, wid, false, false, t.stunT > 0);
-          }
-          addTeamScore(t.team, 1);
-        }
-        end.copy(closest);
       }
     }
   }

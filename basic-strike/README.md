@@ -62,7 +62,9 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Menüdeki silah açıklaması ve çubukları | `game/ui/weapon-info.js` ve `index.html` (`wcard`) |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
 | Ana menüde askerin durduğu yer | `maps/` içindeki harita, `menu: [x, z]` satırı (yoksa oyun açık bir yer seçer) |
-| İlk FPS sınırları (120) | `game/core/state.js` → `fpsGame`, `fpsMenu`; seçilebilen değerler `game/ui/settings.js` → `FPS_STEPS` |
+| İlk FPS sınırı (ekranın Hz değeri) | `game/ui/settings.js` → `fpsFromScreen`; seçilebilen değerler aynı dosyada `FPS_STEPS` |
+| Zıplarken silahın, kasaya çıkarken gözün yumuşaklığı | `game/weapons/view-clips.js` → `RUN_POSE_RATE`, `game/player/movement.js` → `STEP_EASE_RATE` |
+| Dost ateşi kuralı | `game/match/score.js` → `canHurt`; konsol komutu `friendlyfire` |
 | Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js` |
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
 | Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
@@ -153,7 +155,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki,
   `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki,
   `esc-oncesi` `Esc` ve fare kilidi düzeltmesinden önceki,
-  `ag60-oncesi` saniyede 60 konum paketinden önceki hâli.
+  `ag60-oncesi` saniyede 60 konum paketinden önceki,
+  `yumusak-oncesi` yumuşak zıplama, dost ateşi komutu ve ekrana göre FPS'ten önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -188,8 +191,9 @@ silah değişince sahne de değişir. Bölümler soldadır:
   skor tablosu, öldürme akışı ve çok oyunculu maçta görünür. Boş bırakılamaz;
   çok kısa yazarsan eski adın kalır.
 
-**FPS sınırı** (AYARLAR): oyun ve lobi için ayrı ayrı 30–400, başlangıçta ikisi de
-120. Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı artar
+**FPS sınırı** (AYARLAR): oyun ve lobi için ayrı ayrı 30–400. Oyun ilk açıldığında
+ikisi de ekranının Hz değerine ayarlanır (en az 60, en çok 400); sonra yalnız sen değiştirirsin.
+Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı artar
 ama ekran saniyede 144 kareden fazlasını gösteremez. Atış hızı ve zıplama her
 FPS'te aynıdır.
 
@@ -293,6 +297,10 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
   da `—` olarak görünür).
 - **Dost ateşi kapalıdır:** ne sen ne de botlar kendi takımına hasar verebilir.
   Botlar hedef seçerken de dost takımı hiç hedeflemez.
+- **Dost ateşi yalnız konsoldan açılır:** `friendlyfire 1` (kısası `ff 1`). Mermi, bıçak ve el
+  bombası takım arkadaşına tam hasar verir, bot mermileri de öyle. Takım arkadaşını öldüren bir
+  öldürme kaybeder, takım puanı değişmez. Çok oyunculuda oda sahibi açar, herkese duyurulur.
+  Kaydedilmez: oyun yeniden açılınca kapalıdır.
 - Sağ üstte skor, canlı bot sayıları ve takım rozeti; sol üstte **FPS'in hemen
   yanında kendi ping'in**, harita adı ve bulunduğun bölge (callout) görünür.
 - **Radar (mini harita):** yalnızca **kendi takım arkadaşlarını** gösterir;
@@ -372,7 +380,8 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 - **Flaş:** patladığında **ona doğru bakan ve görüş hattı açık** olan herkesi
   (botlar dahil) geçici olarak kör eder; **etki yarıçapı 156 m'dir** (eski
   değerin 3 katı). **Arkasını dönen veya arada duvar olan etkilenmez.**
-- **HE:** alan hasarı verir; dost takımına zarar vermez. HUD'daki ekipman
+- **HE:** alan hasarı verir; dost ateşi kapalıyken takım arkadaşına
+  zarar vermez, kendi bomban seni yakar. HUD'daki ekipman
   sayacı (Sis / Flaş / HE) kalan bombaları gösterir.
 
 ## Fare
@@ -575,13 +584,13 @@ yalnız sen durursun.
 - Değer yazmazsan şu anki değeri gösterir (`sens`). Yanlış yazılan komutta doğrusunu
   önerir. Türkçe adlar da olur: `harita`, `takım`, `zorluk`, `süre`, `ses`.
 - Oyunda çıkan hatalar kırmızı satır olarak düşer; **KOPYALA** hepsini kopyalar.
-- Çok oyunculuda maçı etkileyen komutları (`map`, `bots`, `god`, `noclip`, `tp`,
+- Çok oyunculuda maçı etkileyen komutları (`map`, `bots`, `friendlyfire`, `god`, `noclip`, `tp`,
   `give`, `heal` …) yalnız oda sahibi kullanır.
 
 | Bölüm | Komutlar |
 | --- | --- |
 | Ayarlar | `sens` `fov` `brightness` `volume` `crosshair` `keys` |
-| Maç | `map` `team` `bots` `difficulty` `killlimit` `timelimit` `start` `restart` `endmatch` `stats` |
+| Maç | `map` `team` `bots` `difficulty` `killlimit` `timelimit` `friendlyfire` `start` `restart` `endmatch` `stats` |
 | Deneme | `god` `infammo` `noclip` `give` `heal` `respawn` `kill` `pos` `tp` `scope` `spawnprotect` |
 | Konsol | `help` `copy` `clear` `exit` |
 

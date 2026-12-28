@@ -38,13 +38,23 @@ function sampleClip(c, t, out) {
   return blendPose(out, a, b, u);
 }
 
+/* Koşma duruşu: koşarken silah biraz yana kayıp yatar. Zıplayınca ve yere değince bir anda değil,
+   yumuşak geçer; yoksa arka arkaya zıplarken silah titrer ve oyun kasıyor gibi görünür */
+var RUN_POSE_RATE = 9;            // büyütürsen duruş daha çabuk değişir
+var runPose = 0;
+function stepRunPose(dt, on) {
+  var want = on && !paused && player.grounded ? Math.min(1, moveAmt) * (held('walk') ? 0.35 : 0.75) : 0;
+  runPose += (want - runPose) * (1 - Math.exp(-RUN_POSE_RATE * dt));
+  return runPose;
+}
+
 // yürüme, nefes ve fare hareketinin eldeki etkisi
 var _drift = { x: 0, y: 0, z: 0, run: 0 };
 function viewDrift(dt) {
   var now = performance.now() / 1000;
   swayX *= Math.max(0, 1 - dt * 5);
   swayY *= Math.max(0, 1 - dt * 5);
-  _drift.run = (!paused && player.grounded) ? Math.min(1, moveAmt) * (held('walk') ? 0.35 : 0.75) : 0;
+  _drift.run = stepRunPose(dt, true);
   _drift.x = Math.sin(bobT * 0.5) * 0.013 * bobAmt + swayX;
   _drift.y = Math.cos(bobT) * 0.012 * bobAmt + Math.sin(now * 1.7) * 0.0022 - player.crouch * 0.02 + swayY;
   _drift.z = _drift.run * 0.03;

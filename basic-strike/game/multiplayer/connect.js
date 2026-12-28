@@ -29,6 +29,7 @@ function mpCleanup() {
   mpJoinPassVal = '';
   mpRoomNameView = '';
   mpRoomLockedView = false;
+  if (mpRole === 'guest') friendlyFire = false;      // oda sahibinin kuralıydı
   mpRole = null;
   mpStarted = false;
   mpMatchEntered = false;

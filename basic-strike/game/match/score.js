@@ -6,18 +6,29 @@ var stats = { kills: 0, headshots: 0, deaths: 0, assists: 0 };
 
 // öldürmeyi skor tablosunda doğru kişiye yazar (yerel oyuncu hariç; o stats içinde sayılır)
 // key: 'p:<oyuncu kimliği>' = bağlı oyuncu, diğerleri = bot (adı ve takımıyla bulunur)
-function creditKill(key, name, team) {
+// n: takım arkadaşını vuranda -1
+function creditKill(key, name, team, n) {
+  n = n || 1;
   if (key && key.indexOf('p:') === 0) {
     var rec = mpGuests[key.slice(2)];
-    if (rec) rec.kills = (rec.kills || 0) + 1;
+    if (rec) rec.kills = (rec.kills || 0) + n;
     return;
   }
   if (!name || key === 'me') return;
   for (var i = 0; i < targets.length; i++) {
     var b = targets[i];
-    if (!b.isRemote && b.name === name && b.team === team) { b.kills = (b.kills || 0) + 1; return; }
+    if (!b.isRemote && b.name === name && b.team === team) { b.kills = (b.kills || 0) + n; return; }
   }
 }
+
+// kendi öldürmen; own: takım arkadaşını vurdun, bir öldürme eksilir
+function countMyKill(head, own) {
+  if (own) stats.kills--;
+  else { stats.kills++; if (head) stats.headshots++; playKill(); }
+  updateHudScore();
+}
+// team takımından biri victimTeam takımından birine hasar verebilir mi
+function canHurt(team, victimTeam) { return team !== victimTeam || friendlyFire; }
 
 function fmtClock(sec) {
   sec = Math.max(0, Math.ceil(sec));

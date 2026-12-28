@@ -198,7 +198,7 @@ function mpSaveRoom() {
   try {
     localStorage.setItem(MP_ROOM_KEY, JSON.stringify({
       at: Date.now(), code: mpRoomCode, name: mpRoomName, pass: mpRoomPass, banned: mpBanned, guests: guests,
-      map: selectedMapId, team: matchTeam, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance,
+      map: selectedMapId, team: matchTeam, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire,
       started: startedOnce && !matchEnded, score: matchScore, clock: matchClock, left: matchTimeLeft, stats: stats,
       botStats: bots, botSeq: botIdSeq, me: me, live: Object.keys(mpGuests).filter(function (g) { return mpGuests[g].team; }),
       loadout: loadout, swap: duelSwap, round: duelRound
@@ -219,7 +219,7 @@ function mpResumeRoom() {
   mpName = userName;
   selectMap(s.map);
   matchBots = { blue: s.bots.blue | 0, red: s.bots.red | 0 };
-  botDifficulty = s.diff; killLimit = s.kill; timeLimit = s.time; mpBalance = !!s.balance;
+  botDifficulty = s.diff; killLimit = s.kill; timeLimit = s.time; mpBalance = !!s.balance; friendlyFire = !!s.ff;
   persistSettings();
   if (s.started) { startMatch(); mpRestoreMatch(s); mpHoldBegin(s.live); }
   else { syncLobbyUI(); setMenuTab('mp'); }

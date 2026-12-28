@@ -20,14 +20,16 @@ function startHE(x, y, z, throwerTeam, owner) {
   var ey = Math.max(1.0, y + 0.3);              // patlamanın görüş hattı buradan bakılır
   var R = 6.5, maxDmg = 88;
   if (player.hp > 0 && dp < R + 0.6 && losClear(x, ey, z, player.x, player.y + 1.2, player.z)) {
-    var heWasAlive = player.hp > 0;
-    player.lastHit = blastHit(x, z, player.x, player.y, player.z);
-    hurtPlayer(maxDmg * Math.max(0, 1 - dp / R), false);
-    if (heWasAlive && player.hp <= 0 && mpConnected && mpRole && tt !== player.team) {
+    var heWasAlive = player.hp > 0, own = tt === player.team;
+    if (mine || canHurt(tt, player.team)) {          // kendi bomban her zaman yakar
+      player.lastHit = blastHit(x, z, player.x, player.y, player.z);
+      hurtPlayer(maxDmg * Math.max(0, 1 - dp / R), false);
+    }
+    if (heWasAlive && player.hp <= 0 && mpConnected && mpRole && !(own && mine)) {
       addKillFeed('EL BOMBASI', (userName || 'SEN'), tt, player.team, false, true, 'he');
       if (mpRole === 'host') {
-        if (ownerRec) creditKill('p:' + owner);
-        addTeamScore(tt, 1);
+        if (ownerRec) creditKill('p:' + owner, null, null, own ? -1 : 1);
+        if (!own) addTeamScore(tt, 1);
         mpBroadcastKf('EL BOMBASI', tt, (userName || 'SEN'), player.team, false, owner || null, mpSelfId, 'he');
       } else {
         mpSendHost({ t: 'dth', kn: 'EL BOMBASI', kt: tt, kid: owner || null, head: false, w: 'he' });
@@ -38,7 +40,7 @@ function startHE(x, y, z, throwerTeam, owner) {
   for (var i = 0; i < targets.length; i++) {
     var t = targets[i];
     if (t.isRemote || t.isGhost) continue;
-    if (t.state !== 'alive' || t.team === tt) continue;
+    if (t.state !== 'alive' || !canHurt(tt, t.team)) continue;
     var bd = blastDist(x, y, z, t.group.position.x, t.group.position.y, t.group.position.z);
     if (bd < R + 0.6 && losClear(x, ey, z, t.group.position.x, t.group.position.y + 1.2, t.group.position.z)) {
       var heDmg = maxDmg * Math.max(0, 1 - bd / R), heHit = blastHit(x, z, t.group.position.x, t.group.position.y, t.group.position.z);

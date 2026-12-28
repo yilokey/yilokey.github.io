@@ -2,7 +2,13 @@
    Yürüme, koşma, eğilme, zıplama, tırmanma ve yerçekimi. */
 'use strict';
 
+/* Kasaya ya da basamağa çıkınca ayak bir anda üste geçer; göz onu yumuşakça izler. stepEase: gözün o an ne kadar
+   geride olduğu (m). Rampa zaten yumuşaktır, sayılmaz */
+var STEP_EASE_RATE = 12;          // büyütürsen göz daha çabuk yetişir
+var stepEase = 0;
+
 function updatePlayer(dt) {
+  stepEase = stepEase > 0.001 ? stepEase * Math.exp(-STEP_EASE_RATE * dt) : 0;
   var wasX = player.x, wasZ = player.z;
   var dead = player.hp <= 0;
   var ctl = !paused && !menuOpen && !chatOpen && !dead;
@@ -49,7 +55,11 @@ function updatePlayer(dt) {
   else player.vz *= 0.2;
 
   var g0 = groundHeight(player.x, player.z, player.y);
-  if (!climbDir && g0 > player.y && g0 - player.y <= STEP + 0.01) player.y = g0;
+  if (!climbDir && g0 > player.y && g0 - player.y <= STEP + 0.01) {
+    var rise = g0 - player.y, slope = 1.3 * Math.sqrt((player.x - wasX) * (player.x - wasX) + (player.z - wasZ) * (player.z - wasZ));
+    if (rise > slope + 0.03) stepEase = Math.min(STEP + 0.05, stepEase + rise);
+    player.y = g0;
+  }
 
   if (climbDir) {
     player.vy = 0;

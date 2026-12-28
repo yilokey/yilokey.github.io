@@ -7,7 +7,7 @@ function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam
   if (!startedOnce) return;                                    // başlamadan ölümsüzlük
   if (buyShield()) return;                                     // maça girişte silah seçerken
   if (performance.now() / 1000 < player.protectUntil) return;  // doğuş koruması
-  if (attackerKey) assistRecord('me', attackerKey, attackerName || 'BOT', Math.min(dmg, Math.max(0, player.hp)));
+  if (attackerKey && attackerTeam !== player.team) assistRecord('me', attackerKey, attackerName || 'BOT', Math.min(dmg, Math.max(0, player.hp)));
   spawnBlood({ x: player.x, y: player.y + 1.1, z: player.z }, head, false);
   if (player.armor > 0 && weaponId !== 'sniper') {
     var absorbed = Math.min(player.armor, dmg * (head ? 0.25 : 0.5));

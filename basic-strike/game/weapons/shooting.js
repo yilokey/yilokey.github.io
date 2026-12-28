@@ -66,7 +66,7 @@ function fireShot(heavy) {
     var nrm = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize() : dir.clone().negate();
     var tgt = hit.object.__tgt;
     if (tgt) {
-      if (tgt.team !== player.team) {
+      if (canHurt(player.team, tgt.team)) {
         var noScope = w.id === 'sniper' && !wasScoped;
         var throughSmoke = smokeBlocks(camera.position.x, camera.position.y, camera.position.z, hit.point.x, hit.point.y, hit.point.z);
         var hitPart = hit.object.userData.part;

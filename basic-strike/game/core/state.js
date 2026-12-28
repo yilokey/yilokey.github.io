@@ -14,6 +14,7 @@ var paused = true, menuOpen = false, startedOnce = false, menuWeapon = 0, vol = 
 var chatOpen = false, chatMode = 'team';
 var buyOpen = false, buyFirst = false;   // satın alma menüsü: açık mı, maça girişteki ilk seçim mi
 var jumpLatch = false;
+var friendlyFire = false;   // dost ateşi: yalnız konsoldan açılır (friendlyfire), kaydedilmez
 var godMode = false, infAmmo = false, brightness = 1;
 var chCfg = { color: '#4dff88', size: 7, thickness: 2, gap: 4, dot: 0, dynamic: 1 };
 var devConsoleEnabled = false, consoleOpen = false, consolePrevPaused = true;
@@ -22,6 +23,6 @@ var botDifficulty = 'normal', killLimit = 30, timeLimit = 0;
 var matchScore = { blue: 0, red: 0 }, matchEnded = false, matchTimeLeft = 0, matchClock = 0;
 var selectedMenuTab = 'play';
 var menuStill = false;   // ayar: menüde 3B sahne yerine sabit resim (game/ui/menu-scene.js)
-var fpsGame = 120, fpsMenu = 120;   // ayar: maçta ve lobide en fazla FPS (game/core/frame-rate.js)
+var fpsGame = 120, fpsMenu = 120;   // ayar: maçta ve lobide en fazla FPS. İlk açılışta ekranın Hz değeri olur (fpsFromScreen, game/ui/settings.js)
 var hudShow = { fps: true, place: true, team: true, help: true, score: true };   // ayar: oyun içi yazılar (game/ui/hud-options.js)
 var overlayMode = 'lobby', leaveGuard = true;
