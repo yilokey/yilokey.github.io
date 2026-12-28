@@ -19,7 +19,7 @@ var mpAssignedTeam = null;       // konukta atanan takım
 var mpAllowGuestStart = false;   // start mesajıyla gelen maç başlatma izni
 var mpKicked = false;            // kick/ban sonrası otomatik geri dönüşü engelle
 var mpBanned = {};               // host: cid -> 1
-var mpStateAcc = 0, mpWorldAcc = 0, mpPlayAcc = 0;
+var mpNetAcc = 0, mpPlayAcc = 0;
 var mpPingMs = null;             // konukta: ana makineye gidiş-dönüş (ms)
 var mpPingMap = {};              // konukta: cid -> ms (ana makinenin ping tablosu)
 var mpPingAcc = 1.2;             // ilk ping kısa sürede gitsin

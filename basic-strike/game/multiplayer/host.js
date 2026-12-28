@@ -11,7 +11,7 @@ function mpHostAttach(conn) {
     var m = mpParse(d);
     if (!m || mpRole !== 'host') return;
     if (m.t === 'hello') mpHostHandleHello(rec, m);
-    else if (m.t === 'probe') mpConnSend(rec.conn, { t: 'passreq', locked: !!mpRoomPass, room: mpRoomName });
+    else if (m.t === 'probe') mpConnSend(rec.conn, { t: 'passreq', v: NET_VER, locked: !!mpRoomPass, room: mpRoomName });
     else if (rec.id) mpHostHandleMessage(rec, m);
   }, function () {
     if (closed) return;
@@ -22,6 +22,12 @@ function mpHostAttach(conn) {
 function mpHostHandleHello(rec, m) {
   var cid = String(m.cid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if (!cid) cid = 'anon' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (m.v !== NET_VER) {
+    mpConnSend(rec.conn, { t: 'auth', m: 'Oyun sürümün oda sahibininkinden farklı. İkinizde de aynı oyun dosyaları olmalı.' });
+    mpSetStatus(mpNameSafe(m.name) + ' giremedi: oyun dosyaları farklı sürüm. Ona yeni dosyaları gönder.', true);
+    setTimeout(function () { mpConnClose(rec.conn); }, 140);
+    return;
+  }
   if (mpBanned[cid]) {
     mpConnSend(rec.conn, { t: 'ban', m: 'Ana makine seni yasakladı.' });
     mpSetStatus('Yasaklı oyuncu reddedildi: ' + mpNameSafe(m.name), true);
@@ -59,7 +65,7 @@ function mpHostHandleHello(rec, m) {
   rec.back = !!known;
   if (known) { rec.team = known.team; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; }
   var joinedCfg = mpRulesPayload();
-  mpConnSend(rec.conn, { t: 'welcome', hostId: mpSelfId, hostName: userName || 'ANA MAKİNE',
+  mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || 'ANA MAKİNE',
     room: mpRoomName, locked: !!mpRoomPass,
     cfg: joinedCfg, roster: mpRosterPayload(), balance: mpBalance, started: mpStarted,
     team: rec.team });
@@ -255,6 +261,11 @@ function mpHostHandleMessage(rec, m) {
     return;
   }
   if (m.t === 'st') {
+    if (!m.ok) {                          // güvenli kanaldan bir mesaj yolda: şimdilik yalnız konum
+      if (rec.last) ['x', 'y', 'z', 'ya', 'pi', 'c', 'T', 'at', 'clk'].forEach(function (f) { rec.last[f] = m[f]; });
+      if (rec.avatar) mpRemoteMove(rec.avatar, m);
+      return;
+    }
     rec.last = m;
     rec.blind = !!m.fb;
     mpHostTrackBuying(rec, !!m.bz);

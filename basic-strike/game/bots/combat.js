@@ -50,6 +50,7 @@ function botFindTarget(t) {
 function botShotLook(t, end) {
   var mz = gunMuzzleWorld(t);
   t.recoil = 1; t.flashT = 0.06; t.shotEnd = end;
+  t.shots = (t.shots || 0) + 1;                // ağda her atış bu sayıdan anlaşılır
   if (t.flash) { t.flash.position.copy(mz); t.flash.visible = true; }
   spawnTracer(mz, end);
   startSoldierBolt(t);

@@ -21,31 +21,7 @@ function updateTargets(dt) {
     var tgt = null;
     if (t.state === 'alive') {
       if (t.isRemote || t.isGhost) {
-        // ağdan gelen hedefe yumuşak interpolasyon (yapay zeka yok)
-        if (t.nx !== undefined) {
-          var ddx = t.nx - t.group.position.x, ddz = t.nz - t.group.position.z;
-          var dd = Math.sqrt(ddx * ddx + ddz * ddz);
-          if (dd > 0.02) {
-            var stepN = Math.min(dd, Math.max(dd * 0.4, 5 * dt));
-            t.group.position.x += (ddx / dd) * stepN;
-            t.group.position.z += (ddz / dd) * stepN;
-            // ağ paketleri ~33 ms'de bir geldiği için dd çoğu karede eşiğin altında kalıyor;
-            // yürüme animasyonu kısa bir süre "hareket ediyor" sayılsın ki bacaklar donsun diye beklemesin
-            t.netMoveT = 0.24;
-          }
-          if (t.netMoveT > 0) {
-            t.netMoveT -= dt;
-            if (t.netMoveT > 0) moving = true;
-          }
-          var dyy = t.nyaw - t.group.rotation.y;
-          while (dyy > Math.PI) dyy -= Math.PI * 2;
-          while (dyy < -Math.PI) dyy += Math.PI * 2;
-          t.group.rotation.y += dyy * Math.min(1, dt * 14);
-        }
-        var wantY = (t.netY || 0);
-        if (Math.abs(wantY - t.group.position.y) > 0.002) {
-          t.group.position.y += (wantY - t.group.position.y) * Math.min(1, dt * 18);
-        } else t.group.position.y = wantY;
+        netPlay(t, dt);                    // yeri ağdan gelir (game/multiplayer/smooth.js)
       } else {
       if (t.stunT > 0) {
         t.stunT -= dt;

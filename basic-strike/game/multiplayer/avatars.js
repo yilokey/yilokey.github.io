@@ -54,7 +54,6 @@ function mpMakePlayerAvatar(id, name, team) {
   av.name = name || 'OYUNCU';
   av.spawnPos = { x: ax, z: az };
   av.spawnYaw = ayaw;
-  av.nx = ax; av.nz = az; av.nyaw = ayaw;
   av.netCrouch = 0; av.netPitch = 0;
   av.fresh = true;                      // ilk konum paketinde kaymadan yerine konur
   av.hp = 100; av.armor = 100; av.kills = 0; av.deaths = 0; av.assists = 0;
@@ -107,21 +106,20 @@ function mpMakeGhost(b) {
   gh.isGhost = true;
   gh.id = b.id;
   gh.name = b.nm || gh.name;
-  gh.nx = b.x; gh.nz = b.z; gh.nyaw = b.ya || 0;
+  gh.shotsSeen = b.sh;
   gh.spawnPos = { x: sp.x, z: sp.z };
   gh.spawnYaw = sp.yaw || 0;
   gh.hp = b.hp; gh.armor = b.ar;
-  gh.netFiring = false;
   drawBotBar(gh);
   return gh;
 }
 function mpGhostApply(gh, b) {
-  gh.nx = b.x; gh.nz = b.z; gh.nyaw = b.ya || 0;
+  netPush(gh, b);
   gh.hp = b.hp; gh.armor = b.ar;
   gh.kills = b.k || 0; gh.deaths = b.d || 0; gh.assists = b.as || 0;
   if (b.st !== gh.state) {
     var nowS = performance.now() / 1000;
-    if (b.st === 'falling') { gh.state = 'falling'; gh.fallT = 0; gh.deathHit = unpackHit(b.dh); }
+    if (b.st === 'falling') { if (gh.state === 'alive') { gh.state = 'falling'; gh.fallT = 0; gh.deathHit = unpackHit(b.dh); } }
     else if (b.st === 'down') { if (gh.state !== 'gone') { gh.state = 'down'; gh.downUntil = nowS + 4.0; } }
     else if (b.st === 'rising') {
       gh.state = 'gone';
@@ -130,6 +128,7 @@ function mpGhostApply(gh, b) {
       var wasGone = gh.state === 'gone';
       gh.state = 'alive'; gh.fallT = 0; gh.dead = false;
       if (gh.rag) endRagdoll(gh);
+      netReset(gh); netPush(gh, b);
       gh.group.rotation.x = 0;
       gh.group.position.set(b.x, 0, b.z);
       gh.group.rotation.y = b.ya || 0;
@@ -138,19 +137,17 @@ function mpGhostApply(gh, b) {
     }
   }
   netSoldierReload(gh, b.rl, b.rt);
-  if (b.fl) {
-    if (!gh.netFiring) {
-      gh.netFiring = true;
-      gh.recoil = 1; gh.flashT = 0.06;
-      var mzg = gunMuzzleWorld(gh);
-      if (gh.flash) { gh.flash.position.copy(mzg); gh.flash.visible = true; }
-      var gEnd = unpackVec(b.se);
-      if (gEnd) spawnTracer(mzg, gEnd);
-      startSoldierBolt(gh);
-      var pdg = Math.sqrt(Math.pow(mzg.x - player.x, 2) + Math.pow(mzg.z - player.z, 2));
-      playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - pdg / 55)));
-    }
-  } else gh.netFiring = false;
+  if (b.sh !== gh.shotsSeen) {                 // atış sayısı arttı: ateş etti
+    gh.shotsSeen = b.sh;
+    gh.recoil = 1; gh.flashT = 0.06;
+    var mzg = gunMuzzleWorld(gh);
+    if (gh.flash) { gh.flash.position.copy(mzg); gh.flash.visible = true; }
+    var gEnd = unpackVec(b.se);
+    if (gEnd) spawnTracer(mzg, gEnd);
+    startSoldierBolt(gh);
+    var pdg = Math.sqrt(Math.pow(mzg.x - player.x, 2) + Math.pow(mzg.z - player.z, 2));
+    playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - pdg / 55)));
+  }
   drawBotBar(gh);
 }
 function mpApplyRemoteWeapon(av, w, animate) {
@@ -159,18 +156,20 @@ function mpApplyRemoteWeapon(av, w, animate) {
   av.hasNetW = true;
   if (av.curGunId !== wid) setAvatarWeapon(av, wid, !!animate);
 }
-function mpRemoteUpdate(av, p) {
-  if (!av || !p) return;
-  av.nx = p.x; av.nz = p.z; av.nyaw = p.ya;
-  av.netY = (typeof p.y === 'number') ? p.y : 0;
+// yalnız yer, bakış ve eğilme
+function mpRemoteMove(av, p) {
+  netPush(av, p);                        // game/multiplayer/smooth.js
   if (av.fresh) {
     av.fresh = false;
-    av.group.position.set(p.x, av.netY, p.z);
+    av.group.position.set(p.x, p.y || 0, p.z);
     av.group.rotation.y = p.ya || 0;
     av.prevX = undefined;
   }
   av.netCrouch = p.c || 0;
-  av.netPitch = p.pi || 0;
+}
+function mpRemoteUpdate(av, p) {
+  if (!av || !p) return;
+  mpRemoteMove(av, p);
   av.netPrime = p.pn ? 1 : 0;            // pimi çekti, kolu gergin bekliyor
   av.hp = p.hp; av.armor = p.ar;
   var alive = av.state === 'alive';
@@ -184,7 +183,8 @@ function mpRemoteUpdate(av, p) {
     if (av.rag) endRagdoll(av);
     av.group.rotation.x = 0;
     av.group.rotation.z = 0;
-    av.group.position.set(p.x, av.netY || 0, p.z);
+    netReset(av); netPush(av, p);
+    av.group.position.set(p.x, p.y || 0, p.z);
     av.group.rotation.y = p.ya || 0;
     setAvatarGunVisible(av, true);
     if (wasGone) { scene.add(av.group); rebuildHittables(); }

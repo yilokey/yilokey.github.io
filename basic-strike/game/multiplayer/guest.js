@@ -10,7 +10,7 @@ function mpGuestSendHello(pass) {
   mpHelloSent = true;
   if (mpProbeTimer) { clearTimeout(mpProbeTimer); mpProbeTimer = 0; }
   mpJoinPassVal = mpSanitizePass(pass);
-  mpSendHost({ t: 'hello', cid: mpSelfId, av: currentAvatarId(), name: userName, pass: mpJoinPassVal });
+  mpSendHost({ t: 'hello', v: NET_VER, cid: mpSelfId, av: currentAvatarId(), name: userName, pass: mpJoinPassVal });
   mpSetStatus('Bağlandı. Lobi bilgisi ve takım kartları geliyor…');
 }
 // again: oda sahibi kopmuştu, aynı odaya yeniden bağlanılıyor; eski bağlantı yenisi açılana kadar durur
@@ -89,6 +89,12 @@ function mpGuestHandleMessage(m) {
   }
   if (m.t === 'sys') {
     chatAddSystem(m.m || '');
+    return;
+  }
+  if ((m.t === 'welcome' || m.t === 'passreq') && m.v !== NET_VER) {
+    mpKicked = true;
+    mpCleanup();
+    mpSetStatus('Oda sahibinin oyunu başka sürüm. İkinizde de aynı oyun dosyaları olmalı.', true);
     return;
   }
   if (m.t === 'welcome') {
@@ -196,7 +202,7 @@ function mpGuestHandleMessage(m) {
     for (var duId in mpAvatars) {
       var duAv = mpAvatars[duId];
       var duSp = teamSpawnDef(duAv.team);
-      duAv.nx = duSp.x; duAv.nz = duSp.z; duAv.nyaw = duSp.yaw || 0;
+      netReset(duAv);
       duAv.group.position.set(duSp.x, 0, duSp.z);
       duAv.group.rotation.set(0, duSp.yaw || 0, 0);
       duAv.state = 'alive'; duAv.dead = false; duAv.fallT = 0;

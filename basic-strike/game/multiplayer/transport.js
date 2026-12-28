@@ -16,7 +16,9 @@ function mpConnOpen(c) {
 }
 function mpConnSend(c, obj) {
   if (!mpConnOpen(c)) return false;
-  try { c.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+  try { c.send(JSON.stringify(obj)); } catch (e) { return false; }
+  c.mpSent = ((c.mpSent || 0) + 1) & 65535;       // konum paketleri bu sayıyla sıraya girer (packets.js)
+  return true;
 }
 function mpConnClose(c) {
   if (!c) return;
@@ -67,8 +69,15 @@ function mpGenCode() {
   for (var i = 0; i < 6; i++) out += abc[Math.floor(Math.random() * abc.length)];
   return out;
 }
-function mpAttachEvents(conn, onOpen, onData, onClose) {
+function mpAttachEvents(conn, opened, onMessage, onClose) {
   if (!conn) return;
+  var onOpen = function () { mpFastOpen(conn); opened(); };
+  var onData = function (d) {
+    var m = mpParse(d);
+    conn.mpGot = ((conn.mpGot || 0) + 1) & 65535;
+    if (!mpWireMessage(conn, m)) onMessage(m);
+  };
+  conn.mpOnFast = onMessage;
   if (conn.on) {
     conn.on('open', onOpen);
     conn.on('data', function (d) { onData(d); });

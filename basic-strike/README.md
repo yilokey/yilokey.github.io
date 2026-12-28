@@ -94,6 +94,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Oda kurma penceresi ve çok oyunculu ekranı | `game/multiplayer/room-dialog.js` (pencere), `game/multiplayer/room-view.js` (açık oda), görünüş `css/room.css` |
 | Oda sahibi kopunca kaç saniye beklendiği (15 sn) | `game/multiplayer/state.js` → `MP_WAIT_S` (işleyişi `game/multiplayer/comeback.js`) |
 | Dönünce oyuncuları toplamak için en çok kaç saniye durulduğu (8 sn) | `game/multiplayer/state.js` → `MP_HOLD_S` |
+| Saniyede kaç konum paketi gittiği (60) | `game/multiplayer/packets.js` → `NET_HZ` |
+| Rakiplerin ekranda akıcı yürümesi | `game/multiplayer/smooth.js` |
 | Renkler, yazı boyutu, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
 | Öldürme akışındaki silah ve vuruş ikonları | `game/ui/feed-icons.js` (satırın düzeni `game/ui/killfeed.js`, renkleri `css/hud.css`) |
 | Konsol komutu | `game/dev/commands.js` → `COMMANDS` (pencere `game/dev/console.js`, görünüş `css/console.css`) |
@@ -150,7 +152,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki,
   `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki,
   `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki,
-  `esc-oncesi` `Esc` ve fare kilidi düzeltmesinden önceki hâli.
+  `esc-oncesi` `Esc` ve fare kilidi düzeltmesinden önceki,
+  `ag60-oncesi` saniyede 60 konum paketinden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -500,6 +503,18 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
   durdurmaz. İkisinde de oda sahibinin askeri haritada durur ve vurulabilir.
 - **ODAYI KAPAT** ve **OYUNDAN ÇIK** bilerek çıkıştır; oyuncular bekletilmez.
 - Kopan oyuncu aynı kodla dönerse takımı ve sayıları kaldığı yerden sürer.
+
+### Ağ hızı
+
+- Konumlar FPS'ten bağımsız olarak **saniyede 60 kez** gider (FPS 60'ın altındaysa her karede bir).
+- İki kanal vardır: atış, isabet, ölüm, silah ve sohbet **güvenli** kanaldan, olduğu anda gider ve
+  kaybolmaz. Konumlar **hızlı** kanaldan gider; kaybolan beklenmez, yenisi gelir.
+- İsim, takım, öldürme ve skor yalnız değişince yollanır. Kimseye kendi konumu yollanmaz.
+- Rakipler, gelen iki konumun arası doldurularak gösterilir; bağlantı kötüleşince gösterim
+  kendiliğinden biraz geriden gelir, iyileşince toparlar.
+- 4 kişi, 1 saat (ölçülen): oda sahibi toplam yaklaşık 190 MB, 6 botla 250 MB; diğerleri 65-85 MB.
+- Odadaki herkeste **aynı oyun dosyaları** olmalıdır; farklı sürüm odaya alınmaz ve ekranda söylenir.
+  Paket biçimini değiştirirsen `packets.js` → `NET_VER` sayısını artır.
 
 ### Maç kuralları
 
