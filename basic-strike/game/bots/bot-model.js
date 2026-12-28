@@ -58,14 +58,14 @@ function disposeSoldier(t) {
 function makeNPC(path, speed, team) {
   var p0 = path[0];
   var t = { id: 'b' + (botIdSeq++), hp: 100, maxHp: 100, armor: 100, maxArmor: 100, dead: false, state: 'alive', fallT: 0, downUntil: 0,
-    group: new THREE.Group(), path: path, wp: 1, speed: speed, dwell: Math.random() * 0.8, dwellTime: 0.6,
+    group: new THREE.Group(), speed: speed, dwell: Math.random() * 0.8, dwellTime: 0.6,
     home: { x: p0[0], z: p0[1] }, team: team || 'blue', name: BOT_NAMES[botNameSeq++ % BOT_NAMES.length],
     kills: 0, deaths: 0,
     target: null, nextThink: 0, burstLeft: 0, nextShot: 0, walkPhase: 0,
     protectUntil: 0, recoil: 0, flashT: 0, stuckT: 0, aimPitch: 0, seed: Math.random() * 10,
     crouchAmt: 0, clip: 0, rl: null, rlDone: false, boltQ: -1, magMesh: null, switchT: 1, meleeT: 0, meleeHeavy: false, throwT: 0,
     lastSeenX: 0, lastSeenZ: 0, lastSeenT: 0, retreatT: 0, stunT: 0, scanA: 0, moveSpread: 0, strafeT: 0,
-    huntX: null, huntZ: null, huntT: 0, velX: 0, velZ: 0, lookX: 0, lookZ: 0, rag: null, deathHit: null };
+    roam: null, nav: null, velX: 0, velZ: 0, lookX: 0, lookZ: 0, rag: null, deathHit: null };
   var g = t.group;
   buildSoldierBody(t, t.team);
   // eller iskelete, silah gövdeye bağlıdır; ellerin silaha oturmasını duruş hesabı sağlar
@@ -76,7 +76,7 @@ function makeNPC(path, speed, team) {
   t.gunG = new THREE.Group(); t.gunModels = {};
   g.add(t.gunG);
   setAvatarWeapon(t, mapRestricted() ? 'sniper' : 'rifle', false);
-  t.clip = botMagSize();
+  t.clip = botMagSize(t);
   // can + armor barı (üstte billboard sprite)
   var bc = document.createElement('canvas'); bc.width = 128; bc.height = 40;
   t.bar = { canvas: bc, ctx: bc.getContext('2d'), tex: new THREE.CanvasTexture(bc), lastHp: -1, lastArmor: -1, lastProt: -1 };

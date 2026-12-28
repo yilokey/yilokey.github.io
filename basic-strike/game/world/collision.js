@@ -21,6 +21,32 @@ function rampBlocksAt(x, z, y) {
   return false;
 }
 
+/* Eğimli ya da düz ince engel: rampa korkuluğu, merdiven çerçevesi. zA'dan zB'ye alt kenarı yA'dan yB'ye çıkar, h yüksekliğidir */
+function railBottom(r, z) { return rampYAt(r, Math.max(Math.min(r.zA, r.zB), Math.min(Math.max(r.zA, r.zB), z))); }
+function nearRail(r, x, z, d) { return x + d > r.x0 && x - d < r.x1 && z + d > Math.min(r.zA, r.zB) && z - d < Math.max(r.zA, r.zB); }
+function railBlocks(x, z, y) {
+  for (var i = 0; i < rails.length; i++) {
+    var r = rails[i], b;
+    if (!nearRail(r, x, z, PR)) continue;
+    b = railBottom(r, z);
+    if (b + r.h > y + STEP + 0.001 && b < y + PH) return true;
+  }
+  return false;
+}
+// zıplarken baş korkuluğun altına çarpar
+function railCeil(ny) {
+  for (var i = 0; i < rails.length; i++) {
+    var r = rails[i], b;
+    if (!nearRail(r, player.x, player.z, PR)) continue;
+    b = railBottom(r, player.z);
+    if (player.y + PH <= b + 0.001 && ny + PH > b) { ny = b - PH; player.vy = 0; }
+  }
+  return ny;
+}
+// oyuncu bu noktaya geçemez mi; korkuluğun içinde kalmışsa çıkabilsin
+function moveBlocked(x, z, y) {
+  return circleHitsWall(x, z) || hitsProp(x, z, y) || rampBlocksAt(x, z, y) || (railBlocks(x, z, y) && !railBlocks(player.x, player.z, y));
+}
 function circleHitsWall(x, z) {
   var i0 = Math.floor(x - PR), i1 = Math.floor(x + PR);
   var j0 = Math.floor(z - PR), j1 = Math.floor(z + PR);
@@ -68,6 +94,11 @@ function groundHeight(x, z, y) {
       if (ly <= y + STEP + 0.01 && ly > g) g = ly;
     }
   }
+  for (var rl = 0; rl < rails.length; rl++) {
+    if (!nearRail(rails[rl], x, z, PR)) continue;
+    var rt = railBottom(rails[rl], z) + rails[rl].h;
+    if (rt <= y + STEP + 0.001 && rt > g) g = rt;
+  }
   return g;
 }
 
@@ -90,8 +121,13 @@ function npcClear(x, z, r) {
     var rp = ramps[q];
     if (x + r > rp.x0 && x - r < rp.x1 && z + r > Math.min(rp.zA, rp.zB) && z - r < Math.max(rp.zA, rp.zB)) {
       var ry = rampYAt(rp, z);
-      if (ry > 0.25 && ry - 0.32 < 1.7) return false;   // botlar rampa yüzeyine/altına girmesin
+      if (ry > 0.02 && ry - 0.32 < 1.7) return false;   // botlar rampa yüzeyine/altına girmesin (alçak ucuna da: iki korkuluğun arası çıkmaz)
     }
+  }
+  for (var ra = 0; ra < rails.length; ra++) {
+    if (!nearRail(rails[ra], x, z, r)) continue;
+    var rb = railBottom(rails[ra], z);
+    if (rb + rails[ra].h > 0.25 && rb < 1.7) return false;
   }
   return true;
 }

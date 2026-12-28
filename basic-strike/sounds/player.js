@@ -2,6 +2,15 @@
    Ayak sesi, isabet, öldürme ve hasar alma sesleri. */
 'use strict';
 
+// merdiven basamağı: ayak sesi ve hafif metal tınısı
+function playLadder(quiet) {
+  if (!actx) return;
+  playStep(Math.random() < 0.5, quiet);
+  var t0 = actx.currentTime, o = actx.createOscillator(), g = env(t0, quiet ? 0.012 : 0.028, 0.002, 0.09);
+  o.type = 'triangle'; o.frequency.value = 410 + Math.random() * 90;
+  o.connect(g); g.connect(masterGain);
+  o.start(t0); o.stop(t0 + 0.12);
+}
 function playStep(low, quiet) {
   if (!actx) return;
   var t0 = actx.currentTime;

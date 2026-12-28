@@ -4,16 +4,16 @@
 
 // --- oyuncu avatarları (10 seçenek; seçilmezse isme göre atanır) ---
 var AVATARS = [
-  { id: 'kurt', glyph: '🐺', name: 'KURT', color: '#2f5876' },
+  { id: 'kurt', glyph: '🐺', name: txt('KURT'), color: '#2f5876' },
   { id: 'kartal', glyph: '🦅', name: 'KARTAL', color: '#6d5030' },
-  { id: 'yilan', glyph: '🐍', name: 'ENGEREK', color: '#2c6248' },
-  { id: 'kaplan', glyph: '🐯', name: 'KAPLAN', color: '#7d5418' },
-  { id: 'tilki', glyph: '🦊', name: 'TİLKİ', color: '#7d3c1e' },
-  { id: 'kuru', glyph: '💀', name: 'KURUKAFA', color: '#4a4c54' },
-  { id: 'hayalet', glyph: '👻', name: 'HAYALET', color: '#495c6a' },
-  { id: 'makine', glyph: '🤖', name: 'MAKİNE', color: '#34566e' },
-  { id: 'aslan', glyph: '🦁', name: 'ASLAN', color: '#7a5f18' },
-  { id: 'ayi', glyph: '🐻', name: 'AYI', color: '#573d26' }
+  { id: 'yilan', glyph: '🐍', name: txt('ENGEREK'), color: '#2c6248' },
+  { id: 'kaplan', glyph: '🐯', name: txt('KAPLAN'), color: '#7d5418' },
+  { id: 'tilki', glyph: '🦊', name: txt('TİLKİ'), color: '#7d3c1e' },
+  { id: 'kuru', glyph: '💀', name: txt('KURUKAFA'), color: '#4a4c54' },
+  { id: 'hayalet', glyph: '👻', name: txt('HAYALET'), color: '#495c6a' },
+  { id: 'makine', glyph: '🤖', name: txt('MAKİNE'), color: '#34566e' },
+  { id: 'aslan', glyph: '🦁', name: txt('ASLAN'), color: '#7a5f18' },
+  { id: 'ayi', glyph: '🐻', name: txt('AYI'), color: '#573d26' }
 ];
 var avatarId = null;
 
@@ -22,7 +22,7 @@ function avatarById(id) {
   return null;
 }
 function avatarForName(name) {
-  var s = String(name || 'OYUNCU').toUpperCase(), h = 7;
+  var s = String(name || txt('OYUNCU')).toUpperCase(), h = 7;
   for (var ci = 0; ci < s.length; ci++) h = (h * 31 + s.charCodeAt(ci)) % 9973;
   return AVATARS[h % AVATARS.length];
 }
@@ -42,11 +42,11 @@ function syncAvatarUI() {
     var opts = avatarPickEl.querySelectorAll('.avopt');
     for (var oi = 0; oi < opts.length; oi++) opts[oi].classList.toggle('sel', opts[oi].getAttribute('data-av') === a.id);
   }
-  if (avatarPickStateEl) avatarPickStateEl.textContent = avatarId ? 'SEÇİLİ' : 'OTOMATİK';
+  if (avatarPickStateEl) avatarPickStateEl.textContent = avatarId ? txt('SEÇİLİ') : txt('OTOMATİK');
   if (avatarHintEl) {
     avatarHintEl.textContent = avatarId
-      ? a.name + ' avatarı seçili. Değiştirmek için başka bir simgeye dokun.'
-      : 'Seçmezsen ismine göre varsayılan avatar atanır: ' + a.name + '.';
+      ? txt('{0} avatarı seçili. Değiştirmek için başka bir simgeye dokun.', a.name)
+      : txt('Seçmezsen ismine göre varsayılan avatar atanır: {0}.', a.name);
   }
 }
 

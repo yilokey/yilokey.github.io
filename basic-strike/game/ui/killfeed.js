@@ -7,23 +7,24 @@ function clearKillFeed() {
 }
 function weaponLabel(id) {
   if (!id) return '';
-  if (id === 'he') return 'EL BOMBASI';
-  if (id === 'flash') return 'FLAŞ';
-  if (id === 'smoke') return 'DUMAN';
+  if (id === 'he') return txt('EL BOMBASI');
+  if (id === 'flash') return txt('FLAŞ');
+  if (id === 'smoke') return txt('DUMAN');
+  if (id === 'bomb') return txt('BOMBA');
   for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i].name;
   return String(id).toUpperCase();
 }
 // satır: vuran · (kör) · silah · (dürbünsüz) (sis) (kafa) · vurulan. İkonlar: game/ui/feed-icons.js
 function addKillFeed(killerName, victimName, killerTeam, victimTeam, head, involvedPlayer, weaponId, noScope, throughSmoke, blind) {
   if (!killFeedEl || !startedOnce || matchEnded) return;
-  var meName = userName || 'SEN';
+  var meName = myName();
   var myKill = involvedPlayer && killerName === meName, myDeath = involvedPlayer && victimName === meName;
   var row = document.createElement('div');
   row.className = 'kf kf-by-' + (killerTeam === 'red' ? 'red' : 'blue') + (myKill ? ' kf-mykill' : myDeath ? ' kf-mydeath' : '');
-  function name(txt, team, me) {
+  function name(who, team, me) {
     var s = document.createElement('span');
     s.className = 'kfn ' + (team === 'red' ? 'kf-red' : 'kf-blue') + (me ? ' kf-you' : '');
-    s.textContent = txt;
+    s.textContent = who;
     row.appendChild(s);
   }
   function icon(id, title) {

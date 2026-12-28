@@ -162,13 +162,14 @@
 
   M.kaldrix = {
     name: 'KALDRIX',
-    desc: 'Arena · tuğla köprü teras · iki merdiven · beton ve kasa siperleri',
+    desc: txt('Arena · tuğla köprü teras · iki merdiven · beton ve kasa siperleri'),
     buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
+    casual: { bomb: false, money: false },
     theme: 'kaldrix', wallH: 4.6,
     restricted: false, duel: false, street: false,
-    spawns: { blue: { x: 0, z: 47.8, yaw: 0, name: 'Mavi Doğuş' },
-      red: { x: 0, z: -47.8, yaw: Math.PI, name: 'Kırmızı Doğuş' } },
-    miniLabels: [{ t: 'MAVİ', x: 0, z: 52 }, { t: 'KIRMIZI', x: 0, z: -52 }],
+    spawns: { blue: { x: 0, z: 47.8, yaw: 0, name: txt('Mavi Doğuş') },
+      red: { x: 0, z: -47.8, yaw: Math.PI, name: txt('Kırmızı Doğuş') } },
+    miniLabels: [{ t: txt('MAVİ'), x: 0, z: 52 }, { t: txt('KIRMIZI'), x: 0, z: -52 }],
     routes: kaldrixRoutes(),
     build: buildKaldrix,
     spawnsFn: kaldrixSpawns

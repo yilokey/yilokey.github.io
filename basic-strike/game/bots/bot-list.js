@@ -14,21 +14,6 @@ function clearBots() {
   targets.length = 0;
 }
 
-function routeJitter(base, idx, n) {
-  var jx = 0, jz = 0;
-  if (idx >= n) { jx = (Math.random() * 2 - 1) * 2.2; jz = (Math.random() * 2 - 1) * 2.2; }
-  var out = [];
-  for (var i = 0; i < base.length; i++) {
-    var x = base[i][0], z = base[i][1];
-    if (jx || jz) {
-      var nx = x + jx, nz = z + jz;
-      if (walkable(Math.floor(nx), Math.floor(nz)) && npcClear(nx, nz, 0.4)) { x = nx; z = nz; }
-    }
-    out.push([x, z]);
-  }
-  return out;
-}
-
 function spawnBotsForMatch() {
   clearBots();
   if (!currentMap) return;
@@ -39,16 +24,13 @@ function spawnBotsForMatch() {
     var spots = mapSpawns[team];
     if (!spots || !spots.length) { mapSpawns[team] = makeSpawnList(currentMap.spawns[team], 15); spots = mapSpawns[team]; }
     var startIdx = team === player.team ? 1 : 0;
-    var routes = currentMap.routes[team];
     for (var i = 0; i < count; i++) {
       var spot = spots[Math.min(spots.length - 1, startIdx + i)] || spots[0];
-      var route = routeJitter(routes[i % routes.length], i, routes.length);
-      var path = [[spot.x, spot.z]].concat(route);
-      var bot = makeNPC(path, 1.35 + Math.random() * 0.55, team);
+      var bot = makeNPC([[spot.x, spot.z]], 2.2 + Math.random() * 0.5, team);
       bot.spawnPos = { x: spot.x, z: spot.z };
       bot.spawnYaw = spot.yaw;
+      bot.group.rotation.y = spot.yaw || 0;
       bot.protectUntil = duelMap() ? 0 : performance.now() / 1000 + SPAWN_PROTECT;
-      bot.wp = 1;
     }
   }
   rebuildHittables();
@@ -59,6 +41,7 @@ function reviveBotAtSpawn(t, nowS) {
   t.state = 'alive'; t.dead = false; t.fallT = 0;
   t.hp = t.maxHp; t.armor = t.maxArmor;
   t.group.visible = true;
+  if (!t.group.parent) { scene.add(t.group); rebuildHittables(); }          // casual'da cesedi kaldırılmıştı
   t.group.position.set(sp.x, 0, sp.z);
   t.group.rotation.set(0, t.spawnYaw !== undefined ? t.spawnYaw : 0, 0);
   if (t.rag) endRagdoll(t);
@@ -69,8 +52,8 @@ function reviveBotAtSpawn(t, nowS) {
   t.target = null; t.burstLeft = 0; t.nextShot = nowS + 1.2;
   t.recoil = 0; t.flashT = 0; t.aimPitch = 0; t.stuckT = 0;
   t.lastSeenT = 0; t.retreatT = 0; t.stunT = 0; t.scanA = 0; t.moveSpread = 0; t.strafeT = 0;
-  t.huntX = null; t.huntZ = null; t.huntT = 0;
+  t.roam = t.nav = null;
   if (t.flash) t.flash.visible = false;
-  t.wp = 1; t.dwell = 0.4 + Math.random() * t.dwellTime;
+  t.dwell = 0.4 + Math.random() * t.dwellTime;
   drawBotBar(t);
 }

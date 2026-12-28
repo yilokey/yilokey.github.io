@@ -6,17 +6,17 @@
       ov=document.getElementById('overlay'),prev=null;
   function open(){
     prev=document.activeElement;
-    sub.textContent=(ov&&ov.classList.contains('mode-pause'))?'Devam eden maç sonlanır ve uygulama kapanır.':'Uygulama kapanacak.';
+    sub.textContent=(ov&&ov.classList.contains('mode-pause'))?txt('Devam eden maç sonlanır ve uygulama kapanır.'):txt('Uygulama kapanacak.');
     ask.classList.add('on');no.focus();
   }
   function close(){ask.classList.remove('on');window.leaveForGood=false;try{prev&&prev.focus()}catch(e){}}
   function quit(){
     window.leaveForGood=true;   // bilerek çıkış: çok oyunculuda oda saklanmaz (game/multiplayer/comeback.js)
-    sub.textContent='Kapatılıyor…';
+    sub.textContent=txt('Kapatılıyor…');
     try{if(window.electronAPI&&window.electronAPI.quit){window.electronAPI.quit();return}}catch(e){}
     try{if(typeof require==='function')require('electron').ipcRenderer.send('app:quit')}catch(e){}
     try{window.close()}catch(e){}
-    setTimeout(function(){sub.textContent='Pencere kapanmadı. Tarayıcıda açtıysan sekmeyi elle kapat.'},700);
+    setTimeout(function(){sub.textContent=txt('Pencere kapanmadı. Tarayıcıda açtıysan sekmeyi elle kapat.')},700);
   }
   document.addEventListener('click',function(e){
     var t=e.target.closest&&e.target.closest('[data-quit]');

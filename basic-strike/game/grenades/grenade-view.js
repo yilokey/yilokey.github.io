@@ -82,7 +82,7 @@ var nadeAct = { phase: 'idle', t: 0, all: 0, mode: 'far', low: 0, out: false };
 var _ndPose = viewPose(), _ndHold = viewPose(), _ndLeft = viewPose(), _ndRing = new THREE.Vector3();
 
 function gadgetName(type) {
-  return type === 'smoke' ? 'SİS BOMBASI' : type === 'flash' ? 'FLAŞ BOMBASI' : 'HE EL BOMBASI';
+  return type === 'c4' ? txt('C4 BOMBASI') : type === 'smoke' ? txt('SİS BOMBASI') : type === 'flash' ? txt('FLAŞ BOMBASI') : txt('HE EL BOMBASI');
 }
 function setNadeHand(pose) {
   var h = gadgetGroup.userData.rightArm.userData.hand;
@@ -105,9 +105,9 @@ function nadePrimed() { return !!gadgetSel && (nadeAct.phase === 'pull' || nadeA
 function cancelNade() { if (nadePrimed()) resetNade(); }
 
 function equipGadget(type) {
-  if (type !== 'smoke' && type !== 'flash' && type !== 'he') return false;
-  if (player.hp <= 0) return false;
-  if (!nades[type] || nades[type] <= 0) { playClack(240, 0.05, 0.05); updateHudAmmo(); return false; }
+  if (type !== 'smoke' && type !== 'flash' && type !== 'he' && type !== 'c4') return false;
+  if (player.hp <= 0 || act.kind) return false;
+  if (type === 'c4' ? !bombMine() : !nades[type] || nades[type] <= 0) { playClack(240, 0.05, 0.05); updateHudAmmo(); return false; }
   if (gadgetSel === type) { switchWeapon(curW, false, true); return true; }
   cancelSniperBolt();
   cancelReload();
@@ -119,14 +119,17 @@ function equipGadget(type) {
   triggerQueued = false;
   triggerHeavyQueued = false;
   playNoiseSweep(1300, 750, 0.09, 0.03, 1.7);
+  updateViewModelVisibility();
   updateHudAmmo();
+  slotNote();
   mpNotifyWeaponSwitch(false);
   return true;
 }
 
 function updateNadeView(dt) {
+  if (gadgetSel === 'c4') { updateC4View(dt); return; }                 // bomb-view.js
   var A = nadeAct, parts = gadgetGroup.userData.parts[gadgetSel];
-  var active = !paused && !menuOpen && !chatOpen && !buyOpen && player.hp > 0;
+  var active = !paused && !menuOpen && !chatOpen && !buyOpen && player.hp > 0 && !roundNoFire();
   if (!active) cancelNade();
   else if (A.phase === 'idle' && raiseT > 0.6 && (triggerQueued || triggerHeavyQueued) && performance.now() / 1000 >= nextThrowTime) {
     A.phase = 'pull'; A.t = 0; A.all = 0;
@@ -156,6 +159,11 @@ function updateNadeView(dt) {
     }
   }
 
+  drawNadeView(dt);
+}
+// bombanın ve ellerin ekrandaki yeri
+function drawNadeView(dt) {
+  var A = nadeAct, parts = gadgetGroup.userData.parts[gadgetSel];
   // --- sağ el ve bomba ---
   var d = viewDrift(dt), back = Math.min(0.18, Math.max(0, viewWallPush() - 0.45) * 0.45), now = performance.now() / 1000;
   A.low += ((A.mode === 'near' ? 1 : 0) - A.low) * Math.min(1, dt * 12);

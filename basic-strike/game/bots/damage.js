@@ -10,20 +10,20 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
   var kTeam = byPlayer ? player.team : attackerTeam, own = kTeam === t.team;       // own: takım arkadaşı vurdu
   if (byPlayer && !canHurt(kTeam, t.team)) return;
   var vKey = t.id || ('t:' + (t.name || 'bot'));
-  var aKey = attackerKey || (byPlayer ? 'me' : ('b:' + (attackerName || '?') + '|' + (attackerTeam || '?')));
-  if (!own) assistRecord(vKey, aKey, byPlayer ? 'SEN' : (attackerName || 'BOT'), Math.min(dmg, Math.max(0, t.hp)));
+  var aKey = killKey(attackerKey) || (byPlayer ? meKey() : ('b:' + (attackerName || '?') + '|' + (attackerTeam || '?')));
+  if (!own) assistRecord(vKey, aKey, byPlayer ? txt('SEN') : (attackerName || 'BOT'), Math.min(dmg, Math.max(0, t.hp)));
   var bp = hit || { x: t.group.position.x, y: t.group.position.y + (head ? 1.55 : 1.05), z: t.group.position.z };
   spawnBlood(bp, head, false);
-  if (t.armor > 0 && weaponId !== 'sniper') {
-    var absorbed = Math.min(t.armor, dmg * (head ? 0.25 : 0.5));
-    t.armor -= absorbed;
-    dmg -= absorbed;
-  }
+  var absorbed = armorSoak(t.armor, t.helmet, dmg, head, weaponId);
+  t.armor -= absorbed;
+  dmg -= absorbed;
   t.hp -= dmg;
   if (byPlayer && !own && t.hp > 0) {           // vurulan bot atışın geldiği yeri hatırlar
     t.lastSeenX = player.x; t.lastSeenZ = player.z; t.lastSeenT = nowS;
     if (t.hp < 40) t.retreatT = Math.max(t.retreatT || 0, 2.5);
+    t.heardX = player.x; t.heardZ = player.z; t.heardT = nowS;
   }
+  t.hurtT = nowS;
   if (t.hp <= 0) {
     t.hp = 0;
     t.dead = true; t.state = 'falling'; t.fallT = 0;
@@ -33,8 +33,9 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
     if (t.flash) t.flash.visible = false;
     t.deathHit = hit || attackerHit(t, byPlayer, attackerName, attackerTeam, weaponId, head);
     spawnBlood(bp, head, true);
-    if (byPlayer) countMyKill(head, own);
-    else creditKill(aKey, attackerName, attackerTeam, own ? -1 : 1);
+    if (byPlayer) countMyKill(head, own, weaponId);
+    else creditKill(aKey, attackerName, attackerTeam, own ? -1 : 1, weaponId);
+    if (casualOn() && !t.isGhost) { tacDeath(t.team, t.group.position.x, t.group.position.z); botDropOnDeath(t); }
     var blindKill = byPlayer ? (flashBlindT > 0) : false;
     if (!byPlayer && attackerKey && attackerKey.indexOf('p:') === 0) {
       var krec = mpGuests && mpGuests[attackerKey.slice(2)];
@@ -48,11 +49,12 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
     var aw = assistWinner(vKey, aKey);
     if (aw) giveAssist(aw.k);
     if (kTeam) {
-      var killerName = byPlayer ? (userName || 'SEN') : (attackerName || 'BOT');
+      var killerName = byPlayer ? myName() : (attackerName || 'BOT');
       addKillFeed(killerName, t.name || 'BOT', kTeam, t.team, head, byPlayer, weaponId, noScope, throughSmoke, blindKill);
       if (byPlayer && mpRole === 'host' && mpConnected) {
         mpBroadcastKf(killerName, kTeam, t.name || 'BOT', t.team, head, mpSelfId, null, weaponId, noScope, throughSmoke, blindKill);
       }
+      else if (mpRole === 'host' && casualOn() && (attackerKey || '').indexOf('p:')) mpBroadcastKf(killerName, kTeam, t.name || 'BOT', t.team, head, null, null, weaponId, noScope, throughSmoke, blindKill);
       if (!own) addTeamScore(kTeam, 1);
     }
     drawBotBar(t);

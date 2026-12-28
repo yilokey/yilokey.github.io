@@ -32,7 +32,7 @@ function throwGrenade(type, power) {
   }
   launchNade(type, player.team, null, pos, vel);
   if (mpConnected && mpRole) {
-    mpSend({ t: 'gn', frm: mpSelfId, rd: duelRound, ty: type, kt: player.team, x: pos.x, y: pos.y, z: pos.z, vx: vel.x, vy: vel.y, vz: vel.z });
+    mpSend({ t: 'gn', frm: mpSelfId, rd: mpRoundNo(), ty: type, kt: player.team, x: pos.x, y: pos.y, z: pos.z, vx: vel.x, vy: vel.y, vz: vel.z });
   }
   updateHudNades();
   updateHudAmmo();

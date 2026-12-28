@@ -2,15 +2,15 @@
    Silah kartlarındaki etiket, açıklama, çubuk ve resimler. Gerçek hasar değerleri weapons/ klasöründedir. */
 'use strict';
 
-var WEAPON_TAGS = { rifle: 'BİRİNCİL · TÜFEK', pistol: 'YEDEK · SUSTURUCULU TABANCA', glock: 'YEDEK · TABANCA', sniper: 'BİRİNCİL · KESKİN NİŞANCI',
-  rifle2: 'BİRİNCİL · TÜFEK', pistol2: 'YEDEK · AĞIR TABANCA' };
+var WEAPON_TAGS = { rifle: txt('BİRİNCİL · TÜFEK'), pistol: txt('YEDEK · SUSTURUCULU TABANCA'), glock: txt('YEDEK · TABANCA'), sniper: txt('BİRİNCİL · KESKİN NİŞANCI'),
+  rifle2: txt('BİRİNCİL · TÜFEK'), pistol2: txt('YEDEK · AĞIR TABANCA') };
 var WEAPON_NOTES = {
-  rifle: 'Dengeli hasar ve yüksek atış hızı. Orta mesafede seri ateş için ideal; uzun mesafede kısa aralıklarla ateş et.',
-  pistol: 'Susturuculu ve isabetli tabanca. Sesi yalnız yakından duyulur, namlu alevi çıkmaz; şarjörü küçüktür, mermini say.',
-  glock: '20 mermilik hafif tabanca. Mermi başına hasarı düşük, atışı hızlı; koşarken en az saçılan silahtır.',
-  sniper: 'Tek isabetle öldüren ağır keskin nişancı. Ateş sonrası sürgü animasyonu oynar ve otomatik olarak yeniden dürbünlenir.',
-  rifle2: 'AK-47\'den daha isabetli, daha yumuşak geri tepmeli tüfek. Orta-uzun mesafede kısa serilerle parlaktır.',
-  pistol2: 'Ağır tabanca: gövdeye 2, kafaya 1 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.'
+  rifle: txt('Dengeli hasar ve yüksek atış hızı. Orta mesafede seri ateş için ideal; uzun mesafede kısa aralıklarla ateş et.'),
+  pistol: txt('Susturuculu ve isabetli tabanca. Sesi yalnız yakından duyulur, namlu alevi çıkmaz; şarjörü küçüktür, mermini say.'),
+  glock: txt('20 mermilik hafif tabanca. Mermi başına hasarı düşük, atışı hızlı; koşarken en az saçılan silahtır.'),
+  sniper: txt('Tek isabetle öldüren ağır keskin nişancı. Ateş sonrası sürgü animasyonu oynar ve otomatik olarak yeniden dürbünlenir.'),
+  rifle2: txt('AK-47\'den daha isabetli, daha yumuşak geri tepmeli tüfek. Orta-uzun mesafede kısa serilerle parlaktır.'),
+  pistol2: txt('Ağır tabanca: gövdeye 2, kafaya 1 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.')
 };
 // silah kartı çubukları: [hasar, atış hızı, isabet, kontrol] (%)
 var WEAPON_BARS = {
@@ -22,10 +22,10 @@ var WEAPON_BARS = {
   pistol2: [88, 38, 60, 30]
 };
 var WEAPON_IMAGES = {
-  rifle: 'previews/weapons/ak47.png?v=20261230b',
-  sniper: 'previews/weapons/awp.png?v=20261230b',
-  rifle2: 'previews/weapons/m4a4.png?v=20261230b',
-  pistol: 'previews/weapons/usps.png?v=20261230b',
-  glock: 'previews/weapons/glock.png?v=20261230b',
-  pistol2: 'previews/weapons/deagle.png?v=20261230b'
+  rifle: 'previews/weapons/ak47.png?v=20270102a',
+  sniper: 'previews/weapons/awp.png?v=20270102a',
+  rifle2: 'previews/weapons/m4a4.png?v=20270102a',
+  pistol: 'previews/weapons/usps.png?v=20270102a',
+  glock: 'previews/weapons/glock.png?v=20270102a',
+  pistol2: 'previews/weapons/deagle.png?v=20270102a'
 };

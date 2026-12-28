@@ -1,9 +1,11 @@
 /* BASIC-STRIKE · Botlar: her karedeki davranış
-   Devriye, geri çekilme, köşe tutma, animasyon değerleri ve yeniden doğma. */
+   Ölüm maçı botu (haritada gezme, geri çekilme, köşe tutma), animasyon değerleri ve yeniden doğma.
+   Casual botu: casual-bot.js */
 'use strict';
 
 function updateTargets(dt) {
   var nowS = performance.now() / 1000;
+  if (!casualOn()) botPaths = 2;                 // bu karede en çok iki bot yol hesaplar
   for (var i6 = 0; i6 < targets.length; i6++) {
     var t = targets[i6];
     if (t.bar && t.bar.sprite) {
@@ -22,6 +24,10 @@ function updateTargets(dt) {
     if (t.state === 'alive') {
       if (t.isRemote || t.isGhost) {
         netPlay(t, dt);                    // yeri ağdan gelir (game/multiplayer/smooth.js)
+      } else if (casualOn()) {
+        tgt = casualBot(t, dt, nowS);      // game/bots/casual-bot.js
+      } else if (duelFrozen()) {
+        t.target = null; t.nextShot = Math.max(t.nextShot, nowS + 0.3);        // 1v1 tur başı: bot da bekler
       } else {
       if (t.stunT > 0) {
         t.stunT -= dt;
@@ -76,8 +82,12 @@ function updateTargets(dt) {
         } else {
           t.fleeX = 0; t.fleeZ = 0;
           t.moveSpread = 0;
-          // zor botlar çatışma sırasında yan adım atar (AWP modunda durup nişan alır)
-          if (botDifficulty === 'hard' && !botAwpMode() && Math.abs(dy2) < 0.5) {
+          // uzaktan boşa sıkmaz, ateş ederek yaklaşır; zor botlar yakında yan adım atar (AWP modunda durup nişan alır)
+          if (botDifficulty !== 'easy' && !botAwpMode() && tgt.d > 18) {
+            if (t.side === undefined) t.side = Math.random() < 0.5 ? 1 : -1;
+            botGo(t, tx, tz, ROAM_SPEED[botDifficulty] * 0.8, dt, nowS);
+            t.moveSpread = 0.012;
+          } else if (botDifficulty === 'hard' && !botAwpMode() && Math.abs(dy2) < 0.5) {
             if (!t.strafeT || t.strafeT <= 0) {
               t.strafeT = 0.25 + Math.random() * 0.5;
               t.strafeDir = Math.random() < 0.5 ? 1 : -1;
@@ -177,64 +187,7 @@ function updateTargets(dt) {
           }
           held = 1;
         }
-        // --- serbest dolaşma: arada devriyeyi bırakıp rakip bölgesine sark ---
-        if (!held && t.huntX != null) {
-          var hdx = t.huntX - t.group.position.x, hdz = t.huntZ - t.group.position.z;
-          var hdist = Math.sqrt(hdx * hdx + hdz * hdz);
-          t.huntT = (t.huntT || 0) + dt;
-          if (hdist < 0.7 || t.huntT > 12) {
-            t.huntX = null; t.huntT = 0; t.dwell = 0.2 + Math.random() * 0.6; t.stuckT = 0;
-          } else if (botMoveTo(t, t.huntX, t.huntZ, t.speed * 0.9 * dt, dt)) {
-            moving = true;
-            var wantYawHn = Math.atan2(-hdx, -hdz);
-            var dyHn = wantYawHn - t.group.rotation.y;
-            while (dyHn > Math.PI) dyHn -= Math.PI * 2;
-            while (dyHn < -Math.PI) dyHn += Math.PI * 2;
-            t.group.rotation.y += dyHn * Math.min(1, dt * 8);
-          } else if (t.stuckT > 2.5) { t.huntX = null; t.huntT = 0; t.route = null; }
-        }
-        // --- devriye hareketi ---
-        if (!held && t.huntX == null && t.stunT <= 0 && t.path && t.path.length > 1) {
-          if (t.dwell > 0) t.dwell -= dt;
-          else {
-            var wp = t.path[t.wp % t.path.length];
-            var dx = wp[0] - t.group.position.x, dz = wp[1] - t.group.position.z;
-            var dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist < 0.25) {
-              t.wp = (t.wp + 1) % t.path.length;
-              t.dwell = 0.2 + Math.random() * t.dwellTime;
-              t.stuckT = 0;
-              t.route = null; t.routeI = 0;
-              // ara sıra rotayı bırakıp rakibin bölgesine doğru serbest dolaş
-              if (Math.random() < 0.35) {
-                var foe = t.team === 'blue' ? 'red' : 'blue';
-                var fb = (currentMap && currentMap.spawns[foe]) || { x: 0, z: 0 };
-                for (var ha = 0; ha < 6; ha++) {
-                  var hx2 = fb.x + (Math.random() - 0.5) * 14;
-                  var hz2 = fb.z + (Math.random() - 0.5) * 14;
-                  if (walkable(Math.floor(hx2), Math.floor(hz2))) {
-                    t.huntX = hx2; t.huntZ = hz2; t.huntT = 0; t.dwell = 0;
-                    break;
-                  }
-                }
-              }
-            } else {
-              var step = Math.min(dist, t.speed * dt);
-              var ox = t.group.position.x, oz = t.group.position.z;
-              if (botMoveTo(t, wp[0], wp[1], step, dt)) {
-                moving = true;
-                var mx = t.group.position.x - ox, mz = t.group.position.z - oz;
-                var wantYaw = Math.atan2(-mx, -mz);
-                var dyaw = wantYaw - t.group.rotation.y;
-                while (dyaw > Math.PI) dyaw -= Math.PI * 2;
-                while (dyaw < -Math.PI) dyaw += Math.PI * 2;
-                t.group.rotation.y += dyaw * Math.min(1, dt * 8);
-              }
-              // hiçbir rota bulunamadıysa bu noktayı atla
-              if (t.stuckT > 2.5) { t.wp = (t.wp + 1) % t.path.length; t.stuckT = 0; t.dwell = 0; t.route = null; }
-            }
-          }
-        }
+        if (!held && t.stunT <= 0) botRoam(t, dt, nowS);
       }
       }
       if (t.rag) endRagdoll(t);
@@ -244,12 +197,12 @@ function updateTargets(dt) {
       if (!t.rag) startRagdoll(t, t.deathHit);
       updateRagdoll(t, dt);
       t.fallT += dt;
-      if (t.fallT >= 1) { t.state = 'down'; t.downUntil = nowS + 3.4; }
+      if (t.fallT >= 1) { t.state = 'down'; t.downUntil = nowS + (casualOn() ? 9 : 3.4); }
     } else if (t.state === 'down') {
       if (t.rag) updateRagdoll(t, dt);
       if (nowS >= t.downUntil) {
-        if (t.isRemote || t.isGhost) {
-          // ceset 4 sn sonra tamamen kaldırılır; ağdan "canlı" gelince doğuşta geri gelir
+        if (t.isRemote || t.isGhost || casualOn()) {
+          // ceset bir süre sonra tamamen kaldırılır; ağdan "canlı" gelince ya da yeni turda geri gelir
           t.state = 'gone';
           if (t.group.parent) scene.remove(t.group);
           if (t.bar && t.bar.sprite) t.bar.sprite.visible = false;
@@ -260,6 +213,30 @@ function updateTargets(dt) {
       }
     }
   }
+}
+
+// ölüm maçında ortada düşman yokken: haritada bir yer seçer, yolunu bulup yürür, kısa bir an durup yenisini seçer
+var ROAM_SPEED = { easy: 2.4, normal: 2.9, hard: 3.3 };
+function botRoam(t, dt, nowS) {
+  if (t.side === undefined) t.side = Math.random() < 0.5 ? 1 : -1;
+  if (t.dwell > 0) { t.dwell -= dt; return; }
+  if (!t.roam || nowS > t.roam.end) t.roam = roamSpot(t, nowS);
+  if (botGo(t, t.roam.x, t.roam.z, ROAM_SPEED[botDifficulty] * t.roam.pace, dt, nowS)) { t.roam = null; t.dwell = 0.2 + Math.random() * t.dwellTime; return; }
+  if (t.nav && t.nav.path) turnTo(t, t.group.position.x + t.dirX, t.group.position.z + t.dirZ, 8, dt);
+}
+// arada bir rakibin doğduğu yerin çevresi, yoksa haritadaki yollardan rastgele bir durak
+function roamSpot(t, nowS) {
+  var foe = currentMap.spawns[otherTeam(t.team)], x = t.group.position.x, z = t.group.position.z;
+  for (var i = 0; i < 12; i++) {
+    var px, pz;
+    if (Math.random() < 0.35) { px = foe.x + (Math.random() - 0.5) * 14; pz = foe.z + (Math.random() - 0.5) * 14; }
+    else {
+      var all = currentMap.routes[Math.random() < 0.5 ? 'blue' : 'red'], r = all[Math.floor(Math.random() * all.length)], p = r[Math.floor(Math.random() * r.length)];
+      px = p[0] + (Math.random() - 0.5) * 3; pz = p[1] + (Math.random() - 0.5) * 3;
+    }
+    if (distTo(t, px, pz) > 8 && walkable(Math.floor(px), Math.floor(pz)) && npcClear(px, pz, 0.45)) { x = px; z = pz; break; }
+  }
+  return { x: x, z: z, pace: 0.88 + Math.random() * 0.24, end: nowS + 50 };
 }
 
 // duruşu besleyen değerler: yürüme hızı, çömelme, nişan açısı, geri tepme, şarjör, bıçak, bomba
@@ -278,7 +255,8 @@ function animateTarget(t, dt, nowS, tgt) {
   t.prevX = g.x; t.prevZ = g.z;
   t.velX += (wx - t.velX) * sm; t.velZ += (wz - t.velZ) * sm;
   var c = Math.cos(t.group.rotation.y), s = Math.sin(t.group.rotation.y);
-  var crouchT = (t.isRemote && (t.netCrouch || 0) > 0.5) ? 1 : 0;
+  var crouchT = t.busy || (t.isRemote && (t.netCrouch || 0) > 0.5) ? 1 : 0;
+  stepBusy(t, dt);                                 // bomba kuran, imha eden: game/match/bomb.js
   t.crouchAmt += (crouchT - t.crouchAmt) * Math.min(1, dt * 9);
   // nişan yüksekliği: uzak oyuncuda onun baktığı açı, botta hedefe doğru
   var desiredPitch = t.netPitch || 0;

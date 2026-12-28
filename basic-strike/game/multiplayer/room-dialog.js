@@ -9,16 +9,16 @@ function mpAskOpen(mode, opts, cb) {
   mpAskMode = mode; mpAskCb = cb;
   opts = opts || {};
   mpAskEl.classList.toggle('pass', mode === 'pass');
-  mpAskTitleEl.textContent = opts.title || 'ODA KUR';
+  mpAskTitleEl.textContent = opts.title || txt('ODA KUR');
   mpAskSubEl.textContent = opts.sub || '';
   mpAskNameWrapEl.style.display = opts.showName ? 'block' : 'none';
   mpAskPassWrapEl.style.display = opts.showPass === false ? 'none' : 'block';
-  mpAskPassHintEl.textContent = mode === 'pass' ? '' : 'Boşsa kodu bilen herkes girer';
+  mpAskPassHintEl.textContent = mode === 'pass' ? '' : txt('Boşsa kodu bilen herkes girer');
   mpAskMapWrapEl.style.display = mode === 'create' ? 'block' : 'none';
   if (mode === 'create') { mpAskBuildMaps(); mpAskPickMap(selectedMapId); }
   mpRoomNameEl.value = opts.name || '';
   mpRoomPassEl.value = '';
-  mpAskOkEl.textContent = opts.ok || 'TAMAM';
+  mpAskOkEl.textContent = opts.ok || txt('TAMAM');
   mpAskErrEl.textContent = '';
   mpAskEl.classList.add('on');
   setTimeout(function () { (opts.showName ? mpRoomNameEl : mpRoomPassEl).focus(); }, 40);
@@ -68,7 +68,7 @@ function mpAskSubmit() {
   var name = mpSanitizeRoomName(mpRoomNameEl.value);
   var pass = mpSanitizePass(mpRoomPassEl.value);
   if (mode === 'pass' && !pass) {
-    mpAskErrEl.textContent = 'Bu oda şifreli, şifre yazmadan girilemez.';
+    mpAskErrEl.textContent = txt('Bu oda şifreli, şifre yazmadan girilemez.');
     mpRoomPassEl.focus();
     return;
   }

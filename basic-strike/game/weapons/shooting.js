@@ -12,7 +12,7 @@ function isBehindTarget(t) {
 }
 function fireShot(heavy) {
   var w = currentWeapon();
-  if (player.hp <= 0 || gadgetSel) return;
+  if (player.hp <= 0 || gadgetSel || roundNoFire()) return;
   if (reloading || raiseT < 0.9) return;
   if (w.id === 'sniper' && awpBoltT > 0) return;
   var wasScoped = scopeLevel;
@@ -33,8 +33,10 @@ function fireShot(heavy) {
     startKnifeSwing(!!heavy);
   } else {
     if (infAmmo) ammo[curW] = w.magSize; else ammo[curW]--;
+    boughtUsed(bought, w.id);                // ateş edilen silah iade edilmez
     updateHudAmmo();
     playShot(w.id);
+    botHear(player.team, player.x, player.z, shotRange(w.id), true);
   }
   kickView(w, interval);                   // game/weapons/recoil.js; bu mermi tepmeden önceki nişana gider
   gunKick = 1;
@@ -86,11 +88,11 @@ function fireShot(heavy) {
         }
         if (tgt.isRemote) {
           if (mpRole === 'host') {
-            mpSendAuthPd(mpGuests[tgt.netId], dmg, headHit, w.id, userName || 'ANA MAKİNE', player.team, mpSelfId, noScope, throughSmoke, flashBlindT > 0, bodyHit);
+            mpSendAuthPd(mpGuests[tgt.netId], dmg, headHit, w.id, myName(), player.team, mpSelfId, noScope, throughSmoke, flashBlindT > 0, bodyHit);
             if (headHit) mpBroadcast({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z }, mpSelfId);
           } else {
             mpSendHost({ t: 'pd', to: tgt.netId, dmg: dmg, head: headHit, w: w.id,
-              kn: userName || 'ANA MAKİNE', kt: player.team, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) });
+              kn: myName(), kt: player.team, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) });
             if (headHit) mpSendHost({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z });
           }
           spawnBlood(hit.point, headHit, false);

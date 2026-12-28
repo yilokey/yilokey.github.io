@@ -37,17 +37,20 @@ function startMatch() {
   if (mpRole === 'guest' && !mpAllowGuestStart) {
     if (!mpStarted) {
       mpSendHost({ t: 'play' });
-      mpSetStatus('Ana makine maçı başlatınca otomatik olarak gireceksin.', true);
+      mpSetStatus(txt('Ana makine maçı başlatınca otomatik olarak gireceksin.'), true);
       return false;
     }
     mpSendHost({ t: 'play' });        // ana makineden taze başlatma durumu iste
   }
   initAudio(); applySettings();
   hideScoreboard();
+  if (round.on) casualStop();
+  clearGuns();
   if (!currentMap || (mpRole && currentMapId !== selectedMapId)) loadMap(selectedMapId);
   if (currentMap && currentMap.duel) {
     duelSwap = 0; duelRound = 1; duelRoundOver = false; duelEndT = 0;
     rebuildMapSpawns();
+    duelHoldStart();
   }
   startedOnce = true;
   matchEnded = false;
@@ -58,12 +61,12 @@ function startMatch() {
   if (!mpRole) clearBots();
   if (typeof clearEffects === 'function') clearEffects();
   warmPending = true;
-  stats.kills = 0; stats.headshots = 0; stats.deaths = 0; stats.assists = 0;
+  stats.kills = 0; stats.headshots = 0; stats.deaths = 0; stats.assists = 0; stats.mvp = stats.k0 = 0; mvpNet = {};
   assistLedger = {};
   clampBotCounts();
   player.team = matchTeam;
   var given = recommendedLoadout(player.team);   // haritaya ve takıma göre hazır silahlar
-  loadout.rifle = given.rifle; loadout.pistol = given.pistol;
+  freePick.rifle = given.rifle; freePick.pistol = given.pistol;
   spawnClass = 'rifle';
   if (mpRole) mpSpawnNetEntities(); else spawnBotsForMatch();
   respawn();
@@ -73,6 +76,7 @@ function startMatch() {
   // ana makine maçı her durumda "başladı" işaretler: henüz hello göndermemiş / sonradan
   // kodla katılan konuklar da otomatik takım + start paketi alsın
   if (mpRole === 'host') mpHostStartAll();
+  if (casualOn() && mpRole !== 'guest') casualBegin();      // game/match/rounds.js
   if (mpRole === 'guest') mpMatchEntered = true;
   resumeGame();
   showMatchLoad(true);                  // kapanınca silah seçme menüsü açılır
@@ -97,6 +101,9 @@ function resumeGame() {
   }, 900);
 }
 function toLobby() {
+  sureClose();
+  if (round.on) casualStop();
+  clearGuns();
   startedOnce = false;
   matchEnded = false;
   matchScore = { blue: 0, red: 0 };
@@ -153,14 +160,8 @@ function updateDevState() {
       if (targets[di].team === 'blue') aliveB++; else aliveR++;
     }
   }
-  var state = overlayMode === 'end' ? 'Maç sonu' : (startedOnce ? (paused ? 'Duraklatıldı' : 'Maçta') : 'Lobi');
-  devStateEl.textContent = 'Harita: ' + (currentMap ? currentMap.name : '-') + '\n' +
-    'Takım: ' + (player.team === 'blue' ? 'Mavi' : 'Kırmızı') + '\n' +
-    'Silah: ' + currentWeapon().name + '\n' +
-    'Durum: ' + state + '\n' +
-    'Skor: ' + matchScore.blue + ' : ' + matchScore.red + ' · ' + (killLimit > 0 ? killLimit + ' hedef' : 'sınırsız') + '\n' +
-    'Canlı bot: ' + aliveB + ' mavi / ' + aliveR + ' kırmızı\n' +
-    'Konsol: ' + (devConsoleEnabled ? 'etkin' : 'kapalı') + ' · FPS: ' + (typeof fpsVal === 'number' ? fpsVal.toFixed(0) : '-');
+  var state = overlayMode === 'end' ? txt('Maç sonu') : (startedOnce ? (paused ? txt('Duraklatıldı') : txt('Maçta')) : txt('Lobi'));
+  devStateEl.textContent = txt('Harita: {0}\nTakım: {1}\nSilah: {2}\nDurum: {3}\nSkor: {4} : {5} · {6}\nMod: {7}\nCanlı bot: {8} mavi / {9} kırmızı\nKonsol: {10} · FPS: {11}', (currentMap ? currentMap.name : '-'), (player.team === 'blue' ? txt('Mavi') : txt('Kırmızı')), currentWeapon().name, state, matchScore.blue, matchScore.red, goalText(), modeName(), aliveB, aliveR, (devConsoleEnabled ? txt('etkin') : txt('kapalı')), (typeof fpsVal === 'number' ? fpsVal.toFixed(0) : '-'));
   if (devStateLabelEl) devStateLabelEl.textContent = state.toUpperCase();
 }
 function beginPlay() { if (!startedOnce) startMatch(); else resumeGame(); }
@@ -181,7 +182,7 @@ function closeMenu() {
 
 if (playEl) playEl.addEventListener('click', function () { initAudio(); startMatch(); });
 if (resumeEl) resumeEl.addEventListener('click', function () { initAudio(); resumeGame(); });
-if (toLobbyEl) toLobbyEl.addEventListener('click', function () { initAudio(); toLobby(); });
+if (toLobbyEl) toLobbyEl.addEventListener('click', function () { initAudio(); askLobby(); });
 if (rematchEl) rematchEl.addEventListener('click', function () { initAudio(); startMatch(); });
 if (endLobbyEl) endLobbyEl.addEventListener('click', function () { initAudio(); toLobby(); });
 if (openConsoleEl) openConsoleEl.addEventListener('click', function () {

@@ -13,7 +13,7 @@ function hudAnyShown() {
 function syncHudTexts() {
   for (var k in hudShow) document.body.classList.toggle('hide-' + k, !hudShow[k]);
   hudBoxes.forEach(function (box) { box.checked = hudShow[box.getAttribute('data-hud')]; });
-  if (hudAllEl) hudAllEl.textContent = hudAnyShown() ? 'HEPSİNİ GİZLE' : 'HEPSİNİ GÖSTER';
+  if (hudAllEl) hudAllEl.textContent = hudAnyShown() ? txt('HEPSİNİ GİZLE') : txt('HEPSİNİ GÖSTER');
 }
 
 hudBoxes.forEach(function (box) {

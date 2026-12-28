@@ -29,6 +29,8 @@ if (typeof stored.brightness === 'number') brightness = Math.max(0.6, Math.min(1
 if (stored.map === 'lego2') stored.map = 'awp_lego_2';
 if (stored.map === 'dust2') stored.map = 'dust2_flat';
 if (stored.map && MAP_DEFS[stored.map]) selectedMapId = stored.map;
+if (stored.mapFree && MAP_DEFS[stored.mapFree] && !MAP_DEFS[stored.mapFree].duel) lastFreeMap = stored.mapFree;
+if (!MAP_DEFS[selectedMapId].duel) lastFreeMap = selectedMapId;
 if (stored.team === 'blue' || stored.team === 'red') matchTeam = stored.team;
 player.team = matchTeam;
 if (typeof stored.botsBlue === 'number') matchBots.blue = stored.botsBlue | 0;
@@ -66,16 +68,21 @@ if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsol
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;
 if (stored.killLimit === 0 || stored.killLimit === 15 || stored.killLimit === 30 || stored.killLimit === 50) killLimit = stored.killLimit;
 if (stored.timeLimit === 0 || stored.timeLimit === 5 || stored.timeLimit === 10 || stored.timeLimit === 15) timeLimit = stored.timeLimit;
+if (stored.mode === 'casual') matchMode = 'casual';
+if (ROUND_GOALS.indexOf(stored.rounds) >= 0) roundGoal = stored.rounds;
+if (MAP_DEFS[selectedMapId].duel) preDuelBots = { blue: matchBots.blue, red: matchBots.red };      // öbür haritalara dönünce geçerli olacak bot sayısı
 
 clampBotCounts();
 
 function persistSettings() {
   try {
+    var bots = (duelMap() && preDuelBots) || matchBots;
     localStorage.setItem('dust2-settings-r7', JSON.stringify({
       sens: sens, rawMouse: rawMouse, fov: baseFov, vol: vol, god: godMode, inf: infAmmo,
       brightness: brightness, crosshair: chCfg, devconsole: devConsoleEnabled,
-      map: selectedMapId, team: matchTeam, botsBlue: matchBots.blue, botsRed: matchBots.red,
-      difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit,
+      map: selectedMapId, mapFree: lastFreeMap, team: casualFlipped ? otherTeam(matchTeam) : matchTeam,           // devre arasındaki taraf değişimi ayara yazılmaz
+      botsBlue: casualFlipped ? bots.red : bots.blue, botsRed: casualFlipped ? bots.blue : bots.red,
+      difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit, mode: matchMode, rounds: roundGoal,
       name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, keys: bindSave(),
       fpsGame: fpsGame, fpsMenu: fpsMenu, fpsPicked: fpsPicked, hudShow: hudShow
     }));
@@ -108,7 +115,7 @@ function screenHzName() {
 }
 // ayarlar ekranı açıkken: o anki FPS ve ekranın yenileme hızı
 function updateFpsNow() {
-  if (fpsNowEl) fpsNowEl.textContent = 'Şu an ' + fpsVal.toFixed(0) + ' FPS · Ekranın ' + screenHzName() + ' Hz';
+  if (fpsNowEl) fpsNowEl.textContent = txt('Şu an {0} FPS · Ekranın {1} Hz', fpsVal.toFixed(0), screenHzName());
 }
 
 function applySettings() {
@@ -126,8 +133,8 @@ function syncToggles() {
   if (infEl) infEl.checked = infAmmo;
   if (devChkEl) devChkEl.checked = devConsoleEnabled;
   if (devMsgEl) devMsgEl.textContent = devConsoleEnabled
-    ? 'Oyun içinde ' + bindLabel('console') + ' tuşuyla veya yukarıdaki düğmeyle açılır.'
-    : 'Kapalıyken ' + bindLabel('console') + ' tuşu çalışmaz. Önce yukarıdan aç.';
+    ? txt('Oyun içinde {0} tuşuyla veya yukarıdaki düğmeyle açılır.', bindLabel('console'))
+    : txt('Kapalıyken {0} tuşu çalışmaz. Önce yukarıdan aç.', bindLabel('console'));
   if (openConsoleEl) openConsoleEl.disabled = !devConsoleEnabled;
   updateHudAmmo();
 }
@@ -183,4 +190,12 @@ if (fpsGameEl) fpsGameEl.addEventListener('input', function () {
 if (fpsMenuEl) fpsMenuEl.addEventListener('input', function () {
   fpsMenu = FPS_STEPS[+fpsMenuEl.value] || 120; fpsPicked.menu = true;
   syncSettingLabels(); persistSettings();
+});
+
+// dil: seçilince oyun yeni dille yeniden açılır (game/ui/language.js)
+Array.prototype.forEach.call(document.querySelectorAll('#langSeg .segbtn'), function (b) {
+  var id = b.getAttribute('data-lang');
+  b.classList.toggle('active', id === LANG);
+  b.setAttribute('aria-pressed', id === LANG);
+  b.addEventListener('click', function () { langSet(id); });
 });

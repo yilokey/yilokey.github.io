@@ -17,18 +17,19 @@
     rm.castShadow = true; rm.receiveShadow = true;
     worldRoot.add(rm);
     for (s = -1; s <= 1; s += 2) {
-      var cg = boxGeo(0.26, 0.5, L, 0.5);
+      var cg = boxGeo(0.36, 1.0, L, 0.5);                 // korkuluk: rampanın yan duvarı, tabladan 0,7 m yükselir ve kenarını örter
       var cm = new THREE.Mesh(cg, worldMats.gold);
-      cm.position.set(s * 3.73, 1.6 + 0.25 * Math.cos(th), midZ + 0.25 * Math.sin(th));
+      cm.position.set(s * 3.68, 1.6 + 0.2 * Math.cos(th), midZ + 0.2 * Math.sin(th));
       cm.rotation.x = th;
       cm.castShadow = true; cm.receiveShadow = true;
       worldRoot.add(cm);
+      K.rails.push({ x0: s * 3.68 - 0.18, x1: s * 3.68 + 0.18, zA: dir * 22, zB: dir * 10, yA: -0.31, yB: 2.89, h: 1.03 });      // çarpışması
     }
     // tek eğimli yüzey: basamak sarsıntısı yok, rampa altından yürünebilir
     addRamp(-3.5, 3.5, dir * 22, dir * 10, 0, 3.2);
-    // korkuluk üst yüzeyleri: üzerinde yürünebilir, ama alt geçişi kapatmaz
-    ledgeRamps.push({ x0: -3.95, x1: -3.52, zA: dir * 22, zB: dir * 10, yA: 0.5, yB: 3.7 });
-    ledgeRamps.push({ x0: 3.52, x1: 3.95, zA: dir * 22, zB: dir * 10, yA: 0.5, yB: 3.7 });
+    // korkuluk üst yüzeyleri: üzerine zıplanabilir, bomba üstünde durabilir
+    ledgeRamps.push({ x0: -3.86, x1: -3.5, zA: dir * 22, zB: dir * 10, yA: 0.72, yB: 3.92 });
+    ledgeRamps.push({ x0: 3.5, x1: 3.86, zA: dir * 22, zB: dir * 10, yA: 0.72, yB: 3.92 });
   }
 
   function buildAwpLego2(K) {
@@ -105,12 +106,12 @@
     // kırmızı merdivenler: dış cepheler, tünel içi ve güverte deliği
     ladderX(15.08, 4.55, 0.15, 4.35);
     ladderX(-15.08, -4.55, 0.15, 4.35);
-    addClimb(15.08, 4.55, 0.15, 4.25, 0.55, 0.9);
-    addClimb(-15.08, -4.55, 0.15, 4.25, 0.55, 0.9);
+    addClimb(15.08, 4.55, 0.15, 4.25, 0.7, 0.75, 1);
+    addClimb(-15.08, -4.55, 0.15, 4.25, 0.7, 0.75, -1);
     ladderZ(2.94, -11, 0.15, 2.5);
     ladderZ(-2.94, 11, 0.15, 2.5);
     ladderX(-1.44, 0, 0.15, 3.15);
-    addClimb(-1.44, 0, 0.15, 3.2, 0.5, 0.9);
+    addClimb(-1.44, 0, 0.15, 3.2, 0.7, 0.75, 1);
 
     // iki rampa (güney / kuzey)
     buildLegoRamp(K, 1);
@@ -150,11 +151,12 @@
   }
 
   M.awp_lego_2 = {
-      name: 'AWP Lego 2', desc: 'Lego kalesi · rampa, kule, tünel · AWP + Deagle', theme: 'legofield',
+      name: 'AWP Lego 2', desc: txt('Lego kalesi · rampa, kule, tünel · AWP + Deagle'), theme: 'legofield',
+      casual: { bomb: false, money: false, freeze: 3 },         // turlu mod: karşı takımı bitiren kazanır; tur başında 3 sn beklenir
       wallH: 12, restricted: true, build: buildAwpLego2, spawnsFn: legoSpawnList,
-      spawns: { blue: { x: 0, z: 23.4, yaw: 0, name: 'Mavi Spawn' },
-        red: { x: 0, z: -23.4, yaw: Math.PI, name: 'Kırmızı Spawn' } },
-      miniLabels: [{ t: 'MAVİ', x: 21, z: 19 }, { t: 'KIRMIZI', x: -21, z: -19 }],
+      spawns: { blue: { x: 0, z: 23.4, yaw: 0, name: txt('Mavi Spawn') },
+        red: { x: 0, z: -23.4, yaw: Math.PI, name: txt('Kırmızı Spawn') } },
+      miniLabels: [{ t: txt('MAVİ'), x: 21, z: 19 }, { t: txt('KIRMIZI'), x: -21, z: -19 }],
       routes: legoRoutes()
   };
 })();

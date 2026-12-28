@@ -4,7 +4,7 @@
    elinden düşer. İtme gücünü değiştirmek için RAG_PUSH tablosuna bak. */
 'use strict';
 
-var RAG_PUSH = { rifle: 3.6, rifle2: 3.3, pistol: 2.5, glock: 2.4, pistol2: 5.0, sniper: 7.0, knife: 2.2, he: 3.4 };   // vurulan noktanın hızı (m/s)
+var RAG_PUSH = { rifle: 3.6, rifle2: 3.3, pistol: 2.5, glock: 2.4, pistol2: 5.0, sniper: 7.0, knife: 2.2, he: 3.4, bomb: 8.5 };   // vurulan noktanın hızı (m/s)
 var RAG_GRAV = 13, RAG_STEP = 1 / 90, RAG_ITER = 8, RAG_MAX_T = 3.4;
 
 // noktalar: 0-1 kalça, 2 bel, 3-4 omuz, 5 baş, 6-7 dirsek, 8-9 bilek, 10-11 diz, 12-13 ayak bileği, 14-15 burun
@@ -58,7 +58,7 @@ function startRagdoll(t, hit) {
   // --- itme: vurulan noktaya yakın yerler hızlı, gövdenin kalanı yavaş gider ---
   var vx = (t.velX || 0) * 0.8, vz = (t.velZ || 0) * 0.8;
   if (!hit) hit = { x: g.x, y: g.y + 1.25, z: g.z, dx: s, dy: 0, dz: c, w: 'pistol', part: 'body' };       // yön bilinmiyorsa geriye
-  var push = RAG_PUSH[hit.w] || 3.2, blast = hit.w === 'he', dx = hit.dx, dy = hit.dy, dz = hit.dz, dl = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+  var push = RAG_PUSH[hit.w] || 3.2, blast = hit.w === 'he' || hit.w === 'bomb', dx = hit.dx, dy = hit.dy, dz = hit.dz, dl = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
   dx /= dl; dy /= dl; dz /= dl;
   if (!blast) dy = Math.max(-0.35, Math.min(0.35, dy));
   var part = hit.part || 'body', body = blast ? 0.6 : part === 'head' ? 0.10 : part === 'leg' ? 0.05 : 0.24, sig = blast ? 1.2 : part === 'body' ? 0.24 : 0.17, best = 0;
@@ -78,6 +78,7 @@ function startRagdoll(t, hit) {
   if (part === 'leg') R.legHold[ragHitLeg(R, hit)] = 0;
 
   // --- silah elden düşer ---
+  if (t.curGunId === 'c4') setAvatarGunVisible(t, false);      // elindeki bomba zaten yere düşer: bomb.js
   var gm = t.gunModels[t.curGunId], box = gm.userData.span;
   R.gun = { za: box[1] * 0.92, zb: box[0] * 0.92, p: new Float64Array(6), q: new Float64Array(6), up: new THREE.Vector3(0, 1, 0).applyQuaternion(t.gunG.quaternion) };
   R.gun.up.applyAxisAngle(_rA.set(0, 1, 0), yaw);

@@ -78,23 +78,28 @@ function pickSpawnSpot(team, forPlayer, includePlayer) {
   return spots[fallback];
 }
 function respawn() {
-  var sp = pickSpawnSpot(player.team, true, false);
+  var sp = spawnForce || pickSpawnSpot(player.team, true, false), casual = casualOn() && round.on;
   player.x = sp.x; player.y = 0; player.z = sp.z; stepEase = 0;
   player.vx = player.vy = player.vz = 0;
   player.yaw = sp.yaw || 0; player.pitch = 0;
   clearRecoil();
   player.crouch = 0;
-  player.hp = 100; player.armor = 100;
-  nades.smoke = 1; nades.flash = 2; nades.he = 1;
-  if (typeof updateHudNades === 'function') updateHudNades();
-  // doğuşta tüm silahların şarjörü ve yedeği dolu
-  for (var rwi = 0; rwi < WEAPONS.length; rwi++) {
-    ammo[rwi] = WEAPONS[rwi].magSize;
-    reserve[rwi] = WEAPONS[rwi].reserveMax;
+  player.hp = 100;
+  if (casual) casualKit();                         // silah, zırh ve bombalar para sistemine göre: game/match/rounds.js
+  else {
+    player.armor = 100; player.helmet = true;
+    nades.smoke = 1; nades.flash = 2; nades.he = 1;
+    loadout.rifle = freePick.rifle; loadout.pistol = freePick.pistol;      // bıraktığın silah geri gelir
+    // doğuşta tüm silahların şarjörü ve yedeği dolu
+    for (var rwi = 0; rwi < WEAPONS.length; rwi++) {
+      ammo[rwi] = WEAPONS[rwi].magSize;
+      reserve[rwi] = WEAPONS[rwi].reserveMax;
+    }
   }
+  updateHudNades();
   reloading = false; uncocked = {};
   triggerHeavyQueued = false;
-  player.protectUntil = duelMap() ? 0 : performance.now() / 1000 + SPAWN_PROTECT;
+  player.protectUntil = duelMap() || casual ? 0 : performance.now() / 1000 + SPAWN_PROTECT;
   if (typeof deathT !== 'undefined') deathT = 0;
   if (typeof deathEl !== 'undefined' && deathEl) deathEl.style.display = 'none';
   if (typeof cancelSniperBolt === 'function') cancelSniperBolt();
@@ -102,7 +107,7 @@ function respawn() {
     scopeLevel = 0;
     if (typeof applyScope === 'function') applyScope();
   }
-  var pickW = spawnClass === 'pistol' ? effectivePistol() : effectiveRifle();
+  var pickW = casual ? bestGun() : spawnClass === 'pistol' ? effectivePistol() : effectiveRifle();
   if (typeof switchWeapon === 'function') switchWeapon(pickW, true, true);
   if (typeof updateHudHealth === 'function') updateHudHealth();
   if (typeof updateTeamHud === 'function') updateTeamHud();

@@ -14,13 +14,13 @@ function mpPingFor(id) {
 
 function mpApplyKf(m) {
   if (!m || !startedOnce) return;
-  addKillFeed(m.kn || 'BOT', m.vn || 'OYUNCU', m.kt || 'blue', m.vt || 'red', !!m.head,
+  addKillFeed(m.kn || 'BOT', m.vn || txt('OYUNCU'), m.kt || 'blue', m.vt || 'red', !!m.head,
     (m.kid && m.kid === mpSelfId) || (m.vid && m.vid === mpSelfId), m.w || null, !!m.ns, !!m.sm, !!m.bl);
   if (m.kid && m.kid === mpSelfId) countMyKill(m.head, m.kt === m.vt);
 }
 function mpBroadcastKf(kn, kt, vn, vt, head, kid, vid, weaponId, noScope, throughSmoke, blind) {
   if (mpRole !== 'host' || !mpConnected) return;
-  mpBroadcast({ t: 'kf', kn: kn || 'BOT', kt: kt || 'blue', vn: vn || 'OYUNCU', vt: vt || 'red',
+  mpBroadcast({ t: 'kf', kn: kn || 'BOT', kt: kt || 'blue', vn: vn || txt('OYUNCU'), vt: vt || 'red',
     head: !!head, kid: kid || null, vid: vid || null, w: weaponId || null, ns: !!noScope, sm: !!throughSmoke, bl: !!blind });
 }
 
@@ -32,7 +32,8 @@ function mpStartNetMatch() {
 }
 
 function mpWorldUpdate(m) {
-  if (typeof m.tl === 'number' && m.tl > 0) matchTimeLeft = m.tl;
+  if (casualOn()) { if (m.ok) mpRoundClock(m.tl); }
+  else if (typeof m.tl === 'number' && m.tl > 0) matchTimeLeft = m.tl;
   if (!m.ok) {                               // güvenli kanaldan bir mesaj yolda: şimdilik yalnız konumlar
     for (var mi = 0; mi < m.players.length; mi++) if (mpAvatars[m.players[mi].id]) mpRemoteMove(mpAvatars[m.players[mi].id], m.players[mi]);
     for (var mb = 0; mb < m.bots.length; mb++) if (mpBotGhosts[m.bots[mb].id]) netPush(mpBotGhosts[m.bots[mb].id], m.bots[mb]);
@@ -55,6 +56,7 @@ function mpWorldUpdate(m) {
       if (!av) {
         av = mpMakePlayerAvatar(p.id, p.name, p.team);
         added = true;
+        if (casualOn() && p.hp <= 0) entityHide(av);        // çoktan ölmüş ya da sırasını bekliyor
       }
       av.name = p.name || av.name;
       av.kills = p.k || 0; av.deaths = p.d || 0; av.assists = p.as || 0;
@@ -74,7 +76,7 @@ function mpWorldUpdate(m) {
       var b = m.bots[gi];
       seen[b.id] = 1;
       var gh = mpBotGhosts[b.id];
-      if (!gh) { gh = mpMakeGhost(b); mpBotGhosts[b.id] = gh; botsChanged = true; }
+      if (!gh) { gh = mpMakeGhost(b); mpBotGhosts[b.id] = gh; botsChanged = true; if (b.st !== 'alive') entityHide(gh); }
       mpGhostApply(gh, b);
     }
     for (var gid in mpBotGhosts) {
@@ -92,10 +94,11 @@ function mpWorldUpdate(m) {
   }
 }
 function mpPlayerState() {
-  var st = { x: player.x, y: player.y, z: player.z, ya: player.yaw, pi: player.pitch, c: player.crouch,
+  var at = meAt();                                      // ölünce izlerken: öldüğün yer
+  var st = { x: at.x, y: at.y, z: at.z, ya: player.yaw, pi: player.pitch, c: player.crouch,
     hp: Math.round(player.hp), ar: Math.round(player.armor), w: heldItemId(),
     rl: reloading ? (reloadEmpty ? 2 : 1) : 0, rt: reloading ? reloadTime() : 0,       // 1: yalnız şarjör, 2: silah boş; rt: geçen süre
-    fb: flashBlindT > 0 ? 1 : 0, bz: buyShield() ? 1 : 0, pn: nadePrimed() ? 1 : 0 };
+    fb: flashBlindT > 0 ? 1 : 0, bz: buyShield() ? 1 : 0, pn: nadePrimed() ? 1 : 0, rp: mpLife(ctlSeq) };
   if (player.hp <= 0 && player.deathHit) st.dh = player.deathHit;       // ölüm vuruşu
   return st;
 }
@@ -130,6 +133,7 @@ function mpPingTick(dt) {
     if (typeof mpGuests[id].ping === 'number') pings[id] = mpGuests[id].ping;
   }
   mpBroadcast({ t: 'pings', p: pings });
+  mpHostSendCash();
 }
 // gönderim zamanı geldi mi: FPS ne olursa olsun saniyede NET_HZ (FPS daha düşükse her karede bir)
 function mpNetDue(dt) {
@@ -157,14 +161,14 @@ function mpNetTick(dt) {
     var wb = targets[wi];
     if (wb.isRemote || wb.isGhost) continue;
     bots.push({ id: wb.id, tm: wb.team, nm: wb.name, x: wb.group.position.x, z: wb.group.position.z, ya: wb.group.rotation.y,
-      st: wb.state, hp: Math.round(wb.hp), ar: Math.round(wb.armor),
+      st: wb.state === 'gone' ? 'rising' : wb.state, w: wb.curGunId, bz: wb.busy ? 1 : 0, pn: wb.netPrime ? 1 : 0, hp: Math.round(wb.hp), ar: Math.round(wb.armor),
       k: wb.kills || 0, d: wb.deaths || 0, as: wb.assists || 0,
       sh: wb.shots || 0, se: wb.flashT > 0 ? wb.shotEnd : null,             // kaçıncı atışı, merminin bittiği yer
       rl: wb.rl ? (wb.rl.empty ? 2 : 1) : 0, rt: wb.rl ? wb.rl.t : 0,
       dh: wb.state === 'falling' && wb.deathHit ? packHit(wb.deathHit) : null });
   }
   var self = mpPlayerState();
-  self.id = mpSelfId; self.name = userName || 'ANA MAKİNE'; self.team = player.team;
+  self.id = mpSelfId; self.name = userName || txt('ANA MAKİNE'); self.team = player.team;
   self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0;
   var players = [self];
   for (var id in mpGuests) {

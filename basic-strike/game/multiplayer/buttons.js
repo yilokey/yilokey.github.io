@@ -31,7 +31,7 @@
         if (rec) mpHostAssignTeam(rec, team);
       } else if (mpRole === 'guest' && cid === mpSelfId) {
         mpGuestChooseTeam(team);
-        mpSetStatus('Takım değişikliği ana makineye gönderildi…');
+        mpSetStatus(txt('Takım değişikliği ana makineye gönderildi…'));
       }
       return;
     }
@@ -43,7 +43,7 @@
     mpBalance = !!mpBalanceEl.checked;
     mpBroadcastCfg();
     mpBroadcastRoster();
-    mpSetStatus(mpBalance ? 'Takım dengeleme açık: yeni katılanlar insan sayısına göre dağıtılır.' : 'Takım dengeleme kapalı: oyuncular seçtiği takıma girer.');
+    mpSetStatus(mpBalance ? txt('Takım dengeleme açık: yeni katılanlar insan sayısına göre dağıtılır.') : txt('Takım dengeleme kapalı: oyuncular seçtiği takıma girer.'));
   });
   if (mpTeamPickEl) {
     var tbtns = mpTeamPickEl.querySelectorAll('.mtp-team');

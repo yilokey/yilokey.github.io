@@ -56,7 +56,7 @@ function renderCareerUI() {
   if (!career.recent.length) {
     var empty = document.createElement('div');
     empty.className = 'recent-empty';
-    empty.textContent = 'Henüz maç oynanmadı.';
+    empty.textContent = txt('Henüz maç oynanmadı.');
     recentMatchesEl.appendChild(empty);
     return;
   }

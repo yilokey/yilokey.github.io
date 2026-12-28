@@ -6,10 +6,10 @@
 'use strict';
 
 var NET_HZ = 60;                 // saniyede kaç konum paketi
-var NET_VER = 3;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
+var NET_VER = 6;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
 var NET_LINE = 90;               // konum kanalının numarası, iki tarafta aynı
 var NET_STEP_MS = 1500;          // mesaj sayısı bu kadar süre tutmazsa beklemeyi bırak
-var NET_ITEMS = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'glock', 'knife', 'smoke', 'flash', 'he'];
+var NET_ITEMS = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'glock', 'knife', 'smoke', 'flash', 'he', 'c4'];
 var NET_PARTS = ['body', 'head', 'leg'];
 var NET_STATES = ['alive', 'falling', 'down', 'rising'];
 
@@ -69,14 +69,15 @@ function putPlayer(p) {
   putI16(p.x * 100); putI16(p.y * 100); putI16(p.z * 100);
   putTurn(p.ya); putI16(p.pi * 10000);
   putU8(p.hp); putU8(p.ar); putU8(Math.max(0, NET_ITEMS.indexOf(p.w)));
-  putU8((p.c > 0.5 ? 1 : 0) | (p.rl & 3) << 1 | (p.fb ? 8 : 0) | (p.bz ? 16 : 0) | (p.pn ? 32 : 0) | (p.dh ? 64 : 0));
+  putU8((p.c > 0.5 ? 1 : 0) | (p.rl & 3) << 1 | (p.fb ? 8 : 0) | (p.bz ? 16 : 0) | (p.pn ? 32 : 0) | (p.dh ? 64 : 0) | (p.rp ? 128 : 0));      // rp: turun numarası tek mi (casual)
   if (p.rl) putU8(p.rt * 50);
   if (p.dh) putHit(p.dh);
 }
 function putBot(b) {
   putI16(b.x * 100); putI16(b.z * 100); putTurn(b.ya);
   putU8(b.hp); putU8(b.ar); putU8(b.sh & 255);
-  putU8(Math.max(0, NET_STATES.indexOf(b.st)) | (b.rl & 3) << 2 | (b.se ? 16 : 0) | (b.dh ? 32 : 0));
+  putU8(Math.max(0, NET_STATES.indexOf(b.st)) | (b.rl & 3) << 2 | (b.se ? 16 : 0) | (b.dh ? 32 : 0) | (b.bz ? 64 : 0) | (b.pn ? 128 : 0));      // bz: bomba kuruyor ya da imha ediyor
+  putU8(Math.max(0, NET_ITEMS.indexOf(b.w)));
   if (b.rl) putU8(b.rt * 50);
   if (b.se) { putI16(b.se.x * 100); putI16(b.se.y * 100); putI16(b.se.z * 100); }
   if (b.dh) putHit(b.dh);
@@ -125,7 +126,7 @@ function mpSendWorld(players, bots) {
     if (conn.mpInfoSent !== text && mpConnSend(conn, info)) conn.mpInfoSent = text;
     if (!mpFastReady(conn)) continue;
     putHead(2, conn, now);
-    putU16(timeLimit > 0 ? Math.round(matchTimeLeft * 10) : 0);
+    putU16(casualOn() ? Math.round((bomb.st === 'planted' ? bomb.left : round.left) * 100) : timeLimit > 0 ? Math.round(matchTimeLeft * 10) : 0);
     var countAt = netAt, n = 0;
     putU8(0);
     for (i = 0; i < players.length; i++) {
@@ -156,14 +157,15 @@ function getHit() {
 function getPlayer() {
   var p = { x: getI16() / 100, y: getI16() / 100, z: getI16() / 100, ya: getTurn(), pi: getI16() / 10000,
     hp: getU8(), ar: getU8(), w: NET_ITEMS[getU8()] || 'rifle' }, f = getU8();
-  p.c = f & 1; p.rl = f >> 1 & 3; p.fb = f >> 3 & 1; p.bz = f >> 4 & 1; p.pn = f >> 5 & 1;
+  p.c = f & 1; p.rl = f >> 1 & 3; p.fb = f >> 3 & 1; p.bz = f >> 4 & 1; p.pn = f >> 5 & 1; p.rp = f >> 7 & 1;
   p.rt = p.rl ? getU8() / 50 : 0;
   if (f & 64) p.dh = getHit();
   return p;
 }
 function getBot() {
   var b = { x: getI16() / 100, z: getI16() / 100, ya: getTurn(), hp: getU8(), ar: getU8(), sh: getU8() }, f = getU8();
-  b.st = NET_STATES[f & 3]; b.rl = f >> 2 & 3;
+  b.st = NET_STATES[f & 3]; b.rl = f >> 2 & 3; b.bz = f >> 6 & 1; b.pn = f >> 7 & 1;
+  b.w = NET_ITEMS[getU8()] || 'rifle';
   b.rt = b.rl ? getU8() / 50 : 0;
   if (f & 16) b.se = [getI16() / 100, getI16() / 100, getI16() / 100];
   if (f & 32) b.dh = getHit();
@@ -193,7 +195,7 @@ function mpReadFast(conn, data) {
   } catch (e) { return null; }
 }
 function mpReadWorld(conn, ok, T, clk) {
-  var info = conn.mpInfo, m = { t: 'wd', ok: ok && !!info, tl: getU16() / 10, players: [], bots: [], sc: info && info.sc }, n = getU8(), r, i, e;
+  var info = conn.mpInfo, m = { t: 'wd', ok: ok && !!info, tl: getU16() / (casualOn() ? 100 : 10), players: [], bots: [], sc: info && info.sc }, n = getU8(), r, i, e;
   for (i = 0; i < n; i++) {
     r = info && info.p[getU8()];
     if (!info) inAt++;

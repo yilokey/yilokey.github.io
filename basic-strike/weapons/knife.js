@@ -112,7 +112,7 @@
   }
 
   W.knife = {
-    def: { id: 'knife', name: 'BIÇAK', cls: 'knife', speedMul: 1.2, melee: true, auto: false, dmg: 35, headMul: 1, rpm: 130,
+    def: { id: 'knife', name: txt('BIÇAK'), cls: 'knife', speedMul: 1.2, melee: true, auto: false, dmg: 35, headMul: 1, rpm: 130,
       heavyDmg: 75, heavyRpm: 65, backstabDmg: 50, heavyBackstab: 9999,
       magSize: 0, reserveMax: 0, spread: 0.02, bloom: 0, bloomMax: 0, kickUp: 0.35, kickSide: 0.15, moveSpread: 0,
       pos: { x: 0.28, y: -0.20, z: -0.55 }, muzzle: { x: 0.16, y: -0.2, z: -0.62 } },

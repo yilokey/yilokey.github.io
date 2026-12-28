@@ -63,7 +63,7 @@ window.addEventListener('beforeunload', function (e) {
   if (leaveGuard && !leaveForGood && ((startedOnce && !paused) || (mpRole === 'host' && mpConnected))) {
     mpBroadcast({ t: 'away' });
     e.preventDefault();
-    e.returnValue = 'Maç devam ediyor. Sayfadan ayrılmak istediğine emin misin?';
+    e.returnValue = txt('Maç devam ediyor. Sayfadan ayrılmak istediğine emin misin?');
     return e.returnValue;
   }
 });

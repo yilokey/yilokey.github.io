@@ -13,7 +13,7 @@ function blastDist(x, y, z, px, py, pz) {
 function startHE(x, y, z, throwerTeam, owner) {
   var tt = throwerTeam || player.team;
   var mine = !owner || owner === mpSelfId;
-  var ownerRec = mine ? null : mpGuests[owner];
+  var ownerRec = mine ? null : mpGuests[owner], ownerBot = mine || owner.indexOf('b:') ? null : unitSoldier(owner);      // casual'da botlar da bomba atar
   var dp = blastDist(x, y, z, player.x, player.y, player.z);
   playBoom(Math.max(0.12, 1 - dp / 40));
   heBlast(x, y, z);
@@ -25,14 +25,18 @@ function startHE(x, y, z, throwerTeam, owner) {
       player.lastHit = blastHit(x, z, player.x, player.y, player.z);
       hurtPlayer(maxDmg * Math.max(0, 1 - dp / R), false);
     }
-    if (heWasAlive && player.hp <= 0 && mpConnected && mpRole && !(own && mine)) {
-      addKillFeed('EL BOMBASI', (userName || 'SEN'), tt, player.team, false, true, 'he');
+    if (heWasAlive && player.hp <= 0 && ownerBot && mpRole !== 'guest') {
+      addKillFeed(ownerBot.name, myName(), tt, player.team, false, true, 'he');
+      creditKill('', ownerBot.name, tt, own ? -1 : 1, 'he');
+      mpBroadcastKf(ownerBot.name, tt, myName(), player.team, false, null, mpSelfId, 'he');
+    } else if (heWasAlive && player.hp <= 0 && mpConnected && mpRole && !(own && mine)) {
+      addKillFeed(ownerBot ? ownerBot.name : txt('EL BOMBASI'), myName(), tt, player.team, false, true, 'he');
       if (mpRole === 'host') {
-        if (ownerRec) creditKill('p:' + owner, null, null, own ? -1 : 1);
+        if (ownerRec) creditKill(recKey(ownerRec), recName(ownerRec), tt, own ? -1 : 1, 'he');
         if (!own) addTeamScore(tt, 1);
-        mpBroadcastKf('EL BOMBASI', tt, (userName || 'SEN'), player.team, false, owner || null, mpSelfId, 'he');
+        mpBroadcastKf(txt('EL BOMBASI'), tt, myName(), player.team, false, owner || null, mpSelfId, 'he');
       } else {
-        mpSendHost({ t: 'dth', kn: 'EL BOMBASI', kt: tt, kid: owner || null, head: false, w: 'he' });
+        mpSendHost({ t: 'dth', kn: ownerBot ? ownerBot.name : txt('EL BOMBASI'), kt: tt, kid: owner || null, head: false, w: 'he' });
       }
     }
     if (dp < 10) shakeT = Math.max(shakeT, 0.4 * (1 - dp / 10));
@@ -45,8 +49,9 @@ function startHE(x, y, z, throwerTeam, owner) {
     if (bd < R + 0.6 && losClear(x, ey, z, t.group.position.x, t.group.position.y + 1.2, t.group.position.z)) {
       var heDmg = maxDmg * Math.max(0, 1 - bd / R), heHit = blastHit(x, z, t.group.position.x, t.group.position.y, t.group.position.z);
       if (mine) damageTarget(t, heDmg, false, true, null, null, 'he', false, false, null, heHit);
+      else if (ownerBot) damageTarget(t, heDmg, false, false, tt, ownerBot.name, 'he', false, false, null, heHit);
       else {
-        var heName = ownerRec ? ownerRec.name : 'OYUNCU';
+        var heName = ownerRec ? recName(ownerRec) : txt('OYUNCU');
         damageTarget(t, heDmg, false, false, tt, heName, 'he', false, false, 'p:' + owner, heHit);
         if (t.state !== 'alive') mpBroadcastKf(heName, tt, t.name, t.team, false, owner, null, 'he');
       }

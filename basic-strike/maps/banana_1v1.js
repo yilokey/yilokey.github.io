@@ -11,22 +11,22 @@
     var bananaPallet = __V.bananaPallet, bananaLowWall = __V.bananaLowWall, bananaPillar = __V.bananaPillar, bananaLeanPallet = __V.bananaLeanPallet, bananaLaundry = __V.bananaLaundry, bananaBigDoor = __V.bananaBigDoor, bananaGate = __V.bananaGate;
     worldMats.barrel = new THREE.MeshLambertMaterial({ map: texWoodBarrel });
     // dış hat: mavi geçit (kuzey-doğu), üst avlu, kavisli muz yolu, alt kavşak, kırmızı geçit (güney-batı)
-    addRoom(7, -25, 8, 8, 'Mavi Geçit');
-    addRoom(-4, -17, 21, 12, 'Üst Avlu');
-    addRoom(17, -12, 3, 7, 'Doğu Niş');
-    addRoom(-4, -5, 8, 4, 'Muz Yolu 1');
-    addRoom(-6, -1, 8, 4, 'Muz Yolu 2');
-    addRoom(-8, 3, 8, 4, 'Muz Yolu 3');
-    addRoom(-13, 7, 7, 2, 'Muz Yolu 4');
-    addRoom(-14, 9, 9, 5, 'Alt Kavşak');
-    addRoom(-20, 10, 6, 4, 'Sol Çıkmaz');
-    addRoom(-15, 14, 8, 10, 'Kırmızı Geçit');
+    addRoom(7, -25, 8, 8, txt('Mavi Geçit'));
+    addRoom(-4, -17, 21, 12, txt('Üst Avlu'));
+    addRoom(17, -12, 3, 7, txt('Doğu Niş'));
+    addRoom(-4, -5, 8, 4, txt('Muz Yolu 1'));
+    addRoom(-6, -1, 8, 4, txt('Muz Yolu 2'));
+    addRoom(-8, 3, 8, 4, txt('Muz Yolu 3'));
+    addRoom(-13, 7, 7, 2, txt('Muz Yolu 4'));
+    addRoom(-14, 9, 9, 5, txt('Alt Kavşak'));
+    addRoom(-20, 10, 6, 4, txt('Sol Çıkmaz'));
+    addRoom(-15, 14, 8, 10, txt('Kırmızı Geçit'));
 
     // zemin: takım alanları ve doğuş yazıları
     groundTint(6.4, 6.4, 10, -22, 0x3d7fd4, 0.2);
     groundTint(6.4, 6.4, -11, 20, 0xa33b30, 0.2);
-    groundDecal(labelTexture('MAVİ'), 3.4, 10, -22, 0, true);
-    groundDecal(labelTexture('KIRMIZI'), 3.8, -11, 20, 0, true);
+    groundDecal(labelTexture(txt('MAVİ')), 3.4, 10, -22, 0, true);
+    groundDecal(labelTexture(txt('KIRMIZI')), 3.8, -11, 20, 0, true);
 
     // ana siperler
     addCrate(5.0, -9.5, 2.2, 2.2, 1.6);
@@ -106,14 +106,14 @@
   function bananaPostBuild(K) { window.BS_MAP_PARTS.street(K).bananaStreetScene(); }
 
   M.banana_1v1 = {
-      name: 'Banana 1v1', desc: '2 kişilik muz sokak düellosu · turlu · her turda doğuşlar yer değiştirir', theme: 'village',
+      name: 'Banana 1v1', desc: txt('2 kişilik muz sokak düellosu · turlu · her turda doğuşlar yer değiştirir'), theme: 'village',
       buy: { blue: ['rifle', 'pistol2'], red: ['rifle', 'pistol2'] },     // düello: iki taraf eşit
       wallH: 6.8, restricted: false, build: buildBanana1v1, duel: true, street: true, postBuild: bananaPostBuild,
       spawns: {
-        blue: { x: 10, z: -22, yaw: Math.PI, name: 'Mavi Doğuş' },
-        red: { x: -11, z: 20, yaw: 0, name: 'Kırmızı Doğuş' }
+        blue: { x: 10, z: -22, yaw: Math.PI, name: txt('Mavi Doğuş') },
+        red: { x: -11, z: 20, yaw: 0, name: txt('Kırmızı Doğuş') }
       },
-      miniLabels: [{ t: 'MAVİ', x: 10, z: -23.4 }, { t: 'KIRMIZI', x: -11, z: 21.4 }, { t: 'ORTA', x: -7, z: 6 }],
+      miniLabels: [{ t: txt('MAVİ'), x: 10, z: -23.4 }, { t: txt('KIRMIZI'), x: -11, z: 21.4 }, { t: txt('ORTA'), x: -7, z: 6 }],
       routes: bananaRoutes()
   };
 })();

@@ -23,6 +23,7 @@ function buildMinimap() {
   bg.fillStyle = t.miniProp;
   for (i = 0; i < props.length; i++) {
     p = props[i];
+    if (p.roof) continue;                  // tavan ve kapı üstü: altından geçilir
     bg.fillRect((p.x0 - GX) * mmScale, (p.z0 - GZ) * mmScale,
       Math.max(1, (p.x1 - p.x0) * mmScale), Math.max(1, (p.z1 - p.z0) * mmScale));
   }
@@ -46,6 +47,20 @@ function buildMinimap() {
   bg.beginPath(); bg.arc((spr.x - GX) * mmScale, (spr.z - GZ) * mmScale, Math.max(2.5, mmScale * 1.4), 0, 6.283); bg.fill();
 }
 
+// casual: kurma bölgeleri; bombanın yerini mavi hep görür, kırmızı kurulunca
+function drawBombSites() {
+  var k, s, on = bomb.st === 'planted';
+  mctx.lineWidth = 1;
+  for (k in currentMap.sites) {
+    s = currentMap.sites[k];
+    mctx.strokeStyle = on && bomb.site === k ? '#ff4a36' : 'rgba(255,196,84,0.75)';
+    mctx.strokeRect((s.x - GX) * mmScale, (s.z - GZ) * mmScale, s.w * mmScale, s.d * mmScale);
+  }
+  if (!on && (player.team !== 'blue' || (bomb.st !== 'ground' && bomb.st !== 'carried'))) return;
+  mctx.fillStyle = on && bomb.beepAt - bomb.left < 0.2 ? '#fff' : '#ff4a36';
+  mctx.fillRect((bomb.x - GX) * mmScale - 2.5, (bomb.z - GZ) * mmScale - 2.5, 5, 5);
+}
+
 function currentArea() {
   var best = null, bestA = Infinity;
   for (var k = 0; k < ROOMS.length; k++) {
@@ -62,6 +77,7 @@ function currentArea() {
 
 function drawMinimap() {
   mctx.drawImage(mapBase, 0, 0);
+  if (bombOn()) drawBombSites();
   for (var d = 0; d < targets.length; d++) {
     var nt = targets[d];
     if (nt.state !== 'alive' || nt.team !== player.team) continue;

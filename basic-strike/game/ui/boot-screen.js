@@ -4,8 +4,8 @@
 'use strict';
 
 var BOOT_MIN = 800;                // en az bu kadar ms görünür; yavaş bilgisayarda iş bitene kadar kalır
-var BOOT_STEPS = [['libs/', 'Oyun motoru'], ['maps/', 'Haritalar'], ['weapons/', 'Silahlar'], ['sounds/', 'Sesler'], ['textures/', 'Kaplamalar'],
-  ['game/character/', 'Askerler'], ['game/ui/', 'Menü'], ['game/multiplayer/', 'Çok oyunculu']];
+var BOOT_STEPS = [['libs/', txt('Oyun motoru')], ['maps/', txt('Haritalar')], ['weapons/', txt('Silahlar')], ['sounds/', txt('Sesler')], ['textures/', txt('Kaplamalar')],
+  ['game/character/', txt('Askerler')], ['game/ui/', txt('Menü')], ['game/multiplayer/', txt('Çok oyunculu')]];
 var bootEl = document.getElementById('boot'), bootBarEl = document.getElementById('bootBar'), bootTextEl = document.getElementById('bootText');
 var bootAt = performance.now(), bootStep = -1, bootOver = false, bootMissing = [], bootError = '', bootBroken = false;
 
@@ -24,10 +24,10 @@ function bootFail() {
   bootOver = true;
   bootEl.classList.add('fail');
   var head = document.createElement('b');
-  head.textContent = 'Oyun açılamadı';
+  head.textContent = txt('Oyun açılamadı');
   bootTextEl.textContent = bootMissing.length
-    ? 'Eksik dosya: ' + bootMissing.slice(0, 3).join(', ') + (bootMissing.length > 3 ? ' ve ' + (bootMissing.length - 3) + ' dosya daha' : '') + '. Oyun klasörünün tamamını yeniden kopyala, sonra sayfayı yenile.'
-    : 'Sayfayı yenile. Yine olursa bu yazıyı oyunu gönderen kişiye ilet: ' + (bootError || 'bilinmeyen hata');
+    ? txt('Eksik dosya: {0}{1}. Oyun klasörünün tamamını yeniden kopyala, sonra sayfayı yenile.', bootMissing.slice(0, 3).join(', '), (bootMissing.length > 3 ? txt(' ve {0} dosya daha', (bootMissing.length - 3)) : ''))
+    : txt('Sayfayı yenile. Yine olursa bu yazıyı oyunu gönderen kişiye ilet: {0}', (bootError || txt('bilinmeyen hata')));
   bootTextEl.insertBefore(head, bootTextEl.firstChild);
 }
 // menü çalışmaya başladı (start.js). quick: beklemeden kapan
@@ -36,13 +36,13 @@ function bootReady(quick) {
   // buraya gelindiyse oyun motoru çalışıyor: yerel dosyası yoksa internetten gelmiştir
   bootMissing = bootMissing.filter(function (f) { return f.indexOf('libs/') !== 0; });
   if (bootMissing.length) { bootFail(); return; }
-  bootShow(0.94, 'Harita hazırlanıyor');
+  bootShow(0.94, txt('Harita hazırlanıyor'));
   var frames = 0;
   requestAnimationFrame(function next() {
     if (++frames < 4) { requestAnimationFrame(next); return; }      // ilk kareler en ağırıdır, ekranın arkasında geçsin
     if (bootOver) return;
     bootOver = true;
-    bootShow(1, 'Hazır');
+    bootShow(1, txt('Hazır'));
     setTimeout(function () {
       bootEl.classList.add('off');
       setTimeout(function () { bootEl.remove(); }, quick ? 0 : 480);
@@ -53,11 +53,11 @@ function bootReady(quick) {
 document.addEventListener('load', function (e) {
   if (bootOver || !e.target || e.target.tagName !== 'SCRIPT') return;
   var file = bootPath(e.target.src);
-  if (bootBroken) { bootBroken = false; bootError = file + ' dosyasında hata var'; }
+  if (bootBroken) { bootBroken = false; bootError = txt('{0} dosyasında hata var', file); }
   for (var i = bootStep + 1; i < BOOT_STEPS.length; i++) {
     if (file.indexOf(BOOT_STEPS[i][0]) !== 0) continue;
     bootStep = i;
-    bootShow((i + 1) / (BOOT_STEPS.length + 1), BOOT_STEPS[i][1] + ' yükleniyor');
+    bootShow((i + 1) / (BOOT_STEPS.length + 1), txt('{0} yükleniyor', BOOT_STEPS[i][1]));
   }
 }, true);
 window.addEventListener('error', function (e) {

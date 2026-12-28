@@ -11,17 +11,25 @@ var loadTipEl = document.getElementById('mlTip'), loadBarEl = document.getElemen
 
 /* İpuçları: yeni bir satır ekleyebilirsin. when yazılırsa yalnız uygunken çıkar */
 var LOAD_TIPS = [
-  { text: function () { return 'Kendi doğuş bölgende ' + bindLabel('buy') + ' ile silahını değiştirebilirsin.'; }, when: function () { return !mapRestricted(); } },
-  { text: function () { return 'Dururken attığın ilk mermi en isabetlisidir.'; } },
-  { text: function () { return 'Zıplarken ve koşarken mermiler dağılır; ateş etmeden önce dur.'; } },
-  { text: function () { return 'Flaş patlarken arkanı dönersen kör olmazsın.'; } },
-  { text: function () { return 'Sis, botların da seni görmesini engeller.'; } },
-  { text: function () { return 'Bomba elindeyken ' + bindLabel('fire') + ' uzağa, ' + bindLabel('alt') + ' yakına atar.'; } },
-  { text: function () { return 'Bıçakla arkadan vurmak çok daha fazla hasar verir.'; } },
-  { text: function () { return 'Skor tablosu için ' + bindLabel('score') + ' tuşunu basılı tut.'; } },
-  { text: function () { return 'AWP ile dürbünü açmadan ateş edersen mermi sapar.'; }, when: function () { return mapRestricted(); } },
-  { text: function () { return 'Her turda doğuş yerleri değişir; rakibin geldiği yolu aklında tut.'; }, when: duelMap },
-  { text: function () { return bindLabel('chatTeam') + ' takımına, ' + bindLabel('chatAll') + ' herkese yazar.'; }, when: function () { return !!mpRole; } }
+  { text: function () { return txt('Kendi doğuş bölgende {0} ile silahını değiştirebilirsin.', bindLabel('buy')); }, when: function () { return !mapRestricted(); } },
+  { text: function () { return txt('Dururken attığın ilk mermi en isabetlisidir.'); } },
+  { text: function () { return txt('Zıplarken ve koşarken mermiler dağılır; ateş etmeden önce dur.'); } },
+  { text: function () { return txt('Flaş patlarken arkanı dönersen kör olmazsın.'); } },
+  { text: function () { return txt('Sis, botların da seni görmesini engeller.'); } },
+  { text: function () { return txt('Bomba elindeyken {0} uzağa, {1} yakına atar.', bindLabel('fire'), bindLabel('alt')); } },
+  { text: function () { return txt('Bıçakla arkadan vurmak çok daha fazla hasar verir.'); } },
+  { text: function () { return txt('{0} ile son kullandığın iki silah arasında geçersin.', bindLabel('last')); } },
+  { text: function () { return txt('Bomba sendeyse {0} ile eline al, bölgede ateş tuşunu basılı tutarak kur.', bindLabel('bomb')); }, when: function () { return bombOn(); } },
+  { text: function () { return txt('Skor tablosu için {0} tuşunu basılı tut.', bindLabel('score')); } },
+  { text: function () { return txt('AWP ile dürbünü açmadan ateş edersen mermi sapar.'); }, when: function () { return mapRestricted(); } },
+  { text: function () { return txt('Turu sağ bitirirsen silahın ve zırhın sonraki tura kalır.'); }, when: moneyOn },
+  { text: function () { return txt('Kaybeden takım üst üste kaybettikçe daha çok para alır. Bazen bir tur tabancayla oynayıp biriktirmek daha iyidir.'); }, when: moneyOn },
+  { text: function () { return txt('{0} ile silahını bırakırsın; parası yetmeyen arkadaşın alabilir.', bindLabel('drop')); }, when: moneyOn },
+  { text: function () { return txt('Kask yoksa kafana gelen mermiyi zırh durdurmaz.'); }, when: moneyOn },
+  { text: function () { return txt('Bomba kurulunca 40 saniyen var. İmha 10 saniye, imha kitiyle 6 saniye sürer.'); }, when: bombOn },
+  { text: function () { return txt('Ölen düşmanın silahını {0} ile yerden alabilirsin.', bindLabel('use')); }, when: casualOn },
+  { text: function () { return txt('Her turda doğuş yerleri değişir; rakibin geldiği yolu aklında tut.'); }, when: duelMap },
+  { text: function () { return txt('{0} takımına, {1} herkese yazar.', bindLabel('chatTeam'), bindLabel('chatAll')); }, when: function () { return !!mpRole; } }
 ];
 function pickLoadTip() {
   var fit = [];
@@ -31,9 +39,12 @@ function pickLoadTip() {
 }
 function loadFacts() {
   var n = teamTotals(), out = [n.blue + 'v' + n.red];
-  if (matchBots.blue + matchBots.red > 0) out.push(DIFF_TR[botDifficulty] + ' bot');
-  out.push(killLimit > 0 ? 'Hedef ' + killLimit + ' öldürme' : 'Öldürme sınırı yok');
-  if (timeLimit > 0) out.push(timeLimit + ' dakika');
+  if (matchBots.blue + matchBots.red > 0) out.push(txt('{0} bot', DIFF_TR[botDifficulty]));
+  if (casualOn()) out.push(txt('{0} tur kazanan maçı alır', roundGoal));
+  else {
+    out.push(killLimit > 0 ? txt('Hedef {0} öldürme', killLimit) : txt('Öldürme sınırı yok'));
+    if (timeLimit > 0) out.push(txt('{0} dakika', timeLimit));
+  }
   return out.join(' · ');
 }
 
@@ -51,9 +62,9 @@ function showMatchLoad(thenBuy) {
   hideScoreboard();
   var art = 'previews/' + currentMapId + '_hero.jpg';
   if (loadArtEl.getAttribute('src') !== art) loadArtEl.setAttribute('src', art);
-  loadModeEl.textContent = duelMap() ? '1v1 düello' : mapRestricted() ? 'Takım ölüm maçı, yalnız AWP ve Deagle' : 'Takım ölüm maçı';
+  loadModeEl.textContent = casualOn() ? modeName() + (mapRestricted() ? txt(', yalnız AWP ve Deagle') : '') : duelMap() ? txt('1v1 düello') : mapRestricted() ? txt('Takım ölüm maçı, yalnız AWP ve Deagle') : txt('Takım ölüm maçı');
   loadMapEl.textContent = currentMap.name.toUpperCase();
-  loadTeamEl.textContent = matchTeam === 'red' ? 'Kırmızı takım' : 'Mavi takım';
+  loadTeamEl.textContent = matchTeam === 'red' ? txt('Kırmızı takım') : txt('Mavi takım');
   loadTeamEl.classList.toggle('red', matchTeam === 'red');
   loadFactsEl.textContent = loadFacts();
   loadTipEl.textContent = pickLoadTip();
@@ -86,7 +97,10 @@ function endMatchLoad() {
   var turn = ++loadTurn;
   setTimeout(function () { if (turn === loadTurn) loadEl.className = ''; }, 340);
   // silah menüsü kendi korumasını kapanınca verir; açılmadıysa koruma şimdi başlar
-  if (!(buy && openBuyMenu(true)) && player.hp > 0) player.protectUntil = duelMap() ? 0 : performance.now() / 1000 + SPAWN_PROTECT;
+  if (casualOn()) {
+    if (round.on && round.phase === 'freeze') casualRoundIntro(false);
+    if (buy) openBuyMenu(true);
+  } else if (!(buy && openBuyMenu(true)) && player.hp > 0) player.protectUntil = duelMap() ? 0 : performance.now() / 1000 + SPAWN_PROTECT;
 }
 // maç bitti, lobiye dönüldü ya da kopan maç geri yüklendi: iz bırakmadan kapan
 function cancelMatchLoad() {

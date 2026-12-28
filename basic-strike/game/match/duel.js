@@ -1,11 +1,31 @@
 /* BASIC-STRIKE · Düello (1v1) turları
-   Banana 1v1: tur sonu ve doğuşların yer değiştirmesi. */
+   1v1 haritaları: tur başı beklemesi, tur sonu ve doğuşların yer değiştirmesi. */
 'use strict';
 
+var DUEL_WAIT = 2;                 // her turun başında yerinde bekleme (sn)
 var DUEL_ROUND_DELAY = 2.6;
 var duelSwap = 0, duelRound = 1, duelRoundOver = false, duelEndT = 0, preDuelBots = null;
+var duelHold = 0, duelTock = 0;    // tur başı beklemesinden kalan süre, son çalınan saniye sesi
 
 function duelMap() { return !!(currentMap && currentMap.duel); }
+// tur başı beklemesi: yürünmez, ateş edilmez, etrafa bakılır
+function duelFrozen() { return duelHold > 0 && duelMap() && startedOnce && !matchEnded; }
+function duelHoldStart() {
+  duelHold = DUEL_WAIT; duelTock = 0;
+  roundBanner(txt('TUR {0}', duelRound), txt('Hazırlan'), '', DUEL_WAIT);
+}
+function duelTick(dt) {
+  if (!duelMap() || !startedOnce || matchEnded || paused) return;
+  if (duelHold > 0 && !loadOpen) {
+    duelHold = Math.max(0, duelHold - dt);
+    if (!duelHold) playRoundGo();
+    else if (Math.ceil(duelHold) !== duelTock) { duelTock = Math.ceil(duelHold); playRoundTock(); }
+  }
+  if (duelRoundOver && mpRole !== 'guest') {
+    duelEndT -= dt;
+    if (duelEndT <= 0) duelRestartRound();
+  }
+}
 function duelBaseDef(team) {
   if (!currentMap) return { x: 0, z: 0, yaw: 0, name: 'Spawn' };
   var base = team;
@@ -14,7 +34,8 @@ function duelBaseDef(team) {
 }
 
 // tur değişirken yolda olan mesaj: bomba bir önceki turda atılmış
-function mpOldRound(m) { return duelMap() && typeof m.rd === 'number' && m.rd !== duelRound; }
+function mpRoundNo() { return casualOn() ? round.id : duelRound; }
+function mpOldRound(m) { return (duelMap() || casualOn()) && typeof m.rd === 'number' && m.rd !== mpRoundNo(); }
 
 function duelNoteDeath() {
   if (!duelMap() || !startedOnce || matchEnded) return;
@@ -23,7 +44,7 @@ function duelNoteDeath() {
   duelEndT = DUEL_ROUND_DELAY;
 }
 function duelCountdownText() {
-  return 'Tur ' + duelRound + ' bitti · yeni tur ' + Math.max(1, Math.ceil(duelEndT)) + ' sn · doğuşlar değişecek';
+  return txt('Tur {0} bitti · yeni tur {1} sn · doğuşlar değişecek', duelRound, Math.max(1, Math.ceil(duelEndT)));
 }
 function duelRestartRound() {
   if (!duelMap() || matchEnded || duelRoundOver === false) return;
@@ -55,7 +76,8 @@ function duelRestartRound() {
     mpBroadcast({ t: 'duel', swap: duelSwap, round: duelRound });
   }
   respawn();
+  duelHoldStart();
   updateHudHealth();
   syncLobbyUI();
-  chatAddSystem('Tur ' + duelRound + ' · doğuşlar yer değiştirdi');
+  chatAddSystem(txt('Tur {0} · doğuşlar yer değiştirdi', duelRound));
 }

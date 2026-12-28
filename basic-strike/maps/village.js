@@ -8,33 +8,33 @@
     var __V = window.BS_MAP_PARTS.village(K);
     var house = __V.house, tree = __V.tree, stall = __V.stall, fountain = __V.fountain, villageWell = __V.villageWell, villageHaystack = __V.villageHaystack, villageCart = __V.villageCart, villageBench = __V.villageBench, villageFence = __V.villageFence, villageGarden = __V.villageGarden, villageLamp = __V.villageLamp, villagePlanter = __V.villagePlanter, bananaPlanter = __V.bananaPlanter, villageWindmill = __V.villageWindmill, gableRoof = __V.gableRoof, villageChapel = __V.villageChapel, villageBarn = __V.villageBarn, villageSightBlock = __V.villageSightBlock;
     // ana cadde + kuzey/güney doğuş alanları
-    addRoom(-8, -96, 16, 192, 'Ana Cadde');
-    addRoom(-26, 70, 52, 26, 'Mavi Doğuş');
-    addRoom(-26, -96, 52, 26, 'Kırmızı Doğuş');
+    addRoom(-8, -96, 16, 192, txt('Ana Cadde'));
+    addRoom(-26, 70, 52, 26, txt('Mavi Doğuş'));
+    addRoom(-26, -96, 52, 26, txt('Kırmızı Doğuş'));
     // merkez: köy alanı ve iki çarşı sokağı
-    addRoom(-22, -20, 44, 40, 'Köy Alanı');
-    addRoom(-80, -8, 58, 16, 'Batı Çarşı');
-    addRoom(22, -6, 56, 16, 'Doğu Çarşı');
+    addRoom(-22, -20, 44, 40, txt('Köy Alanı'));
+    addRoom(-80, -8, 58, 16, txt('Batı Çarşı'));
+    addRoom(22, -6, 56, 16, txt('Doğu Çarşı'));
     // kuzey/güney yan yollar
-    addRoom(-78, -70, 156, 14, 'Kuzey Yolu');
-    addRoom(-80, 56, 72, 14, 'Batı Yaka');
-    addRoom(8, 56, 72, 14, 'Doğu Yaka');
+    addRoom(-78, -70, 156, 14, txt('Kuzey Yolu'));
+    addRoom(-80, 56, 72, 14, txt('Batı Yaka'));
+    addRoom(8, 56, 72, 14, txt('Doğu Yaka'));
     // dış bulvarlar
-    addRoom(-80, -96, 14, 166, 'Batı Bulvarı');
-    addRoom(66, -96, 14, 166, 'Doğu Bulvarı');
+    addRoom(-80, -96, 14, 166, txt('Batı Bulvarı'));
+    addRoom(66, -96, 14, 166, txt('Doğu Bulvarı'));
     // iç sokaklar (blokları bölüp kuşatma yolları açar)
-    addRoom(-52, -70, 12, 62, 'Değirmen Sokağı');
-    addRoom(40, -70, 12, 64, 'Çeşme Sokağı');
-    addRoom(-52, 8, 12, 62, 'Zeytin Sokağı');
-    addRoom(38, 10, 12, 60, 'Bahçe Sokağı');
+    addRoom(-52, -70, 12, 62, txt('Değirmen Sokağı'));
+    addRoom(40, -70, 12, 64, txt('Çeşme Sokağı'));
+    addRoom(-52, 8, 12, 62, txt('Zeytin Sokağı'));
+    addRoom(38, 10, 12, 60, txt('Bahçe Sokağı'));
     // kırmızı doğuş yan sokakları
-    addRoom(-80, -84, 54, 14, 'Batı Arka Sokak');
-    addRoom(26, -84, 54, 14, 'Doğu Arka Sokak');
+    addRoom(-80, -84, 54, 14, txt('Batı Arka Sokak'));
+    addRoom(26, -84, 54, 14, txt('Doğu Arka Sokak'));
     // avlular
-    addRoom(28, -50, 34, 30, 'Çan Avlusu');
-    addRoom(-62, -50, 30, 30, 'Değirmen Avlusu');
-    addRoom(-62, 24, 22, 30, 'Ahır Avlusu');
-    addRoom(36, 24, 24, 30, 'Meyve Bahçesi');
+    addRoom(28, -50, 34, 30, txt('Çan Avlusu'));
+    addRoom(-62, -50, 30, 30, txt('Değirmen Avlusu'));
+    addRoom(-62, 24, 22, 30, txt('Ahır Avlusu'));
+    addRoom(36, 24, 24, 30, txt('Meyve Bahçesi'));
 
     // merkez alanı: çeşme, pazar, ağaçlar
     fountain(0, 0);
@@ -295,11 +295,12 @@
   function villagePostBuild(K) { window.BS_MAP_PARTS.street(K).bananaStreetScene(); }
 
   M.village = {
-      name: 'Köy', desc: 'Büyük TDM köyü · ana cadde, iki bulvar, çarşılar, avlular, değirmen', theme: 'village',
+      name: txt('Köy'), desc: txt('Büyük TDM köyü · ana cadde, iki bulvar, çarşılar, avlular, değirmen'), theme: 'village',
       buy: { blue: ['rifle2', 'pistol2'], red: ['rifle2', 'pistol2'] },   // uzun mesafe
+      casual: { bomb: false, money: true, time: 150 },             // turlu mod: karşı takımı bitiren kazanır, silah parayla
       wallH: 6.8, restricted: false, build: buildVillage, postBuild: villagePostBuild,
-      spawns: { blue: { x: -16, z: 84, yaw: 0, name: 'Mavi Doğuş' }, red: { x: 16, z: -84, yaw: Math.PI, name: 'Kırmızı Doğuş' } },
-      miniLabels: [{ t: 'MAVİ', x: -16, z: 84 }, { t: 'KIRMIZI', x: 16, z: -84 }],
+      spawns: { blue: { x: -16, z: 84, yaw: 0, name: txt('Mavi Doğuş') }, red: { x: 16, z: -84, yaw: Math.PI, name: txt('Kırmızı Doğuş') } },
+      miniLabels: [{ t: txt('MAVİ'), x: -16, z: 84 }, { t: txt('KIRMIZI'), x: 16, z: -84 }],
       routes: {
         blue: [
           [[-16, 74], [-4, 66], [-4, 40], [2, 24], [10, 8], [2, -6], [-6, -24], [-4, -56], [0, -72]],

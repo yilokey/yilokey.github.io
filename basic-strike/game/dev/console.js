@@ -45,8 +45,8 @@ function dcRow(left, right, fill) {
 function dcClear() { if (dcOutEl) dcOutEl.innerHTML = ''; dcErrRow = null; dcLastErr = ''; }
 function dcCopy() {
   var text = dcOutEl.innerText.trim();
-  if (!text) { dcLog('Kopyalanacak yazı yok.', 'dim'); return; }
-  function done(ok) { dcLog(ok ? 'Konsoldaki yazı kopyalandı.' : 'Kopyalanamadı. Yazıyı fareyle seçip Ctrl+C yap.', ok ? 'ok' : 'err'); }
+  if (!text) { dcLog(txt('Kopyalanacak yazı yok.'), 'dim'); return; }
+  function done(ok) { dcLog(ok ? txt('Konsoldaki yazı kopyalandı.') : txt('Kopyalanamadı. Yazıyı fareyle seçip Ctrl+C yap.'), ok ? 'ok' : 'err'); }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(mpCopyOld(text)); });
   else done(mpCopyOld(text));
 }
@@ -67,7 +67,7 @@ function dcOpen() {
   setLockWait(false);
   freeLock();
   dcEl.classList.add('on');
-  if (!dcOutEl.children.length) dcLog('Komut listesi için help yaz. Yazmaya başlayınca öneriler çıkar.', 'dim');
+  if (!dcOutEl.children.length) dcLog(txt('Komut listesi için help yaz. Yazmaya başlayınca öneriler çıkar.'), 'dim');
   dcFill('');
   dcOutEl.scrollTop = dcOutEl.scrollHeight;
   setTimeout(function () { if (consoleOpen) dcInEl.focus(); }, 0);      // açan tuş kutuya yazılmasın
@@ -183,14 +183,14 @@ window.addEventListener('keydown', function (e) {
 
 // ---------- oyunda çıkan hatalar konsola da yazılır ----------
 function dcError(text) {
-  if (text === dcLastErr && dcErrRow) { dcErrRow.textContent = text + '   (' + (++dcErrCount) + ' kez)'; return; }
+  if (text === dcLastErr && dcErrRow) { dcErrRow.textContent = txt('{0}   ({1} kez)', text, (++dcErrCount)); return; }
   dcLastErr = text; dcErrCount = 1;
   dcErrRow = dcLog(text, 'err');
 }
 window.addEventListener('error', function (e) {
   if (!e.message) return;
-  dcError('HATA: ' + e.message + (e.filename ? '   (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : ''));
+  dcError(txt('HATA: {0}{1}', e.message, (e.filename ? '   (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : '')));
 });
 window.addEventListener('unhandledrejection', function (e) {
-  dcError('HATA: ' + (e.reason && e.reason.message || e.reason));
+  dcError(txt('HATA: {0}', (e.reason && e.reason.message || e.reason)));
 });

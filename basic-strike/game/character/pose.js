@@ -122,7 +122,7 @@ function poseSoldier(t, dt, P, now) {
 
   // --- gövde: nişana göre döner ve eğilir ---
   var ms = P.melee, th = P.thr, rl = P.reload, sw = P.sw;
-  var chestYaw = cls === 'long' ? -0.50 : cls === 'pistol' ? -0.10 : cls === 'knife' ? 0.10 - ms * 0.10 : -0.20;
+  var chestYaw = cls === 'long' ? -0.50 : cls === 'pistol' ? -0.10 : cls === 'knife' ? 0.10 - ms * 0.10 : cls === 'c4' ? 0 : -0.20;
   chestYaw += -side * 0.05 * mv;
   // bomba: pim çekilince kol geriye gerilir (prime), atılınca öne savrulur (thr)
   var windup = cls === 'nade' ? P.prime : 0, fling = 0;
@@ -181,6 +181,10 @@ function poseHeldItem(t, P, H, now, windup, fling) {
     var kp = knifePose3P(ms, P.heavy);             // game/weapons/knife-motion.js
     g.quaternion.copy(kp.q).premultiply(eulerQ(_pQ, 0, P.pitch * 0.55, 0));
     g.position.set(ax + kp.p.x, ay + kp.p.y - sw * 0.14 + br, az + kp.p.z + sw * 0.10 - P.pitch * 0.02);
+  } else if (cls === 'c4') {
+    // C4: iki elle göbek hizasında, üstü yüzüne dönük
+    eulerQ(g.quaternion, 0, 0.62 - sw * 0.5, br * 2);
+    g.position.set(ax, ay - 0.235 - sw * 0.10 + br, az - 0.330 + sw * 0.05);
   } else {
     // bomba: göğüs hizasında tutulur, atarken kol arkaya gidip öne savrulur
     eulerQ(g.quaternion, 0.10, 0.18 + windup * 1.05 - fling * 0.8, -0.10);

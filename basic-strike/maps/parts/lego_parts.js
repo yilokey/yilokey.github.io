@@ -38,6 +38,7 @@
       m = part(0.06, 0.06, 0.96, x, y, zc, mat);
       m.userData.noHit = true; m.castShadow = false;
     }
+    K.rails.push({ x0: x - 0.04, x1: x + 0.04, zA: zc - 0.49, zB: zc + 0.49, yA: y0, yB: y0, h: y1 - y0 });      // içinden geçilmez
   }
   function ladderZ(z, xc, y0, y1) {
     var mat = worldMats.ladder, i, m, y;
@@ -49,9 +50,11 @@
       m = part(0.96, 0.06, 0.06, xc, y, z, mat);
       m.userData.noHit = true; m.castShadow = false;
     }
+    K.rails.push({ x0: xc - 0.49, x1: xc + 0.49, zA: z - 0.04, zB: z + 0.04, yA: y0, yB: y0, h: y1 - y0 });
   }
-  function addClimb(x, z, y0, y1, hx, hz) {
-    climbZones.push({ x: x, z: z, y0: y0, y1: y1, hx: hx, hz: hz });
+  // n: merdivenin baktığı yön (+1 ya da -1, x ekseni); tırmanma: game/player/climb.js
+  function addClimb(x, z, y0, y1, hx, hz, n) {
+    climbZones.push({ x: x, z: z, y0: y0, y1: y1, hx: hx, hz: hz, n: n });
   }
   function archTrimX(xf) {
     var mat = worldMats.trim, s, i, b, t, z, y, dz, dy, len, N = 20, dt = Math.PI / N;

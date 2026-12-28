@@ -18,7 +18,7 @@ var MAP_KIT = {
   texWeaponDecal: texWeaponDecal, texGrate: texGrate, texSandbag: texSandbag, texWoodBarrel: texWoodBarrel,
   bmWood: bmWood, bmAshlarTint: bmAshlarTint, bmIron: bmIron, bmLampGlow: bmLampGlow,
   bmTrunk: bmTrunk, bmLeaf: bmLeaf, bmSoil: bmSoil, bmCrop: bmCrop,
-  props: props, climbZones: climbZones, ramps: ramps, ledgeRamps: ledgeRamps, ROOMS: ROOMS,
+  props: props, climbZones: climbZones, ramps: ramps, ledgeRamps: ledgeRamps, rails: rails, ROOMS: ROOMS,
   worldRoot: worldRoot, worldMats: null, floor: null,
   WALL_H: 0, WALL_T: WALL_T, PH: 0, STEP: STEP, GX: 0, GZ: 0, GW: 0, GD: 0,
   bloom: 0, pi: 0

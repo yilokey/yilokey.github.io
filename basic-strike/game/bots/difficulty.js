@@ -16,9 +16,10 @@ var BOT_AWP_DIFF = {
   hard:   { dmgMin: 72, dmgMax: 96, spread: 0.0042, think: 0.26, pause: 1.2, pauseJitter: 0.45 }
 };
 
-function botAwpMode() { return mapRestricted(); }
-function botTuning() {
-  var tbl = botAwpMode() ? BOT_AWP_DIFF : BOT_DIFF;
+// casual'da her botun silahı kendine göredir (t.gunId); ölüm maçında hepsininki aynı
+function botAwpMode(t) { return t && t.gunId ? t.gunId === 'sniper' : mapRestricted(); }
+function botTuning(t) {
+  var tbl = botAwpMode(t) ? BOT_AWP_DIFF : BOT_DIFF;
   return tbl[botDifficulty] || tbl.normal;
 }
-function botWeaponId() { return botAwpMode() ? 'sniper' : 'rifle'; }
+function botWeaponId(t) { return (t && t.gunId) || (mapRestricted() ? 'sniper' : 'rifle'); }

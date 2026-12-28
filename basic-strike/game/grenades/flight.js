@@ -14,6 +14,11 @@ function nadeSolid(x, y, z) {
     var p = props[k];
     if (x > p.x0 - NADE_R && x < p.x1 + NADE_R && z > p.z0 - NADE_R && z < p.z1 + NADE_R && y + NADE_R > p.y0 && y - NADE_R < p.y1 - 0.02) return true;
   }
+  for (k = 0; k < rails.length; k++) {
+    if (!nearRail(rails[k], x, z, NADE_R)) continue;
+    var b = railBottom(rails[k], z);
+    if (y + NADE_R > b && y - NADE_R < b + rails[k].h - 0.02) return true;
+  }
   return false;
 }
 // bombanın altındaki zemin: yer, kasa üstü, rampa

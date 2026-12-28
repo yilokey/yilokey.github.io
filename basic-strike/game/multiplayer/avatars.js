@@ -51,7 +51,7 @@ function mpMakePlayerAvatar(id, name, team) {
   av.isRemote = true;
   av.netId = id;
   av.id = 'p_' + id;
-  av.name = name || 'OYUNCU';
+  av.name = name || txt('OYUNCU');
   av.spawnPos = { x: ax, z: az };
   av.spawnYaw = ayaw;
   av.netCrouch = 0; av.netPitch = 0;
@@ -77,7 +77,8 @@ function mpSpawnGuestAvatars() {
     if (!g.team) continue;
     var av = mpMakePlayerAvatar(id, g.name, g.team);
     g.avatar = av;
-    if (g.last) mpRemoteUpdate(av, g.last);
+    if (casualOn() && round.on && !mpGuestUp(g)) entityHide(av);
+    else if (g.last) mpRemoteUpdate(av, g.last);
   }
 }
 function mpRefreshAvatars() {
@@ -117,10 +118,12 @@ function mpGhostApply(gh, b) {
   netPush(gh, b);
   gh.hp = b.hp; gh.armor = b.ar;
   gh.kills = b.k || 0; gh.deaths = b.d || 0; gh.assists = b.as || 0;
+  if (b.tm && b.tm !== gh.team) setAvatarTeam(gh, b.tm);              // devre arası taraf değişimi
+  gh.netPrime = b.pn;
   if (b.st !== gh.state) {
     var nowS = performance.now() / 1000;
     if (b.st === 'falling') { if (gh.state === 'alive') { gh.state = 'falling'; gh.fallT = 0; gh.deathHit = unpackHit(b.dh); } }
-    else if (b.st === 'down') { if (gh.state !== 'gone') { gh.state = 'down'; gh.downUntil = nowS + 4.0; } }
+    else if (b.st === 'down') { if (gh.state !== 'gone') { gh.state = 'down'; gh.downUntil = nowS + (casualOn() ? 9 : 4); } }
     else if (b.st === 'rising') {
       gh.state = 'gone';
       if (gh.group.parent) scene.remove(gh.group);
@@ -136,6 +139,9 @@ function mpGhostApply(gh, b) {
       if (wasGone) { scene.add(gh.group); rebuildHittables(); }
     }
   }
+  if (b.w && gh.curGunId !== b.w) setAvatarWeapon(gh, b.w, gh.state === 'alive');
+  var job = b.bz ? (gh.team === 'blue' ? 'plant' : 'defuse') : '';
+  if ((gh.busy || '') !== job) { mpShowAct(gh, job); avatarWork(gh, job); }
   netSoldierReload(gh, b.rl, b.rt);
   if (b.sh !== gh.shotsSeen) {                 // atış sayısı arttı: ateş etti
     gh.shotsSeen = b.sh;
@@ -146,7 +152,7 @@ function mpGhostApply(gh, b) {
     if (gEnd) spawnTracer(mzg, gEnd);
     startSoldierBolt(gh);
     var pdg = Math.sqrt(Math.pow(mzg.x - player.x, 2) + Math.pow(mzg.z - player.z, 2));
-    playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - pdg / 55)));
+    playShot(gh.curGunId, Math.max(isSilenced(gh.curGunId) ? 0 : 0.04, Math.min(1, 1 - pdg / shotRange(gh.curGunId))));
   }
   drawBotBar(gh);
 }
@@ -175,7 +181,7 @@ function mpRemoteUpdate(av, p) {
   var alive = av.state === 'alive';
   var respawned = false;
   if (p.hp <= 0) {
-    if (alive) { av.state = 'falling'; av.fallT = 0; av.dead = true; av.deathHit = unpackHit(p.dh); }
+    if (alive) { av.state = 'falling'; av.fallT = 0; av.dead = true; av.deathHit = unpackHit(p.dh); av.busy = ''; }
   } else if (!alive) {
     var wasGone = av.state === 'gone';
     av.state = 'alive'; av.fallT = 0; av.dead = false;

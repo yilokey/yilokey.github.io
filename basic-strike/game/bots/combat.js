@@ -5,7 +5,7 @@
 // merminin çıktığı nokta (sabit, dengeli); görünen alev ve iz gunMuzzleWorld'den gelir
 function botMuzzle(t) {
   var ry = t.group.rotation.y, c = Math.cos(ry), s = Math.sin(ry);
-  var lx = 0.06, lz = botAwpMode() ? -1.02 : -0.93;
+  var lx = 0.06, lz = botAwpMode(t) ? -1.02 : -0.93;
   return new THREE.Vector3(
     t.group.position.x + lx * c + lz * s,
     1.24,
@@ -83,13 +83,15 @@ function botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end) {
   hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team);
   if (wasAlive && player.hp <= 0) {
     t.kills = (t.kills || 0) + (own ? -1 : 1);
-    addKillFeed(t.name, (userName || 'SEN'), t.team, player.team, headHit, true, wid, false, false, t.stunT > 0);
+    payKill(t, wid, own);
+    addKillFeed(t.name, myName(), t.team, player.team, headHit, true, wid, false, false, t.stunT > 0);
     if (mpRole === 'host' && mpConnected) {
-      mpBroadcastKf(t.name, t.team, (userName || 'SEN'), player.team, headHit, null, mpSelfId, wid, false, false, t.stunT > 0);
+      mpBroadcastKf(t.name, t.team, myName(), player.team, headHit, null, mpSelfId, wid, false, false, t.stunT > 0);
     }
     if (!own) addTeamScore(t.team, 1);
   }
   end.copy(closest);
+  t.missN = 0;
   return true;
 }
 function botShoot(t, tgt) {
@@ -97,6 +99,7 @@ function botShoot(t, tgt) {
   var tgtTeam = tgt.kind === 'player' ? player.team : (tgt.bot ? tgt.bot.team : null);
   if (tgtTeam === t.team) return;   // takım arkadaşını hedef almaz
   botSpend(t);
+  t.missN = (t.missN || 0) + 1;                // arka arkaya boşa giden mermi: casual botu yer değiştirir
   var mz = botMuzzle(t);
   var tx, ty, tz;
   if (tgt.kind === 'player') {
@@ -112,8 +115,8 @@ function botShoot(t, tgt) {
   var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
   if (dist < 0.1) return;
   var dir = new THREE.Vector3(dx / dist, dy / dist, dz / dist);
-  var D = botTuning();
-  var wid = botWeaponId();
+  var D = botTuning(t);
+  var wid = botWeaponId(t);
   var sp = D.spread + dist * 0.00035 + (t.moveSpread || 0);
   dir.x += (Math.random() - 0.5) * 2 * sp;
   dir.y += (Math.random() - 0.5) * 2 * sp;
@@ -125,12 +128,13 @@ function botShoot(t, tgt) {
   var solid = firstSolidHit(hits);
   var wallDist = solid ? solid.distance : 90;
   var end = mz.clone().addScaledVector(dir, wallDist);
-  var dmg = D.dmgMin + Math.random() * (D.dmgMax - D.dmgMin);
+  var dmg = (D.dmgMin + Math.random() * (D.dmgMax - D.dmgMin)) * (t.gunId && BOT_GUN[wid] ? BOT_GUN[wid].dmg : 1);
   var meToo = tgt.kind === 'player' || (friendlyFire && player.team === t.team && player.hp > 0);     // mermi sana da değebilir
   if (!(meToo && botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end)) && (tgt.kind === 'bot' || friendlyFire)) {
     if (solid && solid.object.__tgt) {
       var hitBot = solid.object.__tgt;
       if (hitBot.state === 'alive' && canHurt(t.team, hitBot.team)) {
+        t.missN = 0;
         var isHead = solid.object.userData.part === 'head', bHit = makeHit(solid.point, dir, wid, solid.object.userData.part);
         if (hitBot.isRemote && hitBot.netId) {
           // karşı oyuncu: ana makine otoriter uygular, konuğa da sonucu bildirir
@@ -143,6 +147,7 @@ function botShoot(t, tgt) {
               kn: t.name, kt: t.team, kid: t.id, h: packHit(bHit) });
           }
         } else {
+          if (casualOn()) dmg *= BOT_VS_BOT[botDifficulty] || 1;
           damageTarget(hitBot, dmg * (isHead ? 3 : 1), isHead, false, t.team, t.name, wid, false, false, null, bHit);
         }
         end.copy(solid.point);
@@ -152,4 +157,5 @@ function botShoot(t, tgt) {
   var pdist = Math.sqrt(Math.pow(player.x - mz.x, 2) + Math.pow(player.z - mz.z, 2));
   playShot(wid, Math.max(0.04, Math.min(1, 1 - pdist / 55)));
   botShotLook(t, end);
+  botHear(t.team, t.group.position.x, t.group.position.z, shotRange(wid), true);
 }

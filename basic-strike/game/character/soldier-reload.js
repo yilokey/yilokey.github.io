@@ -56,7 +56,7 @@ function stepSoldierReload(t, dt) {
   R.t += dt;
   R.step = reloadSteps(R.K, R.empty, R.step, R.t, function (kind) {
     var d = soldierDist(t);
-    if (kind === 'seat' && !t.isRemote && !t.isGhost) t.clip = botMagSize();
+    if (kind === 'seat' && !t.isRemote && !t.isGhost) t.clip = botMagSize(t);
     if (kind === 'drop') { if (d < 45) dropSoldierMag(t); }
     else if (d < RELOAD_HEAR) playReloadStage(kind, R.K.id, 1 - d / RELOAD_HEAR);
   });

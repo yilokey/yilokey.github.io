@@ -5,7 +5,7 @@
 
   function buildRedline(K) {
     var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;
-    addRoom(-12, -17, 24, 34, 'Depo Salonu');
+    addRoom(-12, -17, 24, 34, txt('Depo Salonu'));
 
     // zemin: takım alanları, silah siluetleri, tehlike şeridi
     groundTint(6.5, 20, -9.0, 0, 0x3d7fd4, 0.12);
@@ -98,11 +98,12 @@
   }
 
   M.redline = {
-      name: 'Aim Redline', desc: 'Depo salonu · kasa düelloları · hızlı tempo', theme: 'warehouse',
+      name: 'Aim Redline', desc: txt('Depo salonu · kasa düelloları · hızlı tempo'), theme: 'warehouse',
       buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
+      casual: { bomb: false, money: false, freeze: 3 },      // turlu mod: karşı takımı bitiren kazanır, silah serbest; tur başında 3 sn beklenir
       wallH: 7.5, restricted: false, build: buildRedline, spawnsFn: redlineSpawnList,
-      spawns: { blue: { x: -10.4, z: 0, yaw: -Math.PI / 2, name: 'Mavi Spawn' }, red: { x: 10.4, z: 0, yaw: Math.PI / 2, name: 'Kırmızı Spawn' } },
-      miniLabels: [{ t: 'MAVİ', x: -4.2, z: 9.5 }, { t: 'KIRMIZI', x: 3.2, z: -9.5 }],
+      spawns: { blue: { x: -10.4, z: 0, yaw: -Math.PI / 2, name: txt('Mavi Spawn') }, red: { x: 10.4, z: 0, yaw: Math.PI / 2, name: txt('Kırmızı Spawn') } },
+      miniLabels: [{ t: txt('MAVİ'), x: -4.2, z: 9.5 }, { t: txt('KIRMIZI'), x: 3.2, z: -9.5 }],
       routes: {
         blue: [
           [[-10, -1.5], [-7, -2.0], [-4.6, -2.6], [-1.8, -3.4], [1.5, -4.2], [4.6, -4.4], [7.5, -4.2], [10, -3.0]],

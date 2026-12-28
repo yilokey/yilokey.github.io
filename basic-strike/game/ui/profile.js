@@ -9,15 +9,15 @@ var NAME_MIN = 2;                       // en kısa ad; en uzunu sanitizeName i�
 function hasPlayerName() { return userName.length >= NAME_MIN; }
 function syncProfileUI() {
   if (playerNameEl && document.activeElement !== playerNameEl) playerNameEl.value = userName;
-  if (profileNameEl) profileNameEl.textContent = userName || 'AD GİRİLMEDİ';
+  if (profileNameEl) profileNameEl.textContent = userName || txt('AD GİRİLMEDİ');
   syncAvatarUI();
   syncNameHint();
 }
 function syncNameHint() {
   if (!nameHintEl) return;
   var bad = playerNameEl && sanitizeName(playerNameEl.value).length < NAME_MIN;
-  nameHintEl.textContent = bad ? 'Ad en az ' + NAME_MIN + ' karakter olmalı. Yazmazsan eski adın kalır.'
-    : 'Skor tablosunda, öldürme akışında ve çok oyunculu maçta görünür.';
+  nameHintEl.textContent = bad ? txt('Ad en az {0} karakter olmalı. Yazmazsan eski adın kalır.', NAME_MIN)
+    : txt('Skor tablosunda, öldürme akışında ve çok oyunculu maçta görünür.');
   nameHintEl.classList.toggle('warn', !!bad);
 }
 // maça ya da odaya girmeden önce çağrılır: ad yoksa isim ekranını açar

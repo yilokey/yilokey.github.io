@@ -121,7 +121,14 @@ window.__dust2 = {
   beginPlay: beginPlay, openMenu: openMenu, selectMenuWeapon: setLoadoutWeapon,
   startMatch: startMatch, resume: resumeGame, toLobby: toLobby, showOverlay: showOverlay,
   selectMap: selectMap, setTeam: setTeam, setBotCounts: setBotCounts, spawnBots: spawnBotsForMatch, clearBots: clearBots,
-  setDifficulty: setDifficulty, setKillLimit: setKillLimit, setTimeLimit: setTimeLimit,
+  setDifficulty: setDifficulty, setKillLimit: setKillLimit, setTimeLimit: setTimeLimit, setMode: setMatchMode, setRoundGoal: setRoundGoal,
+  casual: function () {
+    return { on: casualOn(), n: round.n, phase: round.phase, left: +round.left.toFixed(2), win: round.win, why: round.why, half: round.half, goal: roundGoal, cash: cash, helmet: !!player.helmet,
+      rifle: loadout.rifle, pistol: loadout.pistol, guns: guns.length, act: act.kind, spec: spec.on ? specText() : '', counts: teamCounts(),
+      bomb: { st: bomb.st, by: bomb.by, site: bomb.site, left: +bomb.left.toFixed(2), x: +bomb.x.toFixed(2), z: +bomb.z.toFixed(2) },
+      plans: tac ? { blue: tac.blue.plan, red: tac.red.plan, site: tac.blue.site, phase: tac.blue.phase } : null };
+  },
+  shopBuy: shopBuy, dropHeld: dropHeld, useGun: useGun, bots: localBots,
   setMenuTab: setMenuTab, syncLobbyUI: syncLobbyUI, endMatch: endMatch, checkMatchEnd: checkMatchEnd,
   getMap: function () { return currentMap; }, maps: MAP_DEFS, mapSpawns: mapSpawns,
   getTeam: function () { return matchTeam; }, getBots: function () { return matchBots; },
@@ -190,11 +197,9 @@ window.__dust2 = {
   },
   tick: function (dt) {
     tickMatchClock(dt);
+    if (casualOn()) casualTick(dt); else stepGuns(dt);
     if (deathT > 0) { deathT -= dt; if (!duelMap() && deathT <= 0) { respawn(); if (deathEl) deathEl.style.display = 'none'; updateHudHealth(); } }
-    if (duelMap() && startedOnce && !matchEnded && duelRoundOver && mpRole !== 'guest') {
-      duelEndT -= dt;
-      if (duelEndT <= 0) duelRestartRound();
-    }
+    duelTick(dt);
     updateWeapon(dt); updateTargets(dt); mpNetTick(dt);
     updatePuffs(dt); updateBlood(dt); updateTracers(dt); updateFlash(dt); updateSmokes(dt);
     updateTeamScoreHud();

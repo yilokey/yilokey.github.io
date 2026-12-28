@@ -6,14 +6,20 @@ var dmgFlashT = 0, deathT = 0, shakeT = 0;
 
 function updateHudNades() {
   if (!nadesEl) return;
-  nadesEl.textContent = bindLabel('smoke') + ' Sis ' + nades.smoke + ' · ' + bindLabel('flash') + ' Flaş ' + nades.flash + ' · ' + bindLabel('he') + ' HE ' + nades.he;
+  nadesEl.textContent = txt('{0} Sis {1} · {2} Flaş {3} · {4} HE {5}', bindLabel('smoke'), nades.smoke, bindLabel('flash'), nades.flash, bindLabel('he'), nades.he);
 }
 function updateHudAmmo() {
   if (!ammoEl || !wepEl) return;
   ammoEl.classList.toggle('rl', reloading && !gadgetSel);      // dönen halka: css/hud.css
+  if (gadgetSel === 'c4') {
+    ammoEl.textContent = 'C4';
+    wepEl.textContent = txt('BOMBA · SOL TIK KUR');
+    updateHudNades();
+    return;
+  }
   if (gadgetSel) {
-    ammoEl.textContent = nades[gadgetSel] + ' ADET';
-    wepEl.textContent = gadgetName(gadgetSel) + ' · SOL UZAĞA / SAĞ YAKINA';
+    ammoEl.textContent = txt('{0} ADET', nades[gadgetSel]);
+    wepEl.textContent = txt('{0} · SOL UZAĞA / SAĞ YAKINA', gadgetName(gadgetSel));
     updateHudNades();
     return;
   }
@@ -21,28 +27,29 @@ function updateHudAmmo() {
   var suf = scopeLevel === 2 ? ' · 2x' : scopeLevel === 1 ? ' · 1x' : '';
   if (wcur.melee) {
     ammoEl.textContent = '—';
-    wepEl.textContent = wcur.name + ' · SOL HIZLI / SAĞ AĞIR';
+    wepEl.textContent = txt('{0} · SOL HIZLI / SAĞ AĞIR', wcur.name);
     updateHudNades();
     return;
   }
   ammoEl.textContent = ammo[curW] + ' / ' + (infAmmo ? '∞' : reserve[curW]);
-  if (wcur.id === 'sniper' && awpBoltT > 0) suf += ' · SÜRGÜ';
+  if (wcur.id === 'sniper' && awpBoltT > 0) suf += txt(' · SÜRGÜ');
   wepEl.textContent = wcur.name + suf;
   updateHudNades();
 }
 function updateHudScore() {
-  if (scoreEl) scoreEl.textContent = (currentMap ? currentMap.name + ' · ' : '') + stats.kills + ' öldürme · ' + stats.headshots + ' kafa';
+  if (scoreEl) scoreEl.textContent = txt('{0} öldürme · {1} kafa', (currentMap ? currentMap.name + ' · ' : '') + stats.kills, stats.headshots);
 }
 
 function updateTeamScoreHud() {
   if (blueScoreEl) blueScoreEl.textContent = matchScore.blue;
   if (redScoreEl) redScoreEl.textContent = matchScore.red;
-  if (matchGoalEl) matchGoalEl.textContent = killLimit > 0 ? 'HEDEF ' + killLimit : 'HEDEF SINIRSIZ';
-  if (matchTimerEl) {
+  if (casualOn() && round.on) casualClock();
+  else if (matchGoalEl) matchGoalEl.textContent = killLimit > 0 ? txt('HEDEF {0}', killLimit) : txt('HEDEF SINIRSIZ');
+  if (matchTimerEl && !(casualOn() && round.on)) {
     matchTimerEl.textContent = timeLimit > 0 ? fmtClock(matchTimeLeft) : fmtClock(matchClock);
   }
   var bsEl = document.getElementById('briefScore');
-  if (bsEl && startedOnce) bsEl.textContent = 'Skor  ' + matchScore.blue + ' : ' + matchScore.red;
+  if (bsEl && startedOnce) bsEl.textContent = txt('Skor  {0} : {1}', matchScore.blue, matchScore.red);
 }
 function updateMatchHudVisibility() {
   if (!matchbarEl) return;
@@ -55,7 +62,7 @@ function updateViewTeam(team) {
 function updateTeamHud() {
   updateViewTeam(player.team);
   if (teamBadgeEl) {
-    teamBadgeEl.textContent = player.team === 'blue' ? 'MAVİ TAKIM' : 'KIRMIZI TAKIM';
+    teamBadgeEl.textContent = player.team === 'blue' ? txt('MAVİ TAKIM') : txt('KIRMIZI TAKIM');
     teamBadgeEl.className = 'teambadge ' + player.team;
   }
   syncAvatarUI();
@@ -72,6 +79,8 @@ function updateHudHealth() {
   if (armorBarEl) armorBarEl.style.width = Math.max(0, player.armor) + '%';
   if (hpNumEl) hpNumEl.textContent = Math.max(0, Math.round(player.hp));
   if (armorNumEl) armorNumEl.textContent = Math.max(0, Math.round(player.armor));
+  helmTagEl.classList.toggle('on', player.armor > 0 && player.helmet);
+  kitTagEl.classList.toggle('on', !!player.cutter && bombOn());
 }
 
 // sol üstteki satır: FPS, ping ve konum (hangisinin görüneceği ayarlardan)

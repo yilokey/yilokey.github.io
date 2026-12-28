@@ -3,7 +3,7 @@
    Hangi işin hangi tuşta olduğu game/input/bindings.js dosyasında. */
 'use strict';
 
-var BIND_SLOT = { rifle: 1, pistol: 2, knife: 3, smoke: 4, flash: 5, he: 6 };
+var BIND_SLOT = { rifle: 1, pistol: 2, knife: 3, smoke: 4, flash: 5, he: 6, bomb: 7 };
 
 // bir pencere açıkken ya da oda sahibi beklenirken oyun tuşları çalışmaz
 function inputBlocked() {
@@ -13,6 +13,12 @@ function inputDown(code, repeat) {
   keys[code] = true;
   var id = bindOf[code];
   if (!id || repeat) return;
+  if (spec.on) {                       // ölüyken: izlenen arkadaş, bakış, botu kontrol etme
+    if (id === 'fire' || id === 'alt') { specNext(id === 'fire' ? 1 : -1); return; }
+    if (id === 'crouch') { specToggle(); return; }
+    if (id === 'use') { ctrlAsk(); return; }
+    if (BIND_SLOT[id] || id === 'reload' || id === 'drop' || id === 'buy' || id === 'last') return;
+  }
   if (BIND_SLOT[id]) chooseSlot(BIND_SLOT[id]);
   else if (id === 'fire') { triggerHeld = true; triggerQueued = true; }
   else if (id === 'alt') {
@@ -21,7 +27,10 @@ function inputDown(code, repeat) {
     else cycleScope();
   }
   else if (id === 'reload') startReload();
+  else if (id === 'last') lastWeapon();
   else if (id === 'buy') toggleBuyMenu();
+  else if (id === 'drop') dropHeld();
+  else if (id === 'use') { if (!bombUse()) useGun(); }        // bomba işi basılı tutulunca yürür: stepMyAct
   else if (id === 'score') showScoreboard();
   else if (id === 'chatTeam') openChat('team');
   else if (id === 'chatAll') openChat('all');

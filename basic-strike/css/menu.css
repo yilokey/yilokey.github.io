@@ -4,11 +4,8 @@
 #lobbyUI{position:fixed;left:0;top:0;z-index:20;width:calc(100vw / var(--lobbyUi,1));height:calc(100vh / var(--lobbyUi,1));transform:scale(var(--lobbyUi,1));transform-origin:0 0;pointer-events:none}
 #lobbyUI #overlay,#lobbyUI #mpTeamPick,#lobbyUI #mpAsk{pointer-events:auto}
 #overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#overlay.mode-end{background:var(--bg)}
 #card{position:relative;width:100%;height:100%;overflow:hidden}
-#endcard{position:relative;z-index:1}
 .mode-pause .lobbyOnly,.mode-lobby .pauseOnly{display:none!important}
-#overlay.mode-end #endcard{animation:cardin .26s cubic-bezier(.2,.7,.3,1)}
 @keyframes cardin{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:none}}
 /* menü açıkken oyun içi göstergeler arkada görünmesin */
 .menu-open .hud,.menu-open #crosshair,.menu-open #chatlog,.menu-open #buyHint,.menu-open #protecthint,.menu-open #deathmsg,.menu-open #scope{visibility:hidden}

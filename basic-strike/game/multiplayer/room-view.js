@@ -12,18 +12,19 @@ function mpRoomState() {
 // kuralların tek satırlık özeti; oda kurma penceresi henüz seçilmemiş haritayı da sorar
 function mpRulesLine(mapId) {
   var def = MAP_DEFS[mapId];
-  var goal = (killLimit > 0 ? killLimit + ' öldürme' : 'hedefsiz') + ' · ' + (timeLimit > 0 ? timeLimit + ' dk' : 'süresiz');
-  if (def && def.duel) return '1v1 düello, 2 kişilik · ' + goal;
+  var casual = matchMode === 'casual' && !(def && def.duel) && casualMap(def);
+  var goal = casual ? txt('{0} · {1} tur kazanan', (casual.bomb ? txt('casual, bomba imha') : 'casual'), roundGoal) : (killLimit > 0 ? txt('{0} öldürme', killLimit) : txt('hedefsiz')) + ' · ' + (timeLimit > 0 ? txt('{0} dk', timeLimit) : txt('süresiz'));
+  if (def && def.duel) return txt('1v1 düello, 2 kişilik · {0}', goal);
   var bots = (currentMap && currentMap.duel && preDuelBots) || matchBots;
   var total = bots.blue + bots.red;
-  return (total ? total + ' bot (' + (DIFF_TR[botDifficulty] || 'Normal') + ')' : 'botsuz') + ' · ' + goal;
+  return (total ? txt('{0} bot ({1})', total, (DIFF_TR[botDifficulty] || txt('Normal'))) : 'botsuz') + ' · ' + goal;
 }
 function mpSyncRoomView() {
   if (!mpPaneEl) return;
   mpPaneEl.setAttribute('data-room', mpRoomState());
   var host = mpRole === 'host';
-  mpBusyTextEl.textContent = mpRoomBusy === 'open' ? 'Oda açılıyor…' : (mpRoomCode ? mpRoomCode + ' odasına bağlanılıyor…' : 'Bağlanılıyor…');
-  mpRoomTitleEl.textContent = (host ? mpRoomName : mpRoomNameView) || (host ? 'Odan açık' : 'Odadasın');
+  mpBusyTextEl.textContent = mpRoomBusy === 'open' ? txt('Oda açılıyor…') : (mpRoomCode ? txt('{0} odasına bağlanılıyor…', mpRoomCode) : txt('Bağlanılıyor…'));
+  mpRoomTitleEl.textContent = (host ? mpRoomName : mpRoomNameView) || (host ? txt('Odan açık') : txt('Odadasın'));
   mpCodeBoxEl.style.display = mpRoomCode ? '' : 'none';
   mpCodeBigEl.textContent = mpRoomCode;
   var pass = host ? mpRoomPass : (mpRoomLockedView ? 'var' : '');
@@ -32,15 +33,15 @@ function mpSyncRoomView() {
   mpRulesViewEl.textContent = mpRulesLine(selectedMapId);
   var links = mpPaneEl.querySelectorAll('[data-goto]');
   for (var i = 0; i < links.length; i++) links[i].style.display = host ? '' : 'none';
-  mpLeaveEl.textContent = host ? 'ODAYI KAPAT' : 'ODADAN AYRIL';
+  mpLeaveEl.textContent = host ? txt('ODAYI KAPAT') : txt('ODADAN AYRIL');
 }
 
 var mpCopyTimer = 0;
 function mpCopyDone(ok) {
-  if (!ok) { mpSetStatus('Kod kopyalanamadı. Kodu elle yazıp gönder: ' + mpRoomCode, true); return; }
-  mpCopyCodeEl.textContent = 'KOPYALANDI ✓';
+  if (!ok) { mpSetStatus(txt('Kod kopyalanamadı. Kodu elle yazıp gönder: {0}', mpRoomCode), true); return; }
+  mpCopyCodeEl.textContent = txt('KOPYALANDI ✓');
   clearTimeout(mpCopyTimer);
-  mpCopyTimer = setTimeout(function () { mpCopyCodeEl.textContent = 'KODU KOPYALA'; }, 1600);
+  mpCopyTimer = setTimeout(function () { mpCopyCodeEl.textContent = txt('KODU KOPYALA'); }, 1600);
 }
 // panoya doğrudan yazılamayan tarayıcılar için
 function mpCopyOld(text) {

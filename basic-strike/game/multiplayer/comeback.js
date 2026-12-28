@@ -70,12 +70,12 @@ function mpWaitShow() {
   if (mpHold) { mpHoldShow(); return; }
   if (!mpWait) return;
   if (mpWait.back) {
-    mpWaitTextEl.textContent = 'Oda sahibi geri döndü';
-    mpWaitLeftEl.textContent = 'Maç kaldığı yerden sürecek…';
+    mpWaitTextEl.textContent = txt('Oda sahibi geri döndü');
+    mpWaitLeftEl.textContent = txt('Maç kaldığı yerden sürecek…');
     return;
   }
-  mpWaitTextEl.textContent = mpWait.rejoin ? 'Oda sahibinin bağlantısı koptu' : 'Oda sahibinden yanıt gelmiyor';
-  mpWaitLeftEl.textContent = 'Dönmesi bekleniyor: ' + Math.max(0, Math.ceil((mpWait.until - performance.now()) / 1000)) + ' sn';
+  mpWaitTextEl.textContent = mpWait.rejoin ? txt('Oda sahibinin bağlantısı koptu') : txt('Oda sahibinden yanıt gelmiyor');
+  mpWaitLeftEl.textContent = txt('Dönmesi bekleniyor: {0} sn', Math.max(0, Math.ceil((mpWait.until - performance.now()) / 1000)));
 }
 function mpWaitTick() {
   if (!mpWait) return;
@@ -86,7 +86,7 @@ function mpWaitTick() {
   var late = mpWait.tryConn && mpConnOpen(mpWait.tryConn) ? 4000 : 0;
   if (now >= mpWait.until + late) {
     mpWaitEnd();
-    mpOnDisconnect('Oda sahibi ' + MP_WAIT_S + ' saniye içinde dönmedi.');
+    mpOnDisconnect(txt('Oda sahibi {0} saniye içinde dönmedi.', MP_WAIT_S));
     return;
   }
   if (mpWait.rejoin && !mpWait.back && now >= mpWait.tryAt) mpRejoin(now);
@@ -119,7 +119,7 @@ function mpWaitHeard(m, conn) {
       return;
     }
     if (m.t !== 'welcome' && !(mpWait.back && (m.t === 'wd' || m.t === 'end' || m.t === 'lobby'))) return;
-    chatAddSystem('Oda sahibi geri döndü');
+    chatAddSystem(txt('Oda sahibi geri döndü'));
   } else if (mpFrozen() && m.t !== 'end' && m.t !== 'lobby' && m.t !== 'start') {
     // tek tük mesaj yetmez: dünya paketleri yeniden düzenli akınca devam et
     if (m.t !== 'wd') return;
@@ -139,7 +139,7 @@ function mpHostLost(msg) {
 
 // ---------- ODA SAHİBİ: kopan oyuncuların takımı ve sayıları ----------
 function mpRemember(rec) {
-  return { team: rec.team, kills: rec.kills || 0, deaths: rec.deaths || 0, assists: rec.assists || 0 };
+  return { team: rec.team, kills: rec.kills || 0, deaths: rec.deaths || 0, assists: rec.assists || 0, mvp: rec.mvp || 0, k0: rec.k0 || 0, c: round.on ? mpRememberRound(rec) : null };
 }
 // buluşma sunucusuyla bağlantı koparsa oda kodu ölmesin: yeniden bağlan
 function mpKeepRoom(peer) {
@@ -174,8 +174,8 @@ function mpHoldTick(now) {
 }
 function mpHoldShow() {
   var back = mpHoldBack(), all = mpHold.ids.length, left = Math.max(0, Math.ceil((mpHold.until - performance.now()) / 1000));
-  mpWaitTextEl.textContent = back < all ? 'Oyuncular geri bağlanıyor: ' + back + ' / ' + all : 'Herkes geri döndü';
-  mpWaitLeftEl.textContent = back >= all && overlayMode !== 'playing' ? 'Başlamak için DEVAM ET: ' + left + ' sn' : 'Maç kaldığı yerden sürecek…';
+  mpWaitTextEl.textContent = back < all ? txt('Oyuncular geri bağlanıyor: {0} / {1}', back, all) : txt('Herkes geri döndü');
+  mpWaitLeftEl.textContent = back >= all && overlayMode !== 'playing' ? txt('Başlamak için DEVAM ET: {0} sn', left) : txt('Maç kaldığı yerden sürecek…');
 }
 
 // ---------- ODA SAHİBİ: sekme kapanırken odayı sakla, açılınca geri yükle ----------
@@ -190,15 +190,16 @@ function mpSaveRoom() {
   for (var i = 0; i < targets.length; i++) {
     var b = targets[i];
     if (b.isRemote || b.isGhost) continue;
-    bots.push({ id: b.id, team: b.team, name: b.name, k: b.kills || 0, d: b.deaths || 0, a: b.assists || 0,
-      alive: b.state === 'alive', x: b.group.position.x, z: b.group.position.z, ya: b.group.rotation.y, hp: b.hp, ar: b.armor, wp: b.wp });
+    bots.push(ctrlSaved(b, { id: b.id, team: b.team, name: b.name, k: b.kills || 0, d: b.deaths || 0, a: b.assists || 0, mvp: b.mvp || 0, k0: b.k0 || 0,
+      alive: b.state === 'alive', x: b.group.position.x, z: b.group.position.z, ya: b.group.rotation.y, hp: b.hp, ar: b.armor,
+      cash: b.cash, kit: b.kit, he: b.helmet, cu: !!b.cutter }));
   }
-  var me = { x: player.x, y: player.y, z: player.z, ya: player.yaw, pi: player.pitch, hp: player.hp, ar: player.armor,
+  var at = meAt(), me = { x: at.x, y: at.y, z: at.z, ya: player.yaw, pi: player.pitch, hp: ctrlOn() ? 0 : player.hp, ar: player.armor,
     w: curW, ammo: ammo, reserve: reserve, nades: nades };
   try {
     localStorage.setItem(MP_ROOM_KEY, JSON.stringify({
       at: Date.now(), code: mpRoomCode, name: mpRoomName, pass: mpRoomPass, banned: mpBanned, guests: guests,
-      map: selectedMapId, team: matchTeam, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire,
+      map: selectedMapId, team: matchTeam, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, mode: matchMode, goal: roundGoal, casual: casualSave(),
       started: startedOnce && !matchEnded, score: matchScore, clock: matchClock, left: matchTimeLeft, stats: stats,
       botStats: bots, botSeq: botIdSeq, me: me, live: Object.keys(mpGuests).filter(function (g) { return mpGuests[g].team; }),
       loadout: loadout, swap: duelSwap, round: duelRound
@@ -217,6 +218,8 @@ function mpResumeRoom() {
   player.team = matchTeam;
   mpRole = 'host';
   mpName = userName;
+  if (s.mode) matchMode = s.mode;
+  if (s.goal) roundGoal = s.goal;
   selectMap(s.map);
   matchBots = { blue: s.bots.blue | 0, red: s.bots.red | 0 };
   botDifficulty = s.diff; killLimit = s.kill; timeLimit = s.time; mpBalance = !!s.balance; friendlyFire = !!s.ff;
@@ -241,14 +244,14 @@ function mpRestoreMatch(s) {
     var old = s.botStats[n++];
     if (!old || old.team !== targets[i].team) continue;
     targets[i].name = old.name;
-    targets[i].kills = old.k; targets[i].deaths = old.d; targets[i].assists = old.a;
+    targets[i].kills = old.k; targets[i].deaths = old.d; targets[i].assists = old.a; targets[i].mvp = old.mvp || 0; targets[i].k0 = old.k0 || 0;
     targets[i].id = old.id;
     if (!old.alive) continue;                 // ölmek üzereydi: doğuş yerinden başlar
     targets[i].group.position.set(old.x, 0, old.z);
     targets[i].group.rotation.y = old.ya;
     targets[i].prevX = undefined;
     targets[i].hp = old.hp; targets[i].armor = old.ar;
-    targets[i].wp = old.wp; targets[i].protectUntil = 0;
+    targets[i].protectUntil = 0;
   }
   botIdSeq = Math.max(botIdSeq, s.botSeq || 0);
   if (duelMap()) {
@@ -258,7 +261,8 @@ function mpRestoreMatch(s) {
   }
   if (RIFLE_SLOTS.indexOf(s.loadout.rifle) >= 0) loadout.rifle = s.loadout.rifle;
   if (PISTOL_SLOTS.indexOf(s.loadout.pistol) >= 0) loadout.pistol = s.loadout.pistol;
-  switchWeapon(effectiveRifle(), true, true);
+  if (s.casual && casualOn()) casualRestore(s.casual, s.botStats, s.loadout);          // tur, para, bomba, yerdeki silahlar
+  switchWeapon(bestGun(), true, true);
   var me = s.me;
   if (me && me.hp > 0) {                      // tam bıraktığın yerde, aynı can ve mermiyle
     player.x = me.x; player.y = me.y; player.z = me.z;

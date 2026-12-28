@@ -47,6 +47,7 @@ function setScoped(on) {
 
 // AWP: 1. basış 1x, 2. basış 2x, 3. basış dürbünden çıkar
 function cycleScope() {
+  if (act.kind) return;
   if (player.hp <= 0) return;
   if (!currentWeapon().zoom || reloading) return;
   if (awpBoltT > 0) awpRescopePending = false; // kullanıcı müdahale etti

@@ -3,9 +3,9 @@
 'use strict';
 
 var NADE_PAINT = {
-  he:    { base: '#596238', dark: '#3f4727', text: '#e3c640', label: 'HE', sub: 'PATLAYICI', band: '#d9b72f' },
-  flash: { base: '#8f999f', dark: '#5d666c', text: '#eef4f8', label: 'FLAŞ', sub: 'SERSEMLETİCİ', band: '#4f9fd8' },
-  smoke: { base: '#4b535a', dark: '#30363b', text: '#e9edef', label: 'SİS', sub: 'DUMAN', band: '#c4cbd0' }
+  he:    { base: '#596238', dark: '#3f4727', text: '#e3c640', label: 'FRAG', sub: 'EXPLOSIVE', band: '#d9b72f' },
+  flash: { base: '#8f999f', dark: '#5d666c', text: '#eef4f8', label: 'FLASHBANG', sub: 'STUN', band: '#4f9fd8' },
+  smoke: { base: '#4b535a', dark: '#30363b', text: '#e9edef', label: 'SMOKE', sub: 'SCREENING', band: '#c4cbd0' }
 };
 function nadeTexture(id) {
   var P = NADE_PAINT[id], c = document.createElement('canvas'), W = 512, H = 256, i, k; c.width = W; c.height = H;
@@ -25,14 +25,14 @@ function nadeTexture(id) {
       x.fillStyle = '#15181a'; x.beginPath(); x.ellipse(hx, hy, 15, 13.5, 0, 0, 7); x.fill();
     }
     x.fillStyle = P.band; x.fillRect(0, 34, W, 26);
-    x.fillStyle = P.text; x.font = '700 20px Arial, sans-serif'; x.textBaseline = 'middle';
-    for (i = 0; i < 4; i++) x.fillText(P.label, i * 128 + 34, 48);
+    x.fillStyle = P.text; x.font = '700 21px Arial, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    for (i = 0; i < 3; i++) x.fillText(P.label, i * 170 + 86, 48);
   } else {
     x.fillStyle = P.band;
     if (id === 'smoke') { x.fillRect(0, 26, W, 30); x.fillRect(0, 206, W, 8); } else { x.fillRect(0, 62, W, 7); }
     x.textBaseline = 'middle'; x.textAlign = 'center';
     for (i = 0; i < 2; i++) {
-      x.fillStyle = P.text; x.font = '700 ' + (id === 'smoke' ? 58 : 46) + 'px Arial, sans-serif'; x.fillText(P.label, 128 + i * 256, 118);
+      x.fillStyle = P.text; x.font = '700 ' + (id === 'smoke' ? 44 : 46) + 'px Arial, sans-serif'; x.fillText(P.label, 128 + i * 256, 118);
       x.font = '700 19px Arial, sans-serif'; x.fillText(P.sub, 128 + i * 256, 158);
     }
   }

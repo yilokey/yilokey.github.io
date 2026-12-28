@@ -22,6 +22,7 @@ function viewWallPush() {
   return 0;
 }
 function updateWeapon(dt) {
+  if (spec.on) { specWeapon(dt); return; }      // ölüyken izlenen arkadaşın silahı: game/player/spectate-view.js
   if (raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
   gunKick = Math.max(0, gunKick - dt * 7);
   stepRecoil(dt);                          // ateş kesildiyse nişan eski yerine iner
@@ -73,6 +74,10 @@ function updateWeapon(dt) {
   }
   triggerQueued = active && triggerQueued && awpBoltT > 0 && awpBoltT < AWP_EARLY;
   triggerHeavyQueued = false;
+  drawGunView(dt, w, boltQ);
+}
+// tüfek ve tabancanın ekrandaki yeri: tepme, sallanma, şarjör değiştirme
+function drawGunView(dt, w, boltQ) {
   var gw = weaponGroups[w.id];
   if (gw) {
     var nowS = performance.now() / 1000;

@@ -11,7 +11,7 @@ var lobbyUiEl = document.getElementById('lobbyUI');
 function syncNameScreen() {
   var len = sanitizeName(nameScreenInputEl.value).length;
   nameScreenOkEl.disabled = len < NAME_MIN;
-  nameScreenMsgEl.textContent = len < NAME_MIN ? 'En az ' + NAME_MIN + ' karakter yaz.' : 'Sonra menüden değiştirebilirsin.';
+  nameScreenMsgEl.textContent = len < NAME_MIN ? txt('En az {0} karakter yaz.', NAME_MIN) : txt('Sonra menüden değiştirebilirsin.');
 }
 function showNameScreen() {
   nameScreenInputEl.value = userName;

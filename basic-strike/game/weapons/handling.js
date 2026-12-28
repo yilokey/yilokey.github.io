@@ -8,10 +8,11 @@ var shotReady = {};                // elde olmayan silahların ne zaman ateş ed
 
 function updateViewModelVisibility() {
   for (var gid in weaponGroups) weaponGroups[gid].visible = false;
-  gadgetLeft.visible = false; clearKnifeTrail();
-  if (player.hp <= 0) { gadgetGroup.visible = false; return; }
+  gadgetLeft.visible = c4View.visible = false; clearKnifeTrail();
+  if ((player.hp <= 0 && !specView.gun) || (act.kind && gadgetSel !== 'c4')) { gadgetGroup.visible = false; return; }      // imha ederken eller silahta değil
   if (gadgetSel) {
-    gadgetGroup.visible = true;
+    gadgetGroup.visible = gadgetSel !== 'c4';
+    c4View.visible = gadgetSel === 'c4';
   } else {
     var gwv = weaponGroups[currentWeapon().id];
     if (gwv) gwv.visible = !scoped;
@@ -19,7 +20,7 @@ function updateViewModelVisibility() {
   }
 }
 
-var VALID_HELD_ITEMS = { rifle: 1, pistol: 1, sniper: 1, rifle2: 1, pistol2: 1, glock: 1, knife: 1, smoke: 1, flash: 1, he: 1 };
+var VALID_HELD_ITEMS = { rifle: 1, pistol: 1, sniper: 1, rifle2: 1, pistol2: 1, glock: 1, knife: 1, smoke: 1, flash: 1, he: 1, c4: 1 };
 
 function heldItemId() {
   if (gadgetSel && VALID_HELD_ITEMS[gadgetSel]) return gadgetSel;
@@ -66,11 +67,15 @@ function switchWeapon(idx, instant, force) {
   if (!instant) playEquip(WEAPONS[idx].id);
   finishCocking();                        // şarjörü takılıp kurulmadan bırakıldıysa şimdi kurulur
   updateHudAmmo();
+  slotNote();
+  if (instant && force) lastSlot = 0;      // yeni doğdun
   mpNotifyWeaponSwitch(instant && !wasGadget);
 }
 
 function chooseSlot(slot) {
+  if (act.kind) return;
   if (player.hp <= 0) {
+    if (casualOn()) return;
     if (slot === 1) chooseSpawnClass('rifle');
     else if (slot === 2) chooseSpawnClass('pistol');
     return;
@@ -81,6 +86,29 @@ function chooseSlot(slot) {
   else if (slot === 4) equipGadget('smoke');
   else if (slot === 5) equipGadget('flash');
   else if (slot === 6) equipGadget('he');
+  else if (slot === 7) equipGadget('c4');
+}
+
+// ---------- son iki silah arasında geçiş ----------
+var heldSlot = 0, lastSlot = 0;    // eldeki ve ondan önceki yuva (chooseSlot numaraları)
+function slotNow() {
+  if (gadgetSel) return BIND_SLOT[gadgetSel === 'c4' ? 'bomb' : gadgetSel];
+  var w = currentWeapon();
+  return w.melee ? 3 : w.cls === 'pistol' ? 2 : 1;
+}
+function slotNote() {
+  var s = slotNow();
+  if (s === heldSlot) return;
+  lastSlot = heldSlot; heldSlot = s;
+}
+function slotHas(s) {
+  return s === 1 ? effectiveRifle() >= 0 : s === 2 ? effectivePistol() >= 0 : s === 3 ? true : s === 7 ? bombMine() : nades[s === 4 ? 'smoke' : s === 5 ? 'flash' : 'he'] > 0;
+}
+// önceki silah artık yoksa (bomba atıldı, silah bırakıldı) elde olmayan ilk silaha geçer
+function lastWeapon() {
+  if (player.hp <= 0 || act.kind) return;
+  var now = slotNow(), list = [lastSlot, 1, 2, 3], i;
+  for (i = 0; i < list.length; i++) if (list[i] && list[i] !== now && slotHas(list[i])) { chooseSlot(list[i]); return; }
 }
 
 var STILL_SPREAD = 0.6;            // dururken atılan ilk mermide silahın sapmasının ne kadarı kalır; yürüyünce ve seri ateşte tamamı döner

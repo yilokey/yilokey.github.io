@@ -84,7 +84,7 @@ function updateReloadView(gw, w, boltQ) {
   }
   // tabanca sürgüsü: ateşte geri tepip öne döner; son mermiden sonra geride kalır, şarjör girince öne kapanır
   if (U.slide) {
-    var lock = reloading ? (reloadEmpty ? 1 - clamp01((t - K.T.slam) / 0.05) : 0) : ammo[curW] <= 0 ? 1 : 0;
+    var lock = reloading ? (reloadEmpty ? 1 - clamp01((t - K.T.slam) / 0.05) : 0) : !spec.on && ammo[curW] <= 0 ? 1 : 0;
     var kick = Math.sin(Math.PI * (1 - slideT));
     if (lock && slideT < 0.5) kick = 0;
     U.slide.position.z = U.slide.userData.baseZ + Math.max(kick, lock && (slideT < 0.5 || reloading) ? lock : 0) * U.slide.userData.travel;

@@ -130,7 +130,7 @@ var uncocked = {};                 // şarjörü takılmış ama kurulmadan bır
 
 function reloadTime() { return performance.now() / 1000 - reloadAt; }
 function startReload() {
-  if (player.hp <= 0) return;
+  if (player.hp <= 0 || act.kind) return;
   var w = currentWeapon();
   if (w.melee || reloading || ammo[curW] >= w.magSize || (reserve[curW] <= 0 && !infAmmo)) return;
   cancelSniperBolt();

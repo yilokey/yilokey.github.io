@@ -49,7 +49,26 @@ function smoothPath(p) {
   }
   return out;
 }
+// hücreler ve aralarındaki geçişler bir kez hesaplanır, harita değişince sıfırlanır. 0 bilinmiyor, 1 açık, 2 kapalı
+var navId = '', navCell = null, navStep = null;
+var NAV_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+function navCheck() {
+  var id = currentMapId + ':' + props.length + ':' + GW + ':' + GX;
+  if (navId === id) return;
+  navId = id; navCell = new Uint8Array(GW * GD); navStep = new Uint8Array(GW * GD * 8);
+}
+function navOpen(cx, cz, i) {
+  if (!navCell[i]) navCell[i] = npcClear(cx + 0.5, cz + 0.5, 0.4) ? 1 : 2;
+  return navCell[i] === 1;
+}
+// iki hücrenin ortası da açık mı: kapı kanadı gibi ince engeller iki hücrenin arasında kalabilir
+function navPass(cx, cz, i, d) {
+  var k = i * 8 + d;
+  if (!navStep[k]) navStep[k] = npcClear(cx + 0.5 + NAV_DIRS[d][0] * 0.5, cz + 0.5 + NAV_DIRS[d][1] * 0.5, 0.36) ? 1 : 2;
+  return navStep[k] === 1;
+}
 function findPath(sx, sz, tx, tz) {
+  navCheck();
   var scx = Math.floor(sx), scz = Math.floor(sz);
   var tcx = Math.floor(tx), tcz = Math.floor(tz);
   if (!npcClear(tcx + 0.5, tcz + 0.5, 0.4)) {
@@ -94,7 +113,7 @@ function findPath(sx, sz, tx, tz) {
   }
   g[si] = 0;
   hpush(0, si);
-  var DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  var DIRS = NAV_DIRS;
   var found = false, expanded = 0;
   while (hf.length && expanded < 20000) {
     var cur = hpop();
@@ -107,8 +126,9 @@ function findPath(sx, sz, tx, tz) {
     for (var d = 0; d < 8; d++) {
       var nx = cx + DIRS[d][0], nz = cz + DIRS[d][1];
       if (d >= 4 && (!walkable(cx + DIRS[d][0], cz) || !walkable(cx, cz + DIRS[d][1]))) continue;
-      if (!npcClear(nx + 0.5, nz + 0.5, 0.4)) continue;
+      if (nx < GX || nz < GZ || nx >= GX + GW || nz >= GZ + GD) continue;
       var ni = (nz - GZ) * GW + (nx - GX);
+      if (!navOpen(nx, nz, ni) || !navPass(cx, cz, ci, d)) continue;
       var ng = g[ci] + (d >= 4 ? 1.4142 : 1);
       if (ng < g[ni]) {
         g[ni] = ng;
@@ -163,7 +183,8 @@ function botMoveTo(t, tx, tz, maxStep, dt) {
   if (npcClear(nx, pz, 0.4) && !botBlocked(nx, pz, t)) { t.group.position.x = nx; }
   if (npcClear(px, nz, 0.4) && !botBlocked(px, nz, t)) { t.group.position.z = nz; }
   var rdx = t.group.position.x - ox2, rdz = t.group.position.z - oz2;
-  if (rdx * rdx + rdz * rdz > 0.0004) { moving = true; t.slide = null; t.slideT = 0; }
+  if (rdx * rdx + rdz * rdz > st * st * 0.09) {            // adıma göre: yüksek FPS'te adım küçüktür, takıldı sanılmasın
+   moving = true; t.slide = null; t.slideT = 0; }
   if (!moving) {
     // duvar boyunca kay: mevcut yönü koru (köşe dönmek için), yoksa yenisini seç
     var slideMoved = false;

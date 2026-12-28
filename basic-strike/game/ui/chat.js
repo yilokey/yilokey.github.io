@@ -30,10 +30,10 @@ function chatBuildLine(e) {
   line.className = 'chatline' + (e.mode === 'team' ? ' team' : '');
   var tag = document.createElement('span');
   tag.className = 'chat-tag';
-  tag.textContent = e.mode === 'team' ? 'TAKIM' : 'HERKES';
+  tag.textContent = e.mode === 'team' ? txt('TAKIM') : txt('HERKES');
   var nm = document.createElement('span');
   nm.className = 'chat-name ' + (e.isYou ? 'you' : (e.team === 'red' ? 'red' : 'blue'));
-  nm.textContent = e.name || 'OYUNCU';
+  nm.textContent = e.name || txt('OYUNCU');
   var tx = document.createElement('span');
   tx.className = 'chat-text';
   tx.textContent = ': ' + e.text;
@@ -69,6 +69,7 @@ function chatShowHistory() {
   chatLogEl.scrollTop = chatLogEl.scrollHeight;
 }
 function chatPush(entry) {
+  entry.text = txtOpen(entry.text);                 // öbür oyuncudan ya da bottan gelen hazır yazı: senin dilinde
   chatHistory.push(entry);
   while (chatHistory.length > CHAT_HISTORY_MAX) chatHistory.shift();
   if (!chatLogEl) return;
@@ -103,8 +104,8 @@ function chatSend(text, mode) {
   var msg = chatSanitize(text);
   if (!msg) return false;
   mode = mode === 'all' ? 'all' : 'team';
-  chatAddLine(userName || 'SEN', player.team, msg, mode, true);
-  if (mpRole === 'host') mpChatRelay(player.team, userName || 'ANA MAKİNE', mode, msg, null);
+  chatAddLine(userName || txt('SEN'), player.team, msg, mode, true);
+  if (mpRole === 'host') mpChatRelay(player.team, userName || txt('ANA MAKİNE'), mode, msg, null);
   else if (mpRole === 'guest') mpSendHost({ t: 'ch', m: msg, md: mode });
   return true;
 }
@@ -116,7 +117,7 @@ function openChat(mode) {
   dragging = false; dragMoved = 0;
   for (var ck in keys) keys[ck] = false;
   if (chatModeEl) {
-    chatModeEl.textContent = chatMode === 'all' ? 'HERKES' : 'TAKIM';
+    chatModeEl.textContent = chatMode === 'all' ? txt('HERKES') : txt('TAKIM');
     chatModeEl.className = chatMode === 'all' ? 'all' : '';
   }
   if (chatBarEl) chatBarEl.classList.remove('hidden');

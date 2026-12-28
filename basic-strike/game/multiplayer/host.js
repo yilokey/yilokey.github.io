@@ -23,29 +23,29 @@ function mpHostHandleHello(rec, m) {
   var cid = String(m.cid || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if (!cid) cid = 'anon' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   if (m.v !== NET_VER) {
-    mpConnSend(rec.conn, { t: 'auth', m: 'Oyun sürümün oda sahibininkinden farklı. İkinizde de aynı oyun dosyaları olmalı.' });
-    mpSetStatus(mpNameSafe(m.name) + ' giremedi: oyun dosyaları farklı sürüm. Ona yeni dosyaları gönder.', true);
+    mpConnSend(rec.conn, { t: 'auth', m: txtNet('Oyun sürümün oda sahibininkinden farklı. İkinizde de aynı oyun dosyaları olmalı.') });
+    mpSetStatus(txt('{0} giremedi: oyun dosyaları farklı sürüm. Ona yeni dosyaları gönder.', mpNameSafe(m.name)), true);
     setTimeout(function () { mpConnClose(rec.conn); }, 140);
     return;
   }
   if (mpBanned[cid]) {
-    mpConnSend(rec.conn, { t: 'ban', m: 'Ana makine seni yasakladı.' });
-    mpSetStatus('Yasaklı oyuncu reddedildi: ' + mpNameSafe(m.name), true);
+    mpConnSend(rec.conn, { t: 'ban', m: txtNet('Ana makine seni yasakladı.') });
+    mpSetStatus(txt('Yasaklı oyuncu reddedildi: {0}', mpNameSafe(m.name)), true);
     setTimeout(function () { mpConnClose(rec.conn); }, 120);
     return;
   }
   if (mpRoomPass && mpSanitizePass(m.pass) !== mpRoomPass) {
-    mpConnSend(rec.conn, { t: 'auth', m: 'Lobi şifresi hatalı. Ana makineden doğru şifreyi al.' });
-    mpSetStatus('Şifre hatalı, katılım reddedildi: ' + mpNameSafe(m.name), true);
-    chatAddSystem('Şifre hatalı giriş denemesi: ' + mpNameSafe(m.name));
+    mpConnSend(rec.conn, { t: 'auth', m: txtNet('Lobi şifresi hatalı. Ana makineden doğru şifreyi al.') });
+    mpSetStatus(txt('Şifre hatalı, katılım reddedildi: {0}', mpNameSafe(m.name)), true);
+    chatAddSystem(txt('Şifre hatalı giriş denemesi: {0}', mpNameSafe(m.name)));
     setTimeout(function () { mpConnClose(rec.conn); }, 140);
     return;
   }
   var duelLobby = !!(MAP_DEFS[selectedMapId] && MAP_DEFS[selectedMapId].duel);
   if (duelLobby && Object.keys(mpGuests).length >= 1 && !mpGuests[cid]) {
-    mpConnSend(rec.conn, { t: 'full', m: 'Banana 1v1 iki kişilik bir harita: başka oyuncu alınmıyor.' });
-    mpSetStatus('Lobi dolu, katılım reddedildi: ' + mpNameSafe(m.name), true);
-    chatAddSystem('Reddedildi (1v1 harita dolu): ' + mpNameSafe(m.name));
+    mpConnSend(rec.conn, { t: 'full', m: txtNet('Banana 1v1 iki kişilik bir harita: başka oyuncu alınmıyor.') });
+    mpSetStatus(txt('Lobi dolu, katılım reddedildi: {0}', mpNameSafe(m.name)), true);
+    chatAddSystem(txt('Reddedildi (1v1 harita dolu): {0}', mpNameSafe(m.name)));
     setTimeout(function () { mpConnClose(rec.conn); }, 140);
     return;
   }
@@ -63,18 +63,18 @@ function mpHostHandleHello(rec, m) {
   mpGuests[cid] = rec;
   mpConnected = true;
   rec.back = !!known;
-  if (known) { rec.team = known.team; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; }
+  if (known) { rec.team = known.team; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; rec.mvp = known.mvp || 0; rec.k0 = known.k0 || 0; mpRecallRound(rec, known.c); }
   var joinedCfg = mpRulesPayload();
-  mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || 'ANA MAKİNE',
+  mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || txt('ANA MAKİNE'),
     room: mpRoomName, locked: !!mpRoomPass,
     cfg: joinedCfg, roster: mpRosterPayload(), balance: mpBalance, started: mpStarted,
     team: rec.team });
   mpBroadcastRoster();
-  chatAddSystem(rec.name + ' oyuna katıldı');
-  mpBroadcast({ t: 'sys', m: rec.name + ' oyuna katıldı' });
-  mpSetStatus(rec.name + (known ? ' geri döndü.' : ' lobiye katıldı. Takım kartından seçim yapması bekleniyor…'));
+  chatAddSystem(txtNet('{0} oyuna katıldı', rec.name));
+  mpBroadcast({ t: 'sys', m: txtNet('{0} oyuna katıldı', rec.name) });
+  mpSetStatus(known ? txt('{0} geri döndü.', rec.name) : txt('{0} lobiye katıldı. Takım kartından seçim yapması bekleniyor…', rec.name));
   // maç sürerken kodla katılan oyuncu takım kartı beklemeden doğrudan maça alınır
-  if (known) mpHostAssignTeam(rec, known.team);
+  if (known) mpHostAssignTeam(rec, known.team, true);
   else if (mpStarted && startedOnce) {
     var jc = mpHostTeamCounts(rec);
     mpHostAssignTeam(rec, jc.blue <= jc.red ? 'blue' : 'red');
@@ -92,7 +92,8 @@ function mpHostTeamCounts(exceptRec) {
   }
   return c;
 }
-function mpHostAssignTeam(rec, wanted) {
+// back: kopup dönen oyuncu, takımına hemen geri girer
+function mpHostAssignTeam(rec, wanted, back) {
   wanted = wanted === 'red' ? 'red' : 'blue';
   if (duelMap()) wanted = matchTeam === 'blue' ? 'red' : 'blue';
   var counts = mpHostTeamCounts(rec);
@@ -101,32 +102,34 @@ function mpHostAssignTeam(rec, wanted) {
     var other = wanted === 'blue' ? 'red' : 'blue';
     if (counts[wanted] > counts[other]) {
       team = other;
-      note = 'Takım dengelemesi: ' + mpTeamLabel(team) + ' takıma yerleştirildin.';
+      note = txtNet('Takım dengelemesi: {0} takıma yerleştirildin.', team === 'red' ? txtNet('KIRMIZI') : txtNet('MAVİ'));
     }
   }
+  if (rec.joined && !back && startedOnce && !matchEnded && casualOn() && round.on) { mpHostTeamLater(rec, team); return rec.team; }
+  if (back && rec.team !== team) rec.joined = false;
   var changed = rec.team !== team;
   rec.team = team;
   if (changed && rec.avatar) { mpRemoveAvatar(rec.id); rec.avatar = null; }
   mpSendTo(rec.id, { t: 'assigned', team: team, note: note });
-  mpSetStatus(rec.name + ' → ' + mpTeamLabel(team) + ' takımı' + (note ? ' · dengeleme' : ''));
+  mpSetStatus(txt('{0} → {1} takımı{2}', rec.name, mpTeamLabel(team), (note ? txt(' · dengeleme') : '')));
   mpBroadcastRoster();
   if (mpStarted && startedOnce) {
     if (!rec.avatar) rec.avatar = mpMakePlayerAvatar(rec.id, rec.name, rec.team);
-    mpSendTo(rec.id, { t: 'start', map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-      diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance,
-      dswap: duelSwap, dround: duelRound });
+    mpSendTo(rec.id, mpStartPayload());
     rebuildHittables();
+    mpHostJoinRound(rec);
   }
   return team;
 }
 function mpHostDropGuest(rec, reason, ban, silent) {
   if (!rec) return;
   if (rec.id && mpGuests[rec.id] !== rec) return;
+  ctrlReturn(rec);
   if (rec.id && ban) mpBanned[rec.id] = 1;
   if (rec.id && silent && rec.team) mpKnown[rec.id] = mpRemember(rec);
   if (rec.id) delete mpGuests[rec.id];
   if (!silent && rec.id) {
-    mpConnSend(rec.conn, { t: ban ? 'ban' : 'kick', m: reason || (ban ? 'Ana makine seni yasakladı.' : 'Ana makine seni lobiden attı.') });
+    mpConnSend(rec.conn, { t: ban ? 'ban' : 'kick', m: reason || (ban ? txtNet('Ana makine seni yasakladı.') : txtNet('Ana makine seni lobiden attı.')) });
   }
   setTimeout(function () { mpConnClose(rec.conn); }, 90);
   if (rec.id) mpRemoveAvatar(rec.id);
@@ -134,11 +137,11 @@ function mpHostDropGuest(rec, reason, ban, silent) {
   mpConnected = Object.keys(mpGuests).length > 0;
   mpBroadcastRoster();
   if (rec.name) {
-    var leaveTxt = rec.name + (ban ? ' yasaklandı' : ' oyundan ayrıldı');
+    var leaveTxt = ban ? txtNet('{0} yasaklandı', rec.name) : txtNet('{0} oyundan ayrıldı', rec.name);
     chatAddSystem(leaveTxt);
     mpBroadcast({ t: 'sys', m: leaveTxt });
-    if (silent) mpSetStatus(rec.name + ' lobiden ayrıldı.');
-    else mpSetStatus(rec.name + (ban ? ' yasaklandı.' : ' lobiden atıldı. Tekrar bağlanabilir.'), !ban);
+    if (silent) mpSetStatus(txt('{0} lobiden ayrıldı.', rec.name));
+    else mpSetStatus(ban ? txt('{0} yasaklandı.', rec.name) : txt('{0} lobiden atıldı. Tekrar bağlanabilir.', rec.name), !ban);
   }
   rebuildHittables();
 }
@@ -146,14 +149,14 @@ function mpHostKick(cid, ban) {
   if (mpRole !== 'host') return;
   var rec = mpGuests[cid];
   if (!rec) return;
-  mpHostDropGuest(rec, ban ? 'Ana makine seni bu lobiden yasakladı.' : 'Ana makine seni lobiden attı.', ban, false);
+  mpHostDropGuest(rec, ban ? txtNet('Ana makine seni bu lobiden yasakladı.') : txtNet('Ana makine seni lobiden attı.'), ban, false);
 }
 
 // konuk maça girişte yükleme ekranında ve silah seçerken korunur; süre dolunca (ya da bağlantı donarsa) koruma da biter
 function mpHostTrackBuying(rec, buying) {
   var now = performance.now();
   if (buying && !rec.buyUntil) rec.buyUntil = now + (LOAD_MAX + BUY_TIME + 2) * 1000;
-  if (rec.buying && !buying) rec.hpAt = now;      // menü kapandı: normal doğuş koruması başlasın
+  if (rec.buying && !buying && !casualOn()) rec.hpAt = now;      // menü kapandı: normal doğuş koruması başlasın
   rec.buying = buying;
   if (buying && rec.newMap) { rec.newMap = false; rec.duelGraceUntil = 0; }
 }
@@ -172,6 +175,7 @@ function mpHostNewMap() {
 // --- ana makine konuk canını da otoriter tutar: menü/alt-tab'daki oyuncu da ölür ---
 function mpHostSyncGuestHp(rec, m) {
   if (typeof m.hp !== 'number') return;
+  if (casualOn() && !rec.joined) { m.hp = m.ar = 0; return; }          // sıradaki turu bekliyor
   var now = performance.now();
   if (rec.duelGraceUntil && now < rec.duelGraceUntil) return;
   if (typeof rec.hp !== 'number') {
@@ -180,7 +184,7 @@ function mpHostSyncGuestHp(rec, m) {
   }
   if (rec.dead) {
     // ölü konuğun bayat can paketi ölümü geri almasın: ölümü yalnızca gerçek yeniden doğuş kaldırır
-    if (m.hp >= 90 && now - (rec.deadAt || 0) > 1200) {
+    if (!casualOn() && m.hp >= 90 && now - (rec.deadAt || 0) > 1200) {
       rec.dead = false; rec.hp = m.hp; rec.hpAt = now;
       rec.ar = typeof m.ar === 'number' ? m.ar : 0;
     } else if (m.hp > 0 && now - (rec.deadPokeAt || 0) > 500) {
@@ -191,8 +195,9 @@ function mpHostSyncGuestHp(rec, m) {
     }
   } else if (m.hp <= 0) {
     rec.hp = 0; rec.dead = true; rec.deadAt = now; rec.deathHit = null;
-    rec.deaths = (rec.deaths || 0) + 1;
+    recDied(rec);
     if (duelMap()) duelNoteDeath();
+    tacDeath(rec.team, m.x, m.z);
   } else if (m.hp < rec.hp) {
     rec.hp = m.hp;                                  // istemcinin kendi uyguladığı hasar
   } else if (m.hp > rec.hp + 1 && (!rec.hpFixAt || now - rec.hpFixAt > 500)) {
@@ -207,24 +212,24 @@ function mpHostSyncGuestHp(rec, m) {
 }
 function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit) {
   if (!rec || !rec.team || rec.dead) return;
+  if (roundFrozen() || (casualOn() && !rec.joined)) return;
   if (rec.buying && performance.now() < rec.buyUntil) return;
   if (!duelMap() && performance.now() - (rec.hpAt || 0) < SPAWN_PROTECT * 1000) return;
   if (typeof rec.hp !== 'number') rec.hp = 100;
   if (typeof rec.ar !== 'number') rec.ar = 0;
-  var aKey = kid === mpSelfId ? 'me' : (kid && mpGuests[kid] ? 'p:' + kid : 'b:' + (killerName || '?') + '|' + (killerTeam || '?'));
-  var kn = killerName || 'OYUNCU', kt = killerTeam || 'red', own = kt === rec.team;      // own: takım arkadaşı vurdu
-  if (!own) assistRecord(rec.id, aKey, killerName || 'OYUNCU', Math.min(dmg, Math.max(0, rec.hp)));
+  var aKey = kid === mpSelfId ? meKey() : (kid && mpGuests[kid] ? recKey(mpGuests[kid]) : 'b:' + (killerName || '?') + '|' + (killerTeam || '?'));
+  var kn = killerName || txt('OYUNCU'), kt = killerTeam || 'red', own = kt === rec.team;      // own: takım arkadaşı vurdu
+  if (!own) assistRecord(rec.id, aKey, killerName || txt('OYUNCU'), Math.min(dmg, Math.max(0, rec.hp)));
   if (rec.avatar) spawnBlood({ x: rec.avatar.group.position.x, y: rec.avatar.group.position.y + (head ? 1.5 : 1.05), z: rec.avatar.group.position.z }, !!head, false);
-  if (rec.ar > 0 && weaponId !== 'sniper') {
-    var absorbed = Math.min(rec.ar, dmg * (head ? 0.25 : 0.5));
-    rec.ar -= absorbed; dmg -= absorbed;
-  }
+  var absorbed = armorSoak(rec.ar, rec.helmet, dmg, head, weaponId);
+  rec.ar -= absorbed; dmg -= absorbed;
   rec.hp = Math.max(0, rec.hp - dmg);
   if (rec.last) { rec.last.hp = rec.hp; rec.last.ar = rec.ar; }
   if (rec.hp > 0) return;
   rec.dead = true; rec.deadAt = performance.now(); rec.deathHit = packHit(hit);
-  rec.deaths = (rec.deaths || 0) + 1;
+  recDied(rec);
   if (duelMap()) duelNoteDeath();
+  if (rec.last) tacDeath(rec.team, rec.last.x, rec.last.z);
   if (rec.avatar) {
     rec.avatar.hp = 0;
     if (rec.avatar.state === 'alive') {
@@ -236,11 +241,11 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
   var aw = assistWinner(rec.id, aKey);
   if (aw) giveAssist(aw.k);
   var isSelf = !!kid && kid === mpSelfId;
-  addKillFeed(kn, rec.name || 'OYUNCU', kt, rec.team, !!head, isSelf, weaponId, !!noScope, !!throughSmoke, !!blind);
-  if (isSelf) countMyKill(head, own);
-  else creditKill(aKey, kn, kt, own ? -1 : 1);
+  addKillFeed(kn, recName(rec), kt, rec.team, !!head, isSelf, weaponId, !!noScope, !!throughSmoke, !!blind);
+  if (isSelf) countMyKill(head, own, weaponId);
+  else creditKill(aKey, kn, kt, own ? -1 : 1, weaponId);
   if (!own) addTeamScore(kt, 1);
-  if (mpRole === 'host' && mpConnected) mpBroadcastKf(kn, kt, rec.name || 'OYUNCU', rec.team, head, kid || null, rec.id, weaponId, noScope, throughSmoke, !!blind);
+  if (mpRole === 'host' && mpConnected) mpBroadcastKf(kn, kt, recName(rec), rec.team, head, kid || null, rec.id, weaponId, noScope, throughSmoke, !!blind);
 }
 
 // Ana makine hasarı uyguladıktan sonra konuğa otoriter can değerini de yollar:
@@ -249,7 +254,7 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
 function mpSendAuthPd(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit) {
   if (!rec || !rec.id) return;
   mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit);
-  mpSendTo(rec.id, { t: 'pd', dmg: dmg, head: !!head, kn: killerName || 'OYUNCU', kt: killerTeam,
+  mpSendTo(rec.id, { t: 'pd', dmg: dmg, head: !!head, kn: killerName || txt('OYUNCU'), kt: killerTeam,
     kid: kid || null, w: weaponId, ns: !!noScope, sm: !!throughSmoke, bl: !!blind,
     ahp: typeof rec.hp === 'number' ? rec.hp : 100, aar: typeof rec.ar === 'number' ? rec.ar : 0 });
 }
@@ -259,9 +264,9 @@ function mpHostHandleMessage(rec, m) {
     var cmsg = chatSanitize(m.m);
     if (!cmsg) return;
     var cmode = m.md === 'all' ? 'all' : 'team';
-    mpChatRelay(rec.team, rec.name || 'OYUNCU', cmode, cmsg, rec.id);
+    mpChatRelay(rec.team, rec.name || txt('OYUNCU'), cmode, cmsg, rec.id);
     if (cmode === 'all' || rec.team === player.team) {
-      chatAddLine(rec.name || 'OYUNCU', rec.team, cmsg, cmode, false);
+      chatAddLine(rec.name || txt('OYUNCU'), rec.team, cmsg, cmode, false);
     }
     return;
   }
@@ -271,7 +276,10 @@ function mpHostHandleMessage(rec, m) {
     if (typeof m.ts === 'number') rec.ping = Math.max(1, Math.round(performance.now() - m.ts));
     return;
   }
+  if (mpHostCasualMsg(rec, m)) return;           // casual-sync.js
   if (m.t === 'st') {
+    if (casualOn() && round.on && m.rp !== mpLife(rec.ctlSeq)) return;        // önceki turdan ya da bot devralmadan önceden kalan paket
+    rec.stAt = performance.now();
     if (!m.ok) {                          // güvenli kanaldan bir mesaj yolda: şimdilik yalnız konum
       if (rec.last) ['x', 'y', 'z', 'ya', 'pi', 'c', 'T', 'at', 'clk'].forEach(function (f) { rec.last[f] = m[f]; });
       if (rec.avatar) mpRemoteMove(rec.avatar, m);
@@ -304,14 +312,17 @@ function mpHostHandleMessage(rec, m) {
     return;
   }
   if (m.t === 'pf') {
+    boughtUsed(rec.bought, m.w);
     m.frm = rec.id;
     mpBroadcast(m, rec.id);
     mpShowRemoteShot(m, rec.avatar);
+    if (rec.team) botHear(rec.team, +m.x || 0, +m.z || 0, shotRange(m.w || 'rifle'), true);
     return;
   }
   if (m.t === 'gn') {
     if (mpOldRound(m)) return;
     m.frm = rec.id;
+    if (rec.ctrl && rec.ctrl.kit && rec.ctrl.kit.nades[m.ty] > 0) rec.ctrl.kit.nades[m.ty]--;
     mpApplyGrenade(m);
     mpBroadcast(m, rec.id);
     return;
@@ -323,10 +334,10 @@ function mpHostHandleMessage(rec, m) {
       if (targets[i].id === m.id && !targets[i].isRemote && !targets[i].isGhost) { bt = targets[i]; break; }
     }
     if (!bt || bt.state !== 'alive' || !canHurt(rec.team, bt.team)) return;
-    damageTarget(bt, m.dmg, m.head, false, rec.team, rec.name, m.w || 'rifle', !!m.ns, !!m.sm, 'p:' + rec.id, unpackHit(m.h));
+    damageTarget(bt, m.dmg, m.head, false, rec.team, recName(rec), m.w || 'rifle', !!m.ns, !!m.sm, 'p:' + rec.id, unpackHit(m.h));
     var killed = bt.state !== 'alive';
     mpSendTo(rec.id, { t: 'ba', id: m.id, killed: killed && bt.team !== rec.team ? 1 : 0, head: !!m.head });
-    if (killed) mpBroadcastKf(rec.name, rec.team, bt.name, bt.team, m.head, rec.id, null, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+    if (killed) mpBroadcastKf(recName(rec), rec.team, bt.name, bt.team, m.head, rec.id, null, m.w || 'rifle', m.ns, m.sm, !!m.bl);
     return;
   }
   if (m.t === 'pd') {
@@ -335,18 +346,18 @@ function mpHostHandleMessage(rec, m) {
       if (!canHurt(rec.team, player.team)) return;
       var was = player.hp > 0, ownHit = rec.team === player.team;
       player.lastHit = unpackHit(m.h);
-      hurtPlayer(m.dmg, m.head, m.w, 'p:' + rec.id, rec.name, rec.team);
+      hurtPlayer(m.dmg, m.head, m.w, recKey(rec), recName(rec), rec.team);
       if (was && player.hp <= 0) {
-        rec.kills = (rec.kills || 0) + (ownHit ? -1 : 1);
-        var kn = rec.name || 'OYUNCU';
-        addKillFeed(kn, (userName || 'SEN'), rec.team, player.team, m.head, true, m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
+        creditKill(recKey(rec), recName(rec), rec.team, ownHit ? -1 : 1, m.w);
+        var kn = recName(rec);
+        addKillFeed(kn, myName(), rec.team, player.team, m.head, true, m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
         if (!ownHit) addTeamScore(rec.team, 1);
-        mpBroadcastKf(kn, rec.team, (userName || 'SEN'), player.team, m.head, rec.id, mpSelfId, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+        mpBroadcastKf(kn, rec.team, myName(), player.team, m.head, rec.id, mpSelfId, m.w || 'rifle', m.ns, m.sm, !!m.bl);
       }
     } else {
       var tg = mpGuests[m.to];
       if (tg && canHurt(rec.team, tg.team)) {
-        mpSendAuthPd(tg, m.dmg, m.head, m.w || 'rifle', rec.name, rec.team, rec.id, !!m.ns, !!m.sm, !!m.bl, unpackHit(m.h));
+        mpSendAuthPd(tg, m.dmg, m.head, m.w || 'rifle', recName(rec), rec.team, rec.id, !!m.ns, !!m.sm, !!m.bl, unpackHit(m.h));
       }
     }
     return;
@@ -360,16 +371,17 @@ function mpHostHandleMessage(rec, m) {
     if (ownKill && (!m.kid || m.kid === victim.id || !friendlyFire)) return;
     if (victim.dead) return;         // ana makine ölümü zaten işledi, çift sayma
     victim.dead = true; victim.deadAt = performance.now(); victim.deathHit = null;
-    victim.deaths = (victim.deaths || 0) + 1;
+    recDied(victim);
     if (duelMap()) duelNoteDeath();
+    if (victim.last) tacDeath(victim.team, victim.last.x, victim.last.z);
     if (typeof victim.hp !== 'number' || victim.hp > 0) victim.hp = 0;
     if (victim.last) victim.last.hp = 0;
     if (victim.avatar && victim.avatar.state === 'alive') { victim.avatar.state = 'falling'; victim.avatar.fallT = 0; victim.avatar.dead = true; victim.avatar.deathHit = unpackHit(m.h) || (victim.last && unpackHit(victim.last.dh)); }
-    addKillFeed(m.kn || 'BOT', victim.name, kt, victim.team, m.head, !!(m.kid === mpSelfId), m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
+    addKillFeed(m.kn || 'BOT', recName(victim), kt, victim.team, m.head, !!(m.kid === mpSelfId), m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
     if (!ownKill) addTeamScore(kt, 1);
-    if (m.kid === mpSelfId) countMyKill(m.head, ownKill);
-    else creditKill(m.kid && mpGuests[m.kid] ? 'p:' + m.kid : null, m.kn, kt, ownKill ? -1 : 1);
-    mpBroadcastKf(m.kn || 'BOT', kt, victim.name, victim.team, m.head, m.kid || null, victim.id, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+    if (m.kid === mpSelfId) countMyKill(m.head, ownKill, m.w);
+    else creditKill(m.kid && mpGuests[m.kid] ? recKey(mpGuests[m.kid]) : null, m.kid && mpGuests[m.kid] ? recName(mpGuests[m.kid]) : m.kn, kt, ownKill ? -1 : 1, m.w);
+    mpBroadcastKf(m.kn || 'BOT', kt, recName(victim), victim.team, m.head, m.kid || null, victim.id, m.w || 'rifle', m.ns, m.sm, !!m.bl);
     return;
   }
   if (m.t === 'play') {
@@ -377,11 +389,10 @@ function mpHostHandleMessage(rec, m) {
     if (!mpStarted) return;
     if (!rec.team) mpHostAssignTeam(rec, 'blue');
     if (!rec.avatar) rec.avatar = mpMakePlayerAvatar(rec.id, rec.name, rec.team);
-    mpSendTo(rec.id, { t: 'start', map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-      diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance,
-      dswap: duelSwap, dround: duelRound });
+    mpSendTo(rec.id, mpStartPayload());
     mpBroadcastRoster();
     rebuildHittables();
+    mpHostJoinRound(rec);
     return;
   }
   if (m.t === 'bye') { mpHostDropGuest(rec, null, false, true); return; }
@@ -392,8 +403,9 @@ function mpHostStartAll() {
   var counts = mpHostTeamCounts(null);
   for (var id in mpGuests) {
     var g = mpGuests[id];
-    g.kills = 0; g.deaths = 0; g.assists = 0;      // yeni maç: tablo ve can sıfırdan
+    g.kills = 0; g.deaths = 0; g.assists = 0; g.mvp = g.k0 = 0;      // yeni maç: tablo ve can sıfırdan
     g.hp = null; g.dead = false; g.last = null; g.buying = false; g.buyUntil = 0;
+    g.joined = false; g.nextTeam = ''; g.at = null; g.stAt = 0; g.helmet = true; g.cash = CASH_START; g.ctrl = null; g.ctlSeq = 0;      // casual
     if (!g.team) {
       var wanted = counts.blue <= counts.red ? 'blue' : 'red';
       mpHostAssignTeam(g, wanted);
@@ -403,9 +415,7 @@ function mpHostStartAll() {
   }
   mpStarted = true;
   for (var id2 in mpGuests) {
-    mpSendTo(id2, { t: 'start', map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-      diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance,
-      dswap: duelSwap, dround: duelRound });
+    mpSendTo(id2, mpStartPayload());
   }
   mpBroadcastRoster();
   rebuildHittables();
@@ -413,7 +423,7 @@ function mpHostStartAll() {
 function mpHostEndAll(reason) {
   if (mpRole !== 'host') return;
   mpStarted = false;
-  mpBroadcast({ t: 'end', sc: { blue: matchScore.blue, red: matchScore.red }, r: reason || 'Maç bitti' });
+  mpBroadcast({ t: 'end', sc: { blue: matchScore.blue, red: matchScore.red }, r: reason || txtNet('Maç bitti') });
 }
 function mpHostLobbyAll() {
   if (mpRole !== 'host') return;

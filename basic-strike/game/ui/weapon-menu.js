@@ -38,6 +38,7 @@ function chooseSpawnClass(cls) {
   playTick(700, 0.04, 0.03);
   return true;
 }
+function weaponName(idx) { return idx < 0 ? 'yok' : WEAPONS[idx].name; }
 function syncSpawnPick() {
   var els = document.querySelectorAll('#spawnpick .spawnbtn');
   var lockedMap = mapRestricted();
@@ -46,15 +47,15 @@ function syncSpawnPick() {
     els[i].classList.toggle('sel', cls === spawnClass);
     var sm = els[i].querySelector('small');
     if (sm) sm.textContent = cls === 'rifle'
-      ? WEAPONS[effectiveRifle()].name + ' · normal hız'
-      : WEAPONS[effectivePistol()].name + ' · +%10 hız';
+      ? txt('{0} · normal hız', weaponName(effectiveRifle()))
+      : txt('{0} · +%10 hız', weaponName(effectivePistol()));
   }
   var note = document.getElementById('spawnnote');
   if (note) {
-    note.textContent = lockedMap ? 'Bu haritada yalnızca AWP ve Deagle kullanılır.'
+    note.textContent = lockedMap ? txt('Bu haritada yalnızca AWP ve Deagle kullanılır.')
       : (spawnClass === 'rifle'
-        ? 'Tüfek: ' + WEAPONS[effectiveRifle()].name + ' · normal hız'
-        : 'Tabanca: ' + WEAPONS[effectivePistol()].name + ' · +%10 hız');
+        ? txt('Tüfek: {0} · normal hız', weaponName(effectiveRifle()))
+        : txt('Tabanca: {0} · +%10 hız', weaponName(effectivePistol())));
   }
 }
 
@@ -64,6 +65,7 @@ function setLoadoutWeapon(idx) {
   var w = WEAPONS[idx];
   if (!w || (w.cls !== 'rifle' && w.cls !== 'pistol') || !weaponAllowed(idx)) return false;
   loadout[w.cls] = idx;
+  if (!moneyOn()) freePick[w.cls] = idx;
   if (idx === curW) reloading = false;
   uncocked[idx] = false;
   ammo[idx] = w.magSize;

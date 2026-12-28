@@ -11,6 +11,8 @@
 .sb-scores .s small{font-size:8px;letter-spacing:1.4px;color:#85877f;font-weight:700}
 .sb-scores .blue{color:#a9d4ff}.sb-scores .red{color:#ffb9b0}.sb-scores .colon{color:#5e5b52;font-size:17px}
 .sb-headrow,.sb-row{display:grid;grid-template-columns:1.6fr .5fr .5fr .5fr .6fr .55fr .5fr .8fr;gap:6px;align-items:center;padding:5px 14px;font-size:10.5px}
+.sb-mvp{display:none;color:#ffcf4a}#scoreboard.rounds .sb-mvp{display:block}
+#scoreboard.rounds .sb-headrow,#scoreboard.rounds .sb-row{grid-template-columns:1.6fr .5fr .5fr .5fr .5fr .6fr .55fr .5fr .8fr}
 .sb-headrow{font-size:8px;letter-spacing:1.1px;color:#777f86;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.02)}
 .sb-headrow span:not(:first-child),.sb-row span:not(:first-child){text-align:center}
 #sbTeams{overflow-y:auto;padding-bottom:4px}
@@ -21,7 +23,7 @@
 .sb-row{border-bottom:1px solid rgba(255,255,255,.03);color:#c4c1b8}
 .sb-row .sb-name{font-weight:700;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sb-row.me{background:rgba(240,162,51,.08);color:#ffd89e}
-.sb-row.me .sb-name::after{content:" · SEN";font-size:7.5px;letter-spacing:1px;color:#c9a25c}
+.sb-row.me .sb-name::after{content:" · " attr(data-you);font-size:7.5px;letter-spacing:1px;color:#c9a25c}
 .sb-row.dead{opacity:.5}
 .sb-row.dead .sb-name{color:#949c9f}
 .sb-foot{padding:8px 16px;border-top:1px solid var(--line2);font-size:8.5px;letter-spacing:.8px;color:#7d807a;text-align:center}

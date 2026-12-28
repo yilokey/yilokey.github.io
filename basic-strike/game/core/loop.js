@@ -18,6 +18,7 @@ function gameStep(draw) {
   var wasX = player.x, wasZ = player.z;
   updatePlayer(dt);
   tickMatchClock(dt);
+  if (casualOn()) casualTick(dt); else stepGuns(dt);      // game/match/rounds.js, game/weapons/dropped-guns.js
   var movedDist = Math.sqrt((player.x - wasX) * (player.x - wasX) + (player.z - wasZ) * (player.z - wasZ));
 
   var eye = EYE - player.crouch * (EYE - 1.02);
@@ -31,6 +32,7 @@ function gameStep(draw) {
     camera.position.y += (Math.random() - 0.5) * sh * 0.6;
     camera.position.z += (Math.random() - 0.5) * sh;
   }
+  specCamera(dt);                   // öldüysen ve tur sürüyorsa: game/player/spectate.js
 
   if (player.grounded && movedDist > 0.0004) {
     stepAcc += movedDist;
@@ -62,18 +64,15 @@ function gameStep(draw) {
       if (deathEl) deathEl.style.display = 'none';
       updateHudHealth();
     } else if (deathCountEl) {
-      deathCountEl.textContent = 'Yeniden doğuş: ' + Math.ceil(deathT) + ' sn · ' + teamSpawnDef(player.team).name;
+      deathCountEl.textContent = txt('Yeniden doğuş: {0} sn · {1}', Math.ceil(deathT), teamSpawnDef(player.team).name);
     }
   }
-  if (duelMap() && startedOnce && !matchEnded && duelRoundOver && !paused && mpRole !== 'guest') {
-    duelEndT -= dt;
-    if (duelEndT <= 0) duelRestartRound();
-  }
+  duelTick(dt);
   if (protectEl) {
     var protLeft = player.protectUntil - performance.now() / 1000;
     if (startedOnce && player.hp > 0 && protLeft > 0) {
       protectEl.style.display = 'block';
-      protectEl.textContent = '🛡 DOĞUŞ KORUMASI ' + protLeft.toFixed(1) + ' sn';
+      protectEl.textContent = txt('🛡 DOĞUŞ KORUMASI {0} sn', protLeft.toFixed(1));
     } else protectEl.style.display = 'none';
   }
   updateCrosshair(computeSpread() * 780);

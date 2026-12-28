@@ -43,25 +43,26 @@ function mpCleanup() {
 function mpLeave() {
   if (mpRole === 'guest') mpSendHost({ t: 'bye' });
   else if (mpRole === 'host') mpBroadcast({ t: 'bye' });
-  var msg = mpRoomState() !== 'room' ? '' : (mpRole === 'host' ? 'Oda kapatıldı.' : 'Odadan ayrıldın.');
+  var msg = mpRoomState() !== 'room' ? '' : (mpRole === 'host' ? txt('Oda kapatıldı.') : txt('Odadan ayrıldın.'));
   mpCleanup();
   if (startedOnce && overlayMode === 'playing') toLobby();
   mpSetStatus(msg);
 }
 function mpOnDisconnect(msg) {
   if (!mpRole) return;
-  if (mpRole === 'guest') chatAddSystem('Ana makine oyundan ayrıldı');
+  if (mpRole === 'guest') chatAddSystem(txt('Ana makine oyundan ayrıldı'));
   var inMatch = startedOnce && (overlayMode === 'playing' || overlayMode === 'pause');
   mpCleanup();
   if (inMatch) toLobby();
-  mpSetStatus(msg || 'Ağ bağlantısı kesildi.');
+  mpSetStatus(msg || txt('Ağ bağlantısı kesildi.'));
 }
 function mpHostAnnounce() {
   if (mpRole !== 'host') return;
+  var m = mpRulesPayload();
+  m.t = 'cfg';
   for (var id in mpGuests) {
     if (!mpGuests[id].team) continue;
-    mpSendTo(id, { t: 'cfg', map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-      diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance });
+    mpSendTo(id, m);
     mpSendTo(id, mpRosterPayload());
   }
 }
@@ -69,8 +70,8 @@ function mpHostAnnounce() {
 function mpOpenRoom() {
   if (!requireProfile()) return;
   mpAskOpen('create', {
-    title: 'ODA KUR',
-    showName: true, showPass: true, ok: 'ODAYI AÇ', name: mpRoomName
+    title: txt('ODA KUR'),
+    showName: true, showPass: true, ok: txt('ODAYI AÇ'), name: mpRoomName
   }, function (vals) {
     if (!vals) return;
     if (vals.map !== selectedMapId) selectMap(vals.map);
@@ -87,7 +88,7 @@ function mpOpenRoomStart(name, pass, backCode) {
   mpSetStatus('');
   loadPeerJS(function (err) {
     if (tryNo !== mpRoomTry) return;            // bu arada vazgeçildi
-    if (err) { mpRoomBusy = ''; mpSetStatus('Buluşma sunucusuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.', true); return; }
+    if (err) { mpRoomBusy = ''; mpSetStatus(txt('Buluşma sunucusuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'), true); return; }
     mpRole = 'host';
     mpName = userName;
     mpSelfId = mpSelfId || mpGetClientId();
@@ -96,7 +97,7 @@ function mpOpenRoomStart(name, pass, backCode) {
       if (tryNo !== mpRoomTry) return;
       var code = backCode || mpGenCode(), retry = false;
       try { mpPeer = new Peer('d2arena-' + code, { debug: 0 }); }
-      catch (e3) { mpRole = null; mpRoomBusy = ''; mpSetStatus('Oda açılamadı: ' + e3.message, true); return; }
+      catch (e3) { mpRole = null; mpRoomBusy = ''; mpSetStatus(txt('Oda açılamadı: {0}', e3.message), true); return; }
       var opened = false;
       var peer = mpPeer;
       mpPeer.on('open', function () {
@@ -106,8 +107,8 @@ function mpOpenRoomStart(name, pass, backCode) {
         mpRoomCode = code; mpRoomBusy = '';
         // oda, ana makine maçtayken açıldıysa: sonradan kodla gelenler lobide beklemeden bu maça alınır
         mpStarted = startedOnce && !matchEnded;
-        mpSetStatus(mpStarted ? 'Oda açık. Kodu yazan arkadaşların doğrudan maça girer.'
-          : 'Oda açık. Kodu arkadaşlarına gönder, herkes gelince MAÇI BAŞLAT düğmesine bas.');
+        mpSetStatus(mpStarted ? txt('Oda açık. Kodu yazan arkadaşların doğrudan maça girer.')
+          : txt('Oda açık. Kodu arkadaşlarına gönder, herkes gelince MAÇI BAŞLAT düğmesine bas.'));
         mpRenderRoster(); mpApplyMpLocks();
       });
       mpPeer.on('connection', function (conn) { mpHostAttach(conn); });
@@ -123,17 +124,17 @@ function mpOpenRoomStart(name, pass, backCode) {
             return;
           }
           mpCleanup();
-          mpSetStatus('Oda kodu buluşma sunucusunda dolu kaldı. Tekrar ODA AÇ dene.', true);
+          mpSetStatus(txt('Oda kodu buluşma sunucusunda dolu kaldı. Tekrar ODA AÇ dene.'), true);
           return;
         }
         if (!opened && !mpConnected && (e5.type === 'network' || e5.type === 'server-error' || e5.type === 'socket-error' || e5.type === 'socket-closed')) {
-          mpSetStatus('Buluşma sunucusu yanıt vermedi (' + e5.type + '). İnternet bağlantını kontrol edip tekrar dene.', true);
+          mpSetStatus(txt('Buluşma sunucusu yanıt vermedi ({0}). İnternet bağlantını kontrol edip tekrar dene.', e5.type), true);
         }
       });
       mpPeer.on('disconnected', function () {
         if (retry) return;
         if (opened) { mpKeepRoom(peer); return; }
-        if (!mpConnected) { mpCleanup(); mpSetStatus('Buluşma sunucusuyla bağlantı koptu. Tekrar dene.', true); }
+        if (!mpConnected) { mpCleanup(); mpSetStatus(txt('Buluşma sunucusuyla bağlantı koptu. Tekrar dene.'), true); }
       });
     };
     tryOpen();
@@ -143,7 +144,7 @@ function mpOpenRoomStart(name, pass, backCode) {
 function mpJoinRoom() {
   if (!requireProfile()) return;
   var raw = (mpRoomCodeEl ? mpRoomCodeEl.value : '').trim().toUpperCase().replace(/\s+/g, '');
-  if (!raw) { mpSetStatus('Önce oda kodunu yaz (örn. ABC123).', true); return; }
+  if (!raw) { mpSetStatus(txt('Önce oda kodunu yaz (örn. ABC123).'), true); return; }
   if (mpRole) mpCleanup();
   mpJoinPassVal = '';
   mpRoomCode = raw; mpRoomBusy = 'join';
@@ -152,7 +153,7 @@ function mpJoinRoom() {
   loadPeerJS(function (err) {
     if (tryNo !== mpRoomTry) return;            // bu arada vazgeçildi
     mpRoomBusy = '';
-    if (err) { mpRoomCode = ''; mpSetStatus('Buluşma sunucusuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.', true); return; }
+    if (err) { mpRoomCode = ''; mpSetStatus(txt('Buluşma sunucusuna ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.'), true); return; }
     mpRole = 'guest';
     mpName = userName;
     mpKicked = false;
@@ -161,24 +162,24 @@ function mpJoinRoom() {
     mpRosterCache = [];
     mpSetStatus('');
     try { mpPeer = new Peer({ debug: 0 }); }
-    catch (e6) { mpRole = null; mpRoomCode = ''; mpSetStatus('Bağlantı başlatılamadı: ' + e6.message, true); return; }
+    catch (e6) { mpRole = null; mpRoomCode = ''; mpSetStatus(txt('Bağlantı başlatılamadı: {0}', e6.message), true); return; }
     var joined = false;
     mpPeer.on('open', function () {
       if (joined) return;                       // yeniden bağlanmayı comeback.js yürütür
       joined = true;
       try {
         mpGuestAttach(mpPeer.connect('d2arena-' + raw, { reliable: true }));
-      } catch (e7) { mpSetStatus('Bağlantı hatası: ' + e7.message, true); }
+      } catch (e7) { mpSetStatus(txt('Bağlantı hatası: {0}', e7.message), true); }
     });
     mpPeer.on('error', function (e8) {
       if (mpWait && e8 && e8.type === 'peer-unavailable') { mpWait.tryAt = performance.now() + 200; return; }
       if (!mpConnected && e8 && e8.type === 'peer-unavailable') {
         mpCleanup();
-        mpSetStatus('Oda bulunamadı: "' + raw + '". Kodu kontrol et; ana makine odayı açık tutmalı.', true);
+        mpSetStatus(txt('Oda bulunamadı: "{0}". Kodu kontrol et; ana makine odayı açık tutmalı.', raw), true);
       }
     });
     mpPeer.on('disconnected', function () {
-      if (!mpConnected) { mpCleanup(); mpSetStatus('Buluşma sunucusuyla bağlantı koptu. Tekrar dene.', true); }
+      if (!mpConnected) { mpCleanup(); mpSetStatus(txt('Buluşma sunucusuyla bağlantı koptu. Tekrar dene.'), true); }
     });
   });
   mpApplyMpLocks(); mpRenderRoster();

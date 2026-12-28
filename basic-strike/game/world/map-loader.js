@@ -13,7 +13,8 @@ var MAP_DEFS = {};
       restricted: !!m.restricted, duel: !!m.duel, street: !!m.street,
       buy: m.buy || null,
       spawns: m.spawns, miniLabels: m.miniLabels, routes: m.routes,
-      build: m.build, spawnsFn: m.spawnsFn, postBuild: m.postBuild
+      build: m.build, spawnsFn: m.spawnsFn, postBuild: m.postBuild,
+      casual: m.casual || null, sites: m.sites || null, tactics: m.tactics || null      // casual modu, bomba bölgeleri, bot taktikleri
     };
   }
 })();
@@ -111,18 +112,20 @@ function clearWorld() {
   climbZones.length = 0;
   ramps.length = 0;
   ledgeRamps.length = 0;
+  rails.length = 0;
   ROOMS.length = 0;
   grid = null;
   wallMesh = null; floor = null;
   if (typeof clearBots === 'function') clearBots();
   if (typeof clearEffects === 'function') clearEffects();
+  clearGuns(); bombReset();
 }
 
 function loadMap(id) {
   var def = MAP_DEFS[id] || MAP_DEFS.dust2_flat;
   currentMap = def;
   currentMapId = MAP_DEFS[id] ? id : 'dust2_flat';
-  if (def.duel) { duelSwap = 0; duelRound = 1; duelRoundOver = false; duelEndT = 0; }
+  if (def.duel) { duelSwap = 0; duelRound = 1; duelRoundOver = false; duelEndT = duelHold = 0; }
   WALL_H = def.wallH || 4.6;
   clearWorld();
   worldMats = makeWorldMaterials(def.theme);

@@ -2,9 +2,9 @@
    Mesaj gönderme/alma ve PeerJS yükleme. */
 'use strict';
 
-function mpSetStatus(txt, err) {
+function mpSetStatus(text, err) {
   if (mpStatusEl) {
-    mpStatusEl.textContent = txt;
+    mpStatusEl.textContent = txtOpen(text);
     mpStatusEl.classList.toggle('err', !!err);
   }
   mpSyncRoomView();
