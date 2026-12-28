@@ -3,7 +3,7 @@
    Tur bitince, yeniden doğunca ve kopup dönünce çıkmaz. Görünüş: css/loading.css */
 'use strict';
 
-var LOAD_MIN = 1.2, LOAD_MAX = 6;       // en az ve en çok kaç saniye durur
+var LOAD_MIN = 3, LOAD_MAX = 6;       // en az ve en çok kaç saniye durur
 var loadOpen = false, loadThenBuy = false, loadPainted = false, loadFrames = 0, loadAt = 0, loadTip = -1, loadTurn = 0;
 var loadEl = document.getElementById('matchLoad'), loadArtEl = document.getElementById('mlArt'), loadModeEl = document.getElementById('mlMode');
 var loadMapEl = document.getElementById('mlMap'), loadTeamEl = document.getElementById('mlTeam'), loadFactsEl = document.getElementById('mlFacts');
@@ -37,6 +37,11 @@ function loadFacts() {
   return out.join(' · ');
 }
 
+// çizgi sn saniyede part'a (0-1) kadar dolar
+function loadBar(part, sn) {
+  loadBarEl.style.transitionDuration = sn + 's';
+  loadBarEl.style.transform = 'scaleX(' + part + ')';
+}
 // thenBuy: kapanınca silah seçme menüsü açılsın (maça giriş)
 function showMatchLoad(thenBuy) {
   loadThenBuy = !!thenBuy || (loadOpen && loadThenBuy);
@@ -52,7 +57,7 @@ function showMatchLoad(thenBuy) {
   loadTeamEl.classList.toggle('red', matchTeam === 'red');
   loadFactsEl.textContent = loadFacts();
   loadTipEl.textContent = pickLoadTip();
-  loadBarEl.style.transform = 'scaleX(0)';
+  loadBar(0, 0);
   loadEl.className = 'on';
   // ağır iş, ekran gerçekten göründükten sonra başlasın
   var turn = ++loadTurn;
@@ -60,7 +65,7 @@ function showMatchLoad(thenBuy) {
     requestAnimationFrame(function () {
       if (turn !== loadTurn) return;
       loadPainted = true;
-      loadBarEl.style.transform = 'scaleX(0.55)';
+      loadBar(0.9, LOAD_MIN - 0.3);
     });
   });
 }
@@ -71,7 +76,7 @@ function stepMatchLoad(draw) {
   if (!startedOnce || matchEnded) { cancelMatchLoad(); return; }
   if (draw && loadPainted && !warmPending) loadFrames++;
   var t = (performance.now() - loadAt) / 1000, ready = loadFrames > 4 || !draw;
-  if (ready && t > LOAD_MIN - 0.45) loadBarEl.style.transform = 'scaleX(1)';
+  if (ready && t > LOAD_MIN - 0.3) loadBar(1, 0.25);
   if (mpFrozen() || (ready && t >= LOAD_MIN) || t >= LOAD_MAX) endMatchLoad();
 }
 function endMatchLoad() {

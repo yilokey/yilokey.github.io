@@ -59,7 +59,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Silahı susturuculu yapmak (kısık ses, namlu alevi yok) | `weapons/` içindeki silah, `def` satırına `silenced: true` |
 | Silah menüsünün süresi (15 sn), doğuş bölgesinin genişliği | `game/ui/buy-menu.js` → `BUY_TIME`, `buyRadius` |
 | Açılış ekranı: en az kalma süresi (0,8 sn), yazıları | `game/ui/boot-screen.js` → `BOOT_MIN`, `BOOT_STEPS` (görünüş `css/loading.css`) |
-| Maç yükleme ekranı: süresi (1,2 sn), ipuçları | `game/ui/match-loading.js` → `LOAD_MIN`, `LOAD_TIPS` (görünüş `css/loading.css`) |
+| Maç yükleme ekranı: süresi (3 sn), ipuçları | `game/ui/match-loading.js` → `LOAD_MIN`, `LOAD_TIPS` (görünüş `css/loading.css`) |
 | Süre dolunca verilen silahlar | `maps/` içindeki harita, `buy` satırı |
 | Menüdeki silah açıklaması ve çubukları | `game/ui/weapon-info.js` ve `index.html` (`wcard`) |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |

@@ -33,6 +33,6 @@
 .ml-tip b{display:block;color:#fff}
 .ml-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.14)}
 .ml-bar i{display:block;height:100%;background:var(--go);transform:scaleX(0);transform-origin:0 50%}
-#matchLoad.on .ml-bar i{transition:transform .45s ease-out}
+#matchLoad.on .ml-bar i{transition:transform 0s linear}
 @media (max-width:760px){.ml-body{flex-direction:column;align-items:flex-start;gap:20px}.ml-tip{flex-basis:auto}}
 @media (prefers-reduced-motion:reduce){#matchLoad.on #mlArt,#matchLoad.on .ml-body{animation:none}}
