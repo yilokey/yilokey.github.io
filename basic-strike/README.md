@@ -25,7 +25,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | `index.html` | Menü ve ekran öğeleri, en altta yüklenen dosyaların listesi |
 | `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası) |
 | `weapons/` | Her silah ayrı dosya: hasar, şarjör, geri tepme ve model |
-| `sounds/` | Sesler: silah, oyuncu, bomba, tur (`engine.js` ses motoru) |
+| `sounds/` | Sesler: silah, arayüz, oyuncu, bomba, tur (`synth.js` sesi hesaplar, `engine.js` çalar) |
 | `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları |
 | `css/` | Ekranların görünümü |
 | `previews/` | Harita ve silah resimleri |
@@ -55,7 +55,10 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Şarjör kuralları (mermi ne zaman dolar, yarıda kesilince ne olur) | `game/weapons/reload.js` |
 | Rakibin şarjör sesinin duyulduğu uzaklık (15 m) | `game/character/soldier-reload.js` → `RELOAD_HEAR` |
 | Yere düşen şarjörün kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
-| Silahın ateş sesi | `sounds/weapons.js` → `playShot` (USP-S için `playSilencedShot`) |
+| Silahın ateş, şarjör ve kurma sesi | `sounds/weapons.js` → `GUN_SND` (silah başına), `STAGE_SND` (şarjörün adımları), USP-S'in atışı `quietShot` |
+| Menü ve lobi sesleri | `sounds/ui.js` → `UI_SND`; hangi düğme hangisini çalar: `uiKind` |
+| Tur başı, tur sonu, bomba kuruldu sesleri | `sounds/round.js` |
+| Eski ve yeni sesleri yan yana dinlemek | `ses-dinle.html` (çift tıkla; oyun bunu kullanmaz, silinebilir) |
 | Silahı susturuculu yapmak (kısık ses, namlu alevi yok) | `weapons/` içindeki silah, `def` satırına `silenced: true` |
 | Casual: tur süresi (2 dk), tur başı bekleme (8 sn), maçı alan tur seçenekleri | `game/match/rounds.js` → `ROUND_TIME`, `ROUND_FREEZE`, `ROUND_GOALS` |
 | Casual: bir haritaya özel tur başı bekleme (AWP Lego ve Redline 3 sn) | `maps/` içindeki harita, `casual` satırı → `freeze` |
@@ -188,7 +191,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   `yukleme-oncesi` açılış ve maç yükleme ekranlarından önceki,
   `casual-oncesi` casual modu, para, bomba ve yeni Dust II'den önceki,
   `bot-kontrol-oncesi` bot kontrolü, iade, imha kiti ve 1v1 modundan önceki,
-  `ingilizce-mvp-oncesi` İngilizce, MVP, elde taşınan bomba ve yeni maç sonu ekranından önceki hâli.
+  `ingilizce-mvp-oncesi` İngilizce, MVP, elde taşınan bomba ve yeni maç sonu ekranından önceki,
+  `ses-oncesi` yeni silah ve arayüz seslerinden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -553,8 +557,9 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - **Çok oyunculuda** öteki oyuncuların mermi çizgisi çarptığı yerde biter, duvarda iz ve toz
   bırakır; botların çizgisi de herkeste görünür. AWP sıkan askerin (oyuncu ya da bot)
   her atıştan sonra sürgüyü çektiği görünür, 15 metreden yakındaysa duyulur.
-- Tüm sesler (silah, ayak, şarjör, isabet, sis, patlama) WebAudio ile anlık
-  üretilir.
+- Ses dosyası yoktur, bütün sesler hesaplanır. Silah, şarjör, arayüz ve tur sesleri oyun açılırken
+  hazırlanır; her birinin birkaç çeşidi vardır, art arda aynısı çalmaz.
+- Silah, şarjör ve bomba sesleri geldiği yönden duyulur; uzaktaki ve arkandaki boğuklaşır.
 
 ## Botlar
 
@@ -756,4 +761,4 @@ yalnız sen durursun.
 ## Sırada
 
 - 5v5 bomba imha modu: casual'ın kuralları üstüne kurulur (`game/match/rounds.js`).
-- Silah ve ayak seslerinin yönlü iyileştirmesi.
+- Öbür oyuncuların ayak sesleri.

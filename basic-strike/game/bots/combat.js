@@ -155,7 +155,7 @@ function botShoot(t, tgt) {
     }
   }
   var pdist = Math.sqrt(Math.pow(player.x - mz.x, 2) + Math.pow(player.z - mz.z, 2));
-  playShot(wid, Math.max(0.04, Math.min(1, 1 - pdist / 55)));
+  playShot(wid, Math.max(0.04, Math.min(1, 1 - pdist / 55)), mz.x, mz.z);
   botShotLook(t, end);
   botHear(t.team, t.group.position.x, t.group.position.z, shotRange(wid), true);
 }

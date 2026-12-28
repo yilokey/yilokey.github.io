@@ -54,21 +54,21 @@ function buyShield() { return loadOpen || (buyOpen && buyFirst) || roundFrozen()
 function openBuyMenu(first) {
   if (buyOpen || !startedOnce || matchEnded || paused || menuOpen || consoleOpen || chatOpen) return false;
   if (mapRestricted()) {              // silahları sabit harita (AWP Lego 2): menü hiç açılmaz
-    if (!first && player.hp > 0) { showBuyNote(txt('Bu haritada silahlar sabit: {0}', loadoutText())); playTick(300, 0.04, 0.04); }
+    if (!first && player.hp > 0) { showBuyNote(txt('Bu haritada silahlar sabit: {0}', loadoutText())); uiSound('no'); }
     return false;
   }
-  if (ctrlOn()) { showBuyNote(txt('Bot kontrol ederken satın alınmaz')); playTick(300, 0.04, 0.04); return false; }
+  if (ctrlOn()) { showBuyNote(txt('Bot kontrol ederken satın alınmaz')); uiSound('no'); return false; }
   if (casualOn()) {
     first = false;                    // casual'da ayrı bir seçim süresi yok, tur başındaki bekleme var
     if (!roundCanBuy()) {
       if (player.hp > 0) showBuyNote(moneyOn() ? txt('Satın alma süresi bitti') : txt('Silah yalnız tur başında değişir'));
-      playTick(300, 0.04, 0.04);
+      uiSound('no');
       return false;
     }
   }
   if (!first && !inBuyZone()) {
     if (player.hp > 0) showBuyNote(txt('{0} için kendi doğuş bölgene dön', (moneyOn() ? txt('Satın almak') : txt('Silah değiştirmek'))));
-    playTick(300, 0.04, 0.04);
+    uiSound('no');
     return false;
   }
   buyOpen = true;
@@ -108,20 +108,20 @@ function toggleBuyMenu() { if (buyOpen) closeBuyMenu(); else openBuyMenu(false);
 function buyWeapon(idx) {
   if (!buyOpen) return false;
   if (moneyOn()) return buyFromShop(WEAPONS[idx].id);
-  if (!setLoadoutWeapon(idx)) { playTick(300, 0.03, 0.03); return false; }
+  if (!setLoadoutWeapon(idx)) { uiSound('no'); return false; }
   buyPicked[WEAPONS[idx].cls] = true;
-  playTick(700, 0.04, 0.03);
+  uiSound('buy');
   renderBuyMenu();
   return true;
 }
 function buyFromShop(id) {
-  if (shopBuy(id)) playBuy(); else playTick(300, 0.03, 0.03);
+  uiSound(shopBuy(id) ? 'buy' : 'no');
   renderBuyMenu();
   return true;
 }
 // iade düğmesi: kartın içinde; karta sağ tık da iade eder
 function buyBack(id) {
-  if (shopBack(id)) playBuy(); else playTick(300, 0.03, 0.03);
+  uiSound(shopBack(id) ? 'sell' : 'no');
   renderBuyMenu();
 }
 function addBackTag(b, id) {

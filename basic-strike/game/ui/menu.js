@@ -22,7 +22,6 @@ for (var nbI = 0; nbI < navBtns.length; nbI++) {
     btn.addEventListener('click', function () {
       initAudio();
       setMenuTab(btn.getAttribute('data-tab'));
-      playTick(620, 0.03, 0.02);
     });
   })(navBtns[nbI]);
 }

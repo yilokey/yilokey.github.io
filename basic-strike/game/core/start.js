@@ -22,3 +22,4 @@ if (!hasPlayerName()) showNameScreen();
 animate();
 bootReady(mpResumeRoom());        // oda sahibi oyunu az önce kapattıysa odasına ve maçına döner
 var bootStarted = true;           // açılış ekranı (game/ui/boot-screen.js) buna bakarak hata olup olmadığını anlar
+setTimeout(sndPrepare, 200);          // sesler açılış ekranında hazırlanır: sounds/synth.js

@@ -276,7 +276,6 @@ for (var mcI = 0; mcI < mapCards.length; mcI++) {
     btn.addEventListener('click', function () {
       initAudio();
       askMap(btn.getAttribute('data-map'));              // maç sürüyorsa önce sorar: sure-dialog.js
-      playTick(600, 0.035, 0.03);
     });
   })(mapCards[mcI]);
 }
@@ -285,7 +284,6 @@ for (var tbI = 0; tbI < teamBtns.length; tbI++) {
     btn.addEventListener('click', function () {
       initAudio();
       setTeam(btn.getAttribute('data-team'));
-      playTick(720, 0.04, 0.03);
     });
   })(teamBtns[tbI]);
 }

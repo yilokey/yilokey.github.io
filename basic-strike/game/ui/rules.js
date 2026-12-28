@@ -78,8 +78,8 @@ function setRoundGoal(v) {
   mpBroadcastCfg();
   return true;
 }
-modeBtns.forEach(function (b) { b.addEventListener('click', function () { initAudio(); setMatchMode(b.getAttribute('data-mode')); playTick(660, 0.03, 0.02); }); });
-goalBtns.forEach(function (b) { b.addEventListener('click', function () { initAudio(); setRoundGoal(b.getAttribute('data-goal')); playTick(640, 0.03, 0.02); }); });
+modeBtns.forEach(function (b) { b.addEventListener('click', function () { initAudio(); setMatchMode(b.getAttribute('data-mode')); }); });
+goalBtns.forEach(function (b) { b.addEventListener('click', function () { initAudio(); setRoundGoal(b.getAttribute('data-goal')); }); });
 function setDifficulty(v) {
   if (mpRole === 'guest') return false;
   if (!BOT_DIFF[v]) return false;
@@ -120,7 +120,6 @@ for (var dbI = 0; dbI < diffBtns.length; dbI++) {
     btn.addEventListener('click', function () {
       initAudio();
       setDifficulty(btn.getAttribute('data-diff'));
-      playTick(660, 0.03, 0.02);
     });
   })(diffBtns[dbI]);
 }
@@ -130,7 +129,6 @@ for (var lbI = 0; lbI < limitBtns.length; lbI++) {
     btn.addEventListener('click', function () {
       initAudio();
       setKillLimit(btn.getAttribute('data-limit'));
-      playTick(640, 0.03, 0.02);
     });
   })(limitBtns[lbI]);
 }
@@ -140,7 +138,6 @@ for (var tbI2 = 0; tbI2 < timeBtns.length; tbI2++) {
     btn.addEventListener('click', function () {
       initAudio();
       setTimeLimit(btn.getAttribute('data-time'));
-      playTick(640, 0.03, 0.02);
     });
   })(timeBtns[tbI2]);
 }

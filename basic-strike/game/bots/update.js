@@ -164,7 +164,7 @@ function updateTargets(dt) {
               dirS.x += (Math.random() - 0.5) * 0.28; dirS.z += (Math.random() - 0.5) * 0.28;
               var endS = mzs2.clone().addScaledVector(dirS, 60);
               botShotLook(t, endS);
-              playShot('rifle', Math.max(0.04, Math.min(1, 1 - dh / 55)));
+              playShot('rifle', Math.max(0.04, Math.min(1, 1 - dh / 55)), mzs2.x, mzs2.z);
             }
           } else {
             // köşe tutma: nişanı köşede tut, hafifçe tara
@@ -182,7 +182,7 @@ function updateTargets(dt) {
               var dirW = new THREE.Vector3(dxh, 0.2, dzh).normalize();
               var endW = mzs3.clone().addScaledVector(dirW, 60);
               botShotLook(t, endW);
-              playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - dh / 55)));
+              playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - dh / 55)), mzs3.x, mzs3.z);
             }
           }
           held = 1;

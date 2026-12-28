@@ -9,6 +9,10 @@ var RELOAD_PUSH = 0.17;            // şarjörün yuvaya itilme süresi (sn)
 var RELOAD_BACK = 0.36;            // elin tutuş yerine dönme süresi (sn)
 var RELOAD_BOLT = 0.9;             // boş AWP'ye şarjör takınca sürgünün çekilme süresi (sn)
 
+// AWP sürgüsünün sesleri: hareketin neresinde (0..1) hangisi çalar. boltPose ile aynı anlar
+var BOLT_SND = [[0.13, 'boltUp'], [0.23, 'boltBack'], [0.51, 'boltFwd'], [0.70, 'boltDown']];
+function boltSounds(a, b, fn) { for (var i = 0; i < BOLT_SND.length; i++) if (a <= BOLT_SND[i][0] && b > BOLT_SND[i][0]) fn(BOLT_SND[i][1]); }
+
 /* silahın şarjör çizelgesi. t (sn): grab sol el şarjörü tutar, out şarjör çıkar ve düşer, fresh yenisi kemerden alınır,
    seat yerine oturur, cock kurma başlar, slam sürgü yerine çarpar */
 var RELOAD_KITS = {};
@@ -25,8 +29,8 @@ function reloadKit(id) {
   if (R.cock) { K.cock = grip(R.cock, true); K.cock.a = vec(R.cock.a); K.cock.b = vec(R.cock.b); K.cock.arc = vec(R.cock.arc); }
   if (R.bolt) K.bolt = grip(R.bolt, false);
   // sesler ve olaylar, sırasıyla
-  K.steps = [[T.grab, 'release'], [T.grab + 0.05, 'out'], [T.out, 'drop'], [T.seat, 'seat']];
-  if (K.bolt) K.steps.push([T.cock + 0.20 * RELOAD_BOLT, 'bolt', 1], [T.slam, 'boltSlam', 1]);
+  K.steps = [[T.grab - 0.09, 'grip'], [T.grab, 'release'], [T.grab + 0.05, 'out'], [T.out, 'drop'], [T.fresh - 0.10, 'fresh'], [T.seat - 0.14, 'insert'], [T.seat, 'seat']];
+  if (K.bolt) BOLT_SND.forEach(function (b) { K.steps.push([T.cock + b[0] * RELOAD_BOLT, b[1], 1]); });
   else if (K.cock) { if (R.cock.handle) K.steps.push([T.cock, 'bolt', 1]); K.steps.push([T.slam, 'boltSlam', 1]); }
   else K.steps.push([T.slam, 'slideSlam', 1]);
   for (i = 0; i < K.steps.length; i++) K.steps[i][2] = !!K.steps[i][2];       // true: yalnız silah boşken

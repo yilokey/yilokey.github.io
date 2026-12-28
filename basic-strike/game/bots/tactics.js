@@ -427,7 +427,7 @@ function botBlindShot(t, w, nowS) {
   raycaster.set(mz, dir); raycaster.far = 60;
   var hit = firstSolidHit(raycaster.intersectObjects(hittables, false));
   botShotLook(t, mz.clone().addScaledVector(dir, hit ? hit.distance : 60));
-  playShot(botWeaponId(t), Math.max(0.04, Math.min(1, 1 - distTo(t, player.x, player.z) / shotRange(botWeaponId(t)))));
+  playShot(botWeaponId(t), Math.max(0.04, Math.min(1, 1 - distTo(t, player.x, player.z) / shotRange(botWeaponId(t)))), mz.x, mz.z);
   botHear(t.team, t.group.position.x, t.group.position.z, shotRange(botWeaponId(t)), true);
 }
 

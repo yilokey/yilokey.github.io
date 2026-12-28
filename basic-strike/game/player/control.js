@@ -43,7 +43,7 @@ function unitName(t) {
 function ctrlAble(t) { return !!t && !t.isRemote && casualOn() && round.phase === 'live' && spec.on && t.team === player.team && t.state === 'alive'; }
 function ctrlAsk() {
   var t = specTarget(), now = performance.now(), o;
-  if (!ctrlAble(t) || now - ctrl.askAt < 400) { if (spec.t >= SPEC_WAIT) playTick(300, 0.03, 0.03); return; }
+  if (!ctrlAble(t) || now - ctrl.askAt < 400) { if (spec.t >= SPEC_WAIT) uiSound('no'); return; }
   ctrl.askAt = now;
   if (mpRole === 'guest') { mpSendHost({ t: 'ctl', b: t.id }); return; }
   o = ctrlGrab(t, myKey(), 'me');

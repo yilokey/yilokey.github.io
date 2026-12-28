@@ -6,14 +6,14 @@
 function nadeTone(freq, vol, dur, wait, type) {
   var t0 = actx.currentTime + (wait || 0), o = actx.createOscillator(), g = env(t0, vol, 0.002, dur);
   o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0); o.frequency.exponentialRampToValueAtTime(freq * 0.94, t0 + dur);
-  o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0 + dur + 0.05);
+  o.connect(g); g.connect(sfxOut); o.start(t0); o.stop(t0 + dur + 0.05);
 }
 // süzülmüş gürültü: from -> to frekansı arasında kayar
 function nadeNoise(kind, from, to, vol, attack, dur, wait, q) {
   var t0 = actx.currentTime + (wait || 0), s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = env(t0, vol, attack, dur);
   s.buffer = noiseBuffer(dur + 0.1); f.type = kind; f.Q.value = q || 0.8;
   f.frequency.setValueAtTime(from, t0); f.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-  s.connect(f); f.connect(g); g.connect(masterGain); s.start(t0); s.stop(t0 + dur + 0.1);
+  s.connect(f); f.connect(g); g.connect(sfxOut); s.start(t0); s.stop(t0 + dur + 0.1);
 }
 function playPin() {
   if (!actx) return;
@@ -60,7 +60,7 @@ function playFlashRing(vol) {
   g2.gain.setValueAtTime(0.0001, t0);
   g2.gain.exponentialRampToValueAtTime(0.25 * vol, t0 + 0.02);
   g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
-  o.connect(g2); g2.connect(masterGain); o.start(t0); o.stop(t0 + 2.5);
+  o.connect(g2); g2.connect(sfxOut); o.start(t0); o.stop(t0 + 2.5);
 }
 function playBoom(vol) {
   if (!actx) return;
@@ -71,7 +71,7 @@ function playBoom(vol) {
   nadeNoise('bandpass', 3200, 1500, 0.06 * vol, 0.12, 0.8, 0.28, 0.7);     // dökülen parçalar
   var t0 = actx.currentTime, o = actx.createOscillator(), g2 = env(t0, 0.6 * vol, 0.003, 0.55);
   o.type = 'sine'; o.frequency.setValueAtTime(95, t0); o.frequency.exponentialRampToValueAtTime(26, t0 + 0.5);
-  o.connect(g2); g2.connect(masterGain); o.start(t0); o.stop(t0 + 0.6);
+  o.connect(g2); g2.connect(sfxOut); o.start(t0); o.stop(t0 + 0.6);
 }
 // bıçağın duvara, kasaya çarpması
 function playKnifeWall(heavy) {

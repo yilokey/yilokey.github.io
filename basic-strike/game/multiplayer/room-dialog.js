@@ -37,7 +37,7 @@ function mpAskBuildMaps() {
     var nm = document.createElement('span');
     nm.textContent = MAP_DEFS[id].name;
     b.appendChild(im); b.appendChild(nm);
-    b.addEventListener('click', function () { playTick(600, 0.035, 0.03); mpAskPickMap(this.getAttribute('data-askmap')); });
+    b.addEventListener('click', function () { mpAskPickMap(this.getAttribute('data-askmap')); });
     mpAskMapsEl.appendChild(b);
   }
 }
@@ -79,7 +79,7 @@ function mpAskSubmit() {
 
 if (mpAskEl) {
   mpAskOkEl.addEventListener('click', function () { initAudio(); mpAskSubmit(); });
-  mpAskCancelEl.addEventListener('click', function () { playTick(260, 0.03, 0.02); mpAskCancel(); });
+  mpAskCancelEl.addEventListener('click', function () { mpAskCancel(); });
   mpAskEl.addEventListener('mousedown', function (e) { if (e.target === mpAskEl) mpAskCancel(); });
   mpAskEl.addEventListener('keydown', function (e) {
     // Enter yazı kutusundayken odayı açar; düğmelerin üstündeyken düğme kendi işini yapar

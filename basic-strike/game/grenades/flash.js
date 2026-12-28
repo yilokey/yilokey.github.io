@@ -22,7 +22,7 @@ function losClear(ax, ay, az, bx, by, bz) {
 // y: bombanın durduğu zemin; parlama en az göğüs hizasından yayılır
 function startFlash(x, y, z) {
   flashBlast(x, y, z);
-  playFlashBang(nadeVolume(x, z, 60));
+  soundFrom(x, z, function () { playFlashBang(nadeVolume(x, z, 60)); });
   var fy = Math.max(1.4, y + 0.3);
   var dx = player.x - x, dy = (player.y + 1.5) - fy, dz = player.z - z;
   var d = Math.sqrt(dx * dx + dy * dy + dz * dz);

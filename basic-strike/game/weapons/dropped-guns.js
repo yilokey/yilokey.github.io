@@ -46,7 +46,7 @@ function stepGunFall(g, h) {
   var fl = (nadeFloor(p.x, p.y, p.z) || floorLift()) + g.half;
   if (p.y > fl) return;
   p.y = fl;
-  if (g.vy < -1.6) { playGunLand(nadeVolume(p.x, p.z, 22)); g.vy *= -0.24; g.vx *= 0.5; g.vz *= 0.5; }
+  if (g.vy < -1.6) { soundFrom(p.x, p.z, function () { playGunLand(nadeVolume(p.x, p.z, 22)); }); g.vy *= -0.24; g.vx *= 0.5; g.vz *= 0.5; }
   else { g.vy = 0; g.vx *= 0.8; g.vz *= 0.8; if (g.vx * g.vx + g.vz * g.vz < 0.02) g.rest = true; }
 }
 
@@ -80,10 +80,10 @@ function dropGun(idx, quiet) {
 function dropHeld() {
   if (player.hp <= 0 || !startedOnce || matchEnded || act.kind) return;
   if (gadgetSel === 'c4') { if (bombDropMine()) switchWeapon(curW, false, true); return; }
-  if (gadgetSel) { playClack(240, 0.05, 0.05); return; }
-  if (currentWeapon().melee) { if (!bombDropMine()) playClack(240, 0.05, 0.05); return; }
+  if (gadgetSel) { uiSound('no'); return; }
+  if (currentWeapon().melee) { if (!bombDropMine()) uiSound('no'); return; }
   if (!dropGun(curW, false)) return;
-  playNoiseSweep(900, 500, 0.12, 0.05, 1.4);
+  playToss();
   switchWeapon(bestGun(), false, true);
 }
 // elde kalan en iyi silah: tüfek, tabanca, yoksa bıçak

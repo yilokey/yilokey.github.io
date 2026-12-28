@@ -65,7 +65,6 @@ function syncAvatarUI() {
         avatarId = a.id;
         persistSettings();
         syncAvatarUI();
-        playTick(700, 0.035, 0.025);
       });
       avatarPickEl.appendChild(b);
     })(AVATARS[bi]);
@@ -74,6 +73,5 @@ function syncAvatarUI() {
     avatarId = null;
     persistSettings();
     syncAvatarUI();
-    playTick(620, 0.03, 0.02);
   });
 })();

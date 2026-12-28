@@ -218,7 +218,7 @@ function bombHurtAll() {
 function bombBoom() {
   var x = bomb.x, y = bomb.y, z = bomb.z, i, a, d = blastDist(x, y, z, player.x, player.y, player.z);
   if (bombMesh) bombMesh.visible = false;
-  playBombBoom(Math.max(0.35, 1 - d / 90));
+  soundFrom(x, z, function () { playBombBoom(Math.max(0.35, 1 - d / 90)); });
   heBlast(x, y, z);
   for (i = 0; i < 16; i++) {
     a = i * 2.39996;
@@ -291,7 +291,8 @@ function mpShowAct(av, kind) {
   if (!av) return;
   av.busy = kind || '';
   av.busyClick = 0.3;
-  if (kind === 'defuse') playDefuseStart(nadeVolume(av.group.position.x, av.group.position.z, 24));
+  var p = av.group.position;
+  if (kind === 'defuse') soundFrom(p.x, p.z, function () { playDefuseStart(nadeVolume(p.x, p.z, 24)); });
 }
 // iş yapan askerin tuş sesleri; botlar da buradan geçer
 function stepBusy(t, dt) {
@@ -299,8 +300,8 @@ function stepBusy(t, dt) {
   t.busyClick -= dt;
   if (t.busyClick > 0) return;
   t.busyClick = t.busy === 'plant' ? 0.36 : 0.62;
-  var v = nadeVolume(t.group.position.x, t.group.position.z, 22);
-  if (t.busy === 'plant') playBombKey(v); else playDefuseTick(v);
+  var p = t.group.position, v = nadeVolume(p.x, p.z, 22);
+  soundFrom(p.x, p.z, function () { if (t.busy === 'plant') playBombKey(v); else playDefuseTick(v); });
 }
 
 // ---------- her karede ----------
@@ -335,7 +336,7 @@ function bombTick(dt) {
     // bip gittikçe sıklaşır
     if (bomb.beepAt - bomb.left >= 0.13 + 0.95 * Math.pow(bomb.left / BOMB_TIME, 1.05) && bomb.left > 0) {
       bomb.beepAt = bomb.left;
-      playBombBeep(nadeVolume(bomb.x, bomb.z, 48), bomb.left < 9);
+      soundFrom(bomb.x, bomb.z, function () { playBombBeep(nadeVolume(bomb.x, bomb.z, 48), bomb.left < 9); });
     }
   } else m.visible = bomb.st === 'done' && round.why === 'defuse';
   var lit = bomb.st === 'planted' ? clamp01(1 - (bomb.beepAt - bomb.left) / 0.16) : 0;

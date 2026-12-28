@@ -107,7 +107,7 @@ function cancelNade() { if (nadePrimed()) resetNade(); }
 function equipGadget(type) {
   if (type !== 'smoke' && type !== 'flash' && type !== 'he' && type !== 'c4') return false;
   if (player.hp <= 0 || act.kind) return false;
-  if (type === 'c4' ? !bombMine() : !nades[type] || nades[type] <= 0) { playClack(240, 0.05, 0.05); updateHudAmmo(); return false; }
+  if (type === 'c4' ? !bombMine() : !nades[type] || nades[type] <= 0) { uiSound('no'); updateHudAmmo(); return false; }
   if (gadgetSel === type) { switchWeapon(curW, false, true); return true; }
   cancelSniperBolt();
   cancelReload();
@@ -118,7 +118,7 @@ function equipGadget(type) {
   raiseT = 0;
   triggerQueued = false;
   triggerHeavyQueued = false;
-  playNoiseSweep(1300, 750, 0.09, 0.03, 1.7);
+  playEquip('gadget');
   updateViewModelVisibility();
   updateHudAmmo();
   slotNote();

@@ -30,7 +30,7 @@ function dropMag(id, src, scale, baseQ, vx, vy, vz) {
   mesh.scale.setScalar(scale);
   scene.add(mesh);
   if (droppedMags.length >= DROP_MAX) scene.remove(droppedMags.shift().mesh);
-  droppedMags.push({ mesh: mesh, half: M.half, t: 0, scale: scale, vx: vx, vy: vy, vz: vz, spin: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3), hits: 0, lie: null });
+  droppedMags.push({ id: id, mesh: mesh, half: M.half, t: 0, scale: scale, vx: vx, vy: vy, vz: vz, spin: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3), hits: 0, lie: null });
 }
 function clearDroppedMags() {
   for (var i = 0; i < droppedMags.length; i++) scene.remove(droppedMags[i].mesh);
@@ -61,7 +61,7 @@ function updateDroppedMags(dt) {
         p.y = fl;
         if (!d.hits) {
           var pd = Math.sqrt((p.x - player.x) * (p.x - player.x) + (p.z - player.z) * (p.z - player.z));
-          playMagDrop(1 - pd / 12);
+          soundFrom(p.x, p.z, function () { playMagDrop(1 - pd / 12, d.id); });
           d.lie = magLieQuat(d.mesh.quaternion);
         }
         d.hits++;

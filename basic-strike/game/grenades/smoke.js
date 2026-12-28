@@ -35,7 +35,7 @@ function startSmoke(x, y, z, can) {
   grp.position.set(x, y, z);
   scene.add(grp);
   smokes.push({ x: x, y: y + 1.4, z: z, group: grp, parts: parts, age: 0, dur: SMOKE_TIME, can: can || null });
-  playSmokePop(nadeVolume(x, z, 34));
+  soundFrom(x, z, function () { playSmokePop(nadeVolume(x, z, 34)); });
   while (smokes.length > 3) removeSmoke(0);
 }
 function removeSmoke(i) {

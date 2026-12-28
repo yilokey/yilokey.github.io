@@ -53,5 +53,5 @@ if (playerNameEl) {
 if (playerNameSaveEl) playerNameSaveEl.addEventListener('click', function () {
   initAudio();
   setUserName(playerNameEl ? playerNameEl.value : '', true);
-  playTick(700, 0.04, 0.03);
+  uiSound('ok');
 });

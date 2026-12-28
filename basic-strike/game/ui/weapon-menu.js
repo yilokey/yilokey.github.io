@@ -35,7 +35,6 @@ function chooseSpawnClass(cls) {
     switchWeapon(cls === 'rifle' ? effectiveRifle() : effectivePistol(), true, true);
   }
   syncSpawnPick();
-  playTick(700, 0.04, 0.03);
   return true;
 }
 function weaponName(idx) { return idx < 0 ? 'yok' : WEAPONS[idx].name; }
@@ -91,7 +90,7 @@ wcards.forEach(function (btn) {
   btn.addEventListener('click', function () {
     initAudio();
     var wi = parseInt(btn.getAttribute('data-w'), 10);
-    if (showWeaponInfo(wi)) playTick(700, 0.04, 0.03);
+    showWeaponInfo(wi);
   });
 });
 var spawnBtns = document.querySelectorAll('#spawnpick .spawnbtn');

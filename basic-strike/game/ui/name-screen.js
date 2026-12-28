@@ -31,12 +31,12 @@ function submitNameScreen() {
   if (!setUserName(nameScreenInputEl.value, true)) {
     syncNameScreen();
     nameScreenInputEl.focus();
-    playTick(300, 0.04, 0.04);
+    uiSound('no');
     return;
   }
   hideNameScreen();
   syncLobbyUI();
-  playTick(700, 0.04, 0.03);
+  uiSound('ok');
 }
 
 nameScreenEl.addEventListener('mousedown', function (e) {

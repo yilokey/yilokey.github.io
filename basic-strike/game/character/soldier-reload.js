@@ -39,11 +39,14 @@ function startSoldierBolt(t) {
   if (K && K.bolt && !t.rl && t.state === 'alive') t.boltQ = 0;
 }
 function stepSoldierBolt(t, dt) {
-  var a = t.boltQ, b = a + dt / AWP_BOLT_TIME, v = 1 - soldierDist(t) / RELOAD_HEAR;
-  if (v > 0 && a <= 0.20 && b > 0.20) playReloadStage('bolt', t.curGunId, v);
-  if (v > 0 && a <= 0.68 && b > 0.68) playReloadStage('boltSlam', t.curGunId, v);
+  var a = t.boltQ, b = a + dt / AWP_BOLT_TIME;
+  boltSounds(a, b, function (kind) { soldierSound(t, kind, t.curGunId); });
   t.boltQ = b < 1 ? b : -1;
   if (b >= 1 && t.gripR) setHandPose(t, 1, t.gripR.pose);
+}
+function soldierSound(t, kind, id) {
+  var v = 1 - soldierDist(t) / RELOAD_HEAR, g = t.group.position;
+  if (v > 0) soundFrom(g.x, g.z, function () { playReloadStage(kind, id, v); });
 }
 function soldierDist(t) {
   var g = t.group.position;
@@ -58,7 +61,7 @@ function stepSoldierReload(t, dt) {
     var d = soldierDist(t);
     if (kind === 'seat' && !t.isRemote && !t.isGhost) t.clip = botMagSize(t);
     if (kind === 'drop') { if (d < 45) dropSoldierMag(t); }
-    else if (d < RELOAD_HEAR) playReloadStage(kind, R.K.id, 1 - d / RELOAD_HEAR);
+    else soldierSound(t, kind, R.K.id);
   });
   if (R.t >= reloadLength(R.K, R.empty)) { endSoldierReload(t); t.rlDone = true; }
 }

@@ -14,7 +14,7 @@ function specToggle() {
   specFps = !specFps;
   specView.snap = true;
   if (!specFps) specFace(specTarget());
-  playTick(520, 0.02, 0.02);
+  uiSound('tap');
 }
 function specHide(t) {
   if (specHid && specHid !== t) specHid.group.visible = true;

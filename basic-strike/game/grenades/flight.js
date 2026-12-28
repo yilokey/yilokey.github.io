@@ -55,7 +55,7 @@ function launchNade(type, team, own, pos, vel) {
   bit.position.copy(pos);
   scene.add(bit);
   nadeBits.push({ mesh: bit, vel: new THREE.Vector3(vel.x * 0.35 - vel.z * 0.10, 2.6, vel.z * 0.35 + vel.x * 0.10), life: 1.6, hit: false });
-  playSpoon(nadeVolume(pos.x, pos.z, 16));
+  soundFrom(pos.x, pos.z, function () { playSpoon(nadeVolume(pos.x, pos.z, 16)); });
   return gr;
 }
 function nadeVolume(x, z, range) {
@@ -67,7 +67,8 @@ var _nfA = new THREE.Vector3(), _nfB = new THREE.Vector3(), _nfQ = new THREE.Qua
 function nadeHitSound(gr, speed) {
   if (speed < 1.1 || gr.age - gr.hitAt < 0.05) return;
   gr.hitAt = gr.age;
-  playNadeBounce(gr.type, Math.min(1, speed / 7) * nadeVolume(gr.mesh.position.x, gr.mesh.position.z, 26));
+  var p = gr.mesh.position;
+  soundFrom(p.x, p.z, function () { playNadeBounce(gr.type, Math.min(1, speed / 7) * nadeVolume(p.x, p.z, 26)); });
 }
 function stepNade(gr) {
   var p = gr.mesh.position, v = gr.vel, h = NADE_STEP, n;

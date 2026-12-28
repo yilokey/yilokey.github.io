@@ -152,7 +152,7 @@ function mpGhostApply(gh, b) {
     if (gEnd) spawnTracer(mzg, gEnd);
     startSoldierBolt(gh);
     var pdg = Math.sqrt(Math.pow(mzg.x - player.x, 2) + Math.pow(mzg.z - player.z, 2));
-    playShot(gh.curGunId, Math.max(isSilenced(gh.curGunId) ? 0 : 0.04, Math.min(1, 1 - pdg / shotRange(gh.curGunId))));
+    playShot(gh.curGunId, Math.max(isSilenced(gh.curGunId) ? 0 : 0.04, Math.min(1, 1 - pdg / shotRange(gh.curGunId))), mzg.x, mzg.z);
   }
   drawBotBar(gh);
 }
@@ -220,7 +220,7 @@ function mpShowRemoteShot(m, avatar) {
   if (end && wall) { addDecal(end, wall); spawnPuff(end, wall); }
   var pd2 = Math.sqrt(Math.pow(m.x - player.x, 2) + Math.pow(m.y - (player.y + 1.5), 2) + Math.pow(m.z - player.z, 2));
   var wid = m.w || 'rifle';
-  playShot(wid, Math.max(isSilenced(wid) ? 0 : 0.05, Math.min(1, 1 - pd2 / shotRange(wid))));
+  playShot(wid, Math.max(isSilenced(wid) ? 0 : 0.05, Math.min(1, 1 - pd2 / shotRange(wid))), m.x, m.z);
   if (avatar) {
     avatar.recoil = 1; avatar.flashT = 0.06;
     if (avatar.flash && !isSilenced(wid)) { avatar.flash.position.copy(mz); avatar.flash.visible = true; }
@@ -233,12 +233,12 @@ function mpShowRemoteMelee(m, avatar) {
   avatar.meleeT = 1;
   avatar.meleeHeavy = !!(m && m.hv);
   var pd = Math.sqrt(Math.pow(avatar.group.position.x - player.x, 2) + Math.pow(avatar.group.position.z - player.z, 2));
-  playSwing(!!(m && m.hv), Math.max(0, Math.min(1, 1 - pd / 24)));
+  soundFrom(avatar.group.position.x, avatar.group.position.z, function () { playSwing(!!(m && m.hv), Math.max(0, Math.min(1, 1 - pd / 24))); });
 }
 function mpApplyGrenade(m) {
   if (!startedOnce || mpOldRound(m)) return;
   var gAv = m.frm ? mpAvatars[m.frm] : null;
   if (gAv && gAv.state === 'alive') { gAv.throwT = 1; gAv.primeAmt = 1; }
   launchNade(m.ty, m.kt, m.frm || null, new THREE.Vector3(m.x, m.y, m.z), new THREE.Vector3(m.vx, m.vy, m.vz));
-  playThrow(nadeVolume(m.x, m.z, 24));
+  soundFrom(m.x, m.z, function () { playThrow(nadeVolume(m.x, m.z, 24)); });
 }

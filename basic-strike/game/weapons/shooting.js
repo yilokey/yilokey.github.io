@@ -21,7 +21,7 @@ function fireShot(heavy) {
   if (!w.melee && ammo[curW] <= 0) {
     nextShotTime = nowS + 0.35;
     if (reserve[curW] > 0) startReload();
-    else playClack(240, 0.05, 0.05);
+    else playDry();
     return;
   }
   if (!w.melee) heavy = false;

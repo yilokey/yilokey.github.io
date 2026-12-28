@@ -15,7 +15,7 @@ function startHE(x, y, z, throwerTeam, owner) {
   var mine = !owner || owner === mpSelfId;
   var ownerRec = mine ? null : mpGuests[owner], ownerBot = mine || owner.indexOf('b:') ? null : unitSoldier(owner);      // casual'da botlar da bomba atar
   var dp = blastDist(x, y, z, player.x, player.y, player.z);
-  playBoom(Math.max(0.12, 1 - dp / 40));
+  soundFrom(x, z, function () { playBoom(Math.max(0.12, 1 - dp / 40)); });
   heBlast(x, y, z);
   var ey = Math.max(1.0, y + 0.3);              // patlamanın görüş hattı buradan bakılır
   var R = 6.5, maxDmg = 88;

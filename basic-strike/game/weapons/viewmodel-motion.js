@@ -49,15 +49,14 @@ function updateWeapon(dt) {
   if (awpBoltT > 0) {
     if (!paused) awpBoltT = Math.max(0, awpBoltT - dt);
     boltQ = 1 - awpBoltT / AWP_BOLT_TIME;
-    if (!paused && awpBoltSnd === 0 && boltQ > 0.20) { awpBoltSnd = 1; playBoltPull(); }
-    if (!paused && awpBoltSnd === 1 && boltQ > 0.68) { awpBoltSnd = 2; playBoltSlam(true); }
+    if (!paused) { boltSounds(awpBoltSnd, boltQ, function (kind) { playReloadStage(kind, w.id, 1); }); awpBoltSnd = boltQ; }
     if (awpBoltT <= 0) {
       boltQ = -1;
       nextShotTime = 0;                    // silah kuruldu: beklemeden ateş edilebilir
       if (awpRescopePending && player.hp > 0 && !reloading && currentWeapon().id === 'sniper') {
         scopeLevel = awpRescopeLevel;
         applyScope();
-        playClack(1300, 0.028, 0.02);
+        playScope();
       }
       awpRescopePending = false;
       awpRescopeLevel = 0;

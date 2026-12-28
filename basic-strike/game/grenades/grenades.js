@@ -12,7 +12,7 @@ var NADE_SPEED = 15.2, NADE_LIFT = 1.9;       // tam güçte hız ve hafif yukar
 function throwGrenade(type, power) {
   var nowS2 = performance.now() / 1000;
   if (nowS2 < nextThrowTime || player.hp <= 0) return;
-  if (!nades[type] || nades[type] <= 0) { playClack(240, 0.05, 0.05); updateHudNades(); updateHudAmmo(); return; }
+  if (!nades[type] || nades[type] <= 0) { uiSound('no'); updateHudNades(); updateHudAmmo(); return; }
   power = power || 1;
   nades[type]--;
   nextThrowTime = nowS2 + 0.45;

@@ -42,7 +42,7 @@ function switchWeapon(idx, instant, force) {
   if (mapRestricted()) {
     var wid = WEAPONS[idx].id;
     if (wid !== 'sniper' && wid !== 'pistol2' && wid !== 'knife') {
-      playClack(240, 0.05, 0.05);
+      uiSound('no');
       return;
     }
   }

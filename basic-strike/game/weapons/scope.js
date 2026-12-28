@@ -35,7 +35,6 @@ function beginSniperBolt(scopeBeforeShot) {
   awpBoltSnd = 0;
   scopeLevel = 0;
   applyScope();
-  playClack(430, 0.06, 0.04);
   updateHudAmmo();
 }
 function setScoped(on) {
@@ -53,5 +52,5 @@ function cycleScope() {
   if (awpBoltT > 0) awpRescopePending = false; // kullanıcı müdahale etti
   scopeLevel = (scopeLevel + 1) % 3;
   applyScope();
-  playClack(scopeLevel ? 1350 - scopeLevel * 120 : 900, 0.032, 0.022);
+  playScope();
 }

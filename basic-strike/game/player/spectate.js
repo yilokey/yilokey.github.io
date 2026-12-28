@@ -37,7 +37,7 @@ function specNext(step) {
   spec.key = specKeyOf(all[((at < 0 ? 0 : at + step) + all.length) % all.length]);
   specFace(specTarget());
   spec.t = Math.max(spec.t, SPEC_WAIT);
-  playTick(620, 0.02, 0.02);
+  uiSound('tap');
 }
 // loop.js: kamera kurulduktan sonra
 function specCamera(dt) {
