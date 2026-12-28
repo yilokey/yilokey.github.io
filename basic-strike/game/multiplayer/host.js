@@ -149,12 +149,24 @@ function mpHostKick(cid, ban) {
   mpHostDropGuest(rec, ban ? 'Ana makine seni bu lobiden yasakladı.' : 'Ana makine seni lobiden attı.', ban, false);
 }
 
-// konuk maça girişte silah seçerken korunur; süre dolunca (ya da bağlantı donarsa) koruma da biter
+// konuk maça girişte yükleme ekranında ve silah seçerken korunur; süre dolunca (ya da bağlantı donarsa) koruma da biter
 function mpHostTrackBuying(rec, buying) {
   var now = performance.now();
-  if (buying && !rec.buyUntil) rec.buyUntil = now + (BUY_TIME + 2) * 1000;
+  if (buying && !rec.buyUntil) rec.buyUntil = now + (LOAD_MAX + BUY_TIME + 2) * 1000;
   if (rec.buying && !buying) rec.hpAt = now;      // menü kapandı: normal doğuş koruması başlasın
   rec.buying = buying;
+  if (buying && rec.newMap) { rec.newMap = false; rec.duelGraceUntil = 0; }
+}
+
+// maçta harita değişti: konuklar da dolu canla doğar ve yüklerken yine korunur
+function mpHostNewMap() {
+  var now = performance.now();
+  for (var id in mpGuests) {
+    var g = mpGuests[id];
+    g.hp = 100; g.ar = 100; g.dead = false; g.hpAt = now; g.buyUntil = 0;
+    g.newMap = true;                             // konuk yeni haritayı yüklemeye başlayana kadar
+    g.duelGraceUntil = now + 4000;               // (en çok 4 sn) eski haritadaki can bilgisi sayılmaz
+  }
 }
 
 // --- ana makine konuk canını da otoriter tutar: menü/alt-tab'daki oyuncu da ölür ---

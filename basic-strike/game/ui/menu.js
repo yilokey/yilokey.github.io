@@ -75,7 +75,7 @@ function startMatch() {
   if (mpRole === 'host') mpHostStartAll();
   if (mpRole === 'guest') mpMatchEntered = true;
   resumeGame();
-  openBuyMenu(true);
+  showMatchLoad(true);                  // kapanınca silah seçme menüsü açılır
   return true;
 }
 function resumeGame() {

@@ -7,7 +7,7 @@ var BIND_SLOT = { rifle: 1, pistol: 2, knife: 3, smoke: 4, flash: 5, he: 6 };
 
 // bir pencere açıkken ya da oda sahibi beklenirken oyun tuşları çalışmaz
 function inputBlocked() {
-  return paused || menuOpen || chatOpen || buyOpen || consoleOpen || mpFrozen();
+  return paused || menuOpen || chatOpen || buyOpen || consoleOpen || loadOpen || mpFrozen();
 }
 function inputDown(code, repeat) {
   keys[code] = true;

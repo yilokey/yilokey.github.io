@@ -108,6 +108,12 @@ function mpLobbyTeamCounts() {
   }
   return { blue: b, red: r, any: list.length > 0 };
 }
+// iki takımda botlarla birlikte kaç kişi var
+function teamTotals() {
+  var mc = mpLobbyTeamCounts();
+  return { blue: matchBots.blue + (mc.any ? mc.blue : (matchTeam === 'blue' ? 1 : 0)),
+    red: matchBots.red + (mc.any ? mc.red : (matchTeam === 'red' ? 1 : 0)) };
+}
 function syncLobbyStage() {
   var def = currentMap || MAP_DEFS[selectedMapId];
   var mapId = selectedMapId;
@@ -120,9 +126,7 @@ function syncLobbyStage() {
   if (lobbyTeamFactEl) lobbyTeamFactEl.textContent = matchTeam === 'blue' ? 'MAVİ' : 'KIRMIZI';
   if (lobbyGoalFactEl) lobbyGoalFactEl.textContent = killLimit > 0 ? killLimit : 'SINIRSIZ';
   if (lobbyTimeFactEl) lobbyTimeFactEl.textContent = timeLimit > 0 ? timeLimit + ' DK' : 'SINIRSIZ';
-  var mc = mpLobbyTeamCounts();
-  var bTot = matchBots.blue + (mc.any ? mc.blue : (matchTeam === 'blue' ? 1 : 0));
-  var rTot = matchBots.red + (mc.any ? mc.red : (matchTeam === 'red' ? 1 : 0));
+  var totals = teamTotals(), bTot = totals.blue, rTot = totals.red;
   // sayılar burada yazılır: odaya biri girip çıkınca da bu fonksiyon çağrılır
   var duelUI = !!(currentMap && currentMap.duel);
   if (teamTotalsEl) {
@@ -155,9 +159,7 @@ function syncLobbyUI() {
   }
   if (botsBlueValEl) botsBlueValEl.textContent = matchBots.blue;
   if (botsRedValEl) botsRedValEl.textContent = matchBots.red;
-  var mc = mpLobbyTeamCounts();
-  var bTot = matchBots.blue + (mc.any ? mc.blue : (matchTeam === 'blue' ? 1 : 0));
-  var rTot = matchBots.red + (mc.any ? mc.red : (matchTeam === 'red' ? 1 : 0));
+  var totals = teamTotals(), bTot = totals.blue, rTot = totals.red;
   for (var i = 0; i < teamBtns.length; i++)
     teamBtns[i].classList.toggle('sel', teamBtns[i].getAttribute('data-team') === matchTeam);
   for (var m = 0; m < mapCards.length; m++)
@@ -247,6 +249,10 @@ function selectMap(id, restart) {
     mpRefreshAvatars();
     respawn();
     updateMapHud();
+    if (changed && !matchEnded) {
+      mpHostNewMap();
+      showMatchLoad(false);
+    }
   }
   persistSettings();
   updateHudAmmo();

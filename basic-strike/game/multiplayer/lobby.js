@@ -105,10 +105,12 @@ function mpRenderRoster() {
 }
 function mpApplyHostCfg(m) {
   if (!m) return;
+  var newMap = false;
   if (m.map && MAP_DEFS[m.map] && m.map !== selectedMapId) {
     selectedMapId = m.map;
     mpAvatars = {}; mpRemote = null; mpBotGhosts = {};
     loadMap(m.map);
+    newMap = true;
     if (currentMap.restricted && player.hp > 0 && startedOnce) switchWeapon(spawnClass === 'pistol' ? 4 : 2, true, true);
   }
   if (m.bots) {
@@ -121,6 +123,7 @@ function mpApplyHostCfg(m) {
   if (typeof m.balance === 'boolean') mpBalance = m.balance;
   if (typeof m.ff === 'boolean') friendlyFire = m.ff;
   syncLobbyUI(); syncSettingLabels(); syncWeaponCards(); mpApplyMpLocks(); mpRenderRoster();
+  if (newMap && startedOnce && !matchEnded) showMatchLoad(false);
 }
 function mpBroadcastCfg() {
   if (mpRole !== 'host' || !mpConnected) return;

@@ -9,6 +9,11 @@ window.addEventListener('keydown', function (e) {
   var tag = (e.target && e.target.tagName) ? e.target.tagName : '';
   var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   var code = keyCode(e), act = bindOf[code];
+  if (loadOpen) {                       // yükleme ekranı: yalnız basılı yürüme tuşları hatırlanır
+    if (code !== 'F12') e.preventDefault();
+    if (BUY_WALK.indexOf(act) >= 0) keys[code] = true;
+    return;
+  }
   if (devConsoleEnabled && act === 'console' && !typing) {
     e.preventDefault();
     e.stopPropagation();

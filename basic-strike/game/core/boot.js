@@ -10,6 +10,7 @@ if (!THREE) {
     var eb = document.getElementById('error');
     if (eb) { eb.style.display = 'block'; eb.innerHTML = 'three.js yüklenemedi. Çevrimdışıysanız <b>libs/three.min.js</b> dosyasının klasörde olduğundan emin olun.'; }
   })();
+  bootFail();
   window.stop();   // kalan oyun dosyaları yüklenmesin
   throw new Error('three.js yüklenemedi');
 }

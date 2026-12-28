@@ -20,4 +20,5 @@ camera.rotation.set(0, 0, 0);
 showOverlay('lobby');
 if (!hasPlayerName()) showNameScreen();
 animate();
-mpResumeRoom();        // oda sahibi oyunu az önce kapattıysa odasına ve maçına döner
+bootReady(mpResumeRoom());        // oda sahibi oyunu az önce kapattıysa odasına ve maçına döner
+var bootStarted = true;           // açılış ekranı (game/ui/boot-screen.js) buna bakarak hata olup olmadığını anlar

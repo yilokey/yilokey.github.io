@@ -58,6 +58,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Silahın ateş sesi | `sounds/weapons.js` → `playShot` (USP-S için `playSilencedShot`) |
 | Silahı susturuculu yapmak (kısık ses, namlu alevi yok) | `weapons/` içindeki silah, `def` satırına `silenced: true` |
 | Silah menüsünün süresi (15 sn), doğuş bölgesinin genişliği | `game/ui/buy-menu.js` → `BUY_TIME`, `buyRadius` |
+| Açılış ekranı: en az kalma süresi (0,8 sn), yazıları | `game/ui/boot-screen.js` → `BOOT_MIN`, `BOOT_STEPS` (görünüş `css/loading.css`) |
+| Maç yükleme ekranı: süresi (1,2 sn), ipuçları | `game/ui/match-loading.js` → `LOAD_MIN`, `LOAD_TIPS` (görünüş `css/loading.css`) |
 | Süre dolunca verilen silahlar | `maps/` içindeki harita, `buy` satırı |
 | Menüdeki silah açıklaması ve çubukları | `game/ui/weapon-info.js` ve `index.html` (`wcard`) |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
@@ -110,7 +112,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
    silersen mavi AK-47, kırmızı M4A4 alır (ikisi de USP-S ile).
 2. `index.html` altındaki "Haritalar" grubuna `maps/yeni.js` satırını ekle.
 3. `index.html` içinde bir `mcard` düğmesini kopyala, `data-map="yeni"` yap.
-4. `previews/` klasörüne `yeni.jpg` (kart) ve `yeni_hero.jpg` (sabit arka plan) koy.
+4. `previews/` klasörüne `yeni.jpg` (kart) ve `yeni_hero.jpg` (sabit arka plan ve maç
+   yükleme ekranı) koy.
 
 ### Yeni silah eklemek
 
@@ -139,7 +142,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   sıra önemlidir; yeni satırı kendi grubunun sonuna ekle.
 - `game/`, `sounds/` ve `textures/` dosyaları birbirinin fonksiyonlarını görür.
   Aynı fonksiyon adını iki dosyada kullanma; sonra yüklenen öncekini ezer.
-- Oyun açılmazsa tarayıcıda `F12` → Console: hatanın dosyası ve satırı yazar.
+- Bir dosya eksikse ya da hatalıysa açılış ekranı hangi dosya olduğunu yazar.
+  Ayrıntı için tarayıcıda `F12` → Console: hatanın satırı da yazar.
 - `_yedek/` içindeki zip dosyaları eski sürümlerdir: `ayirma-oncesi` tek parça
   hâli, `buy-menu-oncesi` silah menüsünden önceki, `yeni-menu-oncesi` 3B sahneli
   ana menüden önceki, `yeni-karakter-oncesi` yeni asker modeli ve ragdoll'dan
@@ -156,10 +160,21 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
   `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki,
   `esc-oncesi` `Esc` ve fare kilidi düzeltmesinden önceki,
   `ag60-oncesi` saniyede 60 konum paketinden önceki,
-  `yumusak-oncesi` yumuşak zıplama, dost ateşi komutu ve ekrana göre FPS'ten önceki hâli.
+  `yumusak-oncesi` yumuşak zıplama, dost ateşi komutu ve ekrana göre FPS'ten önceki,
+  `yukleme-oncesi` açılış ve maç yükleme ekranlarından önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
+
+## Yükleme ekranları
+
+- **Oyun açılırken:** logo ve ilerleme çizgisi. Çizgi yüklenen dosyalara göre
+  ilerler; menü hazır olunca açılır.
+- **Maça girerken ve maçta harita değişince:** haritanın resmi, adı, takımın, maçın
+  kuralları ve bir ipucu. Bu sırada hasar almazsın; silah menüsünün 15 saniyesi
+  ekran kapanınca başlar. Çok oyunculuda herkes kendi ekranını görür, kimse
+  kimseyi beklemez.
+- Yeniden doğunca, Banana 1v1'de tur değişince ve kopan maça dönünce çıkmaz.
 
 ## Lobi
 

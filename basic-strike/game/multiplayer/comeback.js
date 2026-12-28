@@ -229,6 +229,7 @@ function mpResumeRoom() {
   return true;
 }
 function mpRestoreMatch(s) {
+  cancelMatchLoad();
   closeBuyMenu(true);
   matchScore = { blue: s.score.blue | 0, red: s.score.red | 0 };
   matchClock = s.clock || 0;

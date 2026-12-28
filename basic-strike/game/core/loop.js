@@ -7,6 +7,7 @@ var clock = new THREE.Clock();
 // draw false: sekme gizli, yalnız oyun ilerler (game/core/background.js)
 function gameStep(draw) {
   var dt = Math.min(clock.getDelta(), 0.05);
+  stepMatchLoad(draw);              // game/ui/match-loading.js
   if (mpFreezeStep(dt)) {           // oda sahibi bekleniyor: herkes olduğu yerde durur
     if (draw) drawFrame(dt);
     return;
@@ -101,7 +102,7 @@ function gameStep(draw) {
 }
 function drawFrame(dt) {
   updateMenuScene(dt);
-  if (menuCoversWorld()) return;
+  if (loadHoldsDraw() || (!loadOpen && menuCoversWorld())) return;
   if (warmPending && camera.visible) warmEffects();
   renderer.render(scene, camera);
 }

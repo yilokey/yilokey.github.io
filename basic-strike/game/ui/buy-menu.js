@@ -44,8 +44,8 @@ function inBuyZone() {
   }
   return false;
 }
-// ilk seçim ekranı açıkken hasar alınmaz
-function buyShield() { return buyOpen && buyFirst; }
+// yükleme ekranında ve ilk seçimde hasar alınmaz
+function buyShield() { return loadOpen || (buyOpen && buyFirst); }
 
 // ---------- aç / kapat ----------
 function openBuyMenu(first) {

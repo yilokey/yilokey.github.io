@@ -11,7 +11,7 @@ function updatePlayer(dt) {
   stepEase = stepEase > 0.001 ? stepEase * Math.exp(-STEP_EASE_RATE * dt) : 0;
   var wasX = player.x, wasZ = player.z;
   var dead = player.hp <= 0;
-  var ctl = !paused && !menuOpen && !chatOpen && !dead;
+  var ctl = !paused && !menuOpen && !chatOpen && !loadOpen && !dead;
   var crTarget = (ctl && held('crouch')) ? 1 : 0;
   player.crouch += (crTarget - player.crouch) * Math.min(1, dt * (crTarget ? 10 : 8));
   if (player.crouch < 0.002) player.crouch = 0;
