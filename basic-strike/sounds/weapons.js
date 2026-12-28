@@ -141,6 +141,17 @@ var EQUIP_SND = {
 };
 
 // ---------- ÖBÜR PARÇALAR ----------
+// pirinç kovan: birbirine çok yakın çift sesler metalin titrek çınlamasını verir
+var BRASS = [[3180, 0.75, 0.24], [3247, 0.6, 0.22], [5060, 1, 0.20], [5171, 0.7, 0.18], [7640, 0.6, 0.13], [7815, 0.4, 0.12], [10900, 0.35, 0.08]];
+// yerde seker: her sekiş daha kısa ve daha sık, sonunda yuvarlanıp durur. pitch: kovanın boyu, gap: ilk sekişin süresi
+function shellBounce(s, pitch, gap) {
+  var t = 0, g = 1;
+  for (var i = 0; i < 6; i++) {
+    s.noise(t, { type: 'hp', f: 5200, a: 0.0001, d: 0.004, g: g * 0.5 });
+    s.ring(t, BRASS, g * 0.5, { soft: 0.0001, pitch: pitch * s.near(1, 0.03), len: i ? 0.8 : 1 });
+    t += s.near(gap, 0.15) * Math.pow(0.66, i); g *= s.near(0.60, 0.15);
+  }
+}
 var PART_SND = {
   // boş silahın tetiği
   dry: function (s) { s.hit(0, LATCH, 0.8, { body: 0.5, bodyF: 300 }); s.hit(0.021, STEEL_THIN, 0.22, { len: 0.4, body: 0.3 }); return 0.20; },
@@ -154,9 +165,9 @@ var PART_SND = {
   magDrop: function (s) { s.hit(0, STEEL_THIN, 1, { bodyF: 190 }); s.hit(0.085, STEEL_THIN, 0.42, { pitch: 1.08 }); s.hit(0.138, STEEL_THIN, 0.18, { pitch: 1.04, body: 0.3 }); return 0.22; },
   magDropPoly: function (s) { s.hit(0, POLY, 1, { bodyF: 230 }); s.hit(0.078, POLY, 0.45, { pitch: 1.1 }); s.hit(0.125, POLY, 0.2, {}); return 0.17; },
   // boş kovan yerde seker
-  shell: function (s) { var t = 0, g = 1; for (var i = 0; i < 4; i++) { s.ring(t, [[3950, 0.8, 0.09], [6180, 1, 0.07], [9400, 0.5, 0.05]], g, { soft: 0.0002, pitch: 1 + i * 0.015 }); t += 0.115 * Math.pow(0.68, i); g *= 0.5; } return 0.05; },
+  shell: function (s) { shellBounce(s, 1, 0.125); return 0.115; },
   // büyük AWP kovanı
-  shellBig: function (s) { var t = 0, g = 1; for (var i = 0; i < 4; i++) { s.ring(t, [[2210, 0.9, 0.16], [3760, 1, 0.13], [6350, 0.5, 0.08]], g, { soft: 0.0003, pitch: 1 + i * 0.012 }); t += 0.15 * Math.pow(0.68, i); g *= 0.5; } return 0.085; }
+  shellBig: function (s) { shellBounce(s, 0.66, 0.165); return 0.15; }
 };
 
 (function () {
@@ -170,7 +181,7 @@ var PART_SND = {
       .forEach(function (k) { sndAdd(k + ':' + id, 2, function (seed) { return stageSound(k, id, seed); }); });
   });
   for (var e in EQUIP_SND) add('eq:' + e, 2, 0.42, EQUIP_SND[e], 0.12);
-  for (var p in PART_SND) add(p, p === 'shell' ? 4 : 2, p === 'shellBig' ? 0.60 : 0.42, PART_SND[p], 0.15);
+  for (var p in PART_SND) add(p, p === 'shell' ? 4 : 2, p.indexOf('shell') ? 0.42 : 0.80, PART_SND[p], 0.15);
 })();
 
 // ---------- ÇALMA ----------
@@ -184,7 +195,7 @@ function playShot(id, v, x, z) {
     if (myShot) myShot.gain.gain.setTargetAtTime(0.22, actx.currentTime, 0.03);
     myShot = playSnd('at:' + id, 1);
     var now = actx.currentTime;
-    if (id !== 'sniper' && now - shellAt > 0.17) { shellAt = now; playSnd('shell', 1, { wait: 0.42 + Math.random() * 0.16, jitter: 0.08 }); }
+    if (id !== 'sniper' && now - shellAt > 0.17) { shellAt = now; playSnd('shell', 1, { wait: 0.42 + Math.random() * 0.16, jitter: 0.05, rate: id === 'pistol2' ? 0.9 : id === 'glock' || id === 'pistol' ? 1.14 : 1 }); }
     return;
   }
   v = Math.min(1, v);
