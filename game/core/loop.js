@@ -36,7 +36,7 @@ function gameStep(draw) {
 
   if (player.grounded && movedDist > 0.0004) {
     stepAcc += movedDist;
-    if (stepAcc >= (held('walk') ? 1.9 : 2.6)) { stepAcc = 0; stepFlip = !stepFlip; playStep(stepFlip, held('walk')); }
+    if (stepAcc >= (held('walk') ? 1.9 : 2.6)) { stepAcc = 0; stepFlip = !stepFlip; playStep(stepFlip, held('walk'), currentMap.surface && player.y < 0.1 ? currentMap.surface(player.x, player.z) : ''); }
   }
   updateWeapon(dt);
   updateTargets(dt);
@@ -101,6 +101,7 @@ function gameStep(draw) {
   if (draw) drawFrame(dt);
 }
 function drawFrame(dt) {
+  updateSnowfall(dt);               // game/effects/snowfall.js
   updateMenuScene(dt);
   if (loadHoldsDraw() || (!loadOpen && menuCoversWorld())) return;
   if (warmPending && camera.visible) warmEffects();

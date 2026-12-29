@@ -14,7 +14,7 @@ var MAP_DEFS = {};
       buy: m.buy || null,
       spawns: m.spawns, miniLabels: m.miniLabels, routes: m.routes,
       build: m.build, spawnsFn: m.spawnsFn, postBuild: m.postBuild,
-      casual: m.casual || null, sites: m.sites || null, tactics: m.tactics || null      // casual modu, bomba bölgeleri, bot taktikleri
+      casual: m.casual || null, sites: m.sites || null, tactics: m.tactics || null, surface: m.surface || null      // casual modu, bomba bölgeleri, bot taktikleri, ayak sesi zemini
     };
   }
 })();

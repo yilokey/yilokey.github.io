@@ -65,6 +65,7 @@ if (stored.hudShow && typeof stored.hudShow === 'object')
   for (var hk in hudShow) if (typeof stored.hudShow[hk] === 'boolean') hudShow[hk] = stored.hudShow[hk];
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
 if (typeof stored.radarTurn === 'boolean') radarTurn = stored.radarTurn;
+if (typeof stored.snowFall === 'boolean') snowFall = stored.snowFall;
 if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsole;
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;
 if (stored.killLimit === 0 || stored.killLimit === 15 || stored.killLimit === 30 || stored.killLimit === 50) killLimit = stored.killLimit;
@@ -84,7 +85,7 @@ function persistSettings() {
       map: selectedMapId, mapFree: lastFreeMap, team: casualFlipped ? otherTeam(matchTeam) : matchTeam,           // devre arasındaki taraf değişimi ayara yazılmaz
       botsBlue: casualFlipped ? bots.red : bots.blue, botsRed: casualFlipped ? bots.blue : bots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit, mode: matchMode, rounds: roundGoal,
-      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, radarTurn: radarTurn, keys: bindSave(),
+      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, radarTurn: radarTurn, snowFall: snowFall, keys: bindSave(),
       fpsGame: fpsGame, fpsMenu: fpsMenu, fpsPicked: fpsPicked, hudShow: hudShow
     }));
   } catch (e) {}
@@ -196,6 +197,9 @@ if (fpsMenuEl) fpsMenuEl.addEventListener('input', function () {
 var radarTurnEl = document.getElementById('radarTurn');
 radarTurnEl.checked = radarTurn;
 radarTurnEl.addEventListener('change', function () { radarTurn = radarTurnEl.checked; persistSettings(); });
+var snowFallEl = document.getElementById('snowFall');
+snowFallEl.checked = snowFall;
+snowFallEl.addEventListener('change', function () { snowFall = snowFallEl.checked; persistSettings(); });
 
 // dil: seçilince oyun yeni dille yeniden açılır (game/ui/language.js)
 Array.prototype.forEach.call(document.querySelectorAll('#langSeg .segbtn'), function (b) {

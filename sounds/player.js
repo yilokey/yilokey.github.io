@@ -11,14 +11,31 @@ function playLadder(quiet) {
   o.connect(g); g.connect(sfxOut);
   o.start(t0); o.stop(t0 + 0.12);
 }
-function playStep(low, quiet) {
+// surface: haritanın bildirdiği zemin (snow, wood); boşsa sert zemin
+function playStep(low, quiet, surface) {
   if (!actx) return;
+  if (surface === 'snow') { stepSnow(low, quiet); return; }
+  if (surface === 'wood') {                        // tahta: altı boş, tok
+    var tw = actx.currentTime, ow = actx.createOscillator(), gw = env(tw, quiet ? 0.03 : 0.07, 0.003, 0.09);
+    ow.type = 'triangle'; ow.frequency.setValueAtTime(low ? 128 : 150, tw); ow.frequency.exponentialRampToValueAtTime(70, tw + 0.09);
+    ow.connect(gw); gw.connect(sfxOut); ow.start(tw); ow.stop(tw + 0.12);
+  }
   var t0 = actx.currentTime;
   var src = actx.createBufferSource(); src.buffer = noiseBuffer(0.09);
   var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = low ? 650 : 1050;
   var g = env(t0, quiet ? 0.05 : 0.1, 0.005, 0.085);
   src.connect(lp); lp.connect(g); g.connect(sfxOut);
   src.start(t0); src.stop(t0 + 0.12);
+}
+
+// karda ayak sesi: önce basış, ardından ezilen karın gıcırtısı
+function stepSnow(low, quiet) {
+  var t0 = actx.currentTime, v = quiet ? 0.45 : 1;
+  [[0, 0.055, low ? 620 : 760, 0.10], [0.045, 0.10, low ? 1900 : 2300, 0.055], [0.10, 0.06, low ? 3000 : 3400, 0.022]].forEach(function (q) {
+    var src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = env(t0 + q[0], q[3] * v, 0.012, q[1]);
+    src.buffer = noiseBuffer(0.16); bp.type = 'bandpass'; bp.frequency.value = q[2] * (0.92 + Math.random() * 0.16); bp.Q.value = 0.9;
+    src.connect(bp); bp.connect(g); g.connect(sfxOut); src.start(t0 + q[0]); src.stop(t0 + q[0] + q[1] + 0.04);
+  });
 }
 
 // mermi isabeti: et/ten sesi (gövde tok darbe, kafa ek çatlama) - ton yok

@@ -9,7 +9,7 @@ var brush = null, brushMats = null, leafDepth = null, brushWatch = null;      //
 function worldBrush() { return brush || (brush = makeBrush()); }
 
 // bir dokunun kapladığı metre
-var BRUSH_TILE = { facade: 9.2, blocks: 9.2, plaster: 2, flat: 1, wood: 1, wall: 1, brick: 2, white: 2, conc: 2, slab: 4, floor: 4, tile: 2, stone: 2, setts: 2.4, straw: 1.5, sheet: 2, cloth: 1, bag: 1, grass: 6 };
+var BRUSH_TILE = { facade: 9.2, blocks: 9.2, plaster: 2, flat: 1, wood: 1, wall: 1, brick: 2, white: 2, conc: 2, slab: 4, floor: 4, tile: 2, stone: 2, setts: 2.4, straw: 1.5, sheet: 2, cloth: 1, bag: 1, grass: 6, snow: 5 };
 function brushMaterials() {
   if (brushMats) return brushMats;
   function lam(o) { var m = new THREE.MeshLambertMaterial(o); m.vertexColors = true; m.shadowSide = THREE.DoubleSide; return m; }
@@ -18,7 +18,7 @@ function brushMaterials() {
   brushMats = {
     facade: lam({ map: texFacade }), blocks: lam({ map: texBlocks }), plaster: lam({ map: texPlainPlaster }), flat: lam({ map: texGrain }), wood: lam({ map: texPlanks }),
     brick: lam({ map: texBrickRed }), white: lam({ map: texBrickWhite }), conc: lam({ map: texConcreteClean }), slab: lam({ map: texTileFloor }), floor: lam({ map: texWarehouseFloor }),
-    tile: lam({ map: texRoofTile, side: THREE.DoubleSide }), stone: lam({ map: texAshlar }), setts: lam({ map: texCobble }), straw: lam({ map: texStraw }), sheet: lam({ map: texMetalCrate }), grass: lam({ map: texGrass }),
+    tile: lam({ map: texRoofTile, side: THREE.DoubleSide }), stone: lam({ map: texAshlar }), setts: lam({ map: texCobble }), straw: lam({ map: texStraw }), sheet: lam({ map: texMetalCrate }), grass: lam({ map: texGrass }), snow: lam({ map: texSnow }),
     cloth: lam({ map: texGrain, side: THREE.DoubleSide }), leaf: lam({ map: texFoliage, side: THREE.DoubleSide, alphaTest: 0.45 }), bag: lam({ map: texSandbag }),
     paint: lam(decal({ map: texGrain }, 2)), shade: shade, glow: new THREE.MeshBasicMaterial({ vertexColors: true }), hit: new THREE.MeshBasicMaterial()
   };

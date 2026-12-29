@@ -8,6 +8,7 @@ var texPaving = pavingTexture(), texPlanks = planksTexture(), texGrain = grainTe
 var texConcrete = concreteTexture(), texAsphalt = asphaltTexture();
 var texConcreteClean = concreteCleanTexture();
 var texBrickRed = brickRedTexture(), texTileFloor = tileFloorTexture();
+var texSnow = snowTexture();
 var texBrickWhite = brickWhiteTexture(), texWarehouseFloor = warehouseFloorTexture();
 var texMetalCrate = metalCrateTexture(), texHazard = hazardTexture(), texWeaponDecal = weaponDecalTexture();
 var texLegoWall = legoWallTexture(), texLegoFloor = legoFloorTexture(), texLegoCrate = legoCrateTexture();

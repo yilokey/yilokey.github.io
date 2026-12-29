@@ -20,12 +20,12 @@ function smokeBlocks(ax, ay, az, bx, by, bz) {
 }
 // can: yerde kalan kutu
 function startSmoke(x, y, z, can) {
-  var grp = new THREE.Group(), parts = [];
+  var grp = new THREE.Group(), parts = [], dim = THEMES[currentMap.theme] && THEMES[currentMap.theme].snow ? 0.74 : 1;      // karda beyaz duman seçilmez, biraz gri olur
   for (var i = 0; i < SMOKE_PUFFS; i++) {
     var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0, depthWrite: false }));
     // bulutun içinde eşit dağılım: altta geniş, üste doğru daralan kubbe
     var h = Math.pow((i + 0.5) / SMOKE_PUFFS, 0.9), a = i * 2.39996, r = Math.sqrt((i * 0.618) % 1) * 3.0 * Math.sqrt(1 - h * h * 0.72);
-    var tone = 0.60 + h * 0.27 + Math.random() * 0.07;                  // altı gölgede, üstü aydınlık
+    var tone = 0.60 + h * 0.27 + Math.random() * 0.07; tone *= dim;                  // altı gölgede, üstü aydınlık
     m.material.color.setRGB(tone * 0.985, tone, tone * 1.02);
     m.material.rotation = Math.random() * 6.28;
     m.userData = { noHit: true, tx: Math.cos(a) * r, ty: 0.35 + h * 2.75, tz: Math.sin(a) * r, late: Math.random() * 0.45,

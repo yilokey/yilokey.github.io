@@ -25,6 +25,7 @@ var matchScore = { blue: 0, red: 0 }, matchEnded = false, matchTimeLeft = 0, mat
 var selectedMenuTab = 'play';
 var watching = false;    // izleyici misin: takımda değilsin, doğmazsın (game/match/sides.js)
 var radarTurn = true;    // ayar: mini harita baktığın yöne göre dönsün mü (game/world/minimap.js)
+var snowFall = true;     // ayar: karlı haritada kar yağsın mı (game/effects/snowfall.js)
 var menuStill = false;   // ayar: menüde 3B sahne yerine sabit resim (game/ui/menu-scene.js)
 var fpsGame = 120, fpsMenu = 120;   // ayar: maçta ve lobide en fazla FPS. İlk açılışta ekranın Hz değeri olur (fpsFromScreen, game/ui/settings.js)
 var hudShow = { fps: true, place: true, team: true, help: true, score: true };   // ayar: oyun içi yazılar (game/ui/hud-options.js)

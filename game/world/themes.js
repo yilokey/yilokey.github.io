@@ -23,7 +23,10 @@ var THEMES = {
     miniBg: '#1a1d20', miniFloor: '#8f9498', miniProp: '#464c53' },
   kaldrix: { skyTop: 0x5c83a6, skyMid: 0xc4d0d6, skyBot: 0xeadcc4, fog: 0xdcd3c3, fogNear: 70, fogFar: 260,
     sunColor: 0xffe0b4, sunInt: 1.12, hemiSky: 0xc2d0e2, hemiGround: 0x86705c, hemiInt: 0.64, dust: 0xe6d3bc, sun: [76, 92, 60],
-    miniBg: '#211d1b', miniFloor: '#a79f92', miniProp: '#5e4238' }
+    miniBg: '#211d1b', miniFloor: '#a79f92', miniProp: '#5e4238' },
+  snow: { skyTop: 0x587796, skyMid: 0xb7c6d4, skyBot: 0xe6d8cc, fog: 0xc3cfdb, fogNear: 70, fogFar: 420, snow: true,       // snow: kar yağar, sis bombası koyulaşır
+    sunColor: 0xffdcb4, sunInt: 0.78, hemiSky: 0xbfd0e8, hemiGround: 0x8d99aa, hemiInt: 0.62, dust: 0xf4f7fa, sun: [78, 82, 60],
+    miniBg: '#1c2229', miniFloor: '#aab4be', miniProp: '#4a4f55' }
 };
 
 function applyTheme(name) {

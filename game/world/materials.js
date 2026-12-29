@@ -66,6 +66,12 @@ function makeWorldMaterials(theme) {
     door: new THREE.MeshLambertMaterial({ color: 0x3d4442 }),
     frame: new THREE.MeshLambertMaterial({ color: 0x2c3033 })
   });
+  if (theme === 'snow') return Object.assign(commonProps(), {
+    wall: new THREE.MeshLambertMaterial({ map: texAshlar }),
+    floor: new THREE.MeshLambertMaterial({ map: texSnow }), floorMap: texSnow, floorSize: 5,
+    door: new THREE.MeshLambertMaterial({ color: 0x4f6b5c }),
+    frame: new THREE.MeshLambertMaterial({ color: 0x4a3a2c })
+  });
   if (theme === 'kaldrix') return Object.assign(commonProps(), {
     wall: new THREE.MeshLambertMaterial({ map: texBrickRed }),
     floor: new THREE.MeshLambertMaterial({ map: texTileFloor }), floorMap: texTileFloor, floorSize: 4,

@@ -48,6 +48,29 @@ var LANG_EN = {
   // maps/dust2_flat.js
   'İki bomba bölgesi · Long, Mid ve Tünel hatları · düz zemin': 'Two bomb sites · Long, Mid and Tunnel routes · flat ground',
 
+  // maps/ayaz.js
+  'Karlı istasyon kasabası · iki bomba bölgesi · peron, depo ve meydan': 'Snowy station town · two bomb sites · platform, depot and square',
+  'Arka Sokak': 'Back Street',
+  'İstasyon Caddesi': 'Station Road',
+  'Makas': 'Switchyard',
+  'Dar Geçit': 'Alley',
+  'Alt Sokak': 'Lower Street',
+  'Kömür Yolu': 'Coal Road',
+  'Kömürlük': 'Coal Yard',
+  'Meydan': 'Square',
+  'Saat Kulesi': 'Clock Tower',
+  'Bekleme Salonu': 'Waiting Hall',
+  'Fırın Sokağı': 'Bakery Lane',
+  'Raylar': 'Rails',
+  'Peron': 'Platform',
+  'Tünel': 'Tunnel',
+  'Depo': 'Depot',
+  'Bağlantı': 'Connector',
+  'Ambar Arkası': 'Behind the Barn',
+  'Depo Arkası': 'Behind the Depot',
+  'Kar yağışı': 'Snowfall',
+  'Karlı haritalarda. Bilgisayarın zorlanıyorsa kapat.': 'On snowy maps. Turn it off if your computer struggles.',
+
   // maps/redline.js
   'Depo Salonu': 'Warehouse Hall',
   'Depo salonu · kasa düelloları · hızlı tempo': 'Warehouse hall · crate duels · fast pace',

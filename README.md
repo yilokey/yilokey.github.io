@@ -23,10 +23,10 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Klasör | İçinde ne var |
 | --- | --- |
 | `index.html` | Menü ve ekran öğeleri, en altta yüklenen dosyaların listesi |
-| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası, bina cepheleri, semt renkleri en üstte `ZONES`; `facade_parts.js` köy evlerinin penceresi, kapısı, cumbası, çatısı ve renkleri `PAL`; `arena_parts.js` Kaldrix'in fabrikası; `depot_parts.js` Redline'ın deposu) |
+| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `snow_parts.js` Ayaz'ın vagonu, peronu, karlı çatıları, dağları; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası, bina cepheleri, semt renkleri en üstte `ZONES`; `facade_parts.js` köy evlerinin penceresi, kapısı, cumbası, çatısı ve renkleri `PAL`; `arena_parts.js` Kaldrix'in fabrikası; `depot_parts.js` Redline'ın deposu) |
 | `weapons/` | Her silah ayrı dosya: hasar, şarjör, geri tepme ve model |
 | `sounds/` | Sesler: silah, arayüz, oyuncu, bomba, tur (`synth.js` sesi hesaplar, `engine.js` çalar) |
-| `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları (`desert.js` Dust II'nin sıvası, taşı, kumu, tahtası, tabelası) |
+| `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları (`desert.js` Dust II'nin sıvası, taşı, kumu, tahtası, tabelası; `snow.js` kar) |
 | `css/` | Ekranların görünümü |
 | `previews/` | Harita ve silah resimleri |
 | `game/player/` | Oyuncu: hız, zıplama, doğuş, hasar alma, ölünce izleme |
@@ -120,6 +120,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Bombanın sekmesi, patlama süresi | `game/grenades/flight.js` → `NADE_FUSE`, `stepNade` |
 | Bombayı tutuş, pim çekme, kol hareketi | `game/grenades/grenade-view.js` → `NADE_CLIPS` |
 | Bombaların modeli ve boyası | `game/grenades/nade-models.js`, `textures/nades.js` |
+| Kar yağışı (tane sayısı, hız) | `game/effects/snowfall.js`; hangi temada yağacağı `game/world/themes.js` → `snow: true` |
+| Ayak sesinin zemini (kar, tahta) | harita dosyasında `surface`, sesi `sounds/player.js` |
 | Patlama görüntüsü, sisin süresi | `game/effects/blast.js`, `game/grenades/smoke.js` → `SMOKE_TIME` |
 | Bıçağın elde duruşu, savurma ve saplama | `game/weapons/knife-motion.js` → `KNIFE_IDLE`, `KNIFE_CLIPS` |
 | Oda kurma penceresi ve çok oyunculu ekranı | `game/multiplayer/room-dialog.js` (pencere), `game/multiplayer/room-view.js` (açık oda), görünüş `css/room.css` |
@@ -200,7 +202,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `ingilizce-mvp-oncesi` İngilizce, MVP, elde taşınan bomba ve yeni maç sonu ekranından önceki,
   `ses-oncesi` yeni silah ve arayüz seslerinden önceki,
   `dust2-gorunum-oncesi` Dust II'nin yeni cephelerinden ve dokularından önceki,
-  `harita-kurallari-oncesi` Kaldrix küçülmeden ve haritalar ortak görsel kurallara geçmeden önceki hâli.
+  `harita-kurallari-oncesi` Kaldrix küçülmeden ve haritalar ortak görsel kurallara geçmeden önceki,
+  `ayaz-oncesi` karlı harita Ayaz eklenmeden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -224,7 +227,7 @@ Açılışta maç otomatik başlamaz; önce ana menü gelir. Arkada seçili hari
 döner, önünde takımının renginde bir asker durur; harita, takım veya incelenen
 silah değişince sahne de değişir. Bölümler soldadır:
 
-- **OYNA:** Üstteki düğmelerden modu (**Ölüm Maçı**, **Casual** ya da **1v1**), kartlardan haritayı seç: Dust II Flat, Aim Redline (depo),
+- **OYNA:** Üstteki düğmelerden modu (**Ölüm Maçı**, **Casual** ya da **1v1**), kartlardan haritayı seç: Dust II Flat, Ayaz (karlı istasyon), Aim Redline (depo),
   AWP Lego 2, Köy, Kaldrix (tuğla fabrikası). 1v1 modunda yalnız 1v1 haritaları (Banana 1v1) çıkar.
 - **MAÇ AYARLARI:** Bot sayısı, zorluk; ölüm maçında
   öldürme hedefi ve süre, casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
@@ -236,6 +239,7 @@ silah değişince sahne de değişir. Bölümler soldadır:
 - **AYARLAR:** dil (Türkçe / English; ilk açılışta sistemin dili Türkçeyse Türkçe, değilse İngilizce gelir),
   fare hassasiyeti, parlaklık, ses, görüş açısı (FOV, varsayılan
   75°), nişan çizgisi (renk / boyut / kalınlık / boşluk / nokta / dinamik) ve
+  **Kar yağışı**: karlı haritalarda yağan karı kapatır.
   **Sabit arka plan**: açınca menüde 3B sahne yerine haritanın resmi görünür,
   zayıf bilgisayarı yormaz.
 - **GELİŞTİRİCİ:** sınırsız şarjör, ölümsüzlük ve geliştirici konsolu. İlk ikisi
@@ -367,15 +371,15 @@ Turlu takım maçı. **OYNA** ekranındaki **Casual** düğmesiyle seçilir.
 
 | Harita | Amaç | Silahlar |
 | --- | --- | --- |
-| **Dust II Flat** | Bomba kurma ve imha | Parayla |
+| **Dust II Flat**, **Ayaz** | Bomba kurma ve imha | Parayla |
 | **Köy** | Karşı takımı bitirmek | Parayla |
 | **Aim Redline**, **Kaldrix** | Karşı takımı bitirmek | Serbest |
 | **AWP Lego 2** | Karşı takımı bitirmek | Sabit (AWP + Deagle), silah menüsü yok |
 | **Banana 1v1** | Casual yok, **1v1** modunda oynanır | Serbest |
 
-Süre dolunca: Dust II'de savunan takım, diğerlerinde ayakta daha çok kişisi olan takım kazanır.
+Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha çok kişisi olan takım kazanır.
 
-### Bomba (Dust II Flat)
+### Bomba (Dust II Flat ve Ayaz)
 
 - **Mavi** saldırır, **kırmızı** savunur. Bomba her tur mavi takımdan birine verilir; sırtında
   görünür, taşıyan ölünce düşer, üstünden geçen mavi oyuncu alır.
@@ -407,7 +411,7 @@ Süre dolunca: Dust II'de savunan takım, diğerlerinde ayakta daha çok kişisi
 | Zırh | $650 | herkes |
 | Zırh + kask | $1000 (zırhın doluysa kask $350) | herkes |
 | El bombası / flaş (en çok 2) / sis | $300 / $200 / $300 | herkes |
-| İmha kiti (Dust II) | $400 | kırmızı |
+| İmha kiti (bomba haritaları) | $400 | kırmızı |
 
 - Satın alma kendi doğuş bölgende, tur başladıktan 20 saniye sonrasına kadar olur.
 - **İade:** aynı turda aldığın şeyi, satın alma süresi bitmeden menüdeki **İADE** düğmesiyle (ya da
@@ -463,7 +467,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Maça girince menü kendiliğinden açılır; **15 saniye** içinde bir tüfek ve bir
   tabanca seçersin (`1`–`6` tuşları ya da fare). Bu sırada hasar almazsın.
 - Süre dolarsa seçmediğin silahı oyun verir: **harita ve takıma göre**. Örneğin
-  Dust II'de mavi AK-47, kırmızı M4A4; Köy'de M4A4 + Deagle; Banana 1v1'de iki
+  Dust II'de ve Ayaz'da mavi AK-47, kırmızı M4A4; Köy'de M4A4 + Deagle; Banana 1v1'de iki
   tarafa da AK-47 + Deagle.
 - Maç sırasında **kendi takımının doğuş bölgesinde** `B` ile menüyü açıp silahını
   değiştirirsin; aldığın silah dolu gelir. Silahlar ücretsizdir. Bölgeden
@@ -719,6 +723,7 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 | Harita | Özellik |
 | --- | --- |
 | **Dust II Flat** | Radar düzeninin düz zeminli yeniden yapımı: Long A, Mid/Catwalk, A Short, tüneller, B kapıları ve Pit hattı. Mid, Long ve B girişlerinde aralık kapılar, çatılı ve lambalı tüneller, arabalar, kum torbaları, A/B tabelaları, boyalı bomba bölgeleri. Duvarlar ayrı ayrı binalardır; rengi nerede olduğunu söyler: A tarafı kiremit, B tarafı petrol mavisi, T tarafı aşı boyası, orta ve CT kireç rengi. |
+| **Ayaz** | Karlı bir istasyon kasabası (84 × 88 m), bomba imha. Mavi güneyde, kırmızı kuzeyde doğar; doğuşlar birbirini görmez. **A Peron**: açık, vagonlarla bölünmüş uzun görüş (güneyden Raylar, ortadan Bekleme Salonu, kuzeyden Bağlantı ve Ambar Arkası). **B Depo**: kapalı, yakın mesafe, direkler ve kazan (güneyden Tünel ve Fırın Sokağı, kuzeyden Bağlantı ve Depo Arkası). Ortada donmuş çeşmeli Meydan ve saat kulesi. Duvar nerede olduğunu söyler: kırmızı tuğla istasyon (A), tahta depo ve fırın (B), taş kömürlük, sıvalı evler orta. Mavinin bölgelere koşusu 16-17, kırmızının 8-9, A ile B arası 13 saniye. Kar yağar (ayarlardan kapanır), kaydırmaz; karda ve tahtada ayak sesi değişir, sis bombası karda seçilsin diye biraz gridir. |
 | **Aim Redline** | Depo salonu: alt yarısı yeşil boyalı beyaz tuğla duvarlar, çelik direkler, demir çerçeveli pencereler, çelik makaslı ve ışıklıklı sac tavan, asma lambalar. Mavi ve kırmızı kepenk takımların tarafını gösterir; siperler tahta kasa, konteyner ve varildir. |
 | **AWP Lego 2** | Lego kalesi arenası: altın üs, iki yönlü rampa, güvertede yürünebilir platform, tam ortada deliğin üzerinde dört kapılı kule, kemerli doğu-batı tüneli, rampaların korkulukları geçilmez, delikten güverteye çıkan ve dış cephelerdeki tırmanılabilir kırmızı merdivenler, mavi/kırmızı/yeşil baseplate doğuş alanları; **yalnızca AWP + Deagle** (bıçak ve bombalar dahil). |
 | **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ege köyü görünümünde: kireç ve krem sıva, taş zemin kat, tahta kepenk, cumba, kiremit çatı, arnavut kaldırımı. Her cephe birkaç eve bölünür, komşu evler birbirine benzemez. Çeşme, kuyu, araba, saman yığını, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |

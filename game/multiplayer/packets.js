@@ -6,7 +6,7 @@
 'use strict';
 
 var NET_HZ = 60;                 // saniyede kaç konum paketi
-var NET_VER = 8;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
+var NET_VER = 10;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
 var NET_LINE = 90;               // konum kanalının numarası, iki tarafta aynı
 var NET_STEP_MS = 1500;          // mesaj sayısı bu kadar süre tutmazsa beklemeyi bırak
 var NET_ITEMS = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'glock', 'knife', 'smoke', 'flash', 'he', 'c4'];

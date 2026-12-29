@@ -222,7 +222,7 @@ function botRoam(t, dt, nowS) {
   if (t.dwell > 0) { t.dwell -= dt; return; }
   if (!t.roam || nowS > t.roam.end) t.roam = roamSpot(t, nowS);
   if (botGo(t, t.roam.x, t.roam.z, ROAM_SPEED[botDifficulty] * t.roam.pace, dt, nowS)) { t.roam = null; t.dwell = 0.2 + Math.random() * t.dwellTime; return; }
-  if (t.nav && t.nav.path) turnTo(t, t.group.position.x + t.dirX, t.group.position.z + t.dirZ, 8, dt);
+  if (t.nav && t.nav.path && t.dirX !== undefined) turnTo(t, t.group.position.x + t.dirX, t.group.position.z + t.dirZ, 8, dt);
 }
 // arada bir rakibin doğduğu yerin çevresi, yoksa haritadaki yollardan rastgele bir durak
 function roamSpot(t, nowS) {

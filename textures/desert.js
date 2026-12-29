@@ -258,8 +258,8 @@ function signTexture(ch, dir) {
 }
 
 // bomba bölgesinin yere sürülmüş boyası: çerçeve, köşe taraması ve harf; yer yer aşınmış
-function sitePaintTexture(ch, w, d) {
-  var P = 1024 / w, W = 1024, H = Math.round(d * P), o = canvas2d(W, H), g = o.g, R = dsSeed(ch.charCodeAt(0) * 7), c = ch === 'B' ? '#2f6468' : '#a5402b', t = 0.15 * P, i, x, y;
+function sitePaintTexture(ch, w, d, color) {
+  var P = 1024 / w, W = 1024, H = Math.round(d * P), o = canvas2d(W, H), g = o.g, R = dsSeed(ch.charCodeAt(0) * 7), c = color || (ch === 'B' ? '#2f6468' : '#a5402b'), t = 0.15 * P, i, x, y;
   g.strokeStyle = c; g.lineWidth = t; g.strokeRect(t / 2 + 4, t / 2 + 4, W - t - 8, H - t - 8);
   [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]].forEach(function (q) {
     g.save(); g.translate(q[0], q[1]); g.scale(q[2], q[3]); g.lineWidth = 0.13 * P;
