@@ -592,8 +592,23 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - **Çok oyunculuda** öteki oyuncuların mermi çizgisi çarptığı yerde biter, duvarda iz ve toz
   bırakır; botların çizgisi de herkeste görünür. AWP sıkan askerin (oyuncu ya da bot)
   her atıştan sonra sürgüyü çektiği görünür, 15 metreden yakındaysa duyulur.
-- Ses dosyası yoktur, bütün sesler hesaplanır. Silah, şarjör, arayüz ve tur sesleri oyun açılırken
-  hazırlanır; her birinin birkaç çeşidi vardır, art arda aynısı çalmaz.
+- Altı silahın ateş ve şarjör sesleriyle yere düşen kovanlar gerçek kayıttandır: `sounds/kayit-*.js`, her biri ayrı dosya
+  (birini hesaplanan eski sesine döndürmek için `index.html` içinden o satırı sil). Kayıtların kendisi
+  `sounds/kayitlar/` içinde durur, oyun onları okumaz. Öbür bütün sesler hesaplanır.
+- Silah, şarjör, arayüz ve tur sesleri oyun açılırken hazırlanır; birden çok çeşidi olan ses art arda
+  aynı çalmaz.
+- **Ses kaynakları** (oyunu paylaşırken bu liste kalmalı). Sesler kesildi, yankıları ve düzeyleri değiştirildi:
+
+  | Kayıt | Kullanıldığı yer | Kaynak | Lisans |
+  | --- | --- | --- | --- |
+  | `ak47.mp3` | AK-47; AWP, Deagle ve USP-S'in şarjörü | "AK47 SFX", Ken O'Brien, https://www.youtube.com/watch?v=Chc9JavHiCk | Creative Commons Atıf (CC BY) |
+  | `m4a4.mp3` | M4A4 | "M4A1 Test (Riad's sounds version)", AlexBoi301, https://www.youtube.com/watch?v=dqdaoviXmj4 | Sayfada **Creative Commons lisansı görünmüyor**, ses de başkasına ait görünüyor ("Riad's sounds"). Paylaşmadan önce değiştir |
+  | `awp.mp3` | AWP'nin ateşi ve sürgüsü | "Sniper Rifle M24 SFX", Ken O'Brien, https://www.youtube.com/watch?v=b7wuOX8-hT0 | Creative Commons Atıf (CC BY) |
+  | `deagle.mp3` | Deagle'ın ateşi | "Desert Eagle Sound Effect No Copyright", BOT BUT OP (@menash_ff), https://www.youtube.com/watch?v=dG-_lCr3VX8 | Sayfada Creative Commons Atıf (CC BY) yazıyor, ama ses büyük ihtimalle **Free Fire oyunundan** alınmış. Paylaşmadan önce değiştir |
+  | `glock.mp3` | Glock-18; Deagle ve USP-S'in sürgüsü | "9mm Pistol - Sound Effect [FREE DOWNLOAD]", SOUND EFFECTS (@soundeffectsaudio), https://www.youtube.com/watch?v=Zfwr7h1PGwg | Creative Commons Atıf (CC BY) |
+  | `kovan.mp3` | Yere düşen kovanlar | "Shell Casings Sound Effects", EffectsLibrary, https://www.youtube.com/watch?v=IAby0wxBq-g | Creative Commons Atıf (CC BY) |
+  | `usps.mp3` | USP-S'in ateşi | "Pistol Silencer Shot Sound", Copyright Free Library, https://www.youtube.com/watch?v=hotx-DoW-ms | Sayfada Creative Commons Atıf (CC BY) yazıyor, ama **asıl sahibi belirsiz**: kanal sesleri başka yerlerden topladığını söylüyor. Paylaşmadan önce değiştir |
+
 - Silah, şarjör ve bomba sesleri geldiği yönden duyulur; uzaktaki ve arkandaki boğuklaşır.
 
 ## Botlar

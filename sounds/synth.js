@@ -149,6 +149,14 @@ Snd.prototype.done = function (peak) {
 // ---------- SES DEPOSU ----------
 var SND = {};                              // ad -> { make(seed) Snd'den çıkan kanallar, n çeşit sayısı, buf, last }
 function sndAdd(name, n, make) { SND[name] = { make: make, n: n, buf: [], last: -1 }; }
+// kayıttan kesilmiş ses (kayit-*.js): list içindeki her metin bir çeşit; 16 bit tek kanal, base64
+function sndRecorded(name, list) {
+  sndAdd(name, list.length, function (seed) {
+    var s = atob(list[seed - 1]), n = s.length >> 1, d = new Float32Array(n);
+    for (var i = 0; i < n; i++) d[i] = ((s.charCodeAt(2 * i) | s.charCodeAt(2 * i + 1) << 8) << 16 >> 16) / 32768;
+    return [d];
+  });
+}
 function sndBuffer(name, i) {
   var S = SND[name];
   if (S.buf[i]) return S.buf[i];
