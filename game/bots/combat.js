@@ -48,6 +48,13 @@ function botFindTarget(t) {
   }
   return best;
 }
+// AWP'li botun dürbünü (0 kapalı, 1 açık): hedefi varken durunca açar, koşarken, sürgü çekerken ve şarjör değiştirirken kapatır
+function botZoom(t, tgt, nowS) {
+  var v = t.velX * t.velX + t.velZ * t.velZ;
+  if (tgt) t.zoomT = nowS + 0.8;                 // hedef bir an kaybolunca hemen kapanmasın
+  if (t.curGunId !== 'sniper' || t.rl || t.boltQ >= 0 || t.busy || t.toss || t.stunT > 0 || nowS > (t.zoomT || 0)) return 0;
+  return v < (t.zoom ? 4 : 1.2) ? 1 : 0;
+}
 // ateşin görünen yanı: tepme, alev, mermi çizgisi, AWP'de sürgü
 function botShotLook(t, end) {
   var mz = gunMuzzleWorld(t);

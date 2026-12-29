@@ -95,7 +95,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | İlk FPS sınırı (ekranın Hz değeri) | `game/ui/settings.js` → `fpsFromScreen`; seçilebilen değerler aynı dosyada `FPS_STEPS` |
 | Zıplarken silahın, kasaya çıkarken gözün yumuşaklığı | `game/weapons/view-clips.js` → `RUN_POSE_RATE`, `game/player/movement.js` → `STEP_EASE_RATE` |
 | Dost ateşi kuralı | `game/match/score.js` → `canHurt`; konsol komutu `friendlyfire` |
-| Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js` |
+| Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js`; başta hangisinin açık olduğu `game/core/state.js` → `hudShow` |
+| OYNA ekranındaki maç ayarları | `index.html` (`setup`), çalışması `game/ui/rules.js`, görünüşü `css/lobby.css` |
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
 | Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
 | Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
@@ -130,7 +131,9 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Dönünce oyuncuları toplamak için en çok kaç saniye durulduğu (8 sn) | `game/multiplayer/state.js` → `MP_HOLD_S` |
 | Saniyede kaç konum paketi gittiği (60) | `game/multiplayer/packets.js` → `NET_HZ` |
 | Rakiplerin ekranda akıcı yürümesi | `game/multiplayer/smooth.js` |
-| Renkler, yazı boyutu, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
+| Yazı boyutları (bütün ekranlar bu yedisini kullanır) | `css/base.css` → `--t1` … `--t7` |
+| Yeşil, yalnız ana düğmede (OYNA, DEVAM ET) | `css/theme-cs2.css` → `--go`; düğme türleri `css/buttons.css` |
+| Renkler, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
 | Öldürme akışındaki silah ve vuruş ikonları | `game/ui/feed-icons.js` (satırın düzeni `game/ui/killfeed.js`, renkleri `css/hud.css`) |
 | Konsol komutu | `game/dev/commands.js` → `COMMANDS` (pencere `game/dev/console.js`, görünüş `css/console.css`) |
 
@@ -204,7 +207,10 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `ses-oncesi` yeni silah ve arayüz seslerinden önceki,
   `dust2-gorunum-oncesi` Dust II'nin yeni cephelerinden ve dokularından önceki,
   `harita-kurallari-oncesi` Kaldrix küçülmeden ve haritalar ortak görsel kurallara geçmeden önceki,
-  `ayaz-oncesi` karlı harita Ayaz eklenmeden önceki hâli.
+  `ayaz-oncesi` karlı harita Ayaz eklenmeden önceki,
+  `hasar-oncesi` zırhlı ve zırhsız hasar değerlerinden önceki,
+  `arayuz-oncesi` sadeleşen arayüzden önceki,
+  `izleme-oncesi` izlerken dürbün ve sabit bakıştan önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -230,10 +236,10 @@ silah değişince sahne de değişir. Bölümler soldadır:
 
 - **OYNA:** Üstteki düğmelerden modu (**Ölüm Maçı**, **Casual** ya da **1v1**), kartlardan haritayı seç: Dust II Flat, Ayaz (karlı istasyon), Aim Redline (depo),
   AWP Lego 2, Köy, Kaldrix (tuğla fabrikası). 1v1 modunda yalnız 1v1 haritaları (Banana 1v1) çıkar.
-- **MAÇ AYARLARI:** Bot sayısı, zorluk; ölüm maçında
-  öldürme hedefi ve süre, casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
+  Maç ayarları haritaların altındadır: bot sayısı, bot seviyesi; ölüm maçında
+  öldürme hedefi ve süre (∞ sınırsız), casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
   arasıdır; oyunu ilk kez açanda 0'dır. Toplam takım mevcudu 15'i geçemez; kendi takımında en fazla 14 bot
-  olabilir (15. kişi sensin), karşı takımda 15 bot olabilir.
+  olabilir (15. kişi sensin), karşı takımda 15 bot olabilir. 1v1'de bot sayısı görünmez.
 - **SİLAHLAR:** Yalnızca inceleme içindir. Silah maçta seçilir (aşağıda
   "Silah menüsü").
 - **ÇOK OYUNCULU:** Oda açma ve odaya katılma (aşağıda "Çok Oyunculu").
@@ -258,9 +264,9 @@ Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı
 ama ekran saniyede 144 kareden fazlasını gösteremez. Atış hızı ve zıplama her
 FPS'te aynıdır.
 
-**Oyun içi yazılar** (AYARLAR): FPS ve ping, bölge adı ve konum, takım adı, tuş
-yardımı, harita ve öldürme sayısı ayrı ayrı ya da **HEPSİNİ GİZLE** ile kapatılır.
-Can, mermi, skor ve mini harita her zaman görünür. **MİNİ HARİTA** anahtarı kapatılırsa harita dönmez, okun döner.
+**Oyun içi yazılar** (AYARLAR): başta yalnız FPS, ping ve bölge adı görünür. Takım adı, tuş
+yardımı, harita ve öldürme sayısı buradan açılır; **HEPSİNİ GİZLE** hepsini kapatır.
+Can, mermi, skor ve mini harita her zaman görünür. **MİNİ HARİTA** başta sabittir, okun döner; anahtarı açılırsa harita baktığın yöne döner.
 
 Ayarlar anında uygulanır ve kaydedilir. Maçtayken de `Esc` ile aynı ekrana girilir.
 
@@ -358,7 +364,7 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 Turlu takım maçı. **OYNA** ekranındaki **Casual** düğmesiyle seçilir.
 
 - Ölen, tur bitene kadar doğmaz; ayaktaki takım arkadaşlarını onların gözünden izler (sol tık
-  sonraki, sağ tık önceki, `Ctrl` dışarıdan görüntü). Turu kazanan takım bir puan alır.
+  sonraki, sağ tık önceki, `Ctrl` dışarıdan görüntü). Gözünden izlerken bakış sabittir ve AWP dürbünü de görünür. Turu kazanan takım bir puan alır.
 - İzlediğin takım arkadaşı **bot** ise `E` ile kontrolünü alırsın: canı, silahı ve bombasıyla
   oynarsın. Öldürme, ölüm ve para **botun hanesine** yazılır; yeni turda kendi askerinle doğarsın.
 - **8, 13, 20, 30 ya da 50 tur kazanan** maçı alır (başta 13). Yarıda **taraflar değişir**: herkes renk
@@ -436,7 +442,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   ve süre dolunca otomatik doğarsın. Doğuşta silah menüsünden en son seçtiğin
   silahlar **dolu şarjör + yedek** ile eline gelir.
 - **Tab** tuşunu basılı tutunca takım skorları, oyuncu/bot adları, öldürme,
-  ölüm, K/D, **ping**, can ve durum bilgilerini içeren skor tablosu açılır.
+  ölüm, K/D, **ping** ve can bilgilerini içeren skor tablosu açılır; ölenin adının yanında ÖLÜ yazar.
   Casual'da MVP yıldızları da bu tablodadır.
   Çok oyunculuda sayıları ana makine tutar, herkes aynı tabloyu görür.
 - **Maç sonu ekranı:** sonuç, skor, maçın oyuncusu, en çok MVP alan, en çok öldüren ve asist yapan, iki takımın tablosu.
@@ -454,9 +460,9 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   bombası takım arkadaşına tam hasar verir, bot mermileri de öyle. Takım arkadaşını öldüren bir
   öldürme kaybeder, takım puanı değişmez. Çok oyunculuda oda sahibi açar, herkese duyurulur.
   Kaydedilmez: oyun yeniden açılınca kapalıdır.
-- Sağ üstte skor, canlı bot sayıları ve takım rozeti; sol üstte **FPS'in hemen
-  yanında kendi ping'in**, harita adı ve bulunduğun bölge (callout) görünür.
-- **Mini harita:** seninle birlikte kayar ve baktığın yöne döner. Takım arkadaşların baktıkları yönle görünür,
+- Üst ortada skor ve süre (kendi takımının altı çizili), sol üstte bulunduğun bölge, **FPS ve kendi
+  ping'in**, sağ altta mermi ve elindeki bombalar görünür. Zırhın yoksa zırh göstergesi çıkmaz.
+- **Mini harita:** seninle birlikte kayar; ayarlardan açılırsa baktığın yöne döner. Takım arkadaşların baktıkları yönle görünür,
   uzaktakiler kenara yapışır, düşenin yerinde kısa süre çarpı kalır. Rakip yalnız **sen ya da bir takım arkadaşın onu
   görüyorken** görünür, gözden kaybolunca solar. Sis, bomba bölgeleri (A, B) ve doğuşların rengi de çizilir;
   takım adı yazmaz.
@@ -637,8 +643,8 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 ### Oda kodu ile bağlan
 
 - **Ana makine:** ÇOK OYUNCULU bölümünde **ODA AÇ**'a bas. Açılan pencerede oda
-  adını, şifreyi ve haritayı seç; ad ve şifre boş kalabilir. Kurallar MAÇ
-  AYARLARI bölümünden gelir. **ODAYI AÇ** deyince 6 haneli oda kodu büyük
+  adını, şifreyi ve haritayı seç; ad ve şifre boş kalabilir. Kurallar OYNA
+  ekranındaki maç ayarlarından gelir. **ODAYI AÇ** deyince 6 haneli oda kodu büyük
   yazıyla çıkar; **KODU KOPYALA** ile alıp arkadaşlarına gönder. Aynı kodu
   birden fazla arkadaşın kullanabilir. Oda açıkken harita ve kurallar
   yanlarındaki **Değiştir** ile değişir, **ODAYI KAPAT** odayı kapatır.

@@ -12,6 +12,7 @@ function setMenuTab(name) {
   }
   if (!found) return;
   selectedMenuTab = name;
+  document.getElementById('card').setAttribute('data-view', name);        // css: OYNA'da maç özeti gizli, ayarlar zaten ekranda
   for (var j = 0; j < navBtns.length; j++)
     navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === name);
   if (name === 'dev') updateDevState();
@@ -25,7 +26,7 @@ for (var nbI = 0; nbI < navBtns.length; nbI++) {
     });
   })(navBtns[nbI]);
 }
-if (matchLineEl) matchLineEl.addEventListener('click', function () { setMenuTab('rules'); });
+if (matchLineEl) matchLineEl.addEventListener('click', function () { setMenuTab('play'); });
 setMenuTab('play');
 
 // --- oyun başlat / devam / lobi ---

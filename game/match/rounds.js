@@ -10,7 +10,7 @@ var ROUND_FREEZE_LONG = 14;        // ilk turda ve taraflar değişince
 var ROUND_TIME = 120;              // turun süresi; büyük haritada harita dosyasındaki casual.time geçerlidir
 var ROUND_OVER = 5;                // tur bitince yeni tura kadar geçen süre
 var ROUND_BUY = 20;                // tur başladıktan sonra kaç saniye daha satın alınabilir
-var ROUND_GOALS = [8, 13, 20, 30, 50];      // MAÇ AYARLARI'ndaki seçenekler
+var ROUND_GOALS = [8, 13, 20, 30, 50];      // OYNA ekranındaki seçenekler
 
 /* id: her turun ayrı numarası, ağda eski turdan kalan paketler bununla ayıklanır · fresh: herkes sıfırdan başlıyor
    phase: freeze bekleme, live oynanıyor, over bitti · left: bu bölümden kalan süre · half: ikinci yarı mı

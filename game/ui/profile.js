@@ -16,8 +16,7 @@ function syncProfileUI() {
 function syncNameHint() {
   if (!nameHintEl) return;
   var bad = playerNameEl && sanitizeName(playerNameEl.value).length < NAME_MIN;
-  nameHintEl.textContent = bad ? txt('Ad en az {0} karakter olmalı. Yazmazsan eski adın kalır.', NAME_MIN)
-    : txt('Skor tablosunda, öldürme akışında ve çok oyunculu maçta görünür.');
+  nameHintEl.textContent = bad ? txt('Ad en az {0} karakter olmalı. Yazmazsan eski adın kalır.', NAME_MIN) : '';
   nameHintEl.classList.toggle('warn', !!bad);
 }
 // maça ya da odaya girmeden önce çağrılır: ad yoksa isim ekranını açar

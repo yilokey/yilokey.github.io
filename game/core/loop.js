@@ -72,7 +72,7 @@ function gameStep(draw) {
     var protLeft = player.protectUntil - performance.now() / 1000;
     if (startedOnce && player.hp > 0 && protLeft > 0) {
       protectEl.style.display = 'block';
-      protectEl.textContent = txt('🛡 DOĞUŞ KORUMASI {0} sn', protLeft.toFixed(1));
+      protectEl.textContent = txt('DOĞUŞ KORUMASI {0} sn', protLeft.toFixed(1));
     } else protectEl.style.display = 'none';
   }
   updateCrosshair(computeSpread() * 780);

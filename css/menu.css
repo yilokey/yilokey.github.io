@@ -19,26 +19,29 @@
 .menu-bg .bgshade{background:
   linear-gradient(90deg,rgba(6,8,11,.92) 0,rgba(6,8,11,.8) 200px,rgba(6,8,11,.5) 380px,rgba(6,8,11,.24) 600px,rgba(6,8,11,.08) 820px,transparent 1050px),
   linear-gradient(0deg,rgba(6,8,11,.88) 0,rgba(6,8,11,.5) 130px,transparent 280px)}
-.mode-pause .menu-bg .bgshade{background-color:rgba(6,8,11,.5)}
+/* OYNA: harita ve ayarlar altta durduğu için alt karartma daha yüksek */
+#card[data-view=play] .bgshade{background:
+  linear-gradient(90deg,rgba(6,8,11,.92) 0,rgba(6,8,11,.8) 200px,rgba(6,8,11,.4) 380px,transparent 760px),
+  linear-gradient(0deg,rgba(6,8,11,.95) 0,rgba(6,8,11,.86) 150px,rgba(6,8,11,.45) 270px,transparent 420px)}
+.mode-pause .menu-bg .bgshade{background-color:rgba(6,8,11,.5)!important}
+#card[data-view=play] #matchLine{display:none}
 
 /* soldaki menü */
 .rail{position:absolute;z-index:3;left:0;top:0;bottom:0;width:224px;display:flex;flex-direction:column;padding:30px 0 20px 30px}
-.rail .logo{margin-bottom:34px;font-size:22px;font-weight:800;letter-spacing:3px;line-height:1;color:#fff;white-space:nowrap}
+.rail .logo{margin-bottom:34px;font-size:var(--t4);font-weight:800;letter-spacing:3px;line-height:1;color:#fff;white-space:nowrap}
 .rail .logo span{color:rgba(255,255,255,.45)}
-.navbtn{appearance:none;display:block;padding:11px 0;border:0;background:none;font-size:17px;font-weight:700;letter-spacing:1.2px;text-align:left;color:#aeb7c0;cursor:pointer;transition:color .12s,transform .12s}
+.navbtn{appearance:none;display:block;padding:11px 0;border:0;background:none;font-size:var(--t3);font-weight:700;letter-spacing:1.2px;text-align:left;color:#aeb7c0;cursor:pointer;transition:color .12s,transform .12s}
 .navbtn:hover{color:#fff}
 .navbtn.active{color:#fff;transform:translateX(14px)}
-.navbtn.active::before{content:"";position:absolute;left:-14px;top:50%;width:4px;height:20px;margin-top:-10px;background:var(--go)}
+.navbtn.active::before{content:"";position:absolute;left:-14px;top:50%;width:4px;height:20px;margin-top:-10px;background:#fff}
 .rail>.navbtn{position:relative}
 .railfoot{display:flex;align-items:center;gap:10px;margin-top:auto}
 .navbtn.profile{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:0;transform:none}
 .navbtn.profile::before{display:none}
-.profile .avatar{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:4px;font-size:19px;color:#fff}
-.profile.active .avatar{outline:2px solid var(--go);outline-offset:1px}
+.profile .avatar{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:4px;font-size:var(--t4);color:#fff}
+.profile.active .avatar{outline:2px solid #fff;outline-offset:1px}
 .profile .pf{min-width:0}
-.profile b,.profile small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.profile b{font-size:15px;letter-spacing:.3px;color:#fff}
-.profile small{margin-top:3px;font-size:12px;font-weight:500;letter-spacing:0;color:#aeb7c0}
+.profile b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t3);letter-spacing:.3px;color:#fff}
 .powerbtn{appearance:none;flex:none;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:none;color:#aeb7c0;cursor:pointer;transition:background .14s,color .14s}
 .powerbtn:hover,.powerbtn:focus-visible{background:var(--red);color:#fff}
 
@@ -51,23 +54,24 @@
 .tabpane::-webkit-scrollbar{width:8px}
 .tabpane::-webkit-scrollbar-thumb{background:#3a424b;border-radius:4px}
 .pane-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:22px}
-.pane-head h2{margin:0;font-size:32px;font-weight:800;letter-spacing:1px;line-height:1;color:#fff}
-#card .pane-head p{margin:9px 0 0;max-width:62ch;font-size:13.5px;line-height:1.5;color:#aeb7c0}
-.chip{display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.25);border-radius:3px;background:rgba(9,12,16,.6);font-size:12px;font-weight:700;letter-spacing:.4px;color:#fff;white-space:nowrap}
+.pane-head h2{margin:0;font-size:var(--t5);font-weight:800;letter-spacing:1px;line-height:1;color:#fff}
+#card .pane-head p{margin:9px 0 0;max-width:62ch;font-size:var(--t2);line-height:1.5;color:#aeb7c0}
+.chip{display:inline-block;padding:4px 10px;border:1px solid rgba(255,255,255,.25);border-radius:4px;background:rgba(9,12,16,.6);font-size:var(--t1);font-weight:700;letter-spacing:.4px;color:#fff;white-space:nowrap}
 .chip:empty{display:none}
-.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 11px;font-size:12.5px;font-weight:800;letter-spacing:.8px;color:#fff}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 11px;font-size:var(--t1);font-weight:800;letter-spacing:.8px;color:#fff}
 .section-title.gap{margin-top:24px}
-.section-title span:last-child:not(:first-child){font-size:12px;font-weight:500;letter-spacing:0;color:#97a1ab}
-#card p{margin:6px 0;font-size:13px;line-height:1.6;color:#c4cad1}
-kbd{padding:1px 7px;border:1px solid #3d444b;border-bottom-width:2px;border-radius:3px;background:#22262b;font:inherit;font-size:12px;color:#e4e0d8}
-.hint{margin-top:10px;font-size:12.5px;line-height:1.55;color:#aeb7c0}
+.section-title span:last-child:not(:first-child){font-size:var(--t1);font-weight:500;letter-spacing:0;color:#97a1ab}
+#card p{margin:6px 0;font-size:var(--t2);line-height:1.6;color:#c4cad1}
+kbd{padding:1px 7px;border:1px solid #3d444b;border-bottom-width:2px;border-radius:4px;background:#22262b;font:inherit;font-size:var(--t1);color:#eef1f4}
+.hint{margin-top:10px;font-size:var(--t1);line-height:1.55;color:#aeb7c0}
 .hint b{font-weight:600;color:#fff}
 .hint.warn{color:#ffab8f}
 
 /* sağ alt köşe: takım, maç özeti, başlat */
 .playbox{position:absolute;z-index:3;right:30px;bottom:26px;width:270px;display:flex;flex-direction:column;gap:10px}
-.playbox .btn{width:100%;min-height:46px;font-size:15px}
-.playbox #play,.playbox #resume{min-height:62px;padding:8px 12px;font-size:22px;letter-spacing:3px}
-.matchline{appearance:none;padding:2px 0;border:0;background:none;font-size:13.5px;text-align:left;color:#d6dbe0;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.playbox .btn{width:100%;min-height:46px;font-size:var(--t3)}
+.playbox #play,.playbox #resume{min-height:62px;padding:8px 12px;font-size:var(--t4);letter-spacing:3px}
+.playbox #play.wait,.playbox #play.wait:hover{background:#262b32;font-size:var(--t2);letter-spacing:.6px;color:#d6dbe0}
+.matchline{appearance:none;padding:2px 0;border:0;background:none;font-size:var(--t2);text-align:left;color:#d6dbe0;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .matchline:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
-.pauseinfo{font-size:14px;font-weight:600;color:#fff}
+.pauseinfo{font-size:var(--t2);font-weight:600;color:#fff}

@@ -26,8 +26,6 @@ var killFeedEl = document.getElementById('killfeed');
 
 var scoreboardEl = document.getElementById('scoreboard');
 var sbMapEl = document.getElementById('sbMap');
-var sbBlueEl = document.getElementById('sbBlue');
-var sbRedEl = document.getElementById('sbRed');
 var sbTeamsEl = document.getElementById('sbTeams');
 
 var chEls = {
@@ -84,7 +82,6 @@ var godEl = document.getElementById('god');
 var infEl = document.getElementById('inf');
 var navBtns = Array.prototype.slice.call(document.querySelectorAll('.navbtn'));
 var tabPanes = Array.prototype.slice.call(document.querySelectorAll('.tabpane'));
-var profileMetaEl = document.getElementById('profileMeta');
 var playChipEl = document.getElementById('playChip');
 var footHintEl = document.getElementById('footHint');
 var matchLineEl = document.getElementById('matchLine');
@@ -102,7 +99,6 @@ var playerNameSaveEl = document.getElementById('playerNameSave');
 var nameHintEl = document.getElementById('nameHint');
 var avatarPickEl = document.getElementById('avatarPick');
 var avatarAutoEl = document.getElementById('avatarAuto');
-var avatarHintEl = document.getElementById('avatarHint');
 var avatarPickStateEl = document.getElementById('avatarPickState');
 
 var sumBlueEl = document.getElementById('sumBlue');
@@ -122,10 +118,6 @@ var lobbyMapDescEl = document.getElementById('lobbyMapDesc');
 var lobbyTeamFactEl = document.getElementById('lobbyTeamFact');
 var lobbyGoalFactEl = document.getElementById('lobbyGoalFact');
 var lobbyTimeFactEl = document.getElementById('lobbyTimeFact');
-var lobbyBlueSlotsEl = document.getElementById('lobbyBlueSlots');
-var lobbyRedSlotsEl = document.getElementById('lobbyRedSlots');
-var lobbyBlueCountEl = document.getElementById('lobbyBlueCount');
-var lobbyRedCountEl = document.getElementById('lobbyRedCount');
 var statKDEl = document.getElementById('statKD');
 var statMatchesEl = document.getElementById('statMatches');
 var statWinRateEl = document.getElementById('statWinRate');

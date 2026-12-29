@@ -111,13 +111,13 @@ function mpSendWorld(players, bots) {
     var p = players[i];
     live['p' + p.id] = 1;
     p.slot = mpSlotOf('p' + p.id);
-    info.p.push([p.slot, p.id, p.name, p.team, p.k, p.d, p.as]);
+    info.p.push([p.slot, p.id, p.name, p.team, p.k, p.d, p.as, p.zm | 0]);          // zm: AWP dürbünü 0, 1, 2
   }
   for (i = 0; i < bots.length; i++) {
     var b = bots[i];
     live['b' + b.id] = 1;
     b.slot = mpSlotOf('b' + b.id);
-    info.b.push([b.slot, b.id, b.nm, b.tm, b.k, b.d, b.as]);
+    info.b.push([b.slot, b.id, b.nm, b.tm, b.k, b.d, b.as, b.zm | 0]);
   }
   for (id in mpSlots) if (!live[id]) delete mpSlots[id];
   var text = JSON.stringify(info);
@@ -202,7 +202,7 @@ function mpReadWorld(conn, ok, T, clk) {
     var age = getU8() / 2;
     e = getPlayer();
     if (!r) continue;
-    e.id = r[1]; e.name = r[2]; e.team = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6];
+    e.id = r[1]; e.name = r[2]; e.team = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6]; e.zm = r[7] | 0;
     e.T = T - age; e.clk = clk;
     m.players.push(e);
   }
@@ -211,7 +211,7 @@ function mpReadWorld(conn, ok, T, clk) {
     if (!info) inAt++;
     e = getBot();
     if (!r) continue;
-    e.id = r[1]; e.nm = r[2]; e.tm = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6];
+    e.id = r[1]; e.nm = r[2]; e.tm = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6]; e.zm = r[7] | 0;
     e.T = T; e.clk = clk;
     m.bots.push(e);
   }

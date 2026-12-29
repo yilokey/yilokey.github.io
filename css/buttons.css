@@ -1,12 +1,16 @@
-/* BASIC-STRIKE · Düğmeler */
+/* BASIC-STRIKE · Düğmeler. Yeşil (.primary) yalnız ekranın ana işi içindir: başlat, devam et, onayla */
 
-.actions{display:flex;gap:8px;margin-top:12px}
-.btn{position:relative;padding:10px 15px;border:1px solid transparent;border-radius:1px;background:transparent;font-size:10.5px;font-weight:900;letter-spacing:1.7px;cursor:pointer;transition:background .14s,border-color .14s,transform .08s;text-transform:uppercase}
-.btn.primary{background:linear-gradient(180deg,#f7b245,#e08d1d);color:#1d1407;border-color:rgba(255,210,140,.5);box-shadow:0 3px 16px rgba(224,141,29,.18)}
-.btn.primary:hover{background:linear-gradient(180deg,#ffc463,#f0a233)}
-.btn.ghost{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.16);color:#d9d4c9}
-.btn.ghost:hover{border-color:rgba(240,162,51,.45);background:rgba(240,162,51,.06)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{position:relative;padding:11px 18px;border:1px solid transparent;border-radius:4px;background:transparent;font-size:var(--t2);font-weight:800;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:background .14s,border-color .14s,transform .08s}
+.btn.primary{border:0;background:var(--go);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.btn.primary:hover{background:var(--go2)}
+.btn.plain{border:0;background:#e9edf1;color:#0b0e12}
+.btn.plain:hover{background:#fff}
+.btn.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2);color:#eef1f4}
+.btn.ghost:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+.btn.danger{background:rgba(224,88,74,.12);border-color:rgba(224,88,74,.5);color:#ffc7c0}
+.btn.danger:hover{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger.solid{background:var(--red);border:0;color:#fff}
 .btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn .ar{font-size:9px;margin-left:9px}
-button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:1px solid rgba(240,162,51,.7);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:1px solid #fff;outline-offset:2px}

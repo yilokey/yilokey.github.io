@@ -296,9 +296,11 @@ function mpHostHandleMessage(rec, m) {
     rec.blind = !!m.fb;
     mpHostTrackBuying(rec, !!m.bz);
     mpHostSyncGuestHp(rec, m);
+    m.zm = rec.zm | 0;
     if (rec.avatar) mpRemoteUpdate(rec.avatar, m);
     return;
   }
+  if (m.t === 'zm') { rec.zm = Math.max(0, Math.min(2, m.z | 0)); return; }        // dürbününü açtı ya da kapattı
   if (m.t === 'hs') {
     mpHeadshotCue(m.x, m.y, m.z);
     if (mpRole === 'host') mpBroadcast(m, rec.id);

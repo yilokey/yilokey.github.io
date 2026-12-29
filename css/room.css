@@ -8,33 +8,33 @@
 
 /* oda kur / odaya katıl */
 .roomcard{display:flex;flex-direction:column;align-self:stretch}
-.roomcard h3{margin:0;font-size:19px;font-weight:700;color:#fff}
-#card .roomcard p{margin:6px 0 16px;font-size:13px;line-height:1.5;color:#aeb7c0}
-.roomcard .btn{margin-top:auto;width:100%;padding:14px 10px;font-size:14px}
-.roomcard .mpcodein{margin:0 0 10px;padding:10px 8px;font-size:20px}
+.roomcard h3{margin:0;font-size:var(--t4);font-weight:700;color:#fff}
+#card .roomcard p{margin:6px 0 16px;font-size:var(--t2);line-height:1.5;color:#aeb7c0}
+.roomcard .btn{margin-top:auto;width:100%;padding:14px 10px;font-size:var(--t2)}
+.roomcard .mpcodein{margin:0 0 10px;padding:10px 8px;font-size:var(--t4)}
 
 /* bağlanırken */
-.roombusy{grid-column:1/-1;display:flex;align-items:center;gap:14px;font-size:15px;color:#fff}
+.roombusy{grid-column:1/-1;display:flex;align-items:center;gap:14px;font-size:var(--t3);color:#fff}
 .roombusy b{flex:1;font-weight:600}
-.spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.2);border-top-color:var(--go);border-radius:50%;animation:roomspin .9s linear infinite}
+.spin{width:22px;height:22px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:roomspin .9s linear infinite}
 @keyframes roomspin{to{transform:rotate(360deg)}}
 
 /* açık oda */
-.roomname{display:flex;align-items:center;gap:9px;font-size:17px;color:#fff}
+.roomname{display:flex;align-items:center;gap:9px;font-size:var(--t3);color:#fff}
 .roomname b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.roomname i{flex:0 0 9px;height:9px;border-radius:50%;background:var(--go)}
+.roomname i{flex:0 0 9px;height:9px;border-radius:50%;background:#fff}
 .codebox{margin:14px 0 8px;padding:12px 14px 14px;border:1px solid rgba(255,255,255,.16);border-radius:6px;background:rgba(0,0,0,.35);text-align:center}
-.codebox small{display:block;font-size:11.5px;letter-spacing:1px;color:#aeb7c0}
-.codebox b{display:block;margin:2px 0 10px;padding-left:7px;font-size:38px;line-height:1.15;letter-spacing:7px;color:#fff;user-select:all}
+.codebox small{display:block;font-size:var(--t1);letter-spacing:1px;color:#aeb7c0}
+.codebox b{display:block;margin:2px 0 10px;padding-left:7px;font-size:var(--t6);line-height:1.15;letter-spacing:7px;color:#fff;user-select:all}
 .codebox .btn{width:100%}
-.roomfact{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13px;line-height:1.4}
+.roomfact{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:var(--t2);line-height:1.4}
 .roomfact span{flex:0 0 58px;color:#aeb7c0}
 .roomfact b{flex:1;min-width:0;font-weight:600;color:#fff;overflow-wrap:anywhere}
-.roomfact button{border:0;padding:2px 0;background:none;color:#aeb7c0;font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.roomfact button{border:0;padding:2px 0;background:none;color:#aeb7c0;font:inherit;font-size:var(--t1);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .roomfact button:hover{color:#fff}
 .roomnow>.btn{width:100%;margin-top:14px}
 #mpPane .tgl{margin-top:12px}
-.roomstatus{min-height:20px;margin:14px 0 18px;font-size:13.5px;line-height:1.5;color:#dfe5ea}
+.roomstatus{min-height:20px;margin:14px 0 18px;font-size:var(--t2);line-height:1.5;color:#dfe5ea}
 .roomstatus.err{color:#ff9c8a}
 .roomstatus:empty{min-height:0;margin-bottom:0}
 
@@ -43,34 +43,32 @@
 .mprow .mpname{flex:1 1 auto;max-width:calc(100% - 28px)}
 .mprow.manage .mpname{flex:1 1 calc(100% - 40px)}
 .mprow.manage .mpteamsw{margin-left:28px;margin-right:auto}
-.mprow .mpteamsw button,.mprow .mpact button{padding:4px 8px;border-radius:3px}
+.mprow .mpteamsw button,.mprow .mpact button{padding:4px 8px;border-radius:4px}
 
 /* oda kurma ve şifre penceresi */
 #mpAsk{position:fixed;inset:0;z-index:46;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,6,9,.82);backdrop-filter:blur(4px)}
 #mpAsk.on{display:flex}
 #mpAsk .mpask-card{width:min(600px,100%);max-height:100%;overflow-y:auto;padding:26px 28px 24px}
 #mpAsk.pass .mpask-card{width:min(420px,100%)}
-#mpAsk h2{margin:0;font-size:26px;letter-spacing:.5px;color:#fff}
-#mpAskSub{margin:7px 0 0;font-size:13.5px;line-height:1.5;color:#aeb7c0}
+#mpAsk h2{margin:0;font-size:var(--t5);letter-spacing:.5px;color:#fff}
+#mpAskSub{margin:7px 0 0;font-size:var(--t2);line-height:1.5;color:#aeb7c0}
 #mpAskSub:empty{display:none}
 .askfields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
 #mpAsk.pass .askfields{grid-template-columns:1fr}
-.mpask-label{display:block;margin-bottom:6px;font-size:13.5px;font-weight:600;color:#fff}
-.askin{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(0,0,0,.4);color:#fff;font-family:inherit;font-size:15px}
+.mpask-label{display:block;margin-bottom:6px;font-size:var(--t2);font-weight:600;color:#fff}
+.askin{display:block;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(0,0,0,.4);color:#fff;font-family:inherit;font-size:var(--t3)}
 .askin::placeholder{color:#7f8a94}
 .askin:focus{outline:none;border-color:#fff}
-.askfields small{display:block;min-height:16px;margin-top:5px;font-size:12px;color:#aeb7c0}
+.askfields small{display:block;min-height:16px;margin-top:5px;font-size:var(--t1);color:#aeb7c0}
 #mpAskMapWrap{margin-top:14px}
-.askmaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.askmap{padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.12);border-radius:5px;background:rgba(0,0,0,.35);color:#dfe5ea;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.askmaps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.askmap{padding:0;overflow:hidden;border:2px solid rgba(255,255,255,.12);border-radius:4px;background:rgba(0,0,0,.35);color:#dfe5ea;font:inherit;font-size:var(--t2);text-align:left;cursor:pointer}
 .askmap img{display:block;width:100%;height:68px;object-fit:cover;opacity:.75}
 .askmap span{display:block;padding:6px 9px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .askmap:hover{border-color:rgba(255,255,255,.45)}.askmap:hover img{opacity:1}
-.askmap.sel{border-color:var(--go);color:#fff}.askmap.sel img{opacity:1}
-.askrules{margin-top:12px;font-size:13px;line-height:1.5}
-.askrules b{display:block;font-weight:600;color:#fff}
-.askrules small{font-size:12px;color:#aeb7c0}
-#mpAskErr{margin-top:8px;font-size:12.5px;color:#ff9c8a}
+.askmap.sel{border-color:#fff;color:#fff}.askmap.sel img{opacity:1}
+.askrules{margin-top:12px;font-size:var(--t2);line-height:1.5;color:#eef1f4}
+#mpAskErr{margin-top:8px;font-size:var(--t1);color:#ff9c8a}
 #mpAskErr:empty{display:none}
 #mpAsk .actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:18px}
 #mpAsk .actions .btn{padding:13px 12px}
@@ -78,8 +76,8 @@
 /* oda sahibi kopunca oyunculara çıkan bekleme bandı */
 #mpWait{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:60;display:none;align-items:center;gap:14px;padding:12px 20px 12px 16px;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(10,13,17,.94);color:#fff;font-family:var(--ui);pointer-events:none}
 #mpWait.on{display:flex}
-#mpWait b{display:block;font-size:15px;font-weight:600}
-#mpWait span{display:block;margin-top:2px;font-size:13px;color:#c3cbd2}
+#mpWait b{display:block;font-size:var(--t3);font-weight:600}
+#mpWait span{display:block;margin-top:2px;font-size:var(--t2);color:#c3cbd2}
 
 @media (max-width:1180px){.roomgrid{grid-template-columns:1fr}}
 @media (max-width:560px){.askfields{grid-template-columns:1fr}.askmaps{grid-template-columns:repeat(2,minmax(0,1fr))}}

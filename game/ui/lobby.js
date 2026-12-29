@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Lobi
-   Takım yuvaları, harita ve takım seçimi, maç özeti. */
+   Harita ve takım seçimi, maç özeti. */
 'use strict';
 
 var DIFF_TR = { easy: txt('Kolay'), normal: txt('Normal'), hard: txt('Zor') };
@@ -30,77 +30,6 @@ function mpLobbyPlayers() {
   }
   return list;
 }
-function lobbySlotRow(name, tag, sub, kind, avId) {
-  var row = document.createElement('div');
-  row.className = 'lslot' + (kind ? ' ' + kind : '');
-  var av = document.createElement('div');
-  av.className = 'slotav';
-  var avDef = avatarById(avId);
-  av.textContent = avDef ? avDef.glyph : name.charAt(0).toUpperCase();
-  if (avDef) av.style.background = 'linear-gradient(150deg,' + avDef.color + ',#0d1319)';
-  var body = document.createElement('div');
-  var nm = document.createElement('div');
-  nm.className = 'slotname';
-  nm.textContent = name;
-  var sb = document.createElement('div');
-  sb.className = 'slotsub';
-  sb.textContent = sub;
-  body.appendChild(nm);
-  body.appendChild(sb);
-  var tg = document.createElement('span');
-  tg.className = 'slottag';
-  tg.textContent = tag;
-  row.appendChild(av);
-  row.appendChild(body);
-  row.appendChild(tg);
-  return row;
-}
-function renderLobbySlots(el, team, count, includeMe) {
-  if (!el) return;
-  while (el.firstChild) el.removeChild(el.firstChild);
-  var rows = 0, MAX = 5;
-  var mpList = mpLobbyPlayers();
-  var teamPlayers = [];
-  for (var p = 0; p < mpList.length; p++) {
-    var pl = mpList[p];
-    if (pl.team === team || (!pl.team && team === 'blue')) teamPlayers.push(pl);
-  }
-  for (var q = 0; q < teamPlayers.length && rows < MAX; q++) {
-    var pp = teamPlayers[q];
-    var isMe = !!pp.me;
-    var tag = isMe ? txt('SEN') : (pp.host ? txt('ANA MAKİNE') : txt('OYUNCU'));
-    var sub = pp.team
-      ? ((pp.team === 'blue' ? txt('Mavi Takım') : txt('Kırmızı Takım')) + (isMe ? '' : txt(' · lobide')))
-      : txt('Takım seçiyor');
-    el.appendChild(lobbySlotRow(pp.name, tag, sub, isMe ? 'me' : 'player', pp.av));
-    rows++;
-  }
-  if (includeMe && mpList.length === 0) {
-    el.appendChild(lobbySlotRow(userName || txt('SEN'), txt('SEN'),
-      team === 'blue' ? txt('Mavi Takım') : txt('Kırmızı Takım'), 'me', currentAvatarId()));
-    rows++;
-  }
-  var off = team === 'blue' ? 0 : 10;
-  var botRows = Math.max(0, Math.min(count, MAX - rows));
-  for (var i = 0; i < botRows; i++) {
-    el.appendChild(lobbySlotRow(BOT_NAMES[(off + i) % BOT_NAMES.length], 'BOT',
-      txt('Yapay zekâ · {0}', (DIFF_TR[botDifficulty] || txt('Normal'))), 'bot'));
-    rows++;
-  }
-  if (!rows) {
-    var empty = lobbySlotRow(txt('BOŞ SLOT'), '—', txt('Davet bekleniyor'), 'empty');
-    empty.querySelector('.slotav').textContent = '+';
-    el.appendChild(empty);
-    rows++;
-  }
-  var total = teamPlayers.length + count;
-  if (total > rows) {
-    var more = document.createElement('div');
-    more.className = 'slotmore';
-    more.textContent = txt('+{0} oyuncu daha', (total - rows));
-    el.appendChild(more);
-  }
-}
 function mpLobbyTeamCounts() {
   var list = mpLobbyPlayers(), b = 0, r = 0;
   for (var i = 0; i < list.length; i++) {
@@ -130,16 +59,8 @@ function syncLobbyStage() {
   var totals = teamTotals(), bTot = totals.blue, rTot = totals.red;
   // sayılar burada yazılır: odaya biri girip çıkınca da bu fonksiyon çağrılır
   var duelUI = !!(currentMap && currentMap.duel);
-  if (teamTotalsEl) {
-    teamTotalsEl.textContent = duelUI
-      ? txt('1v1 düello · {0}v{1} · sen {2} · doğuşlar turda değişir', bTot, rTot, (matchTeam === 'blue' ? txt('mavi') : txt('kırmızı')))
-      : txt('Mavi {0}/15 · Kırmızı {1}/15 · sen {2}', bTot, rTot, (matchTeam === 'blue' ? txt('mavi') : txt('kırmızı')));
-  }
+  if (teamTotalsEl) teamTotalsEl.textContent = bTot + 'v' + rTot;
   if (matchLineEl) matchLineEl.textContent = txt('{0} · {1} bot · {2}', (duelUI ? '1v1' : bTot + 'v' + rTot), (DIFF_TR[botDifficulty] || txt('Normal')), goalText());
-  if (lobbyBlueCountEl) lobbyBlueCountEl.textContent = bTot + '/15';
-  if (lobbyRedCountEl) lobbyRedCountEl.textContent = rTot + '/15';
-  renderLobbySlots(lobbyBlueSlotsEl, 'blue', matchBots.blue, matchTeam === 'blue');
-  renderLobbySlots(lobbyRedSlotsEl, 'red', matchBots.red, matchTeam === 'red');
   renderCareerUI();
 }
 function syncLobbyUI() {
@@ -171,7 +92,7 @@ function syncLobbyUI() {
   var mapDesc = currentMap ? currentMap.desc : '';
   if (mapNoteEl) mapNoteEl.textContent = mapDesc;
   if (mapBadgeEl) mapBadgeEl.textContent = duelUI ? txt('1v1 DÜELLO') : (mapRestricted() ? 'AWP + DEAGLE' : '');
-  if (playChipEl) playChipEl.textContent = duelUI ? txt('1v1 düello') : [casualOn() ? modeName() : '', mapRestricted() ? txt('Yalnız AWP ve Deagle') : ''].filter(Boolean).join(' · ');
+  if (playChipEl) playChipEl.textContent = mapRestricted() ? txt('Yalnız AWP ve Deagle') : '';
   if (sumBlueEl) sumBlueEl.textContent = bTot;
   if (sumRedEl) sumRedEl.textContent = rTot;
   if (sumMapEl) sumMapEl.textContent = mapName;
@@ -182,7 +103,6 @@ function syncLobbyUI() {
   if (sumTimeEl) sumTimeEl.textContent = timeLimit > 0 ? txt('{0} dakika', timeLimit) : txt('Sınırsız');
   if (briefMapEl) briefMapEl.textContent = mapName.toUpperCase();
   if (briefSubEl) briefSubEl.textContent = mapDesc;
-  if (profileMetaEl) profileMetaEl.textContent = matchTeam === 'blue' ? txt('Mavi Takım') : txt('Kırmızı Takım');
   if (footHintEl) footHintEl.textContent = startedOnce && !matchEnded
     ? txt('Maç devam ediyor · {0} · {1}:{2}', mapName, matchScore.blue, matchScore.red)
     : (duelUI

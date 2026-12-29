@@ -93,6 +93,12 @@ function mpWorldUpdate(m) {
     updateTeamScoreHud();
   }
 }
+// kendi dürbünün: izleyen başkasının dürbünü sayılmaz
+function mpZoom() { return player.hp > 0 && !spec.on && !watching ? scopeLevel : 0; }
+function mpSendZoom() {                                 // konuk: yalnız değişince
+  var z = mpZoom();
+  if (mpHostConn && mpHostConn.zmSent !== z && mpConnSend(mpHostConn, { t: 'zm', z: z })) mpHostConn.zmSent = z;
+}
 function mpPlayerState() {
   var at = meAt();                                      // ölünce izlerken: öldüğün yer
   var st = { x: at.x, y: at.y, z: at.z, ya: player.yaw, pi: player.pitch, c: player.crouch,
@@ -155,21 +161,21 @@ function mpNetTick(dt) {
   if (!startedOnce) return;
   if (mpRole === 'guest') mpPlayAcc = 0;
   if (!mpNetDue(dt)) return;
-  if (mpRole === 'guest') { if (!watching) mpSendState(mpPlayerState()); return; }
+  if (mpRole === 'guest') { mpSendZoom(); if (!watching) mpSendState(mpPlayerState()); return; }
   var bots = [];
   for (var wi = 0; wi < targets.length; wi++) {
     var wb = targets[wi];
     if (wb.isRemote || wb.isGhost) continue;
     bots.push({ id: wb.id, tm: wb.team, nm: wb.name, x: wb.group.position.x, z: wb.group.position.z, ya: wb.group.rotation.y,
       st: wb.state === 'gone' ? 'rising' : wb.state, w: wb.curGunId, bz: wb.busy ? 1 : 0, pn: wb.netPrime ? 1 : 0, hp: Math.round(wb.hp), ar: Math.round(wb.armor),
-      k: wb.kills || 0, d: wb.deaths || 0, as: wb.assists || 0,
+      k: wb.kills || 0, d: wb.deaths || 0, as: wb.assists || 0, zm: wb.zoom | 0,
       sh: wb.shots || 0, se: wb.flashT > 0 ? wb.shotEnd : null,             // kaçıncı atışı, merminin bittiği yer
       rl: wb.rl ? (wb.rl.empty ? 2 : 1) : 0, rt: wb.rl ? wb.rl.t : 0,
       dh: wb.state === 'falling' && wb.deathHit ? packHit(wb.deathHit) : null });
   }
   var self = mpPlayerState();
   self.id = mpSelfId; self.name = userName || txt('ANA MAKİNE'); self.team = player.team;
-  self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0;
+  self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0; self.zm = mpZoom();
   var players = watching ? [] : [self];
   for (var id in mpGuests) {
     var g = mpGuests[id];
@@ -181,7 +187,7 @@ function mpNetTick(dt) {
     players.push({ id: id, name: g.name, team: g.team, at: gs.at || 0, x: gs.x, y: gs.y || 0, z: gs.z, ya: gs.ya || 0, pi: gs.pi || 0, c: gs.c || 0,
       hp: typeof g.hp === 'number' ? g.hp : gs.hp, ar: typeof g.ar === 'number' ? g.ar : gs.ar,
       w: resolveHeldItemId(gs.w !== undefined ? gs.w : defW), rl: gs.rl | 0, rt: +gs.rt || 0, pn: gs.pn ? 1 : 0,
-      k: g.kills || 0, d: g.deaths || 0, as: g.assists || 0,
+      k: g.kills || 0, d: g.deaths || 0, as: g.assists || 0, zm: g.dead ? 0 : g.zm | 0,
       dh: g.dead ? (g.deathHit || gs.dh || null) : null });
   }
   mpSendWorld(players, bots);                 // game/multiplayer/packets.js

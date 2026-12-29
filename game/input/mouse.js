@@ -205,5 +205,6 @@ document.addEventListener('mousemove', function (e) {
   if (dragging) dragMoved += Math.abs(e.movementX) + Math.abs(e.movementY);
   if (paused || menuOpen || consoleOpen || chatOpen || buyOpen || sideOpen || loadOpen || mpFrozen()) return;
   if (!locked && !lockWait && !(dragFallback && dragging)) return;
+  if (specEyes()) return;                // birinin gözünden izlerken bakış onundur
   lookMove(e.movementX, e.movementY, e.timeStamp);
 });

@@ -16,12 +16,11 @@ function appendSbRow(sec, data) {
     data.mvp ? '★ ' + data.mvp : '',
     data.deaths > 0 ? (data.kills / data.deaths).toFixed(2) : data.kills.toFixed(2),
     pingTxt,
-    moneyOn() ? (data.hideHp || data.cash === undefined ? '—' : cashText(data.cash)) : data.hideHp ? '—' : (data.alive ? String(data.hp) : '—'),
-    data.alive ? txt('CANLI') : (data.waiting ? txt('BEKLİYOR') : txt('ÖLÜ'))
+    moneyOn() ? (data.hideHp || data.cash === undefined ? '—' : cashText(data.cash)) : data.hideHp ? '—' : (data.alive ? String(data.hp) : '—')
   ];
   for (var i = 0; i < cells.length; i++) {
     var c = document.createElement('span');
-    if (i === 0) { c.className = 'sb-name'; c.setAttribute('data-you', txt('SEN')); } else if (i === 4) c.className = 'sb-mvp';
+    if (i === 0) { c.className = 'sb-name'; c.setAttribute('data-dead', txt('ÖLÜ')); } else if (i === 4) c.className = 'sb-mvp';
     c.textContent = cells[i];
     row.appendChild(c);
   }
@@ -49,7 +48,7 @@ function scoreTeams() {
     if (by) { alive = true; hp = Math.round(by.hp); }
     if (t.isRemote && ctlBy[t.netId]) { alive = false; hp = 0; }
     teams[tm].push({ team: tm, mvp: mvpCount(t), name: t.name + (by ? ' (' + by.name + ')' : ''), kills: st.kills || 0, deaths: st.deaths || 0, assists: st.assists || 0, hp: hp,
-      alive: alive, waiting: t.state === 'down' && !casualOn(), self: false, cash: mpRole === 'guest' ? mateCash[specKeyOf(t)] : st.cash,
+      alive: alive, self: false, cash: mpRole === 'guest' ? mateCash[specKeyOf(t)] : st.cash,
       ping: t.isRemote ? mpPingFor(t.netId) : null, hideHp: !watching && tm !== pt });
   }
   function rank(a, b) { return b.kills - a.kills || b.mvp - a.mvp || a.deaths - b.deaths; }
@@ -63,8 +62,6 @@ function renderScoreboard() {
   if (sbMapEl) sbMapEl.textContent = (currentMap ? currentMap.name.toUpperCase() : 'DUST II') + ' · ' +
     (casualOn() ? txt('TUR {0}', round.n) : timeLimit > 0 ? fmtClock(matchTimeLeft) : fmtClock(matchClock));
   document.getElementById('sbHpHead').textContent = moneyOn() ? txt('PARA') : txt('CAN');
-  if (sbBlueEl) sbBlueEl.textContent = matchScore.blue;
-  if (sbRedEl) sbRedEl.textContent = matchScore.red;
   var teams = scoreTeams(), pt = player.team === 'red' ? 'red' : 'blue';
   sbTeamsEl.innerHTML = '';
   var order = [pt, pt === 'blue' ? 'red' : 'blue'];

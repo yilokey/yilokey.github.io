@@ -43,11 +43,6 @@ function syncAvatarUI() {
     for (var oi = 0; oi < opts.length; oi++) opts[oi].classList.toggle('sel', opts[oi].getAttribute('data-av') === a.id);
   }
   if (avatarPickStateEl) avatarPickStateEl.textContent = avatarId ? txt('SEÇİLİ') : txt('OTOMATİK');
-  if (avatarHintEl) {
-    avatarHintEl.textContent = avatarId
-      ? txt('{0} avatarı seçili. Değiştirmek için başka bir simgeye dokun.', a.name)
-      : txt('Seçmezsen ismine göre varsayılan avatar atanır: {0}.', a.name);
-  }
 }
 
 (function buildAvatarPicker() {

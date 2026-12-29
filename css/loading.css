@@ -4,14 +4,14 @@
 #boot{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#18202a 0,#0b0f14 46%,#06080a 100%);transition:opacity .45s ease}
 #boot.off{opacity:0;pointer-events:none}
 .boot-card{max-width:86vw;text-align:center}
-.boot-card .logo{font-size:clamp(34px,4.4vw,56px);font-weight:800;letter-spacing:.14em;text-indent:.14em;line-height:1;white-space:nowrap;color:#fff}
-.boot-card .logo span{color:var(--go)}
-.boot-bar{height:3px;margin:34px .5em 14px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.12)}
-.boot-bar i{display:block;height:100%;border-radius:2px;background:var(--go);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease-out}
-#bootText{min-height:20px;font-size:14px;letter-spacing:.4px;color:#9aa5b0}
+.boot-card .logo{font-size:var(--t6);font-weight:800;letter-spacing:.14em;text-indent:.14em;line-height:1;white-space:nowrap;color:#fff}
+.boot-card .logo span{color:rgba(255,255,255,.45)}
+.boot-bar{height:3px;margin:34px .5em 14px;overflow:hidden;border-radius:4px;background:rgba(255,255,255,.12)}
+.boot-bar i{display:block;height:100%;border-radius:4px;background:#fff;transform:scaleX(0);transform-origin:0 50%;transition:transform .35s ease-out}
+#bootText{min-height:20px;font-size:var(--t2);letter-spacing:.4px;color:#9aa5b0}
 #boot.fail .boot-bar{display:none}
-#boot.fail #bootText{max-width:520px;margin:30px auto 0;font-size:16px;line-height:1.55;letter-spacing:0;color:#e6ebf0;user-select:text}
-#boot.fail #bootText b{display:block;margin-bottom:6px;font-size:21px;color:#fff}
+#boot.fail #bootText{max-width:520px;margin:30px auto 0;font-size:var(--t3);line-height:1.55;letter-spacing:0;color:#e6ebf0;user-select:text}
+#boot.fail #bootText b{display:block;margin-bottom:6px;font-size:var(--t4);color:#fff}
 
 /* ---------- maça girerken, maçta harita değişince ---------- */
 #matchLoad{position:fixed;inset:0;z-index:62;display:none;overflow:hidden;background:#0a0d11;cursor:default}
@@ -24,15 +24,15 @@
 .ml-body{position:absolute;left:clamp(24px,4.4vw,84px);right:clamp(24px,4.4vw,84px);bottom:clamp(34px,6vh,64px);display:flex;align-items:flex-end;justify-content:space-between;gap:48px}
 #matchLoad.on .ml-body{animation:mlBody .4s ease-out both}
 @keyframes mlBody{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-#mlMode{font-size:clamp(14px,1.15vw,20px);font-weight:700;letter-spacing:.6px;color:#d5dce3}
-#mlMap{margin:4px 0 14px;font-size:clamp(44px,6.4vw,118px);font-weight:800;line-height:.95;letter-spacing:-.01em;color:#fff;text-wrap:balance}
-.ml-facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:clamp(14px,1.15vw,20px);font-weight:600;color:#e6ebf0}
+#mlMode{font-size:var(--t3);font-weight:700;letter-spacing:.6px;color:#d5dce3}
+#mlMap{margin:4px 0 14px;font-size:var(--t7);font-weight:800;line-height:.95;letter-spacing:-.01em;color:#fff;text-wrap:balance}
+.ml-facts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:var(--t3);font-weight:600;color:#e6ebf0}
 #mlTeam{padding:5px 13px;border-radius:4px;font-weight:800;color:#fff;background:#2f6ea8}
 #mlTeam.red{background:#b8402f}
-.ml-tip{flex:0 1 min(400px,34vw);margin:0;padding-bottom:3px;font-size:clamp(14px,1.05vw,18px);line-height:1.5;color:#c6ced6;text-wrap:pretty}
+.ml-tip{flex:0 1 min(400px,34vw);margin:0;padding-bottom:3px;font-size:var(--t3);line-height:1.5;color:#c6ced6;text-wrap:pretty}
 .ml-tip b{display:block;color:#fff}
 .ml-bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.14)}
-.ml-bar i{display:block;height:100%;background:var(--go);transform:scaleX(0);transform-origin:0 50%}
+.ml-bar i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 50%}
 #matchLoad.on .ml-bar i{transition:transform 0s linear}
 @media (max-width:760px){.ml-body{flex-direction:column;align-items:flex-start;gap:20px}.ml-tip{flex-basis:auto}}
 @media (prefers-reduced-motion:reduce){#matchLoad.on #mlArt,#matchLoad.on .ml-body{animation:none}}

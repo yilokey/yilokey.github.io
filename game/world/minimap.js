@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Mini harita
-   Harita seninle kayar, önün daha geniş görünür; baktığın yön yukarıdadır (ayarlardan sabitlenebilir: radarTurn). Üstünde yazı yoktur; doğuş bölgeleri
+   Harita seninle kayar, önün daha geniş görünür; harita sabittir, okun döner (ayarlardan baktığın yöne döndürülebilir: radarTurn). Üstünde yazı yoktur; doğuş bölgeleri
    takım renginde hafif boyalıdır, bomba bölgelerinin harfi görünür.
    Takım arkadaşları baktıkları yönle görünür, uzaktakiler kenara yapışır. Rakip yalnız sen ya da bir arkadaşın onu
    görüyorken görünür, gözden kaybolunca son görüldüğü yerde solar. İzleyici herkesi görür.

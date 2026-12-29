@@ -6,34 +6,34 @@
 <title>BASIC-STRIKE · r7</title>
 
 <!-- Görünüm (sıra önemli: theme-cs2 en sonda) -->
-<link rel="stylesheet" href="css/base.css?v=20270104e">
-<link rel="stylesheet" href="css/hud.css?v=20270104e">
-<link rel="stylesheet" href="css/menu.css?v=20270104e">
-<link rel="stylesheet" href="css/lobby.css?v=20270104e">
-<link rel="stylesheet" href="css/profile.css?v=20270104e">
-<link rel="stylesheet" href="css/buttons.css?v=20270104e">
-<link rel="stylesheet" href="css/weapons.css?v=20270104e">
-<link rel="stylesheet" href="css/settings.css?v=20270104e">
-<link rel="stylesheet" href="css/scoreboard.css?v=20270104e">
-<link rel="stylesheet" href="css/match-end.css?v=20270104e">
-<link rel="stylesheet" href="css/dialogs.css?v=20270104e">
-<link rel="stylesheet" href="css/controls.css?v=20270104e">
-<link rel="stylesheet" href="css/console.css?v=20270104e">
-<link rel="stylesheet" href="css/buy-menu.css?v=20270104e">
-<link rel="stylesheet" href="css/name-screen.css?v=20270104e">
-<link rel="stylesheet" href="css/room.css?v=20270104e">
-<link rel="stylesheet" href="css/loading.css?v=20270104e">
-<link rel="stylesheet" href="css/casual.css?v=20270104e">
-<link rel="stylesheet" href="css/side-menu.css?v=20270104e">
-<link rel="stylesheet" href="css/responsive.css?v=20270104e">
-<link rel="stylesheet" href="css/theme-cs2.css?v=20270104e">
+<link rel="stylesheet" href="css/base.css?v=20270104g">
+<link rel="stylesheet" href="css/hud.css?v=20270104g">
+<link rel="stylesheet" href="css/menu.css?v=20270104g">
+<link rel="stylesheet" href="css/lobby.css?v=20270104g">
+<link rel="stylesheet" href="css/profile.css?v=20270104g">
+<link rel="stylesheet" href="css/buttons.css?v=20270104g">
+<link rel="stylesheet" href="css/weapons.css?v=20270104g">
+<link rel="stylesheet" href="css/settings.css?v=20270104g">
+<link rel="stylesheet" href="css/scoreboard.css?v=20270104g">
+<link rel="stylesheet" href="css/match-end.css?v=20270104g">
+<link rel="stylesheet" href="css/dialogs.css?v=20270104g">
+<link rel="stylesheet" href="css/controls.css?v=20270104g">
+<link rel="stylesheet" href="css/console.css?v=20270104g">
+<link rel="stylesheet" href="css/buy-menu.css?v=20270104g">
+<link rel="stylesheet" href="css/name-screen.css?v=20270104g">
+<link rel="stylesheet" href="css/room.css?v=20270104g">
+<link rel="stylesheet" href="css/loading.css?v=20270104g">
+<link rel="stylesheet" href="css/casual.css?v=20270104g">
+<link rel="stylesheet" href="css/side-menu.css?v=20270104g">
+<link rel="stylesheet" href="css/responsive.css?v=20270104g">
+<link rel="stylesheet" href="css/theme-cs2.css?v=20270104g">
 </head>
 <body>
 <!-- Açılış ekranı: en başta durur, menü hazır olunca kalkar -->
 <div id="boot" role="status"><div class="boot-card"><div class="logo">BASIC<span>—</span>STRIKE</div><div class="boot-bar"><i id="bootBar"></i></div><div id="bootText">Yükleniyor</div></div></div>
-<script src="game/ui/language-en.js?v=20270104e"></script>
-<script src="game/ui/language.js?v=20270104e"></script>
-<script src="game/ui/boot-screen.js?v=20270104e"></script>
+<script src="game/ui/language-en.js?v=20270104g"></script>
+<script src="game/ui/language.js?v=20270104g"></script>
+<script src="game/ui/boot-screen.js?v=20270104g"></script>
 <div id="app"></div>
 
 <!-- Maça girerken çıkan ekran -->
@@ -64,8 +64,8 @@
 <div class="hud" id="killfeed"></div>
 <div class="hud" id="mapbox"><canvas id="minimap"></canvas></div>
 <div class="hud" id="healthbox">
-  <div class="hbar-row"><span class="hbar-ico">❤</span><div class="hbar-bg"><div class="hbar-fill" id="hpbar"></div></div><span class="hbar-num" id="hpnum">100</span></div>
-  <div class="hbar-row"><span class="hbar-ico">🛡</span><div class="hbar-bg"><div class="hbar-fill" id="armorbar"></div></div><span class="hbar-num" id="armornum">100</span><small id="helmTag">KASK</small><small id="kitTag">KİT</small></div>
+  <div class="hbar-row"><svg class="hbar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 12.4A5.4 5.4 0 0 1 12 5.8a5.4 5.4 0 0 1 8.5 6.6z"/></svg><div class="hbar-bg"><div class="hbar-fill" id="hpbar"></div></div><span class="hbar-num" id="hpnum">100</span></div>
+  <div class="hbar-row armor"><svg class="hbar-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6.4c0 5 3.3 8.8 8 10.6 4.7-1.8 8-5.6 8-10.6V5z"/></svg><div class="hbar-bg"><div class="hbar-fill" id="armorbar"></div></div><span class="hbar-num" id="armornum">100</span><small id="helmTag">KASK</small><small id="kitTag">KİT</small></div>
 </div>
 <!-- Casual modu (game/ui/casual-hud.js) -->
 <div id="roundBanner" role="status"><b id="roundTitle"></b><span id="roundSub"></span><div id="roundMvp"><i>★</i><b id="mvpName"></b><span id="mvpWhy"></span></div></div>
@@ -86,16 +86,10 @@
 
 <div id="scoreboard">
   <div class="sb-card">
-    <div class="sb-top"><b>MAÇ SKORBORDU</b><span id="sbMap">DUST II</span></div>
-    <div class="sb-scores">
-      <div class="s blue"><b id="sbBlue">0</b><small>MAVİ</small></div>
-      <div class="colon">:</div>
-      <div class="s red"><b id="sbRed">0</b><small>KIRMIZI</small></div>
-    </div>
-    <div class="sb-headrow"><span>OYUNCU</span><span>ÖLD.</span><span>ÖLÜM</span><span>ASİST</span><span class="sb-mvp">MVP</span><span>K/D</span><span>PING</span><span id="sbHpHead">CAN</span><span>DURUM</span></div>
+    <div class="sb-top"><b id="sbMap">DUST II</b></div>
+    <div class="sb-headrow"><span>OYUNCU</span><span>ÖLD.</span><span>ÖLÜM</span><span>ASİST</span><span class="sb-mvp">MVP</span><span>K/D</span><span>PING</span><span id="sbHpHead">CAN</span></div>
     <div id="sbTeams"></div>
     <div id="sbWatch"><b></b><span></span></div>
-    <div class="sb-foot">TAB basılı tut · skor tablosu · K/D ve ping canlı güncellenir · rakip canı gizli</div>
   </div>
 </div>
 
@@ -108,7 +102,7 @@
       <div><h3>TABANCALAR</h3><div class="buylist" id="buyPistols"></div></div>
       <div class="buy-gear"><h3>EKİPMAN</h3><div class="buylist" id="buyGear"></div></div>
     </div>
-    <div class="buy-foot"><span id="buyInfo"></span><button class="btn primary" id="buyDone" type="button" tabindex="-1">TAMAM (<span data-key="buy">B</span>)</button></div>
+    <div class="buy-foot"><span id="buyInfo"></span><button class="btn plain" id="buyDone" type="button" tabindex="-1">TAMAM (<span data-key="buy">B</span>)</button></div>
   </div>
 </div>
 
@@ -122,7 +116,7 @@
       <button class="side-btn red" data-side="red" type="button" tabindex="-1"><i>2</i><b>KIRMIZI TAKIM</b><small></small><em></em></button>
     </div>
     <button class="side-btn spec" data-side="spec" type="button" tabindex="-1"><i>3</i><b>İZLEYİCİ</b><small></small><em></em></button>
-    <div class="side-foot"><span>Oyun arkada sürüyor</span><button class="btn" id="sideClose" type="button" tabindex="-1">KAPAT (<span data-key="side">M</span>)</button></div>
+    <div class="side-foot"><button class="btn" id="sideClose" type="button" tabindex="-1">KAPAT (<span data-key="side">M</span>)</button></div>
   </div>
 </div>
 
@@ -139,14 +133,13 @@
     <nav class="rail">
       <div class="logo">BASIC<span>—</span>STRIKE</div>
       <button class="navbtn active" data-tab="play" type="button">OYNA</button>
-      <button class="navbtn" data-tab="rules" type="button">MAÇ AYARLARI</button>
       <button class="navbtn" data-tab="loadout" type="button">SİLAHLAR</button>
       <button class="navbtn" data-tab="mp" type="button">ÇOK OYUNCULU</button>
       <button class="navbtn" data-tab="settings" type="button">AYARLAR</button>
       <button class="navbtn" data-tab="controls" type="button">KONTROLLER</button>
       <button class="navbtn" data-tab="dev" type="button">GELİŞTİRİCİ</button>
       <div class="railfoot">
-        <button class="navbtn profile" data-tab="profile" type="button"><span class="avatar" id="profileAvatar">?</span><span class="pf"><b id="profileName">AD GİRİLMEDİ</b><small id="profileMeta">Mavi Takım</small></span></button>
+        <button class="navbtn profile" data-tab="profile" type="button"><span class="avatar" id="profileAvatar">?</span><span class="pf"><b id="profileName">AD GİRİLMEDİ</b></span></button>
         <button class="powerbtn" data-quit type="button" title="Oyundan çık" aria-label="Oyundan çık"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
       </div>
     </nav>
@@ -160,9 +153,12 @@
         </div>
         <div class="maps" data-hostonly>
           <div class="modepick">
-            <button type="button" class="modebtn" data-mode="dm"><b>Ölüm Maçı</b><small>Ölünce hemen yeniden doğarsın</small></button>
-            <button type="button" class="modebtn" data-mode="casual"><b>Casual</b><small id="casualNote"></small></button>
-            <button type="button" class="modebtn" data-mode="duel"><b>1v1</b><small id="duelNote"></small></button>
+            <div class="seg">
+              <button type="button" class="segbtn modebtn" data-mode="dm">Ölüm Maçı</button>
+              <button type="button" class="segbtn modebtn" data-mode="casual">Casual</button>
+              <button type="button" class="segbtn modebtn" data-mode="duel">1v1</button>
+            </div>
+            <span id="modeNote"></span>
           </div>
           <button type="button" class="mcard" data-map="dust2_flat"><span class="mthumb"><img src="previews/dust2_flat.jpg" alt="Dust II Flat"></span><span class="mname">Dust II Flat</span></button>
           <button type="button" class="mcard" data-map="ayaz"><span class="mthumb"><img src="previews/ayaz.jpg" alt="Ayaz"></span><span class="mname">Ayaz</span></button>
@@ -171,81 +167,68 @@
           <button type="button" class="mcard" data-map="village"><span class="mthumb"><img src="previews/village.jpg" alt="Köy"></span><span class="mname">Köy</span></button>
           <button type="button" class="mcard" data-map="banana_1v1"><span class="mthumb"><img src="previews/banana_1v1.jpg" alt="Banana 1v1"></span><span class="mname">Banana 1v1</span></button>
           <button type="button" class="mcard" data-map="kaldrix"><span class="mthumb"><img src="previews/kaldrix.jpg" alt="Kaldrix"></span><span class="mname">Kaldrix</span></button>
-        </div>
-      </section>
-
-      <section class="tabpane" data-pane="rules">
-        <div class="pane-head"><div><h2>MAÇ AYARLARI</h2><p>Hedefe ulaşılınca maç biter. Çok oyunculu maçta bu ayarları odayı açan değiştirir.</p></div></div>
-        <div class="settings-grid" data-hostonly>
-          <div class="panel">
-            <div class="section-title"><span>BOT SAYISI</span></div>
-            <div class="botrow blue"><span><i class="dot"></i>Mavi bot</span><input id="botsBlue" type="range" min="0" max="15" step="1" value="0"><b id="botsBlueVal">0</b></div>
-            <div class="botrow red"><span><i class="dot"></i>Kırmızı bot</span><input id="botsRed" type="range" min="0" max="15" step="1" value="0"><b id="botsRedVal">0</b></div>
-            <div class="teamtotals" id="teamtotals"></div>
-            <div class="section-title gap"><span>BOT ZORLUĞU</span></div>
+          <!-- Maç ayarları (game/ui/rules.js): hangisinin görüneceği moda göre -->
+          <div class="setup">
+            <div class="set-bots" id="botRules">
+              <h3>Botlar<span id="teamtotals"></span></h3>
+              <label class="botrow blue"><span>Mavi</span><input id="botsBlue" type="range" min="0" max="15" step="1" value="0"><b id="botsBlueVal">0</b></label>
+              <label class="botrow red"><span>Kırmızı</span><input id="botsRed" type="range" min="0" max="15" step="1" value="0"><b id="botsRedVal">0</b></label>
+            </div>
+            <div>
+              <h3>Bot seviyesi</h3>
               <div class="seg" id="diffSeg">
-                <button class="segbtn" data-diff="easy">KOLAY</button>
-                <button class="segbtn" data-diff="normal">NORMAL</button>
-                <button class="segbtn" data-diff="hard">ZOR</button>
+                <button type="button" class="segbtn" data-diff="easy">Kolay</button>
+                <button type="button" class="segbtn" data-diff="normal">Normal</button>
+                <button type="button" class="segbtn" data-diff="hard">Zor</button>
               </div>
-            <div class="rulehint">Zorluk; botların isabetini, tepki süresini ve hasarını değiştirir.</div>
-          </div>
-          <div class="panel">
+            </div>
             <div id="dmRules">
-            <div class="section-title"><span>ÖLDÜRME HEDEFİ</span></div>
-              <div class="seg" id="limitSeg">
-                <button class="segbtn" data-limit="15">15</button>
-                <button class="segbtn" data-limit="30">30</button>
-                <button class="segbtn" data-limit="50">50</button>
-                <button class="segbtn" data-limit="0">SINIRSIZ</button>
+              <div>
+                <h3>Öldürme hedefi</h3>
+                <div class="seg" id="limitSeg">
+                  <button type="button" class="segbtn" data-limit="15">15</button>
+                  <button type="button" class="segbtn" data-limit="30">30</button>
+                  <button type="button" class="segbtn" data-limit="50">50</button>
+                  <button type="button" class="segbtn" data-limit="0" title="Sınırsız">∞</button>
+                </div>
               </div>
-            <div class="section-title gap"><span>MAÇ SÜRESİ</span></div>
-              <div class="seg" id="timeSeg">
-                <button class="segbtn" data-time="5">5 DK</button>
-                <button class="segbtn" data-time="10">10 DK</button>
-                <button class="segbtn" data-time="15">15 DK</button>
-                <button class="segbtn" data-time="0">SINIRSIZ</button>
+              <div>
+                <h3>Süre (dk)</h3>
+                <div class="seg" id="timeSeg">
+                  <button type="button" class="segbtn" data-time="5">5</button>
+                  <button type="button" class="segbtn" data-time="10">10</button>
+                  <button type="button" class="segbtn" data-time="15">15</button>
+                  <button type="button" class="segbtn" data-time="0" title="Sınırsız">∞</button>
+                </div>
               </div>
             </div>
             <div id="casualRules">
-            <div class="section-title"><span>MAÇI ALMAK İÇİN KAZANILACAK TUR</span></div>
+              <h3>Kazanmak için tur</h3>
               <div class="seg" id="goalSeg">
-                <button class="segbtn" data-goal="8">8</button>
-                <button class="segbtn" data-goal="13">13</button>
-                <button class="segbtn" data-goal="20">20</button>
-                <button class="segbtn" data-goal="30">30</button>
-                <button class="segbtn" data-goal="50">50</button>
+                <button type="button" class="segbtn" data-goal="8">8</button>
+                <button type="button" class="segbtn" data-goal="13">13</button>
+                <button type="button" class="segbtn" data-goal="20">20</button>
+                <button type="button" class="segbtn" data-goal="30">30</button>
+                <button type="button" class="segbtn" data-goal="50">50</button>
               </div>
-            <div class="rulehint" id="goalHint"></div>
             </div>
-          </div>
-        </div>
-        <div class="teamstage">
-          <div class="lobbyteam blue">
-            <div class="lb-head"><span class="tname">MAVİ TAKIM</span><span class="tcount" id="lobbyBlueCount">5/15</span></div>
-            <div class="slots" id="lobbyBlueSlots"></div>
-          </div>
-          <div class="lobbyteam red">
-            <div class="lb-head"><span class="tname">KIRMIZI TAKIM</span><span class="tcount" id="lobbyRedCount">4/15</span></div>
-            <div class="slots" id="lobbyRedSlots"></div>
           </div>
         </div>
       </section>
 
         <section class="tabpane" data-pane="loadout">
-          <div class="pane-head"><div><h2>SİLAHLAR</h2><p>Bir silaha tıkla, asker eline alsın. Maçta kullanacağın silahı maça girince seçersin.</p></div></div>
+          <div class="pane-head"><div><h2>SİLAHLAR</h2><p>Burası inceleme içindir, silahını maça girince seçersin.</p></div></div>
 
           <div class="loadout-stage">
             <div class="wshow">
-              <div class="wshow-top"><div class="section-title" style="margin:0"><span>İNCELENEN SİLAH</span></div></div>
-              <div class="wshow-img"><img id="wshowImage" src="previews/weapons/ak47.png?v=20270104e" alt="AK-47"></div>
+              <div class="wshow-img"><img id="wshowImage" src="previews/weapons/ak47.png?v=20270104g" alt="AK-47"></div>
               <div class="ldtop"><b id="loadoutName">AK-47</b><span id="loadoutTag">BİRİNCİL · TÜFEK</span></div>
               <div class="ldgrid">
                 <div class="ldstat"><small>HASAR</small><b id="loadoutDmg">25</b></div>
                 <div class="ldstat"><small>ATIŞ / DK</small><b id="loadoutRpm">600</b></div>
                 <div class="ldstat"><small>ŞARJÖR</small><b id="loadoutMag">30</b></div>
               </div>
-              <div class="wstats" id="loadoutBars"><div class="wstat"><span>Hasar</span><i></i></div><div class="wstat"><span>Atış hızı</span><i></i></div><div class="wstat"><span>İsabet</span><i></i></div><div class="wstat"><span>Kontrol</span><i></i></div></div>
+              <div class="wstats" id="loadoutBars"><div class="wstat"><span>İsabet</span><i></i></div><div class="wstat"><span>Kontrol</span><i></i></div></div>
               <p id="loadoutNote">Dengeli hasar ve yüksek atış hızı. Orta mesafede seri ateş için ideal; uzun mesafede kısa aralıklarla ateş et.</p>
             </div>
 
@@ -253,15 +236,15 @@
               <div class="section-title"><span>TÜFEKLER</span></div>
               <div class="weapons">
                 <button class="wcard" data-w="0">
-                  <span class="wthumb"><img src="previews/weapons/ak47.png?v=20270104e" alt="AK-47"></span>
+                  <span class="wthumb"><img src="previews/weapons/ak47.png?v=20270104g" alt="AK-47"></span>
                   <div class="wmeta"><span class="wname">AK-47</span></div>
                 </button>
                 <button class="wcard" data-w="2">
-                  <span class="wthumb"><img src="previews/weapons/awp.png?v=20270104e" alt="AWP"></span>
+                  <span class="wthumb"><img src="previews/weapons/awp.png?v=20270104g" alt="AWP"></span>
                   <div class="wmeta"><span class="wname">AWP</span></div>
                 </button>
                 <button class="wcard" data-w="3">
-                  <span class="wthumb"><img src="previews/weapons/m4a4.png?v=20270104e" alt="M4A4"></span>
+                  <span class="wthumb"><img src="previews/weapons/m4a4.png?v=20270104g" alt="M4A4"></span>
                   <div class="wmeta"><span class="wname">M4A4</span></div>
                 </button>
               </div>
@@ -269,15 +252,15 @@
               <div class="section-title" style="margin-top:15px"><span>TABANCALAR</span></div>
               <div class="weapons pistols">
                 <button class="wcard" data-w="1">
-                  <span class="wthumb"><img src="previews/weapons/usps.png?v=20270104e" alt="USP-S"></span>
+                  <span class="wthumb"><img src="previews/weapons/usps.png?v=20270104g" alt="USP-S"></span>
                   <div class="wmeta"><span class="wname">USP-S</span></div>
                 </button>
                 <button class="wcard" data-w="6">
-                  <span class="wthumb"><img src="previews/weapons/glock.png?v=20270104e" alt="Glock-18"></span>
+                  <span class="wthumb"><img src="previews/weapons/glock.png?v=20270104g" alt="Glock-18"></span>
                   <div class="wmeta"><span class="wname">Glock-18</span></div>
                 </button>
                 <button class="wcard" data-w="4">
-                  <span class="wthumb"><img src="previews/weapons/deagle.png?v=20270104e" alt="Deagle"></span>
+                  <span class="wthumb"><img src="previews/weapons/deagle.png?v=20270104g" alt="Deagle"></span>
                   <div class="wmeta"><span class="wname">Deagle</span></div>
                 </button>
               </div>
@@ -286,22 +269,23 @@
         </section>
 
         <section class="tabpane" data-pane="settings">
-          <div class="pane-head"><div><h2>AYARLAR</h2><p>Fare, görüntü ve ses ayarlarını anında uygula. Değişiklikler tarayıcıda saklanır.</p></div><div class="chip" id="settingsChip">KAYDEDİLDİ</div></div>
+          <div class="pane-head"><h2>AYARLAR</h2></div>
           <div class="settings-grid">
             <div class="panel">
-              <div class="section-title"><span>DİL / LANGUAGE</span></div>
+              <div class="section-title"><span>DİL</span></div>
               <div class="seg" id="langSeg"><button type="button" class="segbtn" data-lang="tr" lang="tr">Türkçe</button><button type="button" class="segbtn" data-lang="en" lang="en">English</button></div>
               <div class="section-title gap"><span>GÖRÜNTÜ VE FARE</span></div>
               <div class="row"><span>Fare hassasiyeti</span><input class="numbox" id="sensVal" type="text" inputmode="decimal" maxlength="6" value="1.00" autocomplete="off" aria-label="Fare hassasiyeti, sayı yaz"></div>
               <input id="sens" type="range" min="0.01" max="2.5" step="0.01" value="1" aria-label="Fare hassasiyeti">
-              <label class="tgl"><span>Ham fare girişi<small>Ani dönmeleri önler. Windows'un fare hızı ve ivme ayarı oyuna karışmaz.</small></span><span class="switch"><input type="checkbox" id="rawMouse" checked><i></i></span></label>
+              <div class="hint">CS2'deki 1.00, burada 0.17'ye denk gelir.</div>
+              <label class="tgl"><span>Ham fare girişi<small>Ani dönmeleri önler</small></span><span class="switch"><input type="checkbox" id="rawMouse" checked><i></i></span></label>
               <div class="row"><span>Parlaklık</span><b id="brightVal">1.00</b></div>
               <input id="bright" type="range" min="0.6" max="1.8" step="0.05" value="1">
               <div class="row"><span>Görüş açısı (FOV)</span><b id="fovVal">75</b></div>
               <input id="fov" type="range" min="60" max="120" step="1" value="75">
-              <label class="tgl" style="margin-top:14px"><span>Sabit arka plan<small>Menüde 3B sahne yerine haritanın resmi görünür. Bilgisayarın zorlanıyorsa aç.</small></span><span class="switch"><input type="checkbox" id="menuStill"><i></i></span></label>
-              <label class="tgl"><span>Kar yağışı<small>Karlı haritalarda. Bilgisayarın zorlanıyorsa kapat.</small></span><span class="switch"><input type="checkbox" id="snowFall" checked><i></i></span></label>
-              <div class="infoblock">Hassasiyeti kutuya elle de yazabilirsin. CS2'de <b>1.00</b> kullanıyorsan burada yaklaşık <b>0.17</b> yaz.<br>Dürbündeyken hassasiyet kendiliğinden düşer. AWP'de <b>1x → 2x → çık</b> sırasıyla ilerler.</div>
+              <label class="tgl"><span>Sabit arka plan<small>Bilgisayarın zorlanıyorsa aç</small></span><span class="switch"><input type="checkbox" id="menuStill"><i></i></span></label>
+              <label class="tgl"><span>Kar yağışı</span><span class="switch"><input type="checkbox" id="snowFall" checked><i></i></span></label>
+              
             </div>
             <div class="panel">
               <div class="section-title"><span>FPS SINIRI</span></div>
@@ -309,7 +293,7 @@
               <input id="fpsGame" type="range" min="0" max="17" step="1" value="6" aria-label="Oyunda en fazla FPS">
               <div class="row"><span>Lobide en fazla</span><b id="fpsMenuVal">120</b></div>
               <input id="fpsMenu" type="range" min="0" max="17" step="1" value="6" aria-label="Lobide en fazla FPS">
-              <div class="infoblock"><b id="fpsNow">Şu an — FPS</b><br>Sınır ekranının Hz değerini geçerse sayı artar ama ekran bundan fazlasını gösteremez, bilgisayar daha çok yorulur.</div>
+              <div class="hint" id="fpsNow">Şu an — FPS</div>
               <div class="section-title gap"><span>SES</span></div>
               <div class="row"><span>Ana ses</span><b id="volVal">50%</b></div>
               <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5">
@@ -317,14 +301,14 @@
             <div class="panel">
               <div class="section-title"><span>OYUN İÇİ YAZILAR</span><button class="hudall" id="hudAll" type="button">HEPSİNİ GİZLE</button></div>
               <div class="toggles">
-                <label class="tgl"><span>FPS ve ping<small>Sol üstte</small></span><span class="switch"><input type="checkbox" data-hud="fps" checked><i></i></span></label>
-                <label class="tgl"><span>Bölge adı ve konum<small>Sol üstte</small></span><span class="switch"><input type="checkbox" data-hud="place" checked><i></i></span></label>
-                <label class="tgl"><span>Takım adı<small>Sol üstte</small></span><span class="switch"><input type="checkbox" data-hud="team" checked><i></i></span></label>
-                <label class="tgl"><span>Tuş yardımı<small>Alttaki satır ve silah değiştirme hatırlatması</small></span><span class="switch"><input type="checkbox" data-hud="help" checked><i></i></span></label>
-                <label class="tgl"><span>Harita ve öldürme sayısı<small>Sağ altta</small></span><span class="switch"><input type="checkbox" data-hud="score" checked><i></i></span></label>
+                <label class="tgl"><span>FPS ve ping</span><span class="switch"><input type="checkbox" data-hud="fps" checked><i></i></span></label>
+                <label class="tgl"><span>Bölge adı</span><span class="switch"><input type="checkbox" data-hud="place" checked><i></i></span></label>
+                <label class="tgl"><span>Takım adı</span><span class="switch"><input type="checkbox" data-hud="team"><i></i></span></label>
+                <label class="tgl"><span>Tuş yardımı</span><span class="switch"><input type="checkbox" data-hud="help"><i></i></span></label>
+                <label class="tgl"><span>Harita ve öldürme sayısı</span><span class="switch"><input type="checkbox" data-hud="score"><i></i></span></label>
               </div>
               <div class="section-title gap"><span>MİNİ HARİTA</span></div>
-              <label class="tgl"><span>Baktığın yöne dönsün<small>Kapalıyken harita sabit durur, okun döner</small></span><span class="switch"><input type="checkbox" id="radarTurn" checked><i></i></span></label>
+              <label class="tgl"><span>Baktığın yöne dönsün</span><span class="switch"><input type="checkbox" id="radarTurn"><i></i></span></label>
             </div>
             <div class="panel">
               <div class="section-title"><span>NİŞAN ÇİZGİSİ</span></div>
@@ -339,32 +323,29 @@
                 <label><input type="checkbox" id="chDyn" checked> Dinamik (harekette açılır)</label>
               </div>
               <div class="chprev"><i id="chPrevUp"></i><i id="chPrevDown"></i><i id="chPrevLeft"></i><i id="chPrevRight"></i><span id="chPrevDot"></span></div>
-              <div class="hint">Önizleme gerçek nişan çizgisiyle aynı renk, kalınlık ve boşluğu kullanır.</div>
             </div>
           </div>
         </section>
 
         <section class="tabpane" data-pane="controls">
-          <div class="pane-head"><div><h2>KONTROLLER</h2><p>Değiştirmek istediğin tuşa tıkla, sonra yeni tuşa bas. Fare düğmeleri ve tekerlek de olur. Değişiklik hemen kaydedilir.</p></div>
+          <div class="pane-head"><div><h2>KONTROLLER</h2><p>Değiştirmek için tuşa tıkla.</p></div>
             <button class="btn ghost" id="bindResetAll" type="button">HEPSİNİ SIFIRLA</button></div>
           <div id="bindList"></div>
-          <div class="infoblock"><b>Ctrl+W uyarısı:</b> tarayıcı bu iki tuşu birlikte görünce sekmeyi kapatmak ister. Eğilirken yanlışlıkla oluyorsa <b>Eğil</b> tuşunu değiştir, örneğin C yap.</div>
-          <div class="infoblock"><b>Bıçak:</b> <i data-key="fire">Sol tık</i> 35 hasar ve hızlı; <i data-key="alt">Sağ tık</i> 75 hasar ama 2 kat yavaş. Arkası dönük hedefe ilki 50, ikincisi tek atış.</div>
-          <div class="infoblock"><b>Bombalar:</b> tuşa basınca pim çekilir, basılı tuttukça elde bekler, bırakınca atılır: <i data-key="fire">Sol tık</i> uzağa, <i data-key="alt">Sağ tık</i> yakına, ikisi birden orta mesafeye.</div>
-          <div class="infoblock"><b>AWP:</b> ateş edince dürbün kapanır, sürgü çekilir ve nişan kendiliğinden geri gelir. Silah değiştirir, şarjör doldurur ya da dürbün tuşuna basarsan geri gelmez.</div>
-          <div class="infoblock"><b>Doğuş koruması:</b> doğduktan sonra 3 saniye hasar almazsın; botlar da öyle. <b>Takım arkadaşına hasar veremezsin.</b></div>
+          <div class="infoblock"><b>Ctrl+W uyarısı:</b> tarayıcı sekmeyi kapatır. Eğilirken yanlışlıkla oluyorsa <b>Eğil</b> tuşunu değiştir.</div>
+          <div class="infoblock"><b>Bıçak:</b> <i data-key="fire">Sol tık</i> hızlı, <i data-key="alt">Sağ tık</i> ağır vuruş.</div>
+          <div class="infoblock"><b>Bombalar:</b> <i data-key="fire">Sol tık</i> uzağa, <i data-key="alt">Sağ tık</i> yakına, ikisi birden orta mesafeye.</div>
           <div id="bindMsg" role="status"><span id="bindMsgText"></span><button id="bindUndo" type="button">GERİ AL</button></div>
         </section>
 
         <section class="tabpane" data-pane="dev">
-          <div class="pane-head"><div><h2>GELİŞTİRİCİ</h2><p>Hata ayıklama araçları ve canlı maç verileri. Bu ayarlar normal oyuncu deneyimini etkiler.</p></div></div>
+          <div class="pane-head"><h2>GELİŞTİRİCİ</h2></div>
           <div class="settings-grid">
             <div class="panel">
               <div class="section-title"><span>GELİŞTİRİCİ SEÇENEKLERİ</span></div>
               <div class="toggles">
-                <label class="tgl"><span>Geliştirici konsolu<small>Oyun içinde <i data-key="console">"</i> tuşuyla açılır. Tek başına oynarken oyun durur, çok oyunculuda maç sürer.</small></span><span class="switch"><input type="checkbox" id="devconsole"><i></i></span></label>
-                <label class="tgl"><span>Sınırsız şarjör<small>Mermi hiç bitmez (∞)</small></span><span class="switch"><input type="checkbox" id="inf"><i></i></span></label>
-                <label class="tgl"><span>Ölümsüzlük<small>Hasar almazsın (geliştirici)</small></span><span class="switch"><input type="checkbox" id="god"><i></i></span></label>
+                <label class="tgl"><span>Geliştirici konsolu</span><span class="switch"><input type="checkbox" id="devconsole"><i></i></span></label>
+                <label class="tgl"><span>Sınırsız şarjör</span><span class="switch"><input type="checkbox" id="inf"><i></i></span></label>
+                <label class="tgl"><span>Ölümsüzlük</span><span class="switch"><input type="checkbox" id="god"><i></i></span></label>
               </div>
               <div class="actions"><button class="btn ghost" id="openConsole">KONSOLU AÇ</button></div>
               <div class="hint" id="devMsg"></div>
@@ -375,24 +356,23 @@
 Takım: Mavi
 Silah: AK-47
 Durum: Lobi</div>
-              <div class="hint">Örnek komutlar: <b>help</b>, <b>sens 1.2</b>, <b>map redline</b>, <b>bots red 10</b>, <b>god 1</b>. Yazarken öneriler çıkar.</div>
             </div>
           </div>
         </section>
 
       <section class="tabpane" data-pane="mp" id="mpPane" data-room="idle">
-        <div class="pane-head"><div><h2>ÇOK OYUNCULU</h2><p>Biri odayı açar ve çıkan kodu gönderir, diğerleri kodu yazıp katılır.</p></div></div>
+        <div class="pane-head"><h2>ÇOK OYUNCULU</h2></div>
         <div class="roomgrid">
           <div class="panel roomcard" data-show="idle">
             <h3>Oda kur</h3>
-            <p>Odayı sen aç, çıkan 6 haneli kodu arkadaşlarına gönder. Maçı sen başlatırsın.</p>
-            <button class="btn primary" id="mpOpenRoom" type="button">ODA AÇ</button>
+            <p>Çıkan kodu arkadaşlarına gönder.</p>
+            <button class="btn plain" id="mpOpenRoom" type="button">ODA AÇ</button>
           </div>
           <div class="panel roomcard" data-show="idle">
             <h3>Odaya katıl</h3>
-            <p>Arkadaşının gönderdiği 6 haneli kodu yaz.</p>
+            <p>Arkadaşının gönderdiği kodu yaz.</p>
             <input class="mpcodein" id="mpRoomCode" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABC123" aria-label="Oda kodu">
-            <button class="btn primary" id="mpJoinRoom" type="button">KODLA BAĞLAN</button>
+            <button class="btn plain" id="mpJoinRoom" type="button">KODLA BAĞLAN</button>
           </div>
           <div class="panel roombusy" data-show="busy">
             <i class="spin"></i><b id="mpBusyText">Oda açılıyor…</b>
@@ -403,17 +383,17 @@ Durum: Lobi</div>
             <div class="codebox" id="mpCodeBox">
               <small>ODA KODU</small>
               <b id="mpCodeBig"></b>
-              <button class="btn primary" id="mpCopyCode" type="button">KODU KOPYALA</button>
+              <button class="btn plain" id="mpCopyCode" type="button">KODU KOPYALA</button>
             </div>
             <div class="roomfact" id="mpPassFact"><span>Şifre</span><b id="mpPassView"></b></div>
             <div class="roomfact"><span>Harita</span><b id="mpMapView"></b><button type="button" data-goto="play">Değiştir</button></div>
-            <div class="roomfact"><span>Kurallar</span><b id="mpRulesView"></b><button type="button" data-goto="rules">Değiştir</button></div>
+            <div class="roomfact"><span>Kurallar</span><b id="mpRulesView"></b><button type="button" data-goto="play">Değiştir</button></div>
             <button class="btn ghost" id="mpLeave" type="button">ODAYI KAPAT</button>
           </div>
           <div class="panel" data-show="room">
             <div class="section-title"><span>OYUNCULAR</span><span id="mpRosterCount">0 OYUNCU</span></div>
             <div id="mpRoster" class="mproster"></div>
-            <label class="tgl"><span>Takım dengeleme<small>Yeni gelen, oyuncusu az olan takıma geçer</small></span><span class="switch"><input type="checkbox" id="mpBalance"><i></i></span></label>
+            <label class="tgl"><span>Takım dengeleme</span><span class="switch"><input type="checkbox" id="mpBalance"><i></i></span></label>
             <div class="hint" id="mpLockHint"></div>
           </div>
         </div>
@@ -421,7 +401,7 @@ Durum: Lobi</div>
       </section>
 
       <section class="tabpane" data-pane="profile">
-        <div class="pane-head"><div><h2>PROFİL</h2><p>Adın ve simgen skor tablosunda, öldürme akışında ve çok oyunculu maçta görünür.</p></div></div>
+        <div class="pane-head"><h2>PROFİL</h2></div>
         <div class="settings-grid">
           <div class="panel">
             <div class="section-title"><span>OYUNCU ADI</span></div>
@@ -433,7 +413,6 @@ Durum: Lobi</div>
             <div class="section-title gap"><span>SİMGE</span><span id="avatarPickState">OTOMATİK</span></div>
             <div class="avpick" id="avatarPick"></div>
             <button class="btn ghost" id="avatarAuto" type="button">OTOMATİK SEÇ</button>
-            <div class="hint" id="avatarHint"></div>
           </div>
           <div class="panel">
             <div class="section-title"><span>KARİYER</span></div>
@@ -485,12 +464,10 @@ Durum: Lobi</div>
 
 <div id="mpTeamPick">
   <div class="mtp-card">
-    <div class="mtp-eyebrow">LOBİYE BAĞLANDIN</div>
     <h2>TAKIMINI SEÇ</h2>
-    <p>Maça katılmak için iki takımdan birini seç. Ana makine takım dengelemesi açıksa seni dengeli tarafa yönlendirebilir.</p>
     <div class="mtp-teams">
-      <button class="mtp-team blue" data-team="blue"><b>MAVİ TAKIM</b><small>Güney doğuşu · saldırı</small><span>MAVİ SEÇ →</span></button>
-      <button class="mtp-team red" data-team="red"><b>KIRMIZI TAKIM</b><small>Kuzey doğuşu · savunma</small><span>KIRMIZI SEÇ →</span></button>
+      <button class="mtp-team blue" data-team="blue"><b>MAVİ TAKIM</b><small>Güney doğuşu · saldırı</small></button>
+      <button class="mtp-team red" data-team="red"><b>KIRMIZI TAKIM</b><small>Kuzey doğuşu · savunma</small></button>
     </div>
     <div id="mpTeamPickStatus">Takım seçimi ana makineye gönderilecek.</div>
   </div>
@@ -515,7 +492,7 @@ Durum: Lobi</div>
     <div id="mpAskMapWrap">
       <div class="mpask-label">Harita</div>
       <div class="askmaps" id="mpAskMaps"></div>
-      <div class="askrules"><b id="mpAskRules"></b><small>Kuralları MAÇ AYARLARI bölümünden değiştirebilirsin.</small></div>
+      <div class="askrules" id="mpAskRules"></div>
     </div>
     <div id="mpAskErr"></div>
     <div class="actions"><button class="btn ghost" id="mpAskCancel" type="button">VAZGEÇ</button><button class="btn primary" id="mpAskOk" type="button">ODAYI AÇ</button></div>
@@ -574,222 +551,222 @@ Durum: Lobi</div>
 <!-- ===== OYUN DOSYALARI ===== Sıra önemlidir. Yeni dosya eklersen ilgili gruba yaz. -->
 
 <!-- Oyundan çık penceresi -->
-<script src="game/ui/quit-dialog.js?v=20270104e"></script>
-<script src="game/ui/sure-dialog.js?v=20270104e"></script>
+<script src="game/ui/quit-dialog.js?v=20270104g"></script>
+<script src="game/ui/sure-dialog.js?v=20270104g"></script>
 
 <!-- three.js (3B motor) -->
 <script src="libs/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');</script>
-<script src="game/core/boot.js?v=20270104e"></script>
+<script src="game/core/boot.js?v=20270104g"></script>
 
 <!-- Haritalar: önce ortak parçalar, sonra her harita -->
-<script src="maps/parts/lego_parts.js?v=20270104e"></script>
-<script src="maps/parts/facade_parts.js?v=20270104e"></script>
-<script src="maps/parts/village_parts.js?v=20270104e"></script>
-<script src="maps/parts/street_parts.js?v=20270104e"></script>
-<script src="maps/parts/banana_parts.js?v=20270104e"></script>
-<script src="maps/parts/lane_parts.js?v=20270104e"></script>
-<script src="maps/parts/dust_parts.js?v=20270104e"></script>
-<script src="maps/parts/arena_parts.js?v=20270104e"></script>
-<script src="maps/parts/depot_parts.js?v=20270104e"></script>
-<script src="maps/parts/snow_parts.js?v=20270104e"></script>
-<script src="maps/dust2_flat.js?v=20270104e"></script>
-<script src="maps/ayaz.js?v=20270104e"></script>
-<script src="maps/redline.js?v=20270104e"></script>
-<script src="maps/awp_lego_2.js?v=20270104e"></script>
-<script src="maps/village.js?v=20270104e"></script>
-<script src="maps/banana_1v1.js?v=20270104e"></script>
-<script src="maps/kaldrix.js?v=20270104e"></script>
+<script src="maps/parts/lego_parts.js?v=20270104g"></script>
+<script src="maps/parts/facade_parts.js?v=20270104g"></script>
+<script src="maps/parts/village_parts.js?v=20270104g"></script>
+<script src="maps/parts/street_parts.js?v=20270104g"></script>
+<script src="maps/parts/banana_parts.js?v=20270104g"></script>
+<script src="maps/parts/lane_parts.js?v=20270104g"></script>
+<script src="maps/parts/dust_parts.js?v=20270104g"></script>
+<script src="maps/parts/arena_parts.js?v=20270104g"></script>
+<script src="maps/parts/depot_parts.js?v=20270104g"></script>
+<script src="maps/parts/snow_parts.js?v=20270104g"></script>
+<script src="maps/dust2_flat.js?v=20270104g"></script>
+<script src="maps/ayaz.js?v=20270104g"></script>
+<script src="maps/redline.js?v=20270104g"></script>
+<script src="maps/awp_lego_2.js?v=20270104g"></script>
+<script src="maps/village.js?v=20270104g"></script>
+<script src="maps/banana_1v1.js?v=20270104g"></script>
+<script src="maps/kaldrix.js?v=20270104g"></script>
 
 <!-- Silahlar: hasar, şarjör, model -->
-<script src="weapons/ak47.js?v=20270104e"></script>
-<script src="weapons/usps.js?v=20270104e"></script>
-<script src="weapons/glock.js?v=20270104e"></script>
-<script src="weapons/awp.js?v=20270104e"></script>
-<script src="weapons/m4a4.js?v=20270104e"></script>
-<script src="weapons/deagle.js?v=20270104e"></script>
-<script src="weapons/knife.js?v=20270104e"></script>
+<script src="weapons/ak47.js?v=20270104g"></script>
+<script src="weapons/usps.js?v=20270104g"></script>
+<script src="weapons/glock.js?v=20270104g"></script>
+<script src="weapons/awp.js?v=20270104g"></script>
+<script src="weapons/m4a4.js?v=20270104g"></script>
+<script src="weapons/deagle.js?v=20270104g"></script>
+<script src="weapons/knife.js?v=20270104g"></script>
 
 <!-- Çekirdek: temel yardımcılar ve oyun durumu -->
-<script src="game/core/helpers.js?v=20270104e"></script>
-<script src="game/core/state.js?v=20270104e"></script>
-<script src="game/input/bindings.js?v=20270104e"></script>
-<script src="game/ui/elements.js?v=20270104e"></script>
-<script src="game/multiplayer/state.js?v=20270104e"></script>
+<script src="game/core/helpers.js?v=20270104g"></script>
+<script src="game/core/state.js?v=20270104g"></script>
+<script src="game/input/bindings.js?v=20270104g"></script>
+<script src="game/ui/elements.js?v=20270104g"></script>
+<script src="game/multiplayer/state.js?v=20270104g"></script>
 
 <!-- Sesler -->
-<script src="sounds/synth.js?v=20270104e"></script>
-<script src="sounds/engine.js?v=20270104e"></script>
-<script src="sounds/weapons.js?v=20270104e"></script>
-<script src="sounds/player.js?v=20270104e"></script>
-<script src="sounds/grenades.js?v=20270104e"></script>
-<script src="sounds/ui.js?v=20270104e"></script>
-<script src="sounds/round.js?v=20270104e"></script>
+<script src="sounds/synth.js?v=20270104g"></script>
+<script src="sounds/engine.js?v=20270104g"></script>
+<script src="sounds/weapons.js?v=20270104g"></script>
+<script src="sounds/player.js?v=20270104g"></script>
+<script src="sounds/grenades.js?v=20270104g"></script>
+<script src="sounds/ui.js?v=20270104g"></script>
+<script src="sounds/round.js?v=20270104g"></script>
 
 <!-- Dokular -->
-<script src="textures/sand.js?v=20270104e"></script>
-<script src="textures/desert.js?v=20270104e"></script>
-<script src="textures/labels.js?v=20270104e"></script>
-<script src="textures/concrete.js?v=20270104e"></script>
-<script src="textures/lego.js?v=20270104e"></script>
-<script src="textures/village.js?v=20270104e"></script>
-<script src="textures/warehouse.js?v=20270104e"></script>
-<script src="textures/brick.js?v=20270104e"></script>
-<script src="textures/snow.js?v=20270104e"></script>
-<script src="textures/weapons.js?v=20270104e"></script>
-<script src="textures/nades.js?v=20270104e"></script>
-<script src="textures/effects.js?v=20270104e"></script>
-<script src="textures/ready.js?v=20270104e"></script>
+<script src="textures/sand.js?v=20270104g"></script>
+<script src="textures/desert.js?v=20270104g"></script>
+<script src="textures/labels.js?v=20270104g"></script>
+<script src="textures/concrete.js?v=20270104g"></script>
+<script src="textures/lego.js?v=20270104g"></script>
+<script src="textures/village.js?v=20270104g"></script>
+<script src="textures/warehouse.js?v=20270104g"></script>
+<script src="textures/brick.js?v=20270104g"></script>
+<script src="textures/snow.js?v=20270104g"></script>
+<script src="textures/weapons.js?v=20270104g"></script>
+<script src="textures/nades.js?v=20270104g"></script>
+<script src="textures/effects.js?v=20270104g"></script>
+<script src="textures/ready.js?v=20270104g"></script>
 
 <!-- Sahne ve harita motoru -->
-<script src="game/core/scene.js?v=20270104e"></script>
-<script src="game/world/world-state.js?v=20270104e"></script>
-<script src="game/world/geometry.js?v=20270104e"></script>
-<script src="game/world/brush.js?v=20270104e"></script>
-<script src="game/world/materials.js?v=20270104e"></script>
-<script src="game/world/themes.js?v=20270104e"></script>
-<script src="game/world/grid.js?v=20270104e"></script>
-<script src="game/world/builders.js?v=20270104e"></script>
-<script src="game/world/outline.js?v=20270104e"></script>
-<script src="game/world/collision.js?v=20270104e"></script>
-<script src="game/world/map-kit.js?v=20270104e"></script>
-<script src="game/world/hit-test.js?v=20270104e"></script>
-<script src="game/world/minimap.js?v=20270104e"></script>
-<script src="game/world/map-loader.js?v=20270104e"></script>
+<script src="game/core/scene.js?v=20270104g"></script>
+<script src="game/world/world-state.js?v=20270104g"></script>
+<script src="game/world/geometry.js?v=20270104g"></script>
+<script src="game/world/brush.js?v=20270104g"></script>
+<script src="game/world/materials.js?v=20270104g"></script>
+<script src="game/world/themes.js?v=20270104g"></script>
+<script src="game/world/grid.js?v=20270104g"></script>
+<script src="game/world/builders.js?v=20270104g"></script>
+<script src="game/world/outline.js?v=20270104g"></script>
+<script src="game/world/collision.js?v=20270104g"></script>
+<script src="game/world/map-kit.js?v=20270104g"></script>
+<script src="game/world/hit-test.js?v=20270104g"></script>
+<script src="game/world/minimap.js?v=20270104g"></script>
+<script src="game/world/map-loader.js?v=20270104g"></script>
 
 <!-- Oyuncu -->
-<script src="game/player/player.js?v=20270104e"></script>
-<script src="game/player/spawn.js?v=20270104e"></script>
-<script src="game/player/movement.js?v=20270104e"></script>
-<script src="game/player/climb.js?v=20270104e"></script>
-<script src="game/player/damage.js?v=20270104e"></script>
+<script src="game/player/player.js?v=20270104g"></script>
+<script src="game/player/spawn.js?v=20270104g"></script>
+<script src="game/player/movement.js?v=20270104g"></script>
+<script src="game/player/climb.js?v=20270104g"></script>
+<script src="game/player/damage.js?v=20270104g"></script>
 
 <!-- Karakter: gövde, eller, duruş, ragdoll -->
-<script src="game/character/shapes.js?v=20270104e"></script>
-<script src="game/character/cloth.js?v=20270104e"></script>
-<script src="game/character/body.js?v=20270104e"></script>
-<script src="game/character/hands.js?v=20270104e"></script>
-<script src="game/character/pose.js?v=20270104e"></script>
-<script src="game/character/ragdoll.js?v=20270104e"></script>
+<script src="game/character/shapes.js?v=20270104g"></script>
+<script src="game/character/cloth.js?v=20270104g"></script>
+<script src="game/character/body.js?v=20270104g"></script>
+<script src="game/character/hands.js?v=20270104g"></script>
+<script src="game/character/pose.js?v=20270104g"></script>
+<script src="game/character/ragdoll.js?v=20270104g"></script>
 
 <!-- Silahlar -->
-<script src="game/weapons/arsenal.js?v=20270104e"></script>
-<script src="game/weapons/materials.js?v=20270104e"></script>
-<script src="game/grenades/nade-models.js?v=20270104e"></script>
-<script src="game/character/held-weapons.js?v=20270104e"></script>
-<script src="game/weapons/arms.js?v=20270104e"></script>
-<script src="game/weapons/viewmodels.js?v=20270104e"></script>
-<script src="game/weapons/reload.js?v=20270104e"></script>
-<script src="game/weapons/reload-view.js?v=20270104e"></script>
-<script src="game/character/soldier-reload.js?v=20270104e"></script>
-<script src="game/weapons/view-clips.js?v=20270104e"></script>
-<script src="game/grenades/grenade-view.js?v=20270104e"></script>
-<script src="game/grenades/bomb-view.js?v=20270104e"></script>
-<script src="game/weapons/scope.js?v=20270104e"></script>
-<script src="game/weapons/handling.js?v=20270104e"></script>
-<script src="game/weapons/recoil.js?v=20270104e"></script>
-<script src="game/weapons/shooting.js?v=20270104e"></script>
-<script src="game/weapons/knife-motion.js?v=20270104e"></script>
-<script src="game/effects/warm-up.js?v=20270104e"></script>
-<script src="game/weapons/viewmodel-motion.js?v=20270104e"></script>
+<script src="game/weapons/arsenal.js?v=20270104g"></script>
+<script src="game/weapons/materials.js?v=20270104g"></script>
+<script src="game/grenades/nade-models.js?v=20270104g"></script>
+<script src="game/character/held-weapons.js?v=20270104g"></script>
+<script src="game/weapons/arms.js?v=20270104g"></script>
+<script src="game/weapons/viewmodels.js?v=20270104g"></script>
+<script src="game/weapons/reload.js?v=20270104g"></script>
+<script src="game/weapons/reload-view.js?v=20270104g"></script>
+<script src="game/character/soldier-reload.js?v=20270104g"></script>
+<script src="game/weapons/view-clips.js?v=20270104g"></script>
+<script src="game/grenades/grenade-view.js?v=20270104g"></script>
+<script src="game/grenades/bomb-view.js?v=20270104g"></script>
+<script src="game/weapons/scope.js?v=20270104g"></script>
+<script src="game/weapons/handling.js?v=20270104g"></script>
+<script src="game/weapons/recoil.js?v=20270104g"></script>
+<script src="game/weapons/shooting.js?v=20270104g"></script>
+<script src="game/weapons/knife-motion.js?v=20270104g"></script>
+<script src="game/effects/warm-up.js?v=20270104g"></script>
+<script src="game/weapons/viewmodel-motion.js?v=20270104g"></script>
 
 <!-- Efektler ve bombalar -->
-<script src="game/effects/decals.js?v=20270104e"></script>
-<script src="game/effects/dropped-mags.js?v=20270104e"></script>
-<script src="game/effects/puffs.js?v=20270104e"></script>
-<script src="game/effects/blood.js?v=20270104e"></script>
-<script src="game/effects/tracers.js?v=20270104e"></script>
-<script src="game/effects/muzzle-flash.js?v=20270104e"></script>
-<script src="game/grenades/smoke.js?v=20270104e"></script>
-<script src="game/effects/blast.js?v=20270104e"></script>
-<script src="game/effects/snowfall.js?v=20270104e"></script>
-<script src="game/grenades/flash.js?v=20270104e"></script>
-<script src="game/grenades/he.js?v=20270104e"></script>
-<script src="game/grenades/grenades.js?v=20270104e"></script>
-<script src="game/grenades/flight.js?v=20270104e"></script>
-<script src="game/weapons/dropped-guns.js?v=20270104e"></script>
+<script src="game/effects/decals.js?v=20270104g"></script>
+<script src="game/effects/dropped-mags.js?v=20270104g"></script>
+<script src="game/effects/puffs.js?v=20270104g"></script>
+<script src="game/effects/blood.js?v=20270104g"></script>
+<script src="game/effects/tracers.js?v=20270104g"></script>
+<script src="game/effects/muzzle-flash.js?v=20270104g"></script>
+<script src="game/grenades/smoke.js?v=20270104g"></script>
+<script src="game/effects/blast.js?v=20270104g"></script>
+<script src="game/effects/snowfall.js?v=20270104g"></script>
+<script src="game/grenades/flash.js?v=20270104g"></script>
+<script src="game/grenades/he.js?v=20270104g"></script>
+<script src="game/grenades/grenades.js?v=20270104g"></script>
+<script src="game/grenades/flight.js?v=20270104g"></script>
+<script src="game/weapons/dropped-guns.js?v=20270104g"></script>
 
 <!-- Botlar -->
-<script src="game/bots/bot-list.js?v=20270104e"></script>
-<script src="game/bots/bot-model.js?v=20270104e"></script>
-<script src="game/bots/difficulty.js?v=20270104e"></script>
-<script src="game/bots/ammo.js?v=20270104e"></script>
-<script src="game/bots/combat.js?v=20270104e"></script>
-<script src="game/bots/pathfinding.js?v=20270104e"></script>
-<script src="game/bots/damage.js?v=20270104e"></script>
-<script src="game/bots/update.js?v=20270104e"></script>
-<script src="game/bots/casual-bot.js?v=20270104e"></script>
-<script src="game/bots/bot-shop.js?v=20270104e"></script>
-<script src="game/bots/tactics.js?v=20270104e"></script>
+<script src="game/bots/bot-list.js?v=20270104g"></script>
+<script src="game/bots/bot-model.js?v=20270104g"></script>
+<script src="game/bots/difficulty.js?v=20270104g"></script>
+<script src="game/bots/ammo.js?v=20270104g"></script>
+<script src="game/bots/combat.js?v=20270104g"></script>
+<script src="game/bots/pathfinding.js?v=20270104g"></script>
+<script src="game/bots/damage.js?v=20270104g"></script>
+<script src="game/bots/update.js?v=20270104g"></script>
+<script src="game/bots/casual-bot.js?v=20270104g"></script>
+<script src="game/bots/bot-shop.js?v=20270104g"></script>
+<script src="game/bots/tactics.js?v=20270104g"></script>
 
 <!-- Maç kuralları -->
-<script src="game/match/duel.js?v=20270104e"></script>
-<script src="game/match/assists.js?v=20270104e"></script>
-<script src="game/match/score.js?v=20270104e"></script>
-<script src="game/match/rounds.js?v=20270104e"></script>
-<script src="game/match/sides.js?v=20270104e"></script>
-<script src="game/match/money.js?v=20270104e"></script>
-<script src="game/match/refund.js?v=20270104e"></script>
-<script src="game/match/bomb.js?v=20270104e"></script>
-<script src="game/match/mvp.js?v=20270104e"></script>
-<script src="game/player/spectate.js?v=20270104e"></script>
-<script src="game/player/spectate-view.js?v=20270104e"></script>
-<script src="game/player/control.js?v=20270104e"></script>
+<script src="game/match/duel.js?v=20270104g"></script>
+<script src="game/match/assists.js?v=20270104g"></script>
+<script src="game/match/score.js?v=20270104g"></script>
+<script src="game/match/rounds.js?v=20270104g"></script>
+<script src="game/match/sides.js?v=20270104g"></script>
+<script src="game/match/money.js?v=20270104g"></script>
+<script src="game/match/refund.js?v=20270104g"></script>
+<script src="game/match/bomb.js?v=20270104g"></script>
+<script src="game/match/mvp.js?v=20270104g"></script>
+<script src="game/player/spectate.js?v=20270104g"></script>
+<script src="game/player/spectate-view.js?v=20270104g"></script>
+<script src="game/player/control.js?v=20270104g"></script>
 
 <!-- Arayüz -->
-<script src="game/ui/hud.js?v=20270104e"></script>
-<script src="game/ui/casual-hud.js?v=20270104e"></script>
-<script src="game/ui/crosshair.js?v=20270104e"></script>
-<script src="game/ui/feed-icons.js?v=20270104e"></script>
-<script src="game/ui/killfeed.js?v=20270104e"></script>
-<script src="game/ui/scoreboard.js?v=20270104e"></script>
-<script src="game/ui/side-menu.js?v=20270104e"></script>
-<script src="game/ui/match-end.js?v=20270104e"></script>
-<script src="game/ui/avatars.js?v=20270104e"></script>
-<script src="game/ui/profile.js?v=20270104e"></script>
-<script src="game/ui/name-screen.js?v=20270104e"></script>
-<script src="game/ui/rules.js?v=20270104e"></script>
-<script src="game/ui/settings.js?v=20270104e"></script>
-<script src="game/ui/hud-options.js?v=20270104e"></script>
-<script src="game/ui/controls.js?v=20270104e"></script>
-<script src="game/ui/career.js?v=20270104e"></script>
-<script src="game/ui/weapon-info.js?v=20270104e"></script>
-<script src="game/ui/weapon-menu.js?v=20270104e"></script>
-<script src="game/ui/buy-menu.js?v=20270104e"></script>
-<script src="game/ui/lobby.js?v=20270104e"></script>
-<script src="game/ui/match-loading.js?v=20270104e"></script>
-<script src="game/ui/menu.js?v=20270104e"></script>
-<script src="game/ui/menu-scene.js?v=20270104e"></script>
-<script src="game/ui/chat.js?v=20270104e"></script>
+<script src="game/ui/hud.js?v=20270104g"></script>
+<script src="game/ui/casual-hud.js?v=20270104g"></script>
+<script src="game/ui/crosshair.js?v=20270104g"></script>
+<script src="game/ui/feed-icons.js?v=20270104g"></script>
+<script src="game/ui/killfeed.js?v=20270104g"></script>
+<script src="game/ui/scoreboard.js?v=20270104g"></script>
+<script src="game/ui/side-menu.js?v=20270104g"></script>
+<script src="game/ui/match-end.js?v=20270104g"></script>
+<script src="game/ui/avatars.js?v=20270104g"></script>
+<script src="game/ui/profile.js?v=20270104g"></script>
+<script src="game/ui/name-screen.js?v=20270104g"></script>
+<script src="game/ui/rules.js?v=20270104g"></script>
+<script src="game/ui/settings.js?v=20270104g"></script>
+<script src="game/ui/hud-options.js?v=20270104g"></script>
+<script src="game/ui/controls.js?v=20270104g"></script>
+<script src="game/ui/career.js?v=20270104g"></script>
+<script src="game/ui/weapon-info.js?v=20270104g"></script>
+<script src="game/ui/weapon-menu.js?v=20270104g"></script>
+<script src="game/ui/buy-menu.js?v=20270104g"></script>
+<script src="game/ui/lobby.js?v=20270104g"></script>
+<script src="game/ui/match-loading.js?v=20270104g"></script>
+<script src="game/ui/menu.js?v=20270104g"></script>
+<script src="game/ui/menu-scene.js?v=20270104g"></script>
+<script src="game/ui/chat.js?v=20270104g"></script>
 
 <!-- Fare, konsol ve çok oyunculu -->
-<script src="game/input/actions.js?v=20270104e"></script>
-<script src="game/input/mouse.js?v=20270104e"></script>
-<script src="game/dev/commands.js?v=20270104e"></script>
-<script src="game/dev/console.js?v=20270104e"></script>
-<script src="game/multiplayer/transport.js?v=20270104e"></script>
-<script src="game/multiplayer/packets.js?v=20270104e"></script>
-<script src="game/multiplayer/smooth.js?v=20270104e"></script>
-<script src="game/multiplayer/lobby.js?v=20270104e"></script>
-<script src="game/multiplayer/room-view.js?v=20270104e"></script>
-<script src="game/multiplayer/room-dialog.js?v=20270104e"></script>
-<script src="game/multiplayer/connect.js?v=20270104e"></script>
-<script src="game/multiplayer/manual-code.js?v=20270104e"></script>
-<script src="game/multiplayer/comeback.js?v=20270104e"></script>
-<script src="game/multiplayer/host.js?v=20270104e"></script>
-<script src="game/multiplayer/guest.js?v=20270104e"></script>
-<script src="game/multiplayer/avatars.js?v=20270104e"></script>
-<script src="game/multiplayer/sync.js?v=20270104e"></script>
-<script src="game/multiplayer/casual-sync.js?v=20270104e"></script>
-<script src="game/multiplayer/buttons.js?v=20270104e"></script>
+<script src="game/input/actions.js?v=20270104g"></script>
+<script src="game/input/mouse.js?v=20270104g"></script>
+<script src="game/dev/commands.js?v=20270104g"></script>
+<script src="game/dev/console.js?v=20270104g"></script>
+<script src="game/multiplayer/transport.js?v=20270104g"></script>
+<script src="game/multiplayer/packets.js?v=20270104g"></script>
+<script src="game/multiplayer/smooth.js?v=20270104g"></script>
+<script src="game/multiplayer/lobby.js?v=20270104g"></script>
+<script src="game/multiplayer/room-view.js?v=20270104g"></script>
+<script src="game/multiplayer/room-dialog.js?v=20270104g"></script>
+<script src="game/multiplayer/connect.js?v=20270104g"></script>
+<script src="game/multiplayer/manual-code.js?v=20270104g"></script>
+<script src="game/multiplayer/comeback.js?v=20270104g"></script>
+<script src="game/multiplayer/host.js?v=20270104g"></script>
+<script src="game/multiplayer/guest.js?v=20270104g"></script>
+<script src="game/multiplayer/avatars.js?v=20270104g"></script>
+<script src="game/multiplayer/sync.js?v=20270104g"></script>
+<script src="game/multiplayer/casual-sync.js?v=20270104g"></script>
+<script src="game/multiplayer/buttons.js?v=20270104g"></script>
 
 <!-- Klavye, döngü ve başlatma (sırası önemli, en sonda kalmalı) -->
-<script src="game/input/keyboard.js?v=20270104e"></script>
-<script src="game/core/resize.js?v=20270104e"></script>
-<script src="game/core/loop.js?v=20270104e"></script>
-<script src="game/core/background.js?v=20270104e"></script>
-<script src="game/core/frame-rate.js?v=20270104e"></script>
-<script src="game/core/start.js?v=20270104e"></script>
-<script src="game/dev/debug-hook.js?v=20270104e"></script>
+<script src="game/input/keyboard.js?v=20270104g"></script>
+<script src="game/core/resize.js?v=20270104g"></script>
+<script src="game/core/loop.js?v=20270104g"></script>
+<script src="game/core/background.js?v=20270104g"></script>
+<script src="game/core/frame-rate.js?v=20270104g"></script>
+<script src="game/core/start.js?v=20270104g"></script>
+<script src="game/dev/debug-hook.js?v=20270104g"></script>
 </body>
 </html>

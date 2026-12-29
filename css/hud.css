@@ -1,41 +1,41 @@
 /* BASIC-STRIKE · Oyun içi göstergeler (HUD): can, mermi, nişan çizgisi, sohbet, öldürme akışı */
 
 .hud{position:fixed;z-index:5;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.85)}
-#topleft{left:16px;top:14px;font-size:13px;line-height:1.5;opacity:.94}
-#area{font-size:16px;font-weight:700;letter-spacing:.8px;color:#fff}
-.teambadge{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:2px 9px;border-radius:2px}
+#topleft{left:16px;top:14px;font-size:var(--t2);line-height:1.5;opacity:.94}
+#area{font-size:var(--t3);font-weight:700;letter-spacing:.8px;color:#fff}
+.teambadge{display:inline-block;margin-top:4px;font-size:var(--t1);font-weight:800;letter-spacing:1.6px;padding:2px 9px;border-radius:4px}
 .teambadge.blue{background:rgba(50,120,210,.22);border:1px solid rgba(90,170,255,.6);color:#b6d9ff}
 .teambadge.red{background:rgba(190,60,45,.22);border:1px solid rgba(255,110,90,.6);color:#ffc0b5}
 #mapbox{right:16px;top:14px;padding:0;overflow:hidden;line-height:0}
 #minimap{display:block;width:176px;height:176px}
-#bottombar{left:50%;bottom:12px;transform:translateX(-50%);font-size:11px;background:rgba(8,10,12,.6);padding:6px 13px;border-radius:2px;border:1px solid rgba(255,255,255,.09);white-space:nowrap;letter-spacing:.2px}
+#bottombar{left:50%;bottom:12px;transform:translateX(-50%);font-size:var(--t1);background:rgba(8,10,12,.6);padding:6px 13px;border-radius:4px;border:1px solid rgba(255,255,255,.09);white-space:nowrap;letter-spacing:.2px}
 #crosshair{position:fixed;left:50%;top:50%;z-index:6;pointer-events:none}
 .ch{position:absolute;background:#4dff88;box-shadow:0 0 2px rgba(0,0,0,.9)}
 #ch-dot{position:absolute;display:none;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:#4dff88;width:3px;height:3px}
 #scope{position:fixed;inset:0;z-index:3;display:none;pointer-events:none;background:radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0 33%, rgba(0,0,0,.985) 34%)}
 #scope .vline{position:absolute;left:50%;top:0;width:2px;height:100%;margin-left:-1px;background:rgba(8,8,8,.85)}
 #scope .hline{position:absolute;top:50%;left:0;height:2px;width:100%;margin-top:-1px;background:rgba(8,8,8,.85)}
-#protecthint{position:fixed;left:50%;top:61%;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;font-size:12px;font-weight:700;letter-spacing:1px;color:#9feaff;background:rgba(8,22,28,.72);border:1px solid rgba(120,220,255,.35);padding:4px 12px;border-radius:2px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
-#ammobox{right:16px;bottom:16px;text-align:right;font-size:13px;line-height:1.45;background:linear-gradient(90deg,transparent,rgba(8,10,12,.5));padding:5px 10px}
-#wepname{color:#fff;font-weight:700;font-size:15px;letter-spacing:.5px}
-#ammo{font-size:23px;font-weight:700;letter-spacing:1px}
+#protecthint{position:fixed;left:50%;top:61%;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;font-size:var(--t1);font-weight:700;letter-spacing:1px;color:#9feaff;background:rgba(8,22,28,.72);border:1px solid rgba(120,220,255,.35);padding:4px 12px;border-radius:4px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#ammobox{right:16px;bottom:16px;text-align:right;font-size:var(--t2);line-height:1.45;background:linear-gradient(90deg,transparent,rgba(8,10,12,.5));padding:5px 10px}
+#wepname{color:#fff;font-weight:700;font-size:var(--t3);letter-spacing:.5px}
+#ammo{font-size:var(--t4);font-weight:700;letter-spacing:1px}
 /* şarjör değişirken dönen halka. Yazı karakteri kullanma: tarayıcı yazı tipi ararken oyun 0,3 sn donuyordu */
 #ammo.rl::before{content:"";display:inline-block;width:.36em;height:.36em;margin-right:.24em;vertical-align:.1em;border:.065em solid currentColor;border-right-color:transparent;border-radius:50%;animation:ammoSpin .9s linear infinite}
 @keyframes ammoSpin{to{transform:rotate(360deg)}}
-#nades{font-size:10px;color:#c8c2b6;opacity:.9;letter-spacing:.4px}
-#score{opacity:.7;font-size:11.5px}
-#error{display:none;max-width:560px;padding:24px;text-align:center;line-height:1.6;color:#ff9c8a;font-size:18px}
+#nades{font-size:var(--t1);color:#c4cad1;opacity:.9;letter-spacing:.4px}
+#score{opacity:.7;font-size:var(--t1)}
+#error{display:none;max-width:560px;padding:24px;text-align:center;line-height:1.6;color:#ff9c8a;font-size:var(--t4)}
 
-#matchbar{left:50%;top:10px;transform:translateX(-50%);display:none;align-items:stretch;background:rgba(8,10,13,.8);border:1px solid rgba(255,255,255,.13);border-radius:2px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.35)}
-#matchbar .mscore{min-width:92px;display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;font-size:19px;font-weight:800;letter-spacing:.5px}
-#matchbar .mscore small{font-size:8.5px;letter-spacing:1.4px;opacity:.62;font-weight:700}
+#matchbar{left:50%;top:10px;transform:translateX(-50%);display:none;align-items:stretch;background:rgba(8,10,13,.8);border:1px solid rgba(255,255,255,.13);border-radius:4px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.35)}
+#matchbar .mscore{min-width:92px;display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 12px;font-size:var(--t4);font-weight:800;letter-spacing:.5px}
+#matchbar .mscore small{font-size:var(--t1);letter-spacing:1.4px;opacity:.62;font-weight:700}
 #matchbar .mscore.blue{color:#a9d4ff;border-right:2px solid rgba(74,158,255,.6)}
 #matchbar .mscore.red{color:#ffb9b0;border-left:2px solid rgba(228,92,79,.6)}
 #matchbar .mcenter{min-width:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 10px;background:rgba(255,255,255,.03)}
-#matchTimer{font-size:16px;font-weight:800;letter-spacing:1px;color:#f3f0ea}
-#matchGoal{font-size:8px;letter-spacing:1px;opacity:.55;margin-top:1px}
+#matchTimer{font-size:var(--t3);font-weight:800;letter-spacing:1px;color:#eef1f4}
+#matchGoal{font-size:var(--t1);letter-spacing:1px;opacity:.55;margin-top:1px}
 #killfeed{right:16px;top:208px;width:min(420px,42vw);display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.kf{display:flex;align-items:center;gap:9px;max-width:100%;box-sizing:border-box;height:28px;padding:0 11px;background:linear-gradient(90deg,rgba(9,11,14,.84),rgba(9,11,14,.70));border-radius:4px;border-left:3px solid #6fb4ff;font-size:13px;letter-spacing:.2px;animation:kfin .2s cubic-bezier(.2,.8,.3,1),kfout .3s ease-in 4.9s forwards}
+.kf{display:flex;align-items:center;gap:9px;max-width:100%;box-sizing:border-box;height:28px;padding:0 11px;background:linear-gradient(90deg,rgba(9,11,14,.84),rgba(9,11,14,.70));border-radius:4px;border-left:3px solid #6fb4ff;font-size:var(--t2);letter-spacing:.2px;animation:kfin .2s cubic-bezier(.2,.8,.3,1),kfout .3s ease-in 4.9s forwards}
 .kf.kf-by-red{border-left-color:#ff7d6d}
 .kf .kfn{min-width:0;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .kf .kf-blue{color:#8ec7ff}.kf .kf-red{color:#ff9f92}.kf .kf-you{font-weight:800}
@@ -44,45 +44,42 @@
 .kf .kfi{flex:0 0 auto;display:flex;align-items:center;color:#f1f3f5}
 .kf .kfi svg{display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 .kf .kfi-head{color:#ff6f5b}.kf .kfi-noscope{color:#ffd166}.kf .kfi-smoke{color:#c9d3dc}.kf .kfi-blind{color:#c9b2ff}
-.kf .kfw{flex:0 0 auto;color:#f1f3f5;font-size:10px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
+.kf .kfw{flex:0 0 auto;color:#f1f3f5;font-size:var(--t1);font-weight:800;letter-spacing:.6px;white-space:nowrap}
 @keyframes kfin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes kfout{to{opacity:0;transform:translateX(10px)}}
 #dmgflash{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%, rgba(160,20,10,0) 35%, rgba(150,18,8,.85) 100%);transition:opacity .1s linear}
 #flashov{position:fixed;inset:0;z-index:7;pointer-events:none;background:#fdfcf7;opacity:0}
 #deathmsg{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);z-index:9;display:none;pointer-events:none}
-#deathcount{font-size:12px;font-weight:700;letter-spacing:1px;color:#ffd8a8;background:rgba(8,10,13,.72);border:1px solid rgba(255,140,110,.25);border-radius:2px;padding:5px 13px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+#deathcount{font-size:var(--t1);font-weight:700;letter-spacing:1px;color:#ffd8a8;background:rgba(8,10,13,.72);border:1px solid rgba(255,140,110,.25);border-radius:4px;padding:5px 13px;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #healthbox{left:16px;bottom:16px;width:214px}
 .hbar-row{display:flex;align-items:center;gap:8px;margin-top:5px}
-.hbar-ico{width:16px;text-align:center;font-size:12px;opacity:.85}
-.hbar-bg{flex:1;height:14px;background:rgba(8,10,12,.72);border:1px solid rgba(255,255,255,.17);border-radius:1px;overflow:hidden;position:relative}
+.hbar-bg{flex:1;height:14px;background:rgba(8,10,12,.72);border:1px solid rgba(255,255,255,.17);border-radius:4px;overflow:hidden;position:relative}
 .hbar-fill{height:100%;width:100%;transition:width .18s ease-out}
-#hpbar{background:#57c04b}
-#armorbar{background:#5b9fd4}
-.hbar-num{width:34px;text-align:right;font-size:13px;font-weight:700}
+.hbar-num{width:34px;text-align:right;font-size:var(--t2);font-weight:700}
 
 #chatlog{position:fixed;left:16px;bottom:134px;z-index:6;width:min(460px,54vw);display:flex;flex-direction:column;gap:3px;pointer-events:none}
-#chatlog.open{pointer-events:auto;overflow-y:auto;max-height:min(44vh,300px);padding-right:5px;scrollbar-width:thin;scrollbar-color:rgba(240,162,51,.5) rgba(0,0,0,.25)}
+#chatlog.open{pointer-events:auto;overflow-y:auto;max-height:min(44vh,300px);padding-right:5px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.5) rgba(0,0,0,.25)}
 #chatlog.open::-webkit-scrollbar{width:7px}
 #chatlog.open::-webkit-scrollbar-track{background:rgba(0,0,0,.25)}
-#chatlog.open::-webkit-scrollbar-thumb{background:rgba(240,162,51,.5);border-radius:2px}
+#chatlog.open::-webkit-scrollbar-thumb{background:rgba(255,255,255,.5);border-radius:4px}
 #chatlog.open .chatline{flex:0 0 auto}
-.chatline{font-size:12px;line-height:1.4;padding:0 2px;background:none;border:0;border-radius:0;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.75);animation:chin .14s ease-out;transition:opacity .35s;word-break:break-word}
+.chatline{font-size:var(--t1);line-height:1.4;padding:0 2px;background:none;border:0;border-radius:0;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.75);animation:chin .14s ease-out;transition:opacity .35s;word-break:break-word}
 .chatline.out{opacity:0}
 .chatline.sys{opacity:.92}
-.chatline .chat-sys{color:#b6bec5;font-size:11px;letter-spacing:.3px;font-style:italic}
-.chatline .chat-tag{font-size:8px;font-weight:800;letter-spacing:.9px;margin-right:5px;color:#9aa29b;white-space:nowrap;opacity:.7}
-.chatline.team .chat-tag{color:#8ef0a8;opacity:.95}
+.chatline .chat-sys{color:#b6bec5;font-size:var(--t1);letter-spacing:.3px;font-style:italic}
+.chatline .chat-tag{font-size:var(--t1);font-weight:800;letter-spacing:.9px;margin-right:5px;color:#97a1ab;white-space:nowrap;opacity:.7}
+.chatline.team .chat-tag{color:#fff;opacity:.95}
 .chatline .chat-name{font-weight:800}
 .chatline .chat-name.blue{color:#8ec7ff}.chatline .chat-name.red{color:#ff9f92}.chatline .chat-name.you{color:var(--orange2)}
-.chatline .chat-text{color:#e6dfd0}
+.chatline .chat-text{color:#eef1f4}
 @keyframes chin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-#chatbar{position:fixed;left:16px;bottom:96px;z-index:12;display:flex;align-items:center;gap:7px;width:min(520px,60vw);background:rgba(10,12,15,.97);border:1px solid rgba(240,162,51,.3);border-radius:2px;padding:5px 8px;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#chatbar{position:fixed;left:16px;bottom:96px;z-index:12;display:flex;align-items:center;gap:7px;width:min(520px,60vw);background:rgba(10,12,15,.97);border:1px solid rgba(255,255,255,.3);border-radius:4px;padding:5px 8px;box-shadow:0 6px 24px rgba(0,0,0,.55)}
 #chatbar.hidden{display:none}
-#chatmode{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#8ef0a8;border:1px solid rgba(110,240,150,.35);background:rgba(80,200,120,.1);padding:2px 6px;border-radius:1px;white-space:nowrap}
-#chatmode.all{color:var(--orange2);border-color:rgba(240,162,51,.4);background:rgba(240,162,51,.1)}
-#chatinput{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f0ebe1;font-size:13px;letter-spacing:.3px;padding:2px 2px;user-select:text}
+#chatmode{font-size:var(--t1);font-weight:800;letter-spacing:1.2px;color:#fff;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);padding:2px 6px;border-radius:4px;white-space:nowrap}
+#chatmode.all{color:var(--orange2);border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)}
+#chatinput{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#eef1f4;font-size:var(--t2);letter-spacing:.3px;padding:2px 2px;user-select:text}
 #chatinput::placeholder{color:#777c80}
-#chathint{font-size:8.5px;letter-spacing:.8px;color:#8a8b84;white-space:nowrap}
+#chathint{font-size:var(--t1);letter-spacing:.8px;color:#97a1ab;white-space:nowrap}
 
 /* ayarlardan gizlenen yazılar (game/ui/hud-options.js) */
 .hide-place #area,.hide-team #teambadge,.hide-help #bottombar,.hide-score #score,#stats:empty{display:none}

@@ -6,7 +6,9 @@ var dmgFlashT = 0, deathT = 0, shakeT = 0;
 
 function updateHudNades() {
   if (!nadesEl) return;
-  nadesEl.textContent = txt('{0} Sis {1} · {2} Flaş {3} · {4} HE {5}', bindLabel('smoke'), nades.smoke, bindLabel('flash'), nades.flash, bindLabel('he'), nades.he);
+  // yalnız elinde olanlar: 4 Sis · 5 Flaş ×2
+  nadesEl.textContent = [['smoke', txt('Sis')], ['flash', txt('Flaş')], ['he', 'HE']].filter(function (n) { return nades[n[0]] > 0; })
+    .map(function (n) { return bindLabel(n[0]) + ' ' + n[1] + (nades[n[0]] > 1 ? ' ×' + nades[n[0]] : ''); }).join(' · ');
 }
 function updateHudAmmo() {
   if (!ammoEl || !wepEl) return;
@@ -27,7 +29,7 @@ function updateHudAmmo() {
   var suf = scopeLevel === 2 ? ' · 2x' : scopeLevel === 1 ? ' · 1x' : '';
   if (wcur.melee) {
     ammoEl.textContent = '—';
-    wepEl.textContent = txt('{0} · SOL HIZLI / SAĞ AĞIR', wcur.name);
+    wepEl.textContent = wcur.name;
     updateHudNades();
     return;
   }
@@ -66,6 +68,8 @@ function updateTeamHud() {
     teamBadgeEl.className = 'teambadge ' + (mySide() || 'spec');
   }
   document.body.classList.toggle('watching', watching);
+  // üstteki skorda kendi tarafının altı çizili
+  ['blue', 'red'].forEach(function (s) { matchbarEl.querySelector('.mscore.' + s).classList.toggle('mine', mySide() === s); });
   syncAvatarUI();
 }
 function updateMapHud() {
@@ -75,16 +79,17 @@ function updateMapHud() {
 function updateHudHealth() {
   if (hpBarEl) {
     hpBarEl.style.width = Math.max(0, player.hp) + '%';
-    hpBarEl.style.background = player.hp > 60 ? '#57c04b' : player.hp > 25 ? '#d8a434' : '#cf4436';
+    hpBarEl.style.background = player.hp > 50 ? '#eef1f4' : player.hp > 25 ? '#e8b04a' : '#e0584a';
   }
   if (armorBarEl) armorBarEl.style.width = Math.max(0, player.armor) + '%';
   if (hpNumEl) hpNumEl.textContent = Math.max(0, Math.round(player.hp));
   if (armorNumEl) armorNumEl.textContent = Math.max(0, Math.round(player.armor));
+  document.getElementById('healthbox').classList.toggle('bare', !(player.armor > 0));      // zırh yoksa zırh göstergesi de yok
   helmTagEl.classList.toggle('on', player.armor > 0 && player.helmet);
   kitTagEl.classList.toggle('on', !!player.cutter && bombOn());
 }
 
-// sol üstteki satır: FPS, ping ve konum (hangisinin görüneceği ayarlardan)
+// sol üstteki satır: FPS ve ping
 function updateHudStats() {
   if (!statsEl) return;
   var parts = [];
@@ -95,7 +100,6 @@ function updateHudStats() {
       parts.push(typeof ping === 'number' ? Math.round(ping) + ' MS' : '— MS');
     }
   }
-  if (hudShow.place) parts.push('X:' + player.x.toFixed(0) + ' Z:' + player.z.toFixed(0));
   statsEl.textContent = parts.join(' · ');
 }
 

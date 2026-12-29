@@ -220,7 +220,7 @@ function renderShop(shown) {
   });
   buyTitleEl.textContent = txt('SATIN AL');
   buyCashEl.textContent = cashText(cash);
-  buyInfoEl.textContent = txt('Sende: {0}. Kullanmadığını satın alma süresi içinde iade edebilirsin.', loadoutText());
+  buyInfoEl.textContent = txt('Sende: ') + loadoutText();
 }
 // her karede: geri sayım, bölge denetimi ve ekrandaki küçük ipucu
 function updateBuyMenu() {
@@ -249,7 +249,7 @@ function updateBuyMenu() {
   else {
     buyHintEl.classList.remove('note');
     if (playing && !locked && !dragFallback) text = lockTimer || lockBusy || escHeld ? '' : txt('Fareyi kilitlemek için bir tuşa bas ya da tıkla');
-    else if (playing && hudShow.help && !watching && !mapRestricted() && !ctrlOn() && (!casualOn() || roundCanBuy()) && inBuyZone()) text = bindLabel('buy') + (moneyOn() ? txt(' · satın al') : txt(' · silah değiştir'));
+    else if (playing && hudAnyShown() && !watching && !mapRestricted() && !ctrlOn() && (!casualOn() || roundCanBuy()) && inBuyZone()) text = bindLabel('buy') + (moneyOn() ? txt(' · satın al') : txt(' · silah değiştir'));
   }
   if (buyHintEl.textContent !== text) buyHintEl.textContent = text;
   buyHintEl.style.display = text ? 'block' : 'none';

@@ -33,18 +33,20 @@ function syncRulesUI() {
   var crowd = mpRole === 'host' && Object.keys(mpGuests).length > 1;        // 1v1 iki kişilik
   modeBtns.forEach(function (b) {
     var id = b.getAttribute('data-mode');
-    b.classList.toggle('sel', id === (duelMap() ? 'duel' : matchMode));
+    b.classList.toggle('active', id === (duelMap() ? 'duel' : matchMode));
     b.disabled = (startedOnce && !matchEnded) || (id === 'duel' && crowd);     // mod maç sürerken değişmez
   });
-  casualNoteEl.textContent = casualText();
-  duelNoteEl.textContent = crowd ? txt('Odada en çok 2 kişi olmalı') : txt('Bire bir, her tur doğuşlar değişir');
-  goalHintEl.textContent = txt('En çok {0} tur. {1} tur sonra taraflar değişir.', (roundGoal * 2 - 1), (roundGoal - 1));
+  modeNoteEl.textContent = modeNote() + (crowd ? ' · ' + txt('1v1 için odada en çok 2 kişi olmalı') : '');
+  goalSegEl.title = txt('En çok {0} tur. {1} tur sonra taraflar değişir.', (roundGoal * 2 - 1), (roundGoal - 1));
+  document.getElementById('botRules').style.display = duelMap() ? 'none' : '';       // 1v1'de sayı hep bire birdir
   document.getElementById('dmRules').style.display = casualOn() ? 'none' : '';
   document.getElementById('casualRules').style.display = casualOn() ? '' : 'none';
 }
-// bu haritada casual ne demek
-function casualText() {
-  var c = casualMap(duelMap() ? MAP_DEFS[lastFreeMap] : currentMap);
+// mod düğmelerinin yanındaki kısa açıklama
+function modeNote() {
+  if (duelMap()) return txt('Bire bir, her tur doğuşlar değişir');
+  if (matchMode !== 'casual') return txt('Ölünce hemen yeniden doğarsın');
+  var c = casualMap(currentMap);
   return !c ? '' : c.bomb ? txt('Turlu: bombayı kur ya da imha et') : txt('Turlu: karşı takımı bitiren kazanır');
 }
 function modeName() { return duelMap() ? txt('1v1 düello') : !casualOn() ? txt('Ölüm maçı') : bombOn() ? txt('Casual, bomba imha') : 'Casual'; }
@@ -56,7 +58,7 @@ function goalText() {
 
 // --- maç kuralları ---
 var goalBtns = Array.prototype.slice.call(document.querySelectorAll('#goalSeg .segbtn')), modeBtns = Array.prototype.slice.call(document.querySelectorAll('.modebtn'));
-var casualNoteEl = document.getElementById('casualNote'), duelNoteEl = document.getElementById('duelNote'), goalHintEl = document.getElementById('goalHint');
+var modeNoteEl = document.getElementById('modeNote'), goalSegEl = document.getElementById('goalSeg');
 // 1v1 ayrı bir ayar değil: 1v1 haritası seçiliyse oyun 1v1'dir. Mod düğmesi uygun haritaya geçer
 function duelMaps() { return Object.keys(MAP_DEFS).filter(function (id) { return MAP_DEFS[id].duel; }); }
 function setMatchMode(v) {

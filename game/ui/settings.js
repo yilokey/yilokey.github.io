@@ -61,10 +61,11 @@ function fpsFromScreen() {
   if (--fpsLooks <= 0) { fpsPicked.game = fpsPicked.menu = true; persistSettings(); }
   syncSettingLabels();
 }
+// eski sürüm her yazıyı açık kaydediyordu: o kayıttaki "açık" seçilmiş sayılmaz, "kapalı" oyuncunun seçimidir
 if (stored.hudShow && typeof stored.hudShow === 'object')
-  for (var hk in hudShow) if (typeof stored.hudShow[hk] === 'boolean') hudShow[hk] = stored.hudShow[hk];
+  for (var hk in hudShow) if (typeof stored.hudShow[hk] === 'boolean' && (stored.hudV === 2 || !stored.hudShow[hk])) hudShow[hk] = stored.hudShow[hk];
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
-if (typeof stored.radarTurn === 'boolean') radarTurn = stored.radarTurn;
+if (typeof stored.radarTurn === 'boolean' && stored.radarV === 2) radarTurn = stored.radarTurn;      // eski sürüm açık olarak kendi kaydediyordu
 if (typeof stored.snowFall === 'boolean') snowFall = stored.snowFall;
 if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsole;
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;
@@ -85,8 +86,8 @@ function persistSettings() {
       map: selectedMapId, mapFree: lastFreeMap, team: casualFlipped ? otherTeam(matchTeam) : matchTeam,           // devre arasındaki taraf değişimi ayara yazılmaz
       botsBlue: casualFlipped ? bots.red : bots.blue, botsRed: casualFlipped ? bots.blue : bots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit, mode: matchMode, rounds: roundGoal,
-      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, radarTurn: radarTurn, snowFall: snowFall, keys: bindSave(),
-      fpsGame: fpsGame, fpsMenu: fpsMenu, fpsPicked: fpsPicked, hudShow: hudShow
+      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, radarTurn: radarTurn, radarV: 2, snowFall: snowFall, keys: bindSave(),
+      fpsGame: fpsGame, fpsMenu: fpsMenu, fpsPicked: fpsPicked, hudShow: hudShow, hudV: 2
     }));
   } catch (e) {}
 }

@@ -59,7 +59,7 @@ function mpGuestAttach(conn, again) {
 function mpShowTeamPick(show) {
   if (!mpTeamPickEl) return;
   mpTeamPickEl.classList.toggle('on', !!show);
-  if (show && mpTeamPickStatusEl) mpTeamPickStatusEl.textContent = txt('Takım seçimi ana makineye gönderilecek.');
+  if (show && mpTeamPickStatusEl) mpTeamPickStatusEl.textContent = '';
 }
 function mpGuestChooseTeam(team) {
   if (mpRole !== 'guest') return;

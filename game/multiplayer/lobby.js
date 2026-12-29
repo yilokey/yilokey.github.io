@@ -170,10 +170,11 @@ function mpApplyMpLocks() {
   var play = document.getElementById('play');
   if (play) {
     play.disabled = false;
+    play.classList.toggle('wait', guest && !mpStarted && !startedOnce);        // beklerken yeşil değil
     if (guest) {
-      play.textContent = (mpStarted || startedOnce) ? txt('MAÇA KATIL ▶') : txt('ANA MAKİNE BEKLENİYOR ⏳');
+      play.textContent = (mpStarted || startedOnce) ? txt('MAÇA KATIL') : txt('ANA MAKİNE BEKLENİYOR');
     } else {
-      play.textContent = txt('MAÇI BAŞLAT ▶');
+      play.textContent = txt('MAÇI BAŞLAT');
     }
   }
   // ölümsüzlük / sınırsız mermi yalnızca lobi sahibinde

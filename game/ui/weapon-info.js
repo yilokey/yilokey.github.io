@@ -12,20 +12,20 @@ var WEAPON_NOTES = {
   rifle2: txt('AK-47\'den daha isabetli, daha yumuşak geri tepmeli tüfek. Orta-uzun mesafede kısa serilerle parlaktır.'),
   pistol2: txt('Ağır tabanca: kafaya 1, zırhsız gövdeye 2, zırhlıya 3 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.')
 };
-// silah kartı çubukları: [hasar, atış hızı, isabet, kontrol] (%)
+// silah kartı çubukları: [isabet, kontrol] (%)
 var WEAPON_BARS = {
-  rifle: [74, 86, 62, 58],
-  pistol: [45, 55, 78, 64],
-  glock: [40, 62, 68, 70],
-  sniper: [100, 12, 96, 18],
-  rifle2: [68, 92, 70, 66],
-  pistol2: [88, 38, 60, 30]
+  rifle: [62, 58],
+  pistol: [78, 64],
+  glock: [68, 70],
+  sniper: [96, 18],
+  rifle2: [70, 66],
+  pistol2: [60, 30]
 };
 var WEAPON_IMAGES = {
-  rifle: 'previews/weapons/ak47.png?v=20270104e',
-  sniper: 'previews/weapons/awp.png?v=20270104e',
-  rifle2: 'previews/weapons/m4a4.png?v=20270104e',
-  pistol: 'previews/weapons/usps.png?v=20270104e',
-  glock: 'previews/weapons/glock.png?v=20270104e',
-  pistol2: 'previews/weapons/deagle.png?v=20270104e'
+  rifle: 'previews/weapons/ak47.png?v=20270104g',
+  sniper: 'previews/weapons/awp.png?v=20270104g',
+  rifle2: 'previews/weapons/m4a4.png?v=20270104g',
+  pistol: 'previews/weapons/usps.png?v=20270104g',
+  glock: 'previews/weapons/glock.png?v=20270104g',
+  pistol2: 'previews/weapons/deagle.png?v=20270104g'
 };

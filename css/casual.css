@@ -1,20 +1,20 @@
-/* BASIC-STRIKE · Casual modu göstergeleri (game/ui/casual-hud.js) ve mod seçimi */
+/* BASIC-STRIKE · Casual modu göstergeleri (game/ui/casual-hud.js) */
 
 /* tur yazısı */
 #roundBanner{position:fixed;left:50%;top:104px;transform:translate(-50%,-10px);z-index:7;min-width:380px;max-width:92vw;padding:13px 34px 14px;text-align:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .22s,transform .22s,visibility .22s;background:rgba(8,10,13,.82);border-top:3px solid #dfe4e9;border-radius:4px}
 #roundBanner.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 #roundBanner.blue{border-top-color:#5b9bd5}#roundBanner.red{border-top-color:#e0584a}
-#roundTitle{display:block;font-size:27px;font-weight:800;letter-spacing:1.2px;line-height:1.15;color:#fff}
-#roundSub{display:block;margin-top:4px;font-size:15px;color:#cfd5db}
+#roundTitle{display:block;font-size:var(--t5);font-weight:800;letter-spacing:1.2px;line-height:1.15;color:#fff}
+#roundSub{display:block;margin-top:4px;font-size:var(--t3);color:#cfd5db}
 
 /* turun oyuncusu (game/match/mvp.js) */
-#roundMvp{display:none;align-items:center;justify-content:center;gap:8px;margin-top:11px;padding-top:10px;font-size:15px;color:#cfd5db;border-top:1px solid rgba(255,255,255,.14)}
+#roundMvp{display:none;align-items:center;justify-content:center;gap:8px;margin-top:11px;padding-top:10px;font-size:var(--t3);color:#cfd5db;border-top:1px solid rgba(255,255,255,.14)}
 #roundMvp.on{display:flex}
-#roundMvp i{font-size:21px;font-style:normal;line-height:1;color:#ffcf4a}#roundMvp b{max-width:230px;overflow:hidden;font-size:17px;font-weight:700;white-space:nowrap;text-overflow:ellipsis;color:#fff}
+#roundMvp i{font-size:var(--t4);font-style:normal;line-height:1;color:#ffcf4a}#roundMvp b{max-width:230px;overflow:hidden;font-size:var(--t3);font-weight:700;white-space:nowrap;text-overflow:ellipsis;color:#fff}
 #roundMvp.mine b{color:#ffcf4a}
 
 /* maç çubuğu: ayakta kalanlar ve son saniyeler */
-.alive{display:none;gap:4px;justify-content:center;min-height:7px;margin-top:4px;font-size:11px;letter-spacing:.2px;line-height:1.2}
+.alive{display:none;gap:4px;justify-content:center;min-height:7px;margin-top:4px;font-size:var(--t1);letter-spacing:.2px;line-height:1.2}
 body.casual .alive{display:flex}
 .alive i{width:7px;height:7px;border-radius:50%;background:#fff}
 .alive i.off{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
@@ -23,40 +23,31 @@ body.casual .alive{display:flex}
 /* para */
 #cashBox{position:fixed;left:24px;bottom:104px;z-index:5;display:none;align-items:flex-end;gap:14px}
 #cashBox.on{display:flex}
-#cashNow{font-size:27px;font-weight:700;line-height:1;color:#a9e68f;font-variant-numeric:tabular-nums}
-#cashLog div{font-size:13.5px;line-height:1.35;color:#c9f0b8}#cashLog .less{color:#ffb9b0}
-#bombTag{position:fixed;right:24px;bottom:150px;z-index:5;display:none;padding:5px 11px;font-size:13.5px;font-weight:700;letter-spacing:.4px;color:#fff;background:rgba(178,51,38,.88);border-radius:3px}
+#cashNow{font-size:var(--t5);font-weight:700;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#cashLog div{font-size:var(--t2);line-height:1.35;color:#eef1f4}#cashLog .less{color:#ffb9b0}
+#bombTag{position:fixed;right:24px;bottom:150px;z-index:5;display:none;padding:5px 11px;font-size:var(--t2);font-weight:700;letter-spacing:.4px;color:#fff;background:rgba(178,51,38,.88);border-radius:4px}
 #bombTag.on{display:block}
 
 body.casual #chatlog{bottom:178px}
 body.casual #chatbar{bottom:138px}
 body.dead #crosshair,body.dead #ammobox{visibility:hidden}body.dead.specfps #crosshair{visibility:visible}
-#helmTag,#kitTag{display:none;order:2;font-size:11.5px;font-weight:700;letter-spacing:.5px;color:#8ec7ff}
+#helmTag,#kitTag{display:none;order:2;font-size:var(--t1);font-weight:700;letter-spacing:.5px;color:#8ec7ff}
 body.casual #helmTag.on,body.casual #kitTag.on{display:block}
 #kitTag{color:#ffd166}
 
 /* ortadaki ipucu ve iş çubuğu */
-#useHint{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;padding:5px 13px;font-size:14.5px;font-weight:600;color:#fff;background:rgba(8,10,13,.7);border-radius:3px}
+#useHint{position:fixed;left:50%;top:62%;transform:translateX(-50%);z-index:6;display:none;pointer-events:none;padding:5px 13px;font-size:var(--t2);font-weight:600;color:#fff;background:rgba(8,10,13,.7);border-radius:4px}
 #useHint.on{display:block}
 #actBar{position:fixed;left:50%;top:56%;transform:translateX(-50%);z-index:7;display:none;width:300px;padding:10px 14px 13px;text-align:center;pointer-events:none;background:rgba(8,10,13,.82);border-radius:4px}
 #actBar.on{display:block}
-#actName{display:block;margin-bottom:8px;font-size:14px;font-weight:700;letter-spacing:.6px;color:#fff}
-.act-track{display:block;height:7px;background:rgba(255,255,255,.18);border-radius:2px;overflow:hidden}
+#actName{display:block;margin-bottom:8px;font-size:var(--t2);font-weight:700;letter-spacing:.6px;color:#fff}
+.act-track{display:block;height:7px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
 #actFill{display:block;height:100%;background:#ffb74a;transform:scaleX(0);transform-origin:0 50%}
 
 /* izleme */
 #specBar{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:6;display:none;min-width:240px;padding:9px 22px 10px;text-align:center;pointer-events:none;background:rgba(8,10,13,.78);border-radius:4px}
 #specBar.on{display:block}
-#specName{display:block;font-size:20px;font-weight:700;color:#fff}#specHelp{display:block;margin-top:2px;font-size:12.5px;color:#b9c1c9}
-
-/* mod seçimi: menüde haritaların üstünde */
-.modepick{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,300px));gap:10px;margin:0 0 6px}
-.modebtn{padding:11px 15px 12px;text-align:left;font-family:inherit;color:#eef1f4;background:rgba(16,20,26,.78);border:1px solid rgba(255,255,255,.14);border-radius:5px;cursor:pointer}
-.modebtn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.4)}
-.modebtn b{display:block;font-size:16px;letter-spacing:.3px}
-.modebtn small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:#aab3bc}
-.modebtn.sel{border-color:#6cc04a;background:rgba(40,66,38,.86)}.modebtn.sel small{color:#cfe6c5}
-.modebtn:disabled{opacity:.5;cursor:default}
+#specName{display:block;font-size:var(--t4);font-weight:700;color:#fff}#specHelp{display:block;margin-top:2px;font-size:var(--t1);color:#b9c1c9}
 
 /* paralı satın alma menüsü */
 #buyMenu .buy-gear{display:none}
@@ -65,17 +56,17 @@ body.casual #helmTag.on,body.casual #kitTag.on{display:block}
 #buyMenu.money .buy-gear{display:block}
 #buyMenu.money .buycard{grid-template-columns:24px 92px 1fr auto;gap:10px}
 #buyMenu.money .buy-gear .buycard{grid-template-columns:24px 1fr auto;min-height:57px}
-#buyMenu.money .buycard em{font-size:14.5px;font-variant-numeric:tabular-nums}
-.buyback{display:none;grid-column:2/-1;justify-self:end;margin-top:-4px;padding:3px 10px;border-radius:4px;background:#8a6420;color:#fff;font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+#buyMenu.money .buycard em{font-size:var(--t2);font-variant-numeric:tabular-nums}
+.buyback{display:none;grid-column:2/-1;justify-self:end;margin-top:-4px;padding:3px 10px;border-radius:4px;background:#8a6420;color:#fff;font-style:normal;font-size:var(--t1);font-weight:700;font-variant-numeric:tabular-nums}
 .buyback:hover{background:#b07f27}
 #buyMenu.money .buycard.canback .buyback{display:block}
 #buyMenu.money .buycard.canback.sel em{display:none}#buyMenu.money .buycard.canback.sel .buyback{grid-column:auto;margin:0;padding:5px 9px}
 #buyMenu.money .buycard.poor{opacity:.5}#buyMenu.money .buycard.poor em{color:#ff9d92}
-#buyCash{display:none;font-size:25px;font-weight:800;color:#a9e68f;font-variant-numeric:tabular-nums}
+#buyCash{display:none;font-size:var(--t5);font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
 #buyMenu.money #buyCash{display:block}
 .buy-side{display:flex;gap:22px;align-items:baseline}
 #buyMenu.money .buytxt small{white-space:normal}
 
 @media (max-width:900px){#buyMenu.money .buy-cols{grid-template-columns:1fr}}
-@media (max-width:720px){#roundBanner{min-width:0;padding:9px 18px}#roundTitle{font-size:20px}#roundSub{font-size:13px}.modepick{grid-template-columns:1fr 1fr 1fr;gap:6px}}
-@media (max-height:560px){#roundBanner{top:76px}#cashBox{bottom:88px}#cashNow{font-size:21px}}
+@media (max-width:720px){#roundBanner{min-width:0;padding:9px 18px}#roundTitle{font-size:var(--t4)}#roundSub{font-size:var(--t2)}}
+@media (max-height:560px){#roundBanner{top:76px}#cashBox{bottom:88px}#cashNow{font-size:var(--t4)}}

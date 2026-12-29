@@ -119,7 +119,7 @@ function mpGhostApply(gh, b) {
   gh.hp = b.hp; gh.armor = b.ar;
   gh.kills = b.k || 0; gh.deaths = b.d || 0; gh.assists = b.as || 0;
   if (b.tm && b.tm !== gh.team) setAvatarTeam(gh, b.tm);              // devre arası taraf değişimi
-  gh.netPrime = b.pn;
+  gh.netPrime = b.pn; gh.zoom = b.zm;
   if (b.st !== gh.state) {
     var nowS = performance.now() / 1000;
     if (b.st === 'falling') { if (gh.state === 'alive') { gh.state = 'falling'; gh.fallT = 0; gh.deathHit = unpackHit(b.dh); } }
@@ -176,6 +176,7 @@ function mpRemoteMove(av, p) {
 function mpRemoteUpdate(av, p) {
   if (!av || !p) return;
   mpRemoteMove(av, p);
+  av.zoom = p.zm | 0;                    // dürbünü: izleyen görür
   av.netPrime = p.pn ? 1 : 0;            // pimi çekti, kolu gergin bekliyor
   av.hp = p.hp; av.armor = p.ar;
   var alive = av.state === 'alive';

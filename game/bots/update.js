@@ -266,6 +266,7 @@ function animateTarget(t, dt, nowS, tgt) {
   }
   t.aimPitch += (Math.max(-1.1, Math.min(1.1, desiredPitch)) - t.aimPitch) * Math.min(1, dt * 10);
   stepSoldierReload(t, dt);                        // game/character/soldier-reload.js
+  if (!t.isRemote && !t.isGhost) t.zoom = botZoom(t, tgt, nowS);        // izleyen görür: game/player/spectate-view.js
   if (t.switchT < 1) t.switchT = Math.min(1, t.switchT + dt / 0.28);
   if (t.meleeT > 0) t.meleeT = Math.max(0, t.meleeT - dt * (t.meleeHeavy ? 2.0 : 3.2));
   if (t.throwT > 0) t.throwT = Math.max(0, t.throwT - dt / 0.5);

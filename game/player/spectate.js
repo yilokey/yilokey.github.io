@@ -1,6 +1,6 @@
 /* BASIC-STRIKE · Ölünce ve izleyiciyken izleme
    İzleyici (game/match/sides.js) iki takımdaki herkesi, her modda izler. Casual'da ölen, tur bitene kadar ayaktaki takım arkadaşlarını izlersin: önce onun gözünden (spectate-view.js), eğilme tuşuyla (Ctrl)
-   arkasından. Dışarıdan bakarken fare etrafına baktırır. Sol tık sonraki, sağ tık önceki oyuncu. Kimse kalmadıysa
+   arkasından. Gözünden bakarken görüş sabittir, dışarıdan bakarken fare etrafına baktırır. Sol tık sonraki, sağ tık önceki oyuncu. Kimse kalmadıysa
    kurulan bombaya ya da öldüğün yere bakılır. */
 'use strict';
 
