@@ -451,7 +451,7 @@ var LANG_EN = {
   '20 mermilik hafif tabanca. Mermi başına hasarı düşük, atışı hızlı; koşarken en az saçılan silahtır.': 'A light pistol with 20 rounds. Low damage per bullet but fast, and the most accurate gun while running.',
   'Tek isabetle öldüren ağır keskin nişancı. Ateş sonrası sürgü animasyonu oynar ve otomatik olarak yeniden dürbünlenir.': 'A heavy sniper rifle that kills with one hit. After a shot the bolt is worked and the scope comes back by itself.',
   'AK-47\'den daha isabetli, daha yumuşak geri tepmeli tüfek. Orta-uzun mesafede kısa serilerle parlaktır.': 'A more accurate rifle than the AK-47 with softer recoil. Shines at mid to long range with short bursts.',
-  'Ağır tabanca: gövdeye 2, kafaya 1 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.': 'A heavy pistol: 2 bullets to the body or 1 to the head is enough. Strong recoil; steady your aim between shots.',
+  'Ağır tabanca: kafaya 1, zırhsız gövdeye 2, zırhlıya 3 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.': 'A heavy pistol: 1 bullet to the head, 2 to an unarmored body or 3 to an armored one. Strong recoil; steady your aim between shots.',
 
   // game/ui/weapon-menu.js
   '{0} · normal hız': '{0} · normal speed',

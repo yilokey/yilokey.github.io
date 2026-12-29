@@ -3,7 +3,7 @@
 'use strict';
 
 // hit: merminin girdiği nokta ve yönü (makeHit); gövde ona göre düşer
-function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weaponId, noScope, throughSmoke, attackerKey, hit) {
+function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weaponId, noScope, throughSmoke, attackerKey, hit, byBot) {
   if (!t || t.state !== 'alive') return;
   var nowS = performance.now() / 1000;
   if (t.protectUntil > nowS) return;             // doğuş koruması
@@ -14,10 +14,9 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
   if (!own) assistRecord(vKey, aKey, byPlayer ? txt('SEN') : (attackerName || 'BOT'), Math.min(dmg, Math.max(0, t.hp)));
   var bp = hit || { x: t.group.position.x, y: t.group.position.y + (head ? 1.55 : 1.05), z: t.group.position.z };
   spawnBlood(bp, head, false);
-  var absorbed = armorSoak(t.armor, t.helmet, dmg, head, weaponId);
-  t.armor -= absorbed;
-  dmg -= absorbed;
-  t.hp -= dmg;
+  var cut = splitHit(t.armor, t.helmet, dmg, head, weaponId, byBot);
+  t.armor -= cut.armor;
+  t.hp -= cut.hp;
   if (byPlayer && !own && t.hp > 0) {           // vurulan bot atışın geldiği yeri hatırlar
     t.lastSeenX = player.x; t.lastSeenZ = player.z; t.lastSeenT = nowS;
     if (t.hp < 40) t.retreatT = Math.max(t.retreatT || 0, 2.5);

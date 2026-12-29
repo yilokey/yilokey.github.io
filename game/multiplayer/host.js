@@ -216,7 +216,7 @@ function mpHostSyncGuestHp(rec, m) {
   m.hp = rec.hp;
   m.ar = rec.ar;
 }
-function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit) {
+function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit, byBot) {
   if (!rec || !rec.team || rec.dead) return;
   if (roundFrozen() || (casualOn() && !rec.joined)) return;
   if (rec.buying && performance.now() < rec.buyUntil) return;
@@ -227,9 +227,9 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
   var kn = killerName || txt('OYUNCU'), kt = killerTeam || 'red', own = kt === rec.team;      // own: takım arkadaşı vurdu
   if (!own) assistRecord(rec.id, aKey, killerName || txt('OYUNCU'), Math.min(dmg, Math.max(0, rec.hp)));
   if (rec.avatar) spawnBlood({ x: rec.avatar.group.position.x, y: rec.avatar.group.position.y + (head ? 1.5 : 1.05), z: rec.avatar.group.position.z }, !!head, false);
-  var absorbed = armorSoak(rec.ar, rec.helmet, dmg, head, weaponId);
-  rec.ar -= absorbed; dmg -= absorbed;
-  rec.hp = Math.max(0, rec.hp - dmg);
+  var cut = splitHit(rec.ar, rec.helmet, dmg, head, weaponId, byBot);
+  rec.ar -= cut.armor;
+  rec.hp = Math.max(0, rec.hp - cut.hp);
   if (rec.last) { rec.last.hp = rec.hp; rec.last.ar = rec.ar; }
   if (rec.hp > 0) return;
   rec.dead = true; rec.deadAt = performance.now(); rec.deathHit = packHit(hit);
@@ -257,9 +257,9 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
 // Ana makine hasarı uyguladıktan sonra konuğa otoriter can değerini de yollar:
 // konuk donmuş/alt-tab olsa bile gerçek canı ve ölümü budur.
 // hit: merminin girdiği nokta ve yönü (makeHit); ölürse gövdesi ona göre düşer
-function mpSendAuthPd(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit) {
+function mpSendAuthPd(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit, byBot) {
   if (!rec || !rec.id) return;
-  mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit);
+  mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit, byBot);
   mpSendTo(rec.id, { t: 'pd', dmg: dmg, head: !!head, kn: killerName || txt('OYUNCU'), kt: killerTeam,
     kid: kid || null, w: weaponId, ns: !!noScope, sm: !!throughSmoke, bl: !!blind,
     ahp: typeof rec.hp === 'number' ? rec.hp : 100, aar: typeof rec.ar === 'number' ? rec.ar : 0 });

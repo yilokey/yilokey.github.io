@@ -2,22 +2,26 @@
    Oyuncunun can/zırh kaybı ve ölmesi. */
 'use strict';
 
-// zırhın üstlendiği hasar; kask yoksa (helmet false) kafayı korumaz, AWP zırhı deler
-function armorSoak(armor, helmet, dmg, head, weaponId) {
-  if (armor <= 0 || weaponId === 'sniper' || (head && helmet === false)) return 0;
-  return Math.min(armor, dmg * (head ? 0.25 : 0.5));
+// silahın def satırındaki dmg zırhlıya giden hasardır; zırhı kalmayan bunun BARE_MUL katını yer
+var BARE_MUL = 1.5;
+/* Vuruşun candan ve zırhtan götürdüğü. dmg: zırhsıza giden hasar · byBot: bot mermisi (hasarı difficulty.js'den gelir)
+   Kask yoksa (helmet false) kafa korunmaz, AWP zırhı deler. Kasklı kafaya giden hasar silahın helmDmg değeridir. */
+function splitHit(armor, helmet, dmg, head, weaponId, byBot) {
+  if (!(armor > 0) || weaponId === 'sniper' || (head && helmet === false)) return { hp: dmg, armor: 0 };
+  var soak = Math.min(armor, dmg * (head ? 0.25 : 0.5)), gun = !byBot && window.BS_WEAPONS[weaponId], def = gun && gun.def;
+  if (def && def.helmDmg) return { hp: head ? def.helmDmg : dmg / BARE_MUL, armor: soak };
+  return { hp: dmg - soak, armor: soak };        // bıçak, el bombası, bot mermisi
 }
-function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam) {
+function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam, byBot) {
   if (player.hp <= 0 || godMode) return;
   if (!startedOnce) return;                                    // başlamadan ölümsüzlük
   if (buyShield()) return;                                     // maça girişte silah seçerken
   if (performance.now() / 1000 < player.protectUntil) return;  // doğuş koruması
   if (attackerKey && attackerTeam !== player.team) assistRecord('me', attackerKey, attackerName || 'BOT', Math.min(dmg, Math.max(0, player.hp)));
   spawnBlood({ x: player.x, y: player.y + 1.1, z: player.z }, head, false);
-  var absorbed = armorSoak(player.armor, player.helmet, dmg, head, weaponId);
-  player.armor -= absorbed;
-  dmg -= absorbed;
-  player.hp = Math.max(0, player.hp - dmg);
+  var cut = splitHit(player.armor, player.helmet, dmg, head, weaponId, byBot);
+  player.armor -= cut.armor;
+  player.hp = Math.max(0, player.hp - cut.hp);
   dmgFlashT = 0.55;
   if (dmgFlashEl) dmgFlashEl.style.opacity = '0.5';
   playHurt();

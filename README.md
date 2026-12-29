@@ -49,7 +49,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 
 | Değiştirmek istediğin | Dosya |
 | --- | --- |
-| Silah hasarı, atış hızı, şarjör, geri tepme | `weapons/` içindeki silah, en alttaki `def` |
+| Silah hasarı, atış hızı, şarjör, geri tepme | `weapons/` içindeki silah, en alttaki `def` (`dmg` zırhlıya giden hasar, `helmDmg` kasklı kafaya giden) |
 | Şarjör değiştirme süresi | `weapons/` içindeki silah: `reloadFast` (şarjörde mermi varken), `reloadTime` (silah boşken) |
 | Şarjör değiştirirken elin yeri ve adımların zamanı | `weapons/` içindeki silah, `reload` satırları (`t` zamanlar, `mag` şarjörü tutan el, `cock` / `bolt` silahı kuran el) |
 | Şarjör değiştirirken silahın elde duruşu | `game/weapons/reload-view.js` → `RELOAD_VIEW` |
@@ -81,7 +81,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Casual: haritada bomba ve para var mı | `maps/` içindeki harita, `casual` satırı (satır yoksa casual oynanmaz) |
 | Casual: bomba bölgeleri, botların yolları ve tuttuğu yerler | `maps/dust2_flat.js` → `sites`, `tactics` |
 | Casual: botların planları | `game/bots/tactics.js` (çatışma `casual-bot.js`, alışveriş `bot-shop.js`) |
-| Kaskın ve zırhın ne kadar koruduğu | `game/player/damage.js` → `armorSoak` |
+| Zırhı kalmayana giden fazla hasar (%50) | `game/player/damage.js` → `BARE_MUL` |
+| Kaskın ve zırhın ne kadar koruduğu, zırhın aşınması | `game/player/damage.js` → `splitHit` |
 | Yerdeki silahı alma uzaklığı, kalma süresi | `game/weapons/dropped-guns.js` → `GUN_REACH`, `GUN_LIFE_DM` |
 | Ölüm maçında botların gezme hızı | `game/bots/update.js` → `ROAM_SPEED` |
 | Silah menüsünün süresi (15 sn), doğuş bölgesinin genişliği | `game/ui/buy-menu.js` → `BUY_TIME`, `buyRadius` |

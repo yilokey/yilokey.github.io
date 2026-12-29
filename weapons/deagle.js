@@ -48,7 +48,7 @@
   }
 
   W.pistol2 = {
-    def: { id: 'pistol2', name: 'Deagle', cls: 'pistol', speedMul: 1.1, auto: false, dmg: 53, headMul: 4, rpm: 267, magSize: 7, reserveMax: 35,
+    def: { id: 'pistol2', name: 'Deagle', cls: 'pistol', speedMul: 1.1, auto: false, dmg: 35, headMul: 4, helmDmg: 159, rpm: 267, magSize: 7, reserveMax: 35,
       spread: 0.008, bloom: 0.011, bloomMax: 0.055, kickUp: 1.6, kickSide: 0.26, reloadTime: 2.3, reloadFast: 1.8, moveSpread: 0.03,
       pos: { x: 0.3, y: -0.23, z: -0.54 }, muzzle: { x: 0.16, y: -0.16, z: -0.68 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)

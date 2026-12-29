@@ -83,7 +83,7 @@ function fireShot(heavy) {
           dmg = hitPart === 'leg' ? (w.legDmg || 85) : w.dmg;
           headHit = isHead;
         } else {
-          dmg = w.dmg * (isHead ? w.headMul : 1);
+          dmg = w.dmg * BARE_MUL * (isHead ? w.headMul : 1);      // zırhın payını splitHit düşer
           headHit = isHead;
         }
         if (tgt.isRemote) {

@@ -10,7 +10,7 @@ var WEAPON_NOTES = {
   glock: txt('20 mermilik hafif tabanca. Mermi başına hasarı düşük, atışı hızlı; koşarken en az saçılan silahtır.'),
   sniper: txt('Tek isabetle öldüren ağır keskin nişancı. Ateş sonrası sürgü animasyonu oynar ve otomatik olarak yeniden dürbünlenir.'),
   rifle2: txt('AK-47\'den daha isabetli, daha yumuşak geri tepmeli tüfek. Orta-uzun mesafede kısa serilerle parlaktır.'),
-  pistol2: txt('Ağır tabanca: gövdeye 2, kafaya 1 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.')
+  pistol2: txt('Ağır tabanca: kafaya 1, zırhsız gövdeye 2, zırhlıya 3 mermi yeter. Geri tepmesi yüksektir; her atış arasında nişanı toparla.')
 };
 // silah kartı çubukları: [hasar, atış hızı, isabet, kontrol] (%)
 var WEAPON_BARS = {
@@ -22,10 +22,10 @@ var WEAPON_BARS = {
   pistol2: [88, 38, 60, 30]
 };
 var WEAPON_IMAGES = {
-  rifle: 'previews/weapons/ak47.png?v=20270104d',
-  sniper: 'previews/weapons/awp.png?v=20270104d',
-  rifle2: 'previews/weapons/m4a4.png?v=20270104d',
-  pistol: 'previews/weapons/usps.png?v=20270104d',
-  glock: 'previews/weapons/glock.png?v=20270104d',
-  pistol2: 'previews/weapons/deagle.png?v=20270104d'
+  rifle: 'previews/weapons/ak47.png?v=20270104e',
+  sniper: 'previews/weapons/awp.png?v=20270104e',
+  rifle2: 'previews/weapons/m4a4.png?v=20270104e',
+  pistol: 'previews/weapons/usps.png?v=20270104e',
+  glock: 'previews/weapons/glock.png?v=20270104e',
+  pistol2: 'previews/weapons/deagle.png?v=20270104e'
 };

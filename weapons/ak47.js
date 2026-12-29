@@ -70,7 +70,7 @@
   }
 
   W.rifle = {
-    def: { id: 'rifle', name: 'AK-47', cls: 'rifle', speedMul: 1, auto: true, dmg: 36, headMul: 4, rpm: 600, magSize: 30, reserveMax: 90,
+    def: { id: 'rifle', name: 'AK-47', cls: 'rifle', speedMul: 1, auto: true, dmg: 25, headMul: 4, helmDmg: 108, rpm: 600, magSize: 30, reserveMax: 90,
       spread: 0.010, bloom: 0.006, bloomMax: 0.05, kickUp: 0.75, kickSide: 0.3, reloadTime: 2.4, reloadFast: 1.9, moveSpread: 0.032,
       pos: { x: 0.33, y: -0.24, z: -0.62 }, muzzle: { x: 0.24, y: -0.17, z: -0.86 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)

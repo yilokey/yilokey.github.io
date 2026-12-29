@@ -46,7 +46,7 @@
   }
 
   W.glock = {
-    def: { id: 'glock', name: 'Glock-18', cls: 'pistol', speedMul: 1.1, auto: false, dmg: 22, headMul: 4, rpm: 420, magSize: 20, reserveMax: 80,
+    def: { id: 'glock', name: 'Glock-18', cls: 'pistol', speedMul: 1.1, auto: false, dmg: 15, headMul: 4, helmDmg: 66, rpm: 420, magSize: 20, reserveMax: 80,
       spread: 0.009, bloom: 0.0065, bloomMax: 0.034, kickUp: 0.38, kickSide: 0.18, reloadTime: 2.0, reloadFast: 1.55, moveSpread: 0.018,
       pos: { x: 0.30, y: -0.23, z: -0.52 }, muzzle: { x: 0.16, y: -0.17, z: -0.62 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)

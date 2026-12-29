@@ -82,7 +82,7 @@ function botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end) {
   if (hm >= 0.45 || Math.abs(closest.y - 1.2) >= 0.95) return false;
   var headHit = closest.y > 1.45, wasAlive = player.hp > 0, own = t.team === player.team;
   player.lastHit = makeHit(closest, dir, wid, headHit ? 'head' : closest.y < 0.85 ? 'leg' : 'body');
-  hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team);
+  hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team, true);
   if (wasAlive && player.hp <= 0) {
     t.kills = (t.kills || 0) + (own ? -1 : 1);
     payKill(t, wid, own);
@@ -142,7 +142,7 @@ function botShoot(t, tgt) {
           // karşı oyuncu: ana makine otoriter uygular, konuğa da sonucu bildirir
           var remoteRec = mpGuests[hitBot.netId];
           if (remoteRec) {
-            mpSendAuthPd(remoteRec, dmg * (isHead ? 2.5 : 1), isHead, wid, t.name, t.team, t.id, false, false, t.stunT > 0, bHit);
+            mpSendAuthPd(remoteRec, dmg * (isHead ? 2.5 : 1), isHead, wid, t.name, t.team, t.id, false, false, t.stunT > 0, bHit, true);
           } else {
             mpSendTo(hitBot.netId, { t: 'pd', to: hitBot.netId,
               dmg: dmg * (isHead ? 2.5 : 1), head: isHead, w: wid,
@@ -150,7 +150,7 @@ function botShoot(t, tgt) {
           }
         } else {
           if (casualOn()) dmg *= BOT_VS_BOT[botDifficulty] || 1;
-          damageTarget(hitBot, dmg * (isHead ? 3 : 1), isHead, false, t.team, t.name, wid, false, false, null, bHit);
+          damageTarget(hitBot, dmg * (isHead ? 3 : 1), isHead, false, t.team, t.name, wid, false, false, null, bHit, true);
         }
         end.copy(solid.point);
       }

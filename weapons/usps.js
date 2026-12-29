@@ -52,7 +52,7 @@
   }
 
   W.pistol = {
-    def: { id: 'pistol', name: 'USP-S', cls: 'pistol', silenced: true, speedMul: 1.1, auto: false, dmg: 25, headMul: 4, rpm: 380, magSize: 12, reserveMax: 60,
+    def: { id: 'pistol', name: 'USP-S', cls: 'pistol', silenced: true, speedMul: 1.1, auto: false, dmg: 18, headMul: 4, helmDmg: 75, rpm: 380, magSize: 12, reserveMax: 60,
       spread: 0.007, bloom: 0.006, bloomMax: 0.03, kickUp: 0.45, kickSide: 0.16, reloadTime: 2.1, reloadFast: 1.65, moveSpread: 0.024,
       pos: { x: 0.30, y: -0.23, z: -0.52 }, muzzle: { x: 0.16, y: -0.17, z: -0.62 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
