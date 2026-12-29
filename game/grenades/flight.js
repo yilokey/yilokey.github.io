@@ -9,10 +9,10 @@ var NADE_SHOW = 1.45;                                         // havada iyi gör
 var nadeBits = [];                                            // fırlayan maşalar
 
 function nadeSolid(x, y, z) {
-  if (!walkable(Math.floor(x), Math.floor(z))) return true;
+  if (!openAt(x, z)) return true;
   for (var k = 0; k < props.length; k++) {
     var p = props[k];
-    if (x > p.x0 - NADE_R && x < p.x1 + NADE_R && z > p.z0 - NADE_R && z < p.z1 + NADE_R && y + NADE_R > p.y0 && y - NADE_R < p.y1 - 0.02) return true;
+    if (propNear(p, x, z, NADE_R) && y + NADE_R > p.y0 && y - NADE_R < p.y1 - 0.02) return true;
   }
   for (k = 0; k < rails.length; k++) {
     if (!nearRail(rails[k], x, z, NADE_R)) continue;
@@ -26,7 +26,7 @@ function nadeFloor(x, y, z) {
   var g = 0, k, r, h;
   for (k = 0; k < props.length; k++) {
     var p = props[k];
-    if (x > p.x0 - NADE_R && x < p.x1 + NADE_R && z > p.z0 - NADE_R && z < p.z1 + NADE_R && p.y1 <= y + 0.03 && p.y1 > g) g = p.y1;
+    if (propNear(p, x, z, NADE_R) && p.y1 <= y + 0.03 && p.y1 > g) g = p.y1;
   }
   var lists = [ramps, ledgeRamps];
   for (var l = 0; l < 2; l++) for (k = 0; k < lists[l].length; k++) {
@@ -74,10 +74,13 @@ function stepNade(gr) {
   var p = gr.mesh.position, v = gr.vel, h = NADE_STEP, n;
   gr.age += h; gr.fuse -= h;
   v.y -= NADE_GRAV * h;
+  var slant = mapLine && slantBounce(gr, h);
   n = p.x + v.x * h;
-  if (nadeSolid(n, p.y, p.z)) { nadeHitSound(gr, Math.abs(v.x)); v.x *= -0.42; v.z *= 0.85; gr.spin.multiplyScalar(-0.6); } else p.x = n;
+  if (slant) { /* bu adımda sekti */ }
+  else if (nadeSolid(n, p.y, p.z)) { nadeHitSound(gr, Math.abs(v.x)); v.x *= -0.42; v.z *= 0.85; gr.spin.multiplyScalar(-0.6); } else p.x = n;
   n = p.z + v.z * h;
-  if (nadeSolid(p.x, p.y, n)) { nadeHitSound(gr, Math.abs(v.z)); v.z *= -0.42; v.x *= 0.85; gr.spin.multiplyScalar(-0.6); } else p.z = n;
+  if (slant) { /* bu adımda sekti */ }
+  else if (nadeSolid(p.x, p.y, n)) { nadeHitSound(gr, Math.abs(v.z)); v.z *= -0.42; v.x *= 0.85; gr.spin.multiplyScalar(-0.6); } else p.z = n;
   n = p.y + v.y * h;
   var f = nadeFloor(p.x, p.y, p.z) + NADE_R;
   gr.ground = false;

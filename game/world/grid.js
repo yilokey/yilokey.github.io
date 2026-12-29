@@ -10,6 +10,7 @@ function walkable(cx, cz) {
 
 // --- 1 m ızgara ---
 function buildGrid() {
+  if (mapLine) { gridFromLine(); return; }                 // sınırı çizgiyle verilen harita: outline.js
   var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, i, r;
   for (i = 0; i < ROOMS.length; i++) {
     r = ROOMS[i];
@@ -31,12 +32,12 @@ function buildGrid() {
 
 // --- yürünebilir spawn noktaları ---
 function findClearSpot(x, z, r) {
-  if (walkable(Math.floor(x), Math.floor(z)) && npcClear(x, z, r)) return { x: x, z: z };
+  if (openAt(x, z) && npcClear(x, z, r)) return { x: x, z: z };
   for (var d = 0.6; d <= 7; d += 0.5) {
     for (var a = 0; a < 12; a++) {
       var ang = a * Math.PI / 6;
       var nx = x + Math.cos(ang) * d, nz = z + Math.sin(ang) * d;
-      if (walkable(Math.floor(nx), Math.floor(nz)) && npcClear(nx, nz, r)) return { x: nx, z: nz };
+      if (openAt(nx, nz) && npcClear(nx, nz, r)) return { x: nx, z: nz };
     }
   }
   return null;

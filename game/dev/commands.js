@@ -142,7 +142,7 @@ var COMMANDS = [
     if (x === null || z === null) return cmdErr(txt('Kullanım: tp 12 -4.5'));
     player.x = x; player.z = z; player.y = 0; player.vx = player.vz = 0;
     dcLog(txt('Işınlandın: {0}, {1}', x.toFixed(1), z.toFixed(1)), 'ok');
-    if (!walkable(Math.floor(x), Math.floor(z))) dcLog(txt('Burası duvarın içi olabilir. Çıkamazsan: noclip 1 ya da respawn'), 'dim');
+    if (!openAt(x, z)) dcLog(txt('Burası duvarın içi olabilir. Çıkamazsan: noclip 1 ya da respawn'), 'dim');
   } },
   { name: 'scope', alias: ['zoom'], group: txt('DENEME'), args: '<0|1|2>', desc: txt('AWP dürbünü'), need: 1, match: true,
     opts: function (i) { return i ? [] : [['0', txt('kapalı')], ['1', '1x'], ['2', '2x']]; }, run: function (a) {

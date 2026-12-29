@@ -168,7 +168,8 @@ function makeBrush() {
   // yumuşak temas gölgesi: duvar dipleri ve yerde duran her engel
   function contact() {
     var up = [0, 1, 0], y = 0.012, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], a = [0.02, 0.015, 0.01, 0.46], n = [0.02, 0.015, 0.01, 0], cs = [a, a, n, n];
-    edges().forEach(function (e) {
+    lineSegs.forEach(function (s) { var w = 0.6; quad('d', 'shade', [[s.ax, y, s.az], [s.bx, y, s.bz], [s.bx + s.nx * w, y, s.bz + s.nz * w], [s.ax + s.nx * w, y, s.az + s.nz * w]], up, uv, cs); });
+    if (!mapLine) edges().forEach(function (e) {
       var w = 0.6, c0 = corner(e, -1) < 0 ? T / 2 : -T / 2, c1 = corner(e, e.len) < 0 ? e.len - T / 2 : e.len + T / 2, s, p, q;
       for (p = c0; p < c1; p = q) { q = Math.min(c1, p + 24); quad('d', 'shade', [pt(e, p, T / 2, y), pt(e, q, T / 2, y), pt(e, q, T / 2 + w, y), pt(e, p, T / 2 + w, y)], up, uv, cs); }
     });
@@ -178,9 +179,13 @@ function makeBrush() {
         for (var t = 0, cx = p.x0 + 0.5, cz = p.z0 + 0.5; t < 14; t++) { var s0 = t * 0.4488, s1 = s0 + 0.4488; quad('d', 'shade', [[cx + Math.cos(s0) * 0.4, y, cz + Math.sin(s0) * 0.4], [cx + Math.cos(s1) * 0.4, y, cz + Math.sin(s1) * 0.4], [cx + Math.cos(s1) * 0.85, y, cz + Math.sin(s1) * 0.85], [cx + Math.cos(s0) * 0.85, y, cz + Math.sin(s0) * 0.85]], up, uv, cs); }
         return;
       }
-      var o = Math.min(0.5, 0.2 + (p.y1 - p.y0) * 0.22), i = 0.06, x0 = p.x0 + i, x1 = p.x1 - i, z0 = p.z0 + i, z1 = p.z1 - i, X0 = p.x0 - o, X1 = p.x1 + o, Z0 = p.z0 - o, Z1 = p.z1 + o;
-      [[[x0, z0], [x1, z0], [X1, Z0], [X0, Z0]], [[x0, z1], [x1, z1], [X1, Z1], [X0, Z1]], [[x0, z0], [x0, z1], [X0, Z1], [X0, Z0]], [[x1, z0], [x1, z1], [X1, Z1], [X1, Z0]]].forEach(function (q) { quad('d', 'shade', q.map(function (v) { return [v[0], y, v[1]]; }), up, uv, cs); });
+      if (p.ob) { at(p.ob.x, p.ob.z, p.ob.rot, function () { rim(-p.ob.hx, p.ob.hx, -p.ob.hz, p.ob.hz, p.y1 - p.y0); }); return; }
+      rim(p.x0, p.x1, p.z0, p.z1, p.y1 - p.y0);
     });
+    function rim(a0, a1, b0, b1, h) {
+      var o = Math.min(0.5, 0.2 + h * 0.22), i = Math.min(0.06, (a1 - a0) / 4, (b1 - b0) / 4), x0 = a0 + i, x1 = a1 - i, z0 = b0 + i, z1 = b1 - i, X0 = a0 - o, X1 = a1 + o, Z0 = b0 - o, Z1 = b1 + o;
+      [[[x0, z0], [x1, z0], [X1, Z0], [X0, Z0]], [[x0, z1], [x1, z1], [X1, Z1], [X0, Z1]], [[x0, z0], [x0, z1], [X0, Z1], [X0, Z0]], [[x1, z0], [x1, z1], [X1, Z1], [X1, Z0]]].forEach(function (q) { quad('d', 'shade', q.map(function (v) { return [v[0], y, v[1]]; }), up, uv, cs); });
+    }
   }
   // yere sürülmüş boya: yer yer aşınmış; c renk, a örtücülük
   function paint(x0, z0, x1, z1, c, a) {

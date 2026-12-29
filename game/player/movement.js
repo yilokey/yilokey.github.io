@@ -35,11 +35,14 @@ function updatePlayer(dt) {
   player.vx += (wx - player.vx) * acc;
   player.vz += (wz - player.vz) * acc;
 
+  var slid = mapLine && !noclip && slidePlayer(dt);       // eğik duvar: outline.js
   var nx = player.x + player.vx * dt;
-  if (noclip || !moveBlocked(nx, player.z, player.y)) player.x = nx;
+  if (slid) { /* yeri değişti */ }
+  else if (noclip || !moveBlocked(nx, player.z, player.y)) player.x = nx;
   else player.vx *= 0.2;
   var nz = player.z + player.vz * dt;
-  if (noclip || !moveBlocked(player.x, nz, player.y)) player.z = nz;
+  if (slid) { /* yeri değişti */ }
+  else if (noclip || !moveBlocked(player.x, nz, player.y)) player.z = nz;
   else player.vz *= 0.2;
 
   var g0 = groundHeight(player.x, player.z, player.y);
@@ -68,7 +71,7 @@ function updatePlayer(dt) {
       ny = railCeil(ny);
       for (var k = 0; k < props.length; k++) {
         var p = props[k];
-        if (player.x + PR > p.x0 && player.x - PR < p.x1 && player.z + PR > p.z0 && player.z - PR < p.z1) {
+        if (propNear(p, player.x, player.z, PR)) {
           if (player.y + PH <= p.y0 + 0.001 && ny + PH > p.y0) { ny = p.y0 - PH; player.vy = 0; }
         }
       }

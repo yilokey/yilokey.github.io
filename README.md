@@ -722,7 +722,7 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 | **Aim Redline** | Depo salonu: alt yarısı yeşil boyalı beyaz tuğla duvarlar, çelik direkler, demir çerçeveli pencereler, çelik makaslı ve ışıklıklı sac tavan, asma lambalar. Mavi ve kırmızı kepenk takımların tarafını gösterir; siperler tahta kasa, konteyner ve varildir. |
 | **AWP Lego 2** | Lego kalesi arenası: altın üs, iki yönlü rampa, güvertede yürünebilir platform, tam ortada deliğin üzerinde dört kapılı kule, kemerli doğu-batı tüneli, rampaların korkulukları geçilmez, delikten güverteye çıkan ve dış cephelerdeki tırmanılabilir kırmızı merdivenler, mavi/kırmızı/yeşil baseplate doğuş alanları; **yalnızca AWP + Deagle** (bıçak ve bombalar dahil). |
 | **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ege köyü görünümünde: kireç ve krem sıva, taş zemin kat, tahta kepenk, cumba, kiremit çatı, arnavut kaldırımı. Her cephe birkaç eve bölünür, komşu evler birbirine benzemez. Çeşme, kuyu, araba, saman yığını, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |
-| **Banana 1v1** | 2 kişilik muz sokağı düellosu: mavi doğuş sağ üstte, kırmızı doğuş sol altta; taş duvarlı dar sokak, paletler, kasalar ve variller. Çevrimdışı 1v1 bot, çok oyunculuda 1'e 1. Doğuş koruması yoktur; taraflardan biri ölünce tur yeniden başlar ve turlar ilerledikçe doğuş noktaları yer değiştirir. |
+| **Banana 1v1** | 2 kişilik muz sokağı düellosu: Inferno'nun Banana yolu; fıçılar ve kontrplak, kum torbaları, odun yığını, iki niş, üstte sandıklar. Çevrimdışı 1v1 bot, çok oyunculuda 1'e 1. Doğuş koruması yoktur; taraflardan biri ölünce tur yeniden başlar ve turlar ilerledikçe doğuş noktaları yer değiştirir. |
 | **Kaldrix** | Terk edilmiş tuğla fabrikasının avlusu (44 × 58 m; eskisinin yarı ölçüsü): ortada iki yandan merdivenle çıkılan, altından iki tünel geçen kemerli tuğla köprü; beton bariyerler, kademeli platformlar, paletli tuğla istifleri, dekovil hattı ve vagonlar, kasa yığınları. Dışarıda testere çatılı fabrikalar, bacalar ve su kulesi. Takımlar kendi renkli kapısının önündeki beşer noktada başlar; doğuş noktaları birbirini görmez. |
 
 Her harita kendi temasını, dokularını, doğuş noktalarını, bot rotalarını ve mini
@@ -751,13 +751,23 @@ AWP Lego 2 bilerek dışarıdadır, o oyuncak gibi görünür.
 
 Parçalar görüntüyü `K.brush()` ile çizer; 3, 6 ve 8. kuralların çoğunu o kendiliğinden uygular.
 
+### Eğik duvarlı harita
+
+Haritalar `addRoom` ile 1 metrelik karelerden kurulur, duvarları düz açılıdır. Kıvrılan yol için `K.setMapLine(köşeler, yükseklikler)`
+dış hattı köşe köşe verir (saat yönünde), `K.addSlant(x, z, dönüş, yarı en, yarı boy, y0, y1)` döndürülmüş siper koyar. Oyuncu ve botlar
+eğik duvarda kayar; mermi, bomba, görüş ve mini harita da aynı hattı kullanır (`game/world/outline.js`). Örnek: `maps/banana_1v1.js`,
+evleri ve siperleri `maps/parts/lane_parts.js`. Tanımına `outline: true` yazılır: harita
+editörü eğik hattı düzenleyemediği için bu haritayı açmaz, dosyasından değiştirilir.
+
 ### Banana 1v1 tur kuralları
 
 - OYNA ekranındaki **1v1** modunun haritasıdır.
 - Her tur **2 saniye** beklemeyle başlar; bu sırada kimse yürüyemez, ateş edemez.
 - Harita yalnızca **1'e 1** oynanır: çevrimdışı rakip bot sayısı 1'dir (dost bot
   yoktur), çok oyunculuda lobiye ikinci oyuncudan fazlası alınmaz ("Lobi dolu").
-- Doğuşlar sabittir: **mavi sağ üst**, **kırmızı sol alt**. Doğuş koruması
+- Yerleşim Inferno'nun Banana yoludur (CS:GO'daki **am_banana** düellosunun yeri): ölçüler ve siperlerin yeri radar
+  planından alındı, dokular oyunun kendisinin. Tek fark zeminin düz olmasıdır.
+- Doğuşlar: **mavi üstte B girişinde**, **kırmızı altta**; her turda yer değişir. Doğuş koruması
   uygulanmaz.
 - İki taraftan biri öldüğü anda tur biter; 2,6 saniye sonra yeni tur başlar,
   ölen/ölenler kendi doğuşlarına döner.

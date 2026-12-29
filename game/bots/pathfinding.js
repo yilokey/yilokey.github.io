@@ -180,8 +180,9 @@ function botMoveTo(t, tx, tz, maxStep, dt) {
   st = Math.min(gd, maxStep);
   var nx = px + (gx / gd) * st, nz = pz + (gz / gd) * st;
   var ox2 = px, oz2 = pz;
-  if (npcClear(nx, pz, 0.4) && !botBlocked(nx, pz, t)) { t.group.position.x = nx; }
-  if (npcClear(px, nz, 0.4) && !botBlocked(px, nz, t)) { t.group.position.z = nz; }
+  var slid = mapLine && slideBot(t, nx, nz);       // eğik duvarda duvar boyunca kayar
+  if (!slid && npcClear(nx, pz, 0.4) && !botBlocked(nx, pz, t)) { t.group.position.x = nx; }
+  if (!slid && npcClear(px, nz, 0.4) && !botBlocked(px, nz, t)) { t.group.position.z = nz; }
   var rdx = t.group.position.x - ox2, rdz = t.group.position.z - oz2;
   if (rdx * rdx + rdz * rdz > st * st * 0.09) {            // adıma göre: yüksek FPS'te adım küçüktür, takıldı sanılmasın
    moving = true; t.slide = null; t.slideT = 0; }

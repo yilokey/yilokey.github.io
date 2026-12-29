@@ -23,19 +23,19 @@ var menuCalm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: redu
 function menuCamClear(x, z, ang) {
   for (var d = 1.2; d <= MENU_DIST + 0.01; d += (MENU_DIST - 1.2) / 3) {
     var cx = x + Math.sin(ang) * d, cz = z + Math.cos(ang) * d;
-    if (!walkable(Math.floor(cx), Math.floor(cz)) || !npcClear(cx, cz, 0.45)) return false;
+    if (!openAt(cx, cz) || !npcClear(cx, cz, 0.45)) return false;
   }
   return true;
 }
 function menuViewDepth(x, z, ang) {      // askerin arkasında kaç metre açıklık var
   for (var d = 1; d < 30; d++) {
     var cx = x - Math.sin(ang) * d, cz = z - Math.cos(ang) * d;
-    if (!walkable(Math.floor(cx), Math.floor(cz)) || !npcClear(cx, cz, 0.3)) return d;
+    if (!openAt(cx, cz) || !npcClear(cx, cz, 0.3)) return d;
   }
   return 30;
 }
 function rateMenuSpot(x, z) {
-  if (!walkable(Math.floor(x), Math.floor(z)) || !npcClear(x, z, 0.6)) return null;
+  if (!openAt(x, z) || !npcClear(x, z, 0.6)) return null;
   var N = MENU_ANGLES, step = Math.PI * 2 / N, ok = [], depth = [], a, i, all = 0, sum = 0, best = null;
   for (a = 0; a < N; a++) {
     ok.push(menuCamClear(x, z, a * step));

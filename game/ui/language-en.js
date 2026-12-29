@@ -85,17 +85,15 @@ var LANG_EN = {
   'Büyük TDM köyü · ana cadde, iki bulvar, çarşılar, avlular, değirmen': 'Large TDM village · main street, two boulevards, markets, courtyards, a mill',
 
   // maps/banana_1v1.js
-  'Mavi Geçit': 'Blue Pass',
-  'Üst Avlu': 'Upper Yard',
+  'B Girişi': 'B Entrance',
   'Doğu Niş': 'East Nook',
-  'Muz Yolu 1': 'Banana 1',
-  'Muz Yolu 2': 'Banana 2',
-  'Muz Yolu 3': 'Banana 3',
-  'Muz Yolu 4': 'Banana 4',
-  'Alt Kavşak': 'Lower Junction',
-  'Sol Çıkmaz': 'Left Dead End',
-  'Kırmızı Geçit': 'Red Pass',
-  '2 kişilik muz sokak düellosu · turlu · her turda doğuşlar yer değiştirir': 'Two-player banana alley duel · rounds · spawns swap every round',
+  'Batı Niş': 'West Nook',
+  'Fıçılar': 'Barrels',
+  'Kum Torbaları': 'Sandbags',
+  'Odunluk': 'Logs',
+  'Banana': 'Banana',
+  'Alt Banana': 'Bottom Banana',
+  'Inferno Banana düellosu · kıvrımlı yol, fıçılar, kum torbaları, odunluk · turlu': 'Inferno Banana duel · curved lane, barrels, sandbags, logs · rounds',
   'ORTA': 'MID',
 
   // maps/kaldrix.js

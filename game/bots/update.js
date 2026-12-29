@@ -63,7 +63,7 @@ function updateTargets(dt) {
           if (!t.fleeX || (t.fleeT || 0) <= 0) {
             t.fleeT = 1.1;
             var fx = t.group.position.x + (ax2 / al) * 9, fz = t.group.position.z + (az2 / al) * 9;
-            if (walkable(Math.floor(fx), Math.floor(fz))) { t.fleeX = fx; t.fleeZ = fz; }
+            if (openAt(fx, fz)) { t.fleeX = fx; t.fleeZ = fz; }
             else { t.fleeX = 0; t.fleeZ = 0; }
           }
           if (t.fleeX) {
@@ -234,7 +234,7 @@ function roamSpot(t, nowS) {
       var all = currentMap.routes[Math.random() < 0.5 ? 'blue' : 'red'], r = all[Math.floor(Math.random() * all.length)], p = r[Math.floor(Math.random() * r.length)];
       px = p[0] + (Math.random() - 0.5) * 3; pz = p[1] + (Math.random() - 0.5) * 3;
     }
-    if (distTo(t, px, pz) > 8 && walkable(Math.floor(px), Math.floor(pz)) && npcClear(px, pz, 0.45)) { x = px; z = pz; break; }
+    if (distTo(t, px, pz) > 8 && openAt(px, pz) && npcClear(px, pz, 0.45)) { x = px; z = pz; break; }
   }
   return { x: x, z: z, pace: 0.88 + Math.random() * 0.24, end: nowS + 50 };
 }

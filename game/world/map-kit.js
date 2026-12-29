@@ -5,7 +5,7 @@
 // maps/*.js dosyaları bu nesne üzerinden oyunun çizim yardımcılarına erişir.
 var MAP_KIT = {
   MAPS: window.BS_MAPS || {},
-  addRoom: addRoom, addCrate: addCrate, addMetalCrate: addMetalCrate, addBarrel: addBarrel,
+  addRoom: addRoom, setMapLine: setMapLine, addSlant: addSlant, addCrate: addCrate, addMetalCrate: addMetalCrate, addBarrel: addBarrel,
   addBlock: addBlock, part: part, groundDecal: groundDecal, groundTint: groundTint,
   hazardStrip: hazardStrip, warehouseCeiling: warehouseCeiling, boxGeo: boxGeo, grainAlong: grainAlong,
   mergeGeos: mergeGeos, batchAdd: batchAdd, batchMat: batchMat, brush: worldBrush,

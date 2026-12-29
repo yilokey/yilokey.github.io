@@ -18,12 +18,14 @@ function botLosClear(t, tx, ty, tz) {
   var dx = tx - ax, dy = ty - ay, dz = tz - az;
   var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
   var steps = Math.max(2, Math.ceil(dist / 0.9));
+  if (mapLine && lineCrossed(ax, az, tx, tz)) return false;
   for (var i = 1; i < steps; i++) {
     var f = i / steps;
     var x = ax + dx * f, y = ay + dy * f, z = az + dz * f;
-    if (y < WALL_H && !walkable(Math.floor(x), Math.floor(z))) return false;
+    if (y < WALL_H && !openAt(x, z)) return false;
     for (var k = 0; k < props.length; k++) {
       var p = props[k];
+      if (p.ob) { if (i === 1 && propCuts(p, ax, ay, az, tx, ty, tz)) return false; continue; }
       if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && y > p.y0 && y < p.y1) return false;
     }
   }

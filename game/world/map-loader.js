@@ -21,7 +21,14 @@ var MAP_DEFS = {};
 
 function buildWallsAndFloor() {
   var wallGeos = [], i2, j2, j0, i0, len, gg;
-  for (i2 = GX; i2 <= GX + GW; i2++) {
+  lineSegs.forEach(function (s) {                 // eğik sınır: yüzü tam çizgide, kalınlığı dışa doğru
+    var h = s.h || WALL_H;
+    gg = boxGeo(s.len, h, 0.3, 0.5);
+    gg.rotateY(Math.atan2(s.nx, s.nz));
+    gg.translate((s.ax + s.bx) / 2 - s.nx * 0.15, h / 2, (s.az + s.bz) / 2 - s.nz * 0.15);
+    wallGeos.push(gg);
+  });
+  if (!mapLine) for (i2 = GX; i2 <= GX + GW; i2++) {
     j2 = GZ;
     while (j2 < GZ + GD) {
       if (walkable(i2 - 1, j2) !== walkable(i2, j2)) {
@@ -34,7 +41,7 @@ function buildWallsAndFloor() {
       } else j2++;
     }
   }
-  for (j2 = GZ; j2 <= GZ + GD; j2++) {
+  if (!mapLine) for (j2 = GZ; j2 <= GZ + GD; j2++) {
     i2 = GX;
     while (i2 < GX + GW) {
       if (walkable(i2, j2 - 1) !== walkable(i2, j2)) {
@@ -122,7 +129,7 @@ function clearWorld() {
   ledgeRamps.length = 0;
   rails.length = 0;
   ROOMS.length = 0;
-  grid = null; brush = null;
+  grid = null; brush = null; clearMapLine();
   wallMesh = null; floor = null;
   if (typeof clearBots === 'function') clearBots();
   if (typeof clearEffects === 'function') clearEffects();

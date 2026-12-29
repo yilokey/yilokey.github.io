@@ -22,7 +22,8 @@ function buildMinimap() {
   g = mapBase.getContext('2d');
   g.setTransform(k, 0, 0, k, -GX * k, -GZ * k);        // bundan sonra her şey metreyle çizilir
   g.fillStyle = t.miniFloor;
-  for (i = 0; i < GW; i++)
+  if (mapLine) { g.beginPath(); mapLine.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.closePath(); g.fill(); g.save(); g.clip(); }
+  else for (i = 0; i < GW; i++)
     for (j = 0; j < GD; j++)
       if (walkable(GX + i, GZ + j)) g.fillRect(GX + i - 0.02, GZ + j - 0.02, 1.04, 1.04);
   // eşyalar: üstüne çıkılan alçaklar açık, siper olan yüksekler koyu; tavan ve kapı üstü çizilmez, altından geçilir
@@ -32,13 +33,16 @@ function buildMinimap() {
     p = list[i];
     g.globalAlpha = p.y1 < 0.6 ? 0.25 : p.y1 < 1.45 ? 0.6 : 1;
     g.fillStyle = t.miniProp;
-    g.fillRect(p.x0, p.z0, p.x1 - p.x0, p.z1 - p.z0);
+    if (p.ob) { g.save(); g.translate(p.ob.x, p.ob.z); g.rotate(-p.ob.rot); g.fillRect(-p.ob.hx, -p.ob.hz, p.ob.hx * 2, p.ob.hz * 2); g.restore(); }
+    else g.fillRect(p.x0, p.z0, p.x1 - p.x0, p.z1 - p.z0);
   }
+  if (mapLine) g.restore();
   g.globalAlpha = 1;
   // duvar kenarı
   g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 0.3; g.lineCap = 'square';
   g.beginPath();
-  for (i = 0; i < GW; i++)
+  if (mapLine) { mapLine.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.closePath(); }
+  else for (i = 0; i < GW; i++)
     for (j = 0; j < GD; j++) {
       var x = GX + i, z = GZ + j;
       if (!walkable(x, z)) continue;

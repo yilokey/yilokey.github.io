@@ -124,7 +124,8 @@ function ragCollide(p, q, k, r, near, floorY) {
   // duvarlar (1 m'lik ızgara; duvar kalınlığının yarısı içeri taşar)
   if (y < WALL_H) {
     var m = r * 0.8 + WALL_T / 2;
-    for (var cx = Math.floor(x - m); cx <= Math.floor(x + m); cx++) for (var cz = Math.floor(z - m); cz <= Math.floor(z + m); cz++) {
+    if (mapLine) { var ro = pushOut({ x: x, z: z }, r, 9e9, 9e9); if (ro.hit) { x = ro.x; z = ro.z; hit = true; } }
+    else for (var cx = Math.floor(x - m); cx <= Math.floor(x + m); cx++) for (var cz = Math.floor(z - m); cz <= Math.floor(z + m); cz++) {
       if (walkable(cx, cz)) continue;
       var nx = Math.max(cx, Math.min(x, cx + 1)), nz = Math.max(cz, Math.min(z, cz + 1)), ddx = x - nx, ddz = z - nz, d2 = ddx * ddx + ddz * ddz;
       if (d2 >= m * m) continue;
@@ -143,6 +144,12 @@ function ragCollide(p, q, k, r, near, floorY) {
   // kasalar
   for (i = 0; i < near.props.length; i++) {
     var P = near.props[i];
+    if (P.ob) {                              // eğik engel: üstünde kal ya da yanından itil
+      if (y <= P.y0 - r || y >= P.y1 + r || !propNear(P, x, z, r)) continue;
+      if (P.y1 + r - y < 0.3) y = P.y1 + r;
+      else { var po = pushOut({ x: x, z: z }, r, P.y0, P.y1); x = po.x; z = po.z; }
+      hit = true; continue;
+    }
     if (x <= P.x0 - r || x >= P.x1 + r || z <= P.z0 - r || z >= P.z1 + r || y <= P.y0 - r || y >= P.y1 + r) continue;
     var a = x - (P.x0 - r), b = P.x1 + r - x, e = z - (P.z0 - r), f = P.z1 + r - z, up = P.y1 + r - y, mn = Math.min(a, b, e, f, up);
     if (mn === up) y = P.y1 + r; else if (mn === a) x = P.x0 - r; else if (mn === b) x = P.x1 + r; else if (mn === e) z = P.z0 - r; else z = P.z1 + r;
