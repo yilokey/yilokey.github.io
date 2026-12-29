@@ -1,1 +1,769 @@
-# yilokey.github.io
+# BASIC-STRIKE — r7
+
+Tarayıcıda çalışan, **tamamen çevrimdışı** bir FPS demosu. three.js r128
+projede gömülü; haritalar, silahlar, botlar, dokular ve sesler çalışma anında
+prosedürel olarak üretilir. Kurulum, derleme veya internet bağlantısı gerekmez.
+Aynı ağdaki bilgisayarlar **LAN eşler arası** maç yapabilir (kod kopyala-yapıştır
+yeterlidir; sunucu yoktur). İnternet varsa **tek kodla bağlanma** modu da hazır:
+oda açanın 6 haneli kodunu yazan herkes aynı lobiye katılabilir; lobi kalabalık
+olabilir (ana makine + birden fazla katılımcı).
+
+## Çalıştırma
+
+`index.html` dosyasına çift tıkla. Bu kadar.
+
+- Oyun `file://` üzerinden açılmaya hazırdır; `libs/three.min.js` klasörde durur.
+- İstersen VS Code Live Server gibi basit bir sunucuyla da açabilirsin.
+- Ayarlar ve oyuncu adı `localStorage` içinde (`dust2-settings-r7`) saklanır.
+
+## Dosya düzeni
+
+Her dosyanın ilk satırlarında ne işe yaradığı yazar.
+
+| Klasör | İçinde ne var |
+| --- | --- |
+| `index.html` | Menü ve ekran öğeleri, en altta yüklenen dosyaların listesi |
+| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası, bina cepheleri; semt renkleri en üstte `ZONES`) |
+| `weapons/` | Her silah ayrı dosya: hasar, şarjör, geri tepme ve model |
+| `sounds/` | Sesler: silah, arayüz, oyuncu, bomba, tur (`synth.js` sesi hesaplar, `engine.js` çalar) |
+| `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları (`desert.js` Dust II'nin sıvası, taşı, kumu, tahtası, tabelası) |
+| `css/` | Ekranların görünümü |
+| `previews/` | Harita ve silah resimleri |
+| `game/player/` | Oyuncu: hız, zıplama, doğuş, hasar alma, ölünce izleme |
+| `game/weapons/` | Ateş etme, şarjör değiştirme, dürbün, kollar, bıçak hareketleri, yere bırakılan silahlar |
+| `game/grenades/` | Sis, flaş, HE: modelleri, elde tutuş ve atış, uçuş, patlama |
+| `game/character/` | Asker: gövde, kıyafet, eller, duruş ve yürüyüş, elindeki silah, ragdoll |
+| `game/bots/` | Botlar: zorluk, yol bulma, savaş, casual taktikleri ve alışverişi |
+| `game/match/` | Skor, maç sonu, asist, 1v1 turları; casual: turlar, para, bomba |
+| `game/multiplayer/` | Oda, bağlantı, eşzamanlama |
+| `game/ui/` | Menü, lobi, isim ekranı, silah menüsü, HUD, skor tablosu, ayarlar, sohbet |
+| `game/world/` | Harita motoru: çarpışma, tema, mini harita |
+| `game/effects/` | Kan, toz, mermi izi, namlu alevi, patlama |
+| `game/input/` | Klavye, fare ve tuş atamaları |
+| `game/dev/` | Geliştirici konsolu ve `window.__dust2` |
+| `game/core/` | Oyun döngüsü, sahne, varsayılan değerler |
+| `map-editor/` | Harita editörü (`map-editor/index.html`, çift tıkla): harita kurma, düzenleme, JS alma ve verme. Oyun bunu yüklemez |
+| `libs/` | three.js (dokunma) |
+
+### Neyi nereden değiştiririm?
+
+| Değiştirmek istediğin | Dosya |
+| --- | --- |
+| Silah hasarı, atış hızı, şarjör, geri tepme | `weapons/` içindeki silah, en alttaki `def` |
+| Şarjör değiştirme süresi | `weapons/` içindeki silah: `reloadFast` (şarjörde mermi varken), `reloadTime` (silah boşken) |
+| Şarjör değiştirirken elin yeri ve adımların zamanı | `weapons/` içindeki silah, `reload` satırları (`t` zamanlar, `mag` şarjörü tutan el, `cock` / `bolt` silahı kuran el) |
+| Şarjör değiştirirken silahın elde duruşu | `game/weapons/reload-view.js` → `RELOAD_VIEW` |
+| Şarjör kuralları (mermi ne zaman dolar, yarıda kesilince ne olur) | `game/weapons/reload.js` |
+| Rakibin şarjör sesinin duyulduğu uzaklık (15 m) | `game/character/soldier-reload.js` → `RELOAD_HEAR` |
+| Yere düşen şarjörün kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
+| Silahın ateş, şarjör ve kurma sesi | `sounds/weapons.js` → `GUN_SND` (silah başına), `STAGE_SND` (şarjörün adımları), USP-S'in atışı `quietShot` |
+| Menü ve lobi sesleri | `sounds/ui.js` → `UI_SND`; hangi düğme hangisini çalar: `uiKind` |
+| Tur başı, tur sonu, bomba kuruldu sesleri | `sounds/round.js` |
+| Eski ve yeni sesleri yan yana dinlemek | `ses-dinle.html` (çift tıkla; oyun bunu kullanmaz, silinebilir) |
+| Silahı susturuculu yapmak (kısık ses, namlu alevi yok) | `weapons/` içindeki silah, `def` satırına `silenced: true` |
+| Casual: tur süresi (2 dk), tur başı bekleme (8 sn), maçı alan tur seçenekleri | `game/match/rounds.js` → `ROUND_TIME`, `ROUND_FREEZE`, `ROUND_GOALS` |
+| Casual: bir haritaya özel tur başı bekleme (AWP Lego ve Redline 3 sn) | `maps/` içindeki harita, `casual` satırı → `freeze` |
+| 1v1: tur başı bekleme (2 sn) | `game/match/duel.js` → `DUEL_WAIT` |
+| Satın alınanın iadesi | `game/match/refund.js` |
+| Ölünce izleme: göz ve dışarıdan görüntü | `game/player/spectate-view.js` (kimi izlediğin `spectate.js`) |
+| Ölünce botun kontrolünü alma | `game/player/control.js` |
+| Merdivene tırmanma hızı ve hissi | `game/player/climb.js` → `CLIMB_UP`, `CLIMB_DOWN` |
+| "Emin misin" pencereleri (lobiye dönme, harita değişme) | `game/ui/sure-dialog.js` |
+| Casual: silah, zırh ve bomba fiyatları, hangi takım ne alabilir | `game/match/money.js` → `SHOP` |
+| Casual: tur ve öldürme parası | `game/match/money.js` → `CASH_…` satırları |
+| Casual: bombanın süresi (40 sn), kurma (3 sn), imha (kitsiz 10 sn, kitle 6 sn), patlama gücü | `game/match/bomb.js` → `BOMB_TIME`, `PLANT_TIME`, `DEFUSE_TIME`, `DEFUSE_KIT`, `BOMB_R`, `BOMB_DMG` |
+| Casual: turun oyuncusu (MVP) kime verilir | `game/match/mvp.js` → `mvpPick` |
+| C4'ün modeli, elde ve sırtta duruşu | `game/grenades/bomb-view.js` (`C4_REST`, `C4_WORK`), sırttaki yeri `game/match/bomb.js` → `bombTick` |
+| Maç sonu ekranı | `game/ui/match-end.js`, görünüşü `css/match-end.css` |
+| Oyunun İngilizcesi | `game/ui/language-en.js` (sol Türkçe, sağ İngilizce); çalışması `game/ui/language.js` |
+| Casual: haritada bomba ve para var mı | `maps/` içindeki harita, `casual` satırı (satır yoksa casual oynanmaz) |
+| Casual: bomba bölgeleri, botların yolları ve tuttuğu yerler | `maps/dust2_flat.js` → `sites`, `tactics` |
+| Casual: botların planları | `game/bots/tactics.js` (çatışma `casual-bot.js`, alışveriş `bot-shop.js`) |
+| Kaskın ve zırhın ne kadar koruduğu | `game/player/damage.js` → `armorSoak` |
+| Yerdeki silahı alma uzaklığı, kalma süresi | `game/weapons/dropped-guns.js` → `GUN_REACH`, `GUN_LIFE_DM` |
+| Ölüm maçında botların gezme hızı | `game/bots/update.js` → `ROAM_SPEED` |
+| Silah menüsünün süresi (15 sn), doğuş bölgesinin genişliği | `game/ui/buy-menu.js` → `BUY_TIME`, `buyRadius` |
+| Açılış ekranı: en az kalma süresi (0,8 sn), yazıları | `game/ui/boot-screen.js` → `BOOT_MIN`, `BOOT_STEPS` (görünüş `css/loading.css`) |
+| Maç yükleme ekranı: süresi (3 sn), ipuçları | `game/ui/match-loading.js` → `LOAD_MIN`, `LOAD_TIPS` (görünüş `css/loading.css`) |
+| Süre dolunca verilen silahlar | `maps/` içindeki harita, `buy` satırı |
+| Menüdeki silah açıklaması ve çubukları | `game/ui/weapon-info.js` ve `index.html` (`wcard`) |
+| Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
+| Ana menüde askerin durduğu yer | `maps/` içindeki harita, `menu: [x, z]` satırı (yoksa oyun açık bir yer seçer) |
+| İlk FPS sınırı (ekranın Hz değeri) | `game/ui/settings.js` → `fpsFromScreen`; seçilebilen değerler aynı dosyada `FPS_STEPS` |
+| Zıplarken silahın, kasaya çıkarken gözün yumuşaklığı | `game/weapons/view-clips.js` → `RUN_POSE_RATE`, `game/player/movement.js` → `STEP_EASE_RATE` |
+| Dost ateşi kuralı | `game/match/score.js` → `canHurt`; konsol komutu `friendlyfire` |
+| Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js` |
+| Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
+| Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
+| Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
+| Ateşten sonra nişanın geri inme hızı ve beklemesi | `game/weapons/recoil.js` → `RECOIL_BACK`, `RECOIL_WAIT` |
+| Dururken ilk merminin sapması | `game/weapons/handling.js` → `STILL_SPREAD` |
+| Silahın ateşten sonra dinlenme süresi | `game/weapons/recoil.js` → `HEAT_COOL` |
+| AWP'nin ateşten sonra kurulma süresi | `game/weapons/scope.js` → `AWP_BOLT_TIME`; `weapons/awp.js` içindeki `rpm` de buna uymalı (60 / süre) |
+| Deagle'ın elde şahlanması | `weapons/deagle.js` → `rise` (silah), `kickUp` (nişan) |
+| Ani dönme süzgecinin ayarı | `game/input/mouse.js` → `LOOK_JUMP`, `LOOK_FIT` |
+| Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
+| Bot isimleri | `game/bots/bot-list.js` |
+| Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
+| Vurulanın ne kadar savrulduğu (silaha göre), düşme hızı | `game/character/ragdoll.js` → `RAG_PUSH`, `RAG_GRAV` |
+| Elin silahı nereden tuttuğu | `weapons/` içindeki silah, `hold` satırları |
+| Gez ve arpacık | `weapons/` içindeki silah, `build` içinde "gez" ve "arpacık" yazan satırlar (mat siyah rengi `game/weapons/materials.js` → `matteMat`) |
+| Askerin eğilmesi, çömelme yüksekliği, adım boyu | `game/character/pose.js` → `AIM_LEAN`, `CROUCH_DROP`, `gaitLength` |
+| Haritada kasa, duvar, doğuş yeri, bot yolu | `map-editor/index.html` ya da `maps/` içindeki harita |
+| Gökyüzü, sis, güneş rengi | `game/world/themes.js` |
+| İlk açılıştaki harita, bot sayısı, hedef, süre | `game/core/state.js` |
+| Tuşlar | Oyunda **KONTROLLER** bölümü. Varsayılanlar `game/input/bindings.js` → `BINDS`, tuşun yaptığı iş `game/input/actions.js`, ekranı `game/ui/controls.js` |
+| Bomba sayısı | `nades` değerleri: `game/grenades/grenades.js` ve `game/player/spawn.js` (ikisi aynı olsun) |
+| Bombanın atılış hızı | `game/grenades/grenades.js` → `NADE_SPEED` |
+| Bombanın sekmesi, patlama süresi | `game/grenades/flight.js` → `NADE_FUSE`, `stepNade` |
+| Bombayı tutuş, pim çekme, kol hareketi | `game/grenades/grenade-view.js` → `NADE_CLIPS` |
+| Bombaların modeli ve boyası | `game/grenades/nade-models.js`, `textures/nades.js` |
+| Patlama görüntüsü, sisin süresi | `game/effects/blast.js`, `game/grenades/smoke.js` → `SMOKE_TIME` |
+| Bıçağın elde duruşu, savurma ve saplama | `game/weapons/knife-motion.js` → `KNIFE_IDLE`, `KNIFE_CLIPS` |
+| Oda kurma penceresi ve çok oyunculu ekranı | `game/multiplayer/room-dialog.js` (pencere), `game/multiplayer/room-view.js` (açık oda), görünüş `css/room.css` |
+| Oda sahibi kopunca kaç saniye beklendiği (15 sn) | `game/multiplayer/state.js` → `MP_WAIT_S` (işleyişi `game/multiplayer/comeback.js`) |
+| Dönünce oyuncuları toplamak için en çok kaç saniye durulduğu (8 sn) | `game/multiplayer/state.js` → `MP_HOLD_S` |
+| Saniyede kaç konum paketi gittiği (60) | `game/multiplayer/packets.js` → `NET_HZ` |
+| Rakiplerin ekranda akıcı yürümesi | `game/multiplayer/smooth.js` |
+| Renkler, yazı boyutu, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
+| Öldürme akışındaki silah ve vuruş ikonları | `game/ui/feed-icons.js` (satırın düzeni `game/ui/killfeed.js`, renkleri `css/hud.css`) |
+| Konsol komutu | `game/dev/commands.js` → `COMMANDS` (pencere `game/dev/console.js`, görünüş `css/console.css`) |
+
+### Yeni harita eklemek
+
+En kolayı `map-editor/index.html`: haritayı çiz, **Dışa aktar → Oyuna ekle** de; aşağıdaki adımları
+kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
+
+1. `maps/kaldrix.js` dosyasını kopyala (ör. `maps/yeni.js`). En alttaki
+   `M.kaldrix` adını `M.yeni` yap; `name`, `desc`, doğuşlar ve yolları düzenle.
+   `buy` satırı, oyuncu silah seçmezse hangi takıma ne verileceğini söyler;
+   silersen mavi AK-47, kırmızı M4A4 alır (ikisi de USP-S ile).
+2. `index.html` altındaki "Haritalar" grubuna `maps/yeni.js` satırını ekle.
+3. `index.html` içinde bir `mcard` düğmesini kopyala, `data-map="yeni"` yap.
+4. `previews/` klasörüne `yeni.jpg` (kart) ve `yeni_hero.jpg` (sabit arka plan ve maç
+   yükleme ekranı) koy.
+
+### Yeni silah eklemek
+
+1. `weapons/m4a4.js` dosyasını kopyala (ör. `weapons/yeni.js`). `W.rifle2` ve
+   `def` içindeki `id` değerini `yeni` yap, `name` ve değerleri düzenle.
+   `hold` satırları ellerin yerini söyler: `right` ve `left` içinde `at` tutulan
+   nokta, `f` parmakların, `p` avucun baktığı yön; `butt` omza dayanan uç.
+   Asker ve senin ellerin aynı satırları kullanır. `reload` satırları da şarjör
+   değiştirirken ellerin yerini ve zamanını söyler.
+2. `index.html` altındaki "Silahlar" grubuna `weapons/yeni.js` satırını ekle.
+3. `game/weapons/arsenal.js`: `WEAPON_ORDER` listesinin **sonuna** `'yeni'`
+   ekle (araya ekleme, sıra numaraları kayar). Yeni numara 7 olur; tüfekse
+   `RIFLE_SLOTS`, tabancaysa `PISTOL_SLOTS` listesine 7 yaz. Maçtaki silah
+   menüsü bu listelerden kendiliğinden oluşur.
+4. `game/weapons/handling.js`: `VALID_HELD_ITEMS` içine `yeni: 1` ekle.
+5. `game/ui/weapon-info.js`: dört listeye de `yeni` satırı ekle; resmi
+   `previews/weapons/` klasörüne koy.
+6. `index.html` içinde bir `wcard` düğmesini kopyala, `data-w="7"` yap.
+7. İsteğe bağlı: öldürme akışındaki ikon `game/ui/feed-icons.js` (eklemezsen
+   silahın adı yazılır), ateş sesi `sounds/weapons.js`. Eklemezsen AK-47 gibi olur.
+   Askerlerin elindeki model bu dosyadan kendiliğinden yapılır.
+
+### Dikkat edilecekler
+
+- Yeni bir dosya, `index.html` altındaki listeye yazılmadan çalışmaz. Listedeki
+  sıra önemlidir; yeni satırı kendi grubunun sonuna ekle.
+- `game/`, `sounds/` ve `textures/` dosyaları birbirinin fonksiyonlarını görür.
+  Aynı fonksiyon adını iki dosyada kullanma; sonra yüklenen öncekini ezer.
+- Bir dosya eksikse ya da hatalıysa açılış ekranı hangi dosya olduğunu yazar.
+  Ayrıntı için tarayıcıda `F12` → Console: hatanın satırı da yazar.
+- **Yeni yazı eklerken** `txt('Türkçe yazı')` yaz, İngilizcesini `game/ui/language-en.js` içine ekle; eklenmezse
+  İngilizce oynayan da Türkçesini görür. Araya giren sayı ya da ad için `txt('{0} tur kazanan', sayı)`, öbür
+  oyunculara giden yazı için `txtNet(...)` kullanılır.
+- `_yedek/` içindeki zip dosyaları eski sürümlerdir: `ayirma-oncesi` tek parça
+  hâli, `buy-menu-oncesi` silah menüsünden önceki, `yeni-menu-oncesi` 3B sahneli
+  ana menüden önceki, `yeni-karakter-oncesi` yeni asker modeli ve ragdoll'dan
+  önceki, `glock-oncesi` Glock-18 ve USP-S'ten önceki, `oda-ekrani-oncesi`
+  yeni oda kurma ekranından önceki, `kopma-oncesi` oda sahibini bekleme
+  özelliğinden önceki, `bicak-bomba-oncesi` yeni bıçak ve bombalardan önceki, `killfeed-oncesi`
+  yeni öldürme akışı ikonlarından önceki, `tus-konsol-oncesi` tuş değiştirme ve yeni
+  konsoldan önceki, `gez-arpacik-oncesi` yeni gez ve arpacıklardan önceki,
+  `fps-ayari-oncesi` FPS sınırı ve yazı gizleme ayarından önceki, `sarjor-oncesi`
+  yeni şarjör değiştirme ve botların mermisinden önceki,
+  `oteki-oyuncular-oncesi` öteki oyuncuların mermi izi ve AWP sürgüsü eklenmeden önceki,
+  `fare-oncesi` ham fare girişi ve yeni hassasiyet sınırından önceki,
+  `ilk-mermi-oncesi` ateşten sonra nişanın geri inmesinden önceki,
+  `deagle-awp-oncesi` uzun gövdeli Deagle ve beklemesiz AWP'den önceki,
+  `esc-oncesi` `Esc` ve fare kilidi düzeltmesinden önceki,
+  `ag60-oncesi` saniyede 60 konum paketinden önceki,
+  `yumusak-oncesi` yumuşak zıplama, dost ateşi komutu ve ekrana göre FPS'ten önceki,
+  `yukleme-oncesi` açılış ve maç yükleme ekranlarından önceki,
+  `casual-oncesi` casual modu, para, bomba ve yeni Dust II'den önceki,
+  `bot-kontrol-oncesi` bot kontrolü, iade, imha kiti ve 1v1 modundan önceki,
+  `ingilizce-mvp-oncesi` İngilizce, MVP, elde taşınan bomba ve yeni maç sonu ekranından önceki,
+  `ses-oncesi` yeni silah ve arayüz seslerinden önceki,
+  `dust2-gorunum-oncesi` Dust II'nin yeni cephelerinden ve dokularından önceki hâli.
+  Oyun bunları kullanmaz.
+- Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
+  değiştirirsen resim kendiliğinden değişmez.
+
+## Yükleme ekranları
+
+- **Oyun açılırken:** logo ve ilerleme çizgisi. Çizgi yüklenen dosyalara göre
+  ilerler; menü hazır olunca açılır.
+- **Maça girerken ve maçta harita değişince:** haritanın resmi, adı, takımın, maçın
+  kuralları ve bir ipucu. Bu sırada hasar almazsın; silah menüsünün 15 saniyesi
+  ekran kapanınca başlar. Çok oyunculuda herkes kendi ekranını görür, kimse
+  kimseyi beklemez.
+- Yeniden doğunca, tur değişince ve kopan maça dönünce çıkmaz.
+
+## Lobi
+
+Oyunu ilk kez açan oyuncudan önce **isim** istenir (2–16 karakter); isim
+girilmeden menüye geçilmez. İsim kaydedilir, sonraki açılışlarda sorulmaz.
+
+Açılışta maç otomatik başlamaz; önce ana menü gelir. Arkada seçili harita 3B
+döner, önünde takımının renginde bir asker durur; harita, takım veya incelenen
+silah değişince sahne de değişir. Bölümler soldadır:
+
+- **OYNA:** Üstteki düğmelerden modu (**Ölüm Maçı**, **Casual** ya da **1v1**), kartlardan haritayı seç: Dust II Flat, Aim Redline (depo),
+  AWP Lego 2, Köy, Kaldrix (tuğla arena). 1v1 modunda yalnız 1v1 haritaları (Banana 1v1) çıkar.
+- **MAÇ AYARLARI:** Bot sayısı, zorluk; ölüm maçında
+  öldürme hedefi ve süre, casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
+  arasıdır; oyunu ilk kez açanda 0'dır. Toplam takım mevcudu 15'i geçemez; kendi takımında en fazla 14 bot
+  olabilir (15. kişi sensin), karşı takımda 15 bot olabilir.
+- **SİLAHLAR:** Yalnızca inceleme içindir. Silah maçta seçilir (aşağıda
+  "Silah menüsü").
+- **ÇOK OYUNCULU:** Oda açma ve odaya katılma (aşağıda "Çok Oyunculu").
+- **AYARLAR:** dil (Türkçe / English; ilk açılışta sistemin dili Türkçeyse Türkçe, değilse İngilizce gelir),
+  fare hassasiyeti, parlaklık, ses, görüş açısı (FOV, varsayılan
+  75°), nişan çizgisi (renk / boyut / kalınlık / boşluk / nokta / dinamik) ve
+  **Sabit arka plan**: açınca menüde 3B sahne yerine haritanın resmi görünür,
+  zayıf bilgisayarı yormaz.
+- **GELİŞTİRİCİ:** sınırsız şarjör, ölümsüzlük ve geliştirici konsolu. İlk ikisi
+  varsayılan olarak **kapalıdır**; çok oyunculuda yalnızca **lobi sahibi**
+  açabilir.
+- **Takım:** Sağ alttaki düğmelerden Mavi Takım (güney) veya Kırmızı Takım
+  (kuzey).
+- **Profil:** Sol alttaki adına tıkla; adını buradan değiştirirsin. Ad; profil,
+  skor tablosu, öldürme akışı ve çok oyunculu maçta görünür. Boş bırakılamaz;
+  çok kısa yazarsan eski adın kalır.
+
+**FPS sınırı** (AYARLAR): oyun ve lobi için ayrı ayrı 30–400. Oyun ilk açıldığında
+ikisi de ekranının Hz değerine ayarlanır (en az 60, en çok 400); sonra yalnız sen değiştirirsin.
+Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı artar
+ama ekran saniyede 144 kareden fazlasını gösteremez. Atış hızı ve zıplama her
+FPS'te aynıdır.
+
+**Oyun içi yazılar** (AYARLAR): FPS ve ping, bölge adı ve konum, takım adı, tuş
+yardımı, harita ve öldürme sayısı ayrı ayrı ya da **HEPSİNİ GİZLE** ile kapatılır.
+Can, mermi, skor ve mini harita her zaman görünür.
+
+Ayarlar anında uygulanır ve kaydedilir. Maçtayken de `Esc` ile aynı ekrana girilir.
+
+`OYNA` düğmesi maçı başlatır. Oyun sırasında `Esc` menüyü açar; oyun çok
+oyunculu olduğu için **durmaz**, botlar ve maç saati arka planda devam eder.
+Yeniden `Esc` ya da `DEVAM ET` ile menü kapanır, `LOBİYE DÖN` ile maç sıfırlanır.
+
+Maç sürerken **LOBİYE DÖN**'e basınca ya da haritayı değiştirince oyun önce sorar.
+
+## Kontroller
+
+Bütün tuşlar ana menüdeki **KONTROLLER** bölümünden değişir (`Esc` hariç):
+
+- Tuşun üstüne tıkla, açılan pencerede yeni tuşa bas. Fare düğmeleri ve tekerlek
+  de olur; her işe ikinci bir tuş verilebilir.
+- Bastığın tuş başka bir işteyse oradan alınır ve ekranda söylenir. **GERİ AL**
+  son değişikliği, satırdaki **↺** o tuşu, **HEPSİNİ SIFIRLA** hepsini eski hâline
+  getirir.
+- Tuşlar kaydedilir; oyun içindeki yazılar da yeni tuşu gösterir.
+- `F12`, Windows tuşu ve `AltGr` verilemez. Silah menüsündeki rakamlar sabittir.
+
+Varsayılan tuşlar:
+
+| Tuş | İşlev |
+| --- | --- |
+| `W A S D` | Yürü |
+| `W` / `S` (merdiven) | Tırman / in. Tuşu bırakınca tutunur, aşağı bakarak `W` indirir, `Space` merdivenden iter |
+| `Fare` | Etrafa bak (tıklayınca imleç kilitlenir) |
+| `Sol tık` | Ateş (AK-47/M4A4 tam otomatik; tabancalar ve AWP tek tek); bıçakta **savurma (35)**; bombada **uzağa at** |
+| `1` | Tüfek |
+| `2` | Tabanca |
+| `B` | Silah menüsü (yalnızca kendi doğuş bölgende; casual'da tur başında) |
+| `G` | Elindeki silahı yere bırak; C4 ya da bıçak elindeyken C4'ü bırak |
+| `Q` | Son kullandığın iki silah arasında geç; öncekisi artık yoksa elindeki başka silaha geçer |
+| `E` | Yerdeki silahı al; casual'da basılı tutunca bomba kur / imha et. Ölüyken izlediğin botun kontrolünü al |
+| `3` | Bıçak |
+| `4` `5` `6` | Sis / Flaş / HE bombasını **ele al** (aynı tuş: bırak) |
+| `7` | C4 sendeyse **ele al**; bölgede `Sol tık` basılı tutunca kurar |
+| `Tab` (basılı) | Skor tablosunu göster |
+| `R` | Şarjör değiştir (mermi bitmeden değiştirmek daha hızlıdır) |
+| `Ctrl` (basılı) | Eğil: alçal, yavaşla, isabeti artır. İzlerken: göz / dışarıdan görüntü |
+| `Sağ tık` | AWP dürbünü (**1x → 2x → çık**); bıçakta **saplama (75, 2 kat yavaş)**; bombada **yakına at** |
+| `Space` | Zıpla (basılı tutsan da her basışta bir kez) |
+| `Shift` | Sessiz / yavaş yürü |
+| `U` | **Takım sohbeti** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
+| `Y` | **Herkese açık sohbet** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
+| `Esc` | Oynarken menüyü aç / kapat (oyun durmaz). Konsol, sohbet ya da silah menüsü açıksa yalnız onu kapatır |
+
+Aynı silahı yeniden
+seçmek kaldırma animasyonunu tekrar oynatmaz.
+
+### Oyuna dönünce fare
+
+Menü, konsol, sohbet ya da silah menüsü kapanınca fare kendiliğinden kilitlenir. Tarayıcı,
+`Esc` ile çözülen kilidi yaklaşık 1,3 saniye geri vermez; o sırada oyun beklemez, etrafa
+bakabilir ve ateş edebilirsin. Menüde uzun süre hiçbir şeye dokunmadan durduysan kilit,
+bastığın ilk tuşla ya da tıklamayla gelir. Ayarı: `game/input/mouse.js` → `LOCK_COOL`.
+
+### İmleç kilidi engellenirse
+
+Bazı gömülü tarayıcılar fare kilidini reddeder. Oyun otomatik olarak
+**sürükleme moduna** geçer:
+
+- **Sağ tuşu basılı tutup sürükle:** etrafa bak.
+- **Sağ tık (sürüklemeden):** AWP dürbününü değiştir.
+- **Sol tık:** ateş et.
+
+### Tarayıcı tuşları ve Ctrl+W
+
+Oyun sırasında `Space`/okların sayfa kaydırması, `Tab`, `Backspace`, `'` `/`,
+`F1`/`F3`/`F5`/`F7`, `Ctrl+S/O/P` ve `Ctrl+tekerlek` gibi kısayollar engellenir.
+
+`Ctrl+W`, `Ctrl+T`, `Ctrl+N` tarayıcı tarafından ayrılmış kısayollardır; bir web
+sayfası bunları gerçekten iptal edemez. Bu yüzden maç sürerken sayfadan
+ayrılmak istendiğinde tarayıcının **“sayfadan ayrılmak istiyor musunuz?”**
+onay penceresi devreye girer. Eğilirken yanlışlıkla oluyorsa **Eğil** tuşunu
+KONTROLLER bölümünden değiştir (örneğin `C`).
+
+## Casual modu
+
+Turlu takım maçı. **OYNA** ekranındaki **Casual** düğmesiyle seçilir.
+
+- Ölen, tur bitene kadar doğmaz; ayaktaki takım arkadaşlarını onların gözünden izler (sol tık
+  sonraki, sağ tık önceki, `Ctrl` dışarıdan görüntü). Turu kazanan takım bir puan alır.
+- İzlediğin takım arkadaşı **bot** ise `E` ile kontrolünü alırsın: canı, silahı ve bombasıyla
+  oynarsın. Öldürme, ölüm ve para **botun hanesine** yazılır; yeni turda kendi askerinle doğarsın.
+- **8, 13, 20, 30 ya da 50 tur kazanan** maçı alır (başta 13). Yarıda **taraflar değişir**: herkes renk
+  değiştirir, puanlar takımla birlikte gider, para sıfırlanır.
+- Tur başında 8 saniye (ilk turda ve taraflar değişince 14; AWP Lego 2 ve Aim Redline'da hep 3)
+  kimse yürüyemez, ateş edemez; bu sırada silah alınır. Tur 2 dakika (Köy'de 2,5) sürer. Doğuş koruması yoktur.
+- Takım değiştirmek istersen sıradaki turda geçersin.
+- Ayakta kimse kalmazsa (tek başınayken ölmek dahil) sıradaki tura geçilir.
+- **MVP:** her turun sonunda bir kişi yıldız alır: bombayı imha eden, bombası patlayan, yoksa kazanan takımda o turda en
+  çok öldüren. Yıldız sayısı skor tablosunda ve maç sonu ekranında görünür; botu kontrol ederken yıldız botun olur.
+
+| Harita | Amaç | Silahlar |
+| --- | --- | --- |
+| **Dust II Flat** | Bomba kurma ve imha | Parayla |
+| **Köy** | Karşı takımı bitirmek | Parayla |
+| **Aim Redline**, **Kaldrix** | Karşı takımı bitirmek | Serbest |
+| **AWP Lego 2** | Karşı takımı bitirmek | Sabit (AWP + Deagle), silah menüsü yok |
+| **Banana 1v1** | Casual yok, **1v1** modunda oynanır | Serbest |
+
+Süre dolunca: Dust II'de savunan takım, diğerlerinde ayakta daha çok kişisi olan takım kazanır.
+
+### Bomba (Dust II Flat)
+
+- **Mavi** saldırır, **kırmızı** savunur. Bomba her tur mavi takımdan birine verilir; sırtında
+  görünür, taşıyan ölünce düşer, üstünden geçen mavi oyuncu alır.
+- `7` ile ele alınır, elindeyken sırtında görünmez. **A** ya da **B** bölgesinde `E` (bomba elindeyse `Sol tık` da olur)
+  3 saniye basılı tutunca kurulur, 40 saniye sonra patlar.
+- Kırmızı, bombanın yanında `E` tuşunu 10 saniye, **imha kiti** varsa 6 saniye basılı tutarak imha eder. Kurarken ve imha
+  ederken eğilir, ateş edemezsin; tuşu bırakırsan iş baştan başlar.
+- Bomba kurulduysa mavilerin hepsi ölse de tur bitmez: kırmızı bombayı imha etmek zorundadır.
+- Patlama 22 metreye kadar yakar, duvar korumaz.
+
+### Para
+
+- Herkes **$800** ile başlar, en çok $16000 birikir.
+- Turu kazanana $3250 (bombayla kazanana $3500), kaybedene $1400; üst üste kaybettikçe
+  $3400'e kadar artar.
+- Öldürme $300 (AWP $100, bıçak $1500), bomba kurma ya da imha $300. Bombayı kurup kaybeden
+  mavi takım kişi başı $800 daha alır.
+- Turu sağ bitirenin silahları, zırhı ve bombaları kalır, mermisi dolar; ölen yalnız
+  tabancayla başlar.
+
+| Alınan | Fiyat | Kim alabilir |
+| --- | --- | --- |
+| AK-47 | $2700 | mavi |
+| M4A4 | $3100 | kırmızı |
+| AWP | $4750 | herkes |
+| Glock-18 | $200 | mavi (tur başında bedava gelir) |
+| USP-S | $200 | kırmızı (tur başında bedava gelir) |
+| Deagle | $700 | herkes |
+| Zırh | $650 | herkes |
+| Zırh + kask | $1000 (zırhın doluysa kask $350) | herkes |
+| El bombası / flaş (en çok 2) / sis | $300 / $200 / $300 | herkes |
+| İmha kiti (Dust II) | $400 | kırmızı |
+
+- Satın alma kendi doğuş bölgende, tur başladıktan 20 saniye sonrasına kadar olur.
+- **İade:** aynı turda aldığın şeyi, satın alma süresi bitmeden menüdeki **İADE** düğmesiyle (ya da
+  sağ tıkla) geri verip parasının tamamını alırsın. Ateş ettiğin silah, attığın bomba ve hasar almış
+  zırh iade edilmez.
+- Zırh gövdeyi korur. **Kask yoksa kafa korunmaz.**
+- Karşı takımın silahını satın alamazsın ama yerden alabilirsin.
+
+## Takımlar, doğuş ve puan
+
+Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukarıda.
+
+- İki takım vardır: **mavi** ve **kırmızı**. Her takımın kendi doğuş noktaları
+  vardır; oyuncu seçtiği takımın doğuşunda başlar.
+- Ölen oyuncu ve botlar **5 saniye** sonra **kendi takımlarının doğuş
+  noktasında** yeniden doğar. Cesetler öldükleri yerde **4 saniye** kaldıktan
+  sonra tamamen silinir; doğuş anında ölüm yerinde anlık bir kopya görünmez.
+- Yeniden doğuşta **3 saniye doğuş koruması** vardır; bu sürede hasar almazsın
+  ve HUD'da koruma sayacı görünür.
+- Ölümde **kart/pencere açılmaz**; yalnızca alttaki **5 sn** geri sayımı görünür
+  ve süre dolunca otomatik doğarsın. Doğuşta silah menüsünden en son seçtiğin
+  silahlar **dolu şarjör + yedek** ile eline gelir.
+- **Tab** tuşunu basılı tutunca takım skorları, oyuncu/bot adları, öldürme,
+  ölüm, K/D, **ping**, can ve durum bilgilerini içeren skor tablosu açılır.
+  Casual'da MVP yıldızları da bu tablodadır.
+  Çok oyunculuda sayıları ana makine tutar, herkes aynı tabloyu görür.
+- **Maç sonu ekranı:** sonuç, skor, maçın oyuncusu, en çok MVP alan, en çok öldüren ve asist yapan, iki takımın tablosu.
+- **Killfeed:** sağ üstte kimin kimi **hangi silahla** vurduğu, silahın
+  siluetiyle gösterilir. Yanındaki simgeler: kuru kafa **kafadan**, üstü çizili
+  dürbün **dürbünsüz** (AWP), bulut **sisin içinden**, üstü çizili göz **kör
+  hâlde** vuruş. Senin öldürdüklerin sarı, öldüğün satır kırmızı görünür.
+- Düşmanı vurunca nişan çizgisinde işaret çıkmaz; isabet sesi ve kan görünür.
+- **Can görünürlüğü:** oyun sırasında yalnızca **kendi takımının** can/zırh
+  barlarını görürsün; rakip oyuncu ve botların canı gizlidir (skor tablosunda
+  da `—` olarak görünür).
+- **Dost ateşi kapalıdır:** ne sen ne de botlar kendi takımına hasar verebilir.
+  Botlar hedef seçerken de dost takımı hiç hedeflemez.
+- **Dost ateşi yalnız konsoldan açılır:** `friendlyfire 1` (kısası `ff 1`). Mermi, bıçak ve el
+  bombası takım arkadaşına tam hasar verir, bot mermileri de öyle. Takım arkadaşını öldüren bir
+  öldürme kaybeder, takım puanı değişmez. Çok oyunculuda oda sahibi açar, herkese duyurulur.
+  Kaydedilmez: oyun yeniden açılınca kapalıdır.
+- Sağ üstte skor, canlı bot sayıları ve takım rozeti; sol üstte **FPS'in hemen
+  yanında kendi ping'in**, harita adı ve bulunduğun bölge (callout) görünür.
+- **Radar (mini harita):** yalnızca **kendi takım arkadaşlarını** gösterir;
+  rakip oyuncular ve botlar radarda görünmez.
+
+## Silahlar ve ekipman
+
+### Silah menüsü
+
+- Maça girince menü kendiliğinden açılır; **15 saniye** içinde bir tüfek ve bir
+  tabanca seçersin (`1`–`6` tuşları ya da fare). Bu sırada hasar almazsın.
+- Süre dolarsa seçmediğin silahı oyun verir: **harita ve takıma göre**. Örneğin
+  Dust II'de mavi AK-47, kırmızı M4A4; Köy'de M4A4 + Deagle; Banana 1v1'de iki
+  tarafa da AK-47 + Deagle.
+- Maç sırasında **kendi takımının doğuş bölgesinde** `B` ile menüyü açıp silahını
+  değiştirirsin; aldığın silah dolu gelir. Silahlar ücretsizdir. Bölgeden
+  çıkınca, ölünce ya da `B` / `Esc` ile menü kapanır.
+- Seçimin yeniden doğunca da geçerlidir; yeni maçta menü tekrar açılır.
+- AWP Lego 2 haritasında silahlar sabittir (**AWP, Deagle**, bıçak ve bombalar); menü açılmaz.
+- Casual'da paralı haritalarda aynı menüde fiyatlar, zırh, kask ve bombalar da vardır
+  (yukarıda "Para").
+
+### Silah bırakma ve alma
+
+- `G` elindeki silahı içindeki mermiyle öne atar. Yanındayken `E` ile yerdekini alırsın; o
+  türden silahın varsa eskisi yere düşer. O türden silahın yoksa üstünden geçmek yeter.
+- Casual'da ölenin silahı da düşer ve tur bitene kadar kalır; ölüm maçında yerdeki silah 25
+  saniye sonra kaybolur.
+
+Üzerinde bir tüfek ve bir tabanca taşırsın. Slotlar: `1` tüfek, `2` tabanca, `3` bıçak, `4` sis,
+`5` flaş, `6` HE. **Şarjör boşalınca yedek mermi varsa otomatik olarak
+şarjör değiştirilir**; AWP'de bu, sürgü hareketi bittikten sonra olur.
+
+### Şarjör değiştirme
+
+- **Şarjörde mermi varsa** yalnız şarjör değişir. **Silah boşsa** ayrıca kurulur ve
+  yarım saniye kadar daha uzun sürer:
+
+| Silah | Mermi varken | Silah boşken | Boşken nasıl kurulur |
+| --- | --- | --- | --- |
+| AK-47 | 1,9 sn | 2,4 sn | Sol el sağdaki kurma kolunu çeker |
+| M4A4 | 2,1 sn | 2,6 sn | Sol el yandaki mandala vurur |
+| AWP | 2,4 sn | 3,0 sn | Sağ el sürgüyü çevirip çeker |
+| USP-S | 1,65 sn | 2,1 sn | Geride kalan sürgü öne kapanır |
+| Glock-18 | 1,55 sn | 2,0 sn | Geride kalan sürgü öne kapanır |
+| Deagle | 1,8 sn | 2,3 sn | Geride kalan sürgü öne kapanır |
+
+- Eski şarjör yere düşer, sol el yenisini takar. **Mermi, şarjör yerine oturunca dolar.**
+- Şarjör oturmadan silah değiştirirsen mermi dolmaz. Oturduktan sonra ama silah
+  kurulmadan değiştirirsen mermi durur; silahı yeniden eline alınca kurarsın.
+- Öteki oyuncuların ve botların şarjör değiştirmesi görünür, 15 metreden yakındaysa
+  duyulur.
+
+### Silahlar ve bombalar
+
+- **AK-47:** Çok yönlü tam otomatik tüfek; dengeli hasar ve şarjör.
+- **USP-S:** Susturuculu tabanca, 12 mermi. Sesi yalnızca yaklaşık 22 metreye kadar
+  duyulur (öteki silahlar 55 m) ve namlu alevi çıkmaz.
+- **Glock-18:** Hafif tabanca, 20 mermi ve 80 yedek. Hasarı en düşük, ama
+  tabancaların en hızlısı ve hareket halinde en bağışlayıcı silah.
+- **AWP:** Tek atışlık keskin nişancı; **gövde ve kafa tek atış**, **bacak ve
+  ayak 85 hasar** (zırhı deler). Koşarken neredeyse hiç isabet etmez, dürbün
+  döngüsü 1x → 2x → çık. Her atıştan sonra silah 1,2 saniyede kurulur, dürbün kendiliğinden
+  açılır ve açıldığı an yeniden sıkabilirsin.
+- **M4A4:** Tam otomatik tüfek; AK-47'ye rakip, daha kontrollü geri tepme.
+- **Deagle:** Yarı otomatik ağır tabanca; kafaya tek atış potansiyeli,
+  güçlü geri tepme: her atışta namlusu yukarı şahlanır.
+- **Gez ve arpacık:** AK-47'de halka korumalı arpacık ve U çentikli gez, M4A4'te
+  üçgen arpacık kulesi ve delikli gez, tabancalarda çentikli gez ve beyaz
+  noktalı arpacık (Glock-18'in gezinde beyaz U). Yalnızca görünüştür; isabeti
+  değiştirmez.
+- **Bıçak (3):** Yakın mesafe (2 m) silahı; şarjörsüz ve sınırsız. Sol tık bir
+  sağdan bir soldan savurur, sağ tık saplar; duvara değerse iz bırakır.
+  **Sol tık 35 hasar ve hızlı**, **sağ tık 75 hasar ama 2 kat yavaş**. Hedefin
+  arkasındaysan sol tık **50**, sağ tık **tek atış** yapar. Normal yürüyüşten
+  **%20 hızlıdır**; tabanca taşırken **%10 hızlı**, tüfekte mevcut hızda
+  hareket edersin.
+- **Bombalar (`4` / `5` / `6`):** Tuşa basmak bombayı **atmaz, ele alır**.
+  Fareye basınca pim çekilir, basılı tuttukça bomba elde bekler, **bırakınca
+  atılır**: **sol tık uzağa**, **sağ tık alttan yakına**, ikisi birden orta
+  mesafeye. Beklerken silah değiştirirsen atmaktan vazgeçersin. Bomba duvardan
+  ve kasadan seker, kasanın üstünde kalabilir. Koşarken atınca biraz daha uzağa
+  gider.
+- **Sis:** yere oturunca duman çıkarır ve 16 saniye görüşü keser; botlar dumanın içinden
+  ateş edemez. Aynı anda en fazla 3 sis aktif olur.
+- **Flaş:** patladığında **ona doğru bakan ve görüş hattı açık** olan herkesi
+  (botlar dahil) geçici olarak kör eder; **etki yarıçapı 156 m'dir** (eski
+  değerin 3 katı). **Arkasını dönen veya arada duvar olan etkilenmez.**
+- **HE:** alan hasarı verir; dost ateşi kapalıyken takım arkadaşına
+  zarar vermez, kendi bomban seni yakar. HUD'daki ekipman
+  sayacı (Sis / Flaş / HE) kalan bombaları gösterir.
+
+## Fare
+
+- **Hassasiyet** 0.01 ile 3 arasındadır; sürgüyle ya da yanındaki kutuya yazarak değişir.
+  CS2'de 1.00 kullanan burada yaklaşık 0.17 yazar (CS2 değerini 5,7'ye böl).
+- **Ham fare girişi** varsayılan açıktır: hareket doğrudan fareden okunur, Windows'un fare
+  hızı ve ivme ayarı karışmaz. Kapatılırsa ya da tarayıcı desteklemezse (Firefox gibi)
+  olağan yönteme dönülür. Değişiklik imleç bir sonraki kez kilitlenince geçerli olur.
+- **Ani dönme süzgeci** her zaman çalışır: tarayıcının tek karede verdiği dev hareketi atar,
+  gerçek hızlı savurmaya dokunmaz.
+
+## Atış mekaniği
+
+- Hitscan mermiler; kafa vuruşu ciddi hasar verir. Her silahın kendi hasarı,
+  atış hızı, şarjörü ve hareket cezası vardır.
+- **Can + zırh:** oyuncu ve botlar 100 can / 100 zırh ile başlar (casual'da paralı
+  haritalarda zırh satın alınır). Zırh gövde hasarının yarısını, kask varsa kafa
+  hasarının dörtte birini emer.
+- **Hareket isabeti:** AWP koşarken neredeyse hiç isabet etmez; dürbünlüyken
+  durmak gerekir. Glock-18 hareket halinde en bağışlayıcı silahtır. `Shift` cezayı
+  azaltır, `Ctrl` ile eğilmek hem saçılmayı hem geri tepmeyi düşürür.
+- **İlk mermi:** dururken atılan ilk mermi nişanın gösterdiği yere gider; seri ateşte
+  mermiler saçılır, silah yarım saniye dinlenince yine isabetli olur. Yürüyünce, koşunca ve zıplayınca sapma büyür.
+- **Geri tepme:** her atış nişanı yukarı iter. Ateşi kesince nişan yarım saniye içinde eski
+  yerine iner, basılı tutup tararken inmez. Tepmeyi fareyle kendin indirdiysen o kadarı
+  düşülür, nişan aşağı kaçmaz.
+- Crosshair, nişan saçılmasına göre açılıp kapanır; dinamik seçeneği kapatılabilir.
+- Silah animasyonları: ateş tepmesi, fare sallanması, koşarken silahın inmesi,
+  nefes salınımı, **şarjör değiştirme** ve AWP'de her atıştan sonra sürgüyü çeken el. Aynı silaha geçişte
+  kaldırma animasyonu oynamaz.
+- Her silahın ateş beklemesi kendinedir: AWP ile ateş edip tabancaya geçince hemen
+  sıkabilirsin, ama AWP'ye erken dönersen onun kalan süresini yine beklersin.
+- Mermi, askerin iskeletine bağlı 15 vuruş kutusuna çarpar; kutular kol, bacak ve
+  başla birlikte hareket eder.
+- Namlu alevi namlu ucundan çıkar; iz mermisi, duvar izi ve toz parçacıkları vardır.
+  Haritada aynı anda en fazla 96 iz durur, yenisi gelince en eskisi silinir.
+- **Çok oyunculuda** öteki oyuncuların mermi çizgisi çarptığı yerde biter, duvarda iz ve toz
+  bırakır; botların çizgisi de herkeste görünür. AWP sıkan askerin (oyuncu ya da bot)
+  her atıştan sonra sürgüyü çektiği görünür, 15 metreden yakındaysa duyulur.
+- Ses dosyası yoktur, bütün sesler hesaplanır. Silah, şarjör, arayüz ve tur sesleri oyun açılırken
+  hazırlanır; her birinin birkaç çeşidi vardır, art arda aynısı çalmaz.
+- Silah, şarjör ve bomba sesleri geldiği yönden duyulur; uzaktaki ve arkandaki boğuklaşır.
+
+## Botlar
+
+- 0–15 arası bot seçilebilir; 15v15'e kadar (oyuncu dahil 30 kişi) çalışır.
+- Asker modeli (bot, öteki oyuncular ve ana menü) 17 kemikli bir iskeletle
+  hareket eder: takım renginde kamuflaj, yelek, kask, gözlük ve eldiven. Tüfeği
+  omzuna dayar, tabancayı iki elle tutar; yürürken ayakları kaymaz, çömelince
+  dizinin üstüne iner, şarjörü sol eliyle değiştirir.
+- **Ragdoll:** ölen asker vurulduğu noktaya, merminin yönüne ve silahın gücüne
+  göre düşer. Kafadan vurulan olduğu yere yığılır, göğsünden vurulan geriye,
+  sırtından vurulan yüzüstü düşer, bacağından vurulanın o bacağı boşalır; el
+  bombası savurur. Gövde duvara, kasaya ve rampaya çarpar, silahı elinden düşer.
+  Çok oyunculuda herkes aynı yöne düştüğünü görür. Ceset 4 saniye sonra kaldırılır.
+- Bütün haritayı gezerler: yolu **A\*** ile önceden hesaplar, kapılardan ve kasaların
+  çevresinden dolanır, birbirlerinin içinden geçmezler. Görüş hattı, duvar, kasa ve sis
+  kontrolüyle düşman ararlar.
+- **Casual'da haritanın amacına göre oynarlar:**
+  - Her takım tur başında bir plan seçer: hızlı giriş, iki yoldan aynı anda giriş, bir
+    bölgede ses yapıp ötekine girme (aldatma), yayılıp bekleme… Tutmayan plan bir dahaki
+    sefere daha az seçilir. Planı takım sohbetine yazarlar.
+  - Mavi botlar bombayı taşır, kurar ve korur; düşen bombayı alır. Kırmızı botlar bölgeleri
+    bölüşür, saldırılan yere yardıma koşar, bombayı imha eder.
+  - Önünü görür, arkasını görmez. Silah ve koşma sesini duyar; `Shift` ile yürürsen duymaz.
+    Gördüğünü takımıyla paylaşır.
+  - Siper alır, az kişi kalınca açıkta dövüşmez; girmeden önce sis ve flaş atar.
+  - Parasına göre alışveriş yapar, para yetmiyorsa biriktirir, yerden silah alır.
+- **Ölüm maçında** düşman görünce baskı altında ateş eder, ağır hasar
+  alınca **geri çekilip** siper arar, koridor ve kapı gibi dar geçitlerde
+  **köşe tutar**; yüksek zorlukta hedefe doğru yan adım atarak (strafe)
+  ateş eder.
+- **Mermileri biter:** şarjör boşalınca, ya da ortalık sakinken yarıdan azı kaldıysa
+  şarjör değiştirirler. Bu sırada ateş edemezler; Kolay dışındaki zorluklarda geri
+  çekilirler. Yedek mermileri bitmez.
+- Vurulunca düşerler; başlarının üstündeki can/zırh barları ve doğuş koruması
+  çerçevesi durumlarını gösterir. 5 saniye sonra kendi doğuşlarında yeniden
+  doğarlar.
+- Mini haritada takım renkleriyle görünürler.
+
+## Çok Oyunculu
+
+Ana menüdeki **ÇOK OYUNCULU** bölümünden **kalabalık maç** yapılır: bir ana makine
+ve istediği kadar katılımcı aynı lobiye bağlanabilir. Bağlantı **WebRTC eşler
+arasıdır**: hareket, atış ve skor verileri sunucudan geçmez, doğrudan akar.
+Odaya 6 haneli kodla girilir; bunun için internet gerekir.
+
+### Oda kodu ile bağlan
+
+- **Ana makine:** ÇOK OYUNCULU bölümünde **ODA AÇ**'a bas. Açılan pencerede oda
+  adını, şifreyi ve haritayı seç; ad ve şifre boş kalabilir. Kurallar MAÇ
+  AYARLARI bölümünden gelir. **ODAYI AÇ** deyince 6 haneli oda kodu büyük
+  yazıyla çıkar; **KODU KOPYALA** ile alıp arkadaşlarına gönder. Aynı kodu
+  birden fazla arkadaşın kullanabilir. Oda açıkken harita ve kurallar
+  yanlarındaki **Değiştir** ile değişir, **ODAYI KAPAT** odayı kapatır.
+- **Lobi adı ve şifresi (isteğe bağlı):** Lobi adı yazarsan katılımcılar
+  bağlanınca lobinin adını görür. Lobi şifresi yazarsan yalnızca şifreyi
+  bilenler girebilir: katılımcı **KODLA BAĞLAN**'a bastıktan sonra oda
+  şifreliyse ekrana şifre penceresi gelir ve şifre yazılmadan giriş yapılamaz;
+  yanlış veya boş şifreyle bağlanan ana makine tarafından reddedilir ve
+  bağlantısı kapatılır. Oda şifresizse şifre hiç sorulmaz, doğrudan lobiye
+  girilir. Şifre yalnızca bağlantı sırasında doğrulanır; kaydedilmez.
+- **Katılımcı:** kodu yazıp **KODLA BAĞLAN**'a bas; şifreliyse açılan
+  pencerede şifreyi yaz. Bağlanınca **iki takım kartı** açılır; mavi veya
+  kırmızıyı seçersin. Seçim ana makineye iletilir.
+- **Takım dengeleme (isteğe bağlı):** ana makine bu ayarı açarsa yeni katılan,
+  insan sayısı az olan takıma yerleştirilir ve kart seçimine göre gerekirse
+  dengelenir. Kapalıyken herkes seçtiği takıma girer.
+- **Lobi listesi:** ana makine tüm oyuncuları görür; yanlarındaki **KICK** ve
+  **BAN** düğmeleriyle lobiden atabilir. **Banlanan aynı odaya geri giremez**;
+  **atılan (kick) yeniden bağlanabilir**.
+- **Takım değiştirme:** lobi listesinde her katılımcının satırında **MAVİ** ve
+  **KIRMIZI** düğmeleri vardır. Ana makine buradan istediği katılımcının
+  takımını atar; katılımcı da kendi satırındaki düğmelerle **veya sağ
+  alttaki takım düğmelerinden** takım değişikliği isteyebilir. Seçili takım
+  vurgulu görünür; dengeleme açıksa atama sayılara göre düzeltilir.
+- **Yetkiler:** harita, bot sayıları, zorluk, öldürme hedefi, süre ve takım
+  dengeleme ayarlarını **yalnızca ana makine** değiştirebilir. Katılımcılarda bu
+  alanlar kilitlidir; maçı da ana makine başlatır.
+- Kod internet üzerinden de çalışır: PeerJS buluşma sunucusu tarafları
+  eşleştirir, veri yine doğrudan şifreli eşler arası akar. Kodu bilen odaya
+  girebilir; ana makine şifre koyduysa şifreyi de bilmesi gerekir.
+- **Sohbet:** `U` takım, `Y` herkes. Mesajlar ana makine üzerinden dağıtılır;
+  takım mesajını yalnızca aynı takım görür, herkes mesajını tüm oyuncular görür.
+  Yazarken oyun durmaz, hareket/ateş kilitlenir; mesajlar 6,5 saniye sonra
+  sohbet geçmişinden silinir.
+- **Oda sahibi koparsa:** oyuncular hemen düşmez, ekranda geri sayım çıkar ve
+  15 saniye beklenir. Beklerken herkes olduğu yerde durur: yürünmez, ateş edilmez,
+  süre işlemez. Oda sahibi sekmeyi yanlışlıkla kapattıysa (Ctrl+W, F5)
+  oyunu bu sürede yeniden açması yeter: aynı oda kodu, skor, süre, takımlar ve
+  öldürme sayılarıyla maça döner, oyuncular kendiliğinden yeniden bağlanır.
+  Herkes toplanıp oda sahibi DEVAM ET'e basınca (en geç 8 saniyede) maç sürer;
+  oyuncular, botlar ve oda sahibi aynı yerde, aynı can ve mermiyle devam eder. 15 saniye geçerse oyuncular lobiye döner.
+- Tarayıcının "ayrılmak istiyor musun" sorusunda vazgeçilirse kimse düşmez.
+- Oda sahibi alt+tab yapınca maç diğer oyuncular için sürer; Esc de maçı
+  durdurmaz. İkisinde de oda sahibinin askeri haritada durur ve vurulabilir.
+- **ODAYI KAPAT** ve **OYUNDAN ÇIK** bilerek çıkıştır; oyuncular bekletilmez.
+- Kopan oyuncu aynı kodla dönerse takımı ve sayıları kaldığı yerden sürer.
+- **Casual'da** turlara, paraya, bombaya ve yerdeki silahlara oda sahibi karar verir, herkes
+  aynısını görür. Tur sürerken katılan oyuncu izler, sıradaki turda doğar. Kopup aynı turda
+  dönen oyuncu canı, zırhı, parası ve yeriyle devam eder; oda sahibi dönünce tur, bomba ve
+  para da kaldığı yerden sürer.
+- Bot kontrolü çok oyunculuda da çalışır: kontrol eden koparsa bot kaldığı yerden kendi oynar.
+
+### Ağ hızı
+
+- Konumlar FPS'ten bağımsız olarak **saniyede 60 kez** gider (FPS 60'ın altındaysa her karede bir).
+- İki kanal vardır: atış, isabet, ölüm, silah ve sohbet **güvenli** kanaldan, olduğu anda gider ve
+  kaybolmaz. Konumlar **hızlı** kanaldan gider; kaybolan beklenmez, yenisi gelir.
+- İsim, takım, öldürme ve skor yalnız değişince yollanır. Kimseye kendi konumu yollanmaz.
+- Rakipler, gelen iki konumun arası doldurularak gösterilir; bağlantı kötüleşince gösterim
+  kendiliğinden biraz geriden gelir, iyileşince toparlar.
+- 4 kişi, 1 saat (ölçülen): oda sahibi toplam yaklaşık 190 MB, 6 botla 250 MB; diğerleri 65-85 MB.
+- Odadaki herkeste **aynı oyun dosyaları** olmalıdır; farklı sürüm odaya alınmaz ve ekranda söylenir.
+  Paket biçimini değiştirirsen `packets.js` → `NET_VER` sayısını artır.
+
+### Maç kuralları
+
+- Ana makine **yetkilidir:** harita, botlar, skor, lobi ayarları ve maç sonu ona
+  aittir; katılımcılar bu ayarları değiştiremez. Ölümsüzlük ve sınırsız şarjör
+  de yalnızca ana makinede açılabilir; katılımcılarda kilitli ve kapalıdır.
+- **Ping:** her oyuncunun gidiş-dönüş süresi skor tablosunda, kendi ping'in ise
+  oyun içinde FPS'in yanında canlı gösterilir.
+- Her oyuncu kendi canını yönetir; hasar mesajları eşler arası gönderilir.
+  Konuklar ana makinenin botlarını vurabilir; hasar ve öldürme kaydı ana
+  makinede işlenir. Obje üstündeki oyuncuların yüksekliği de eşlere aktarılır.
+- Ana makinenin botları konuğun ekranında **hayalet** olarak canlandırılır;
+  konuk onlara vurabilir, hasar ana makineye iletilir ve skor işlenir.
+- Ana makine **KICK** ile oyuncuyu atabilir (tekrar bağlanabilir) veya **BAN**
+  ile yasaklayabilir (aynı odaya geri giremez).
+- Skor, ölüm/öldürme akışı ve maç sonu kartı tüm istemcilerde senkron gider.
+
+## Haritalar
+
+| Harita | Özellik |
+| --- | --- |
+| **Dust II Flat** | Radar düzeninin düz zeminli yeniden yapımı: Long A, Mid/Catwalk, A Short, tüneller, B kapıları ve Pit hattı. Mid, Long ve B girişlerinde aralık kapılar, çatılı ve lambalı tüneller, arabalar, kum torbaları, A/B tabelaları, boyalı bomba bölgeleri. Duvarlar ayrı ayrı binalardır; rengi nerede olduğunu söyler: A tarafı kiremit, B tarafı petrol mavisi, T tarafı aşı boyası, orta ve CT kireç rengi. |
+| **Aim Redline** | Depo salonu: beyaz tuğla duvarlar, yüksek pencereler, çelik makaslı tavan ve asma lambalar; kasa/konteyner siperleri, zeminde silah siluetleri ve sarı-siyah yükleme şeridi. |
+| **AWP Lego 2** | Lego kalesi arenası: altın üs, iki yönlü rampa, güvertede yürünebilir platform, tam ortada deliğin üzerinde dört kapılı kule, kemerli doğu-batı tüneli, rampaların korkulukları geçilmez, delikten güverteye çıkan ve dış cephelerdeki tırmanılabilir kırmızı merdivenler, mavi/kırmızı/yeşil baseplate doğuş alanları; **yalnızca AWP + Deagle** (bıçak ve bombalar dahil). |
+| **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ev cepheleri sokak duvarlarında; çeşme, kuyu, araba, saman balyası, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |
+| **Banana 1v1** | 2 kişilik muz sokağı düellosu: mavi doğuş sağ üstte, kırmızı doğuş sol altta; taş duvarlı dar sokak, paletler, kasalar ve variller. Çevrimdışı 1v1 bot, çok oyunculuda 1'e 1. Doğuş koruması yoktur; taraflardan biri ölünce tur yeniden başlar ve turlar ilerledikçe doğuş noktaları yer değiştirir. |
+| **Kaldrix** | Tuğla duvarlı kapalı arena (~88 × 116 m): kırmızı tuğla çevre duvarı ve gri harç bandı, ortada iki yandan merdivenle çıkılan, altından kemerli geçit veren tuğla köprü/teras, beton siper duvarları, L köşeler, kademeli beton basamaklar, kırmızı tuğla bloklar ve kasa yığınları. İki takım da beşer doğuş pedinde başlar. |
+
+Her harita kendi temasını, dokularını, doğuş noktalarını, bot rotalarını ve mini
+haritasını getirir. Oyuncu ve bot doğuşları takıma göre ayrıdır.
+
+### Banana 1v1 tur kuralları
+
+- OYNA ekranındaki **1v1** modunun haritasıdır.
+- Her tur **2 saniye** beklemeyle başlar; bu sırada kimse yürüyemez, ateş edemez.
+- Harita yalnızca **1'e 1** oynanır: çevrimdışı rakip bot sayısı 1'dir (dost bot
+  yoktur), çok oyunculuda lobiye ikinci oyuncudan fazlası alınmaz ("Lobi dolu").
+- Doğuşlar sabittir: **mavi sağ üst**, **kırmızı sol alt**. Doğuş koruması
+  uygulanmaz.
+- İki taraftan biri öldüğü anda tur biter; 2,6 saniye sonra yeni tur başlar,
+  ölen/ölenler kendi doğuşlarına döner.
+- Yeni tur temiz başlar: önceki turdan kalan bombalar, sis, mermi izleri ve flaş
+  körlüğü iki oyuncuda da silinir.
+- Her turda doğuşlar **yer değiştirir**: mavi takım bir sonraki turu kırmızı
+  doğuşta, kırmızı takım mavi doğuşta başlatır.
+- Öldürme hedefi/süre kuralları diğer haritalardaki gibi geçerlidir.
+
+## Geliştirici konsolu
+
+Ana menüde **GELİŞTİRİCİ → Geliştirici konsolu** anahtarını aç; oyun içinde `"`
+tuşuyla (1'in solundaki tuş, KONTROLLER'den değişir) konsol açılır, aynı tuş ya
+da `Esc` kapatır. Tek başına oynarken oyun durur; çok oyunculuda maç sürer,
+yalnız sen durursun.
+
+- Yazmaya başlayınca **öneriler** ve şu anki değerler çıkar. `Tab` tamamlar, `↓` ile
+  seçilir, `Enter` çalıştırır. Kutu boşken `↑` eski komutları getirir; oyun
+  kapansa da saklanır.
+- `help` bütün komutları, `help map` tek komutu anlatır. Satıra tıklayınca komut
+  kutuya yazılır. Birden çok komut `;` ile ayrılır: `god 1; give`.
+- Değer yazmazsan şu anki değeri gösterir (`sens`). Yanlış yazılan komutta doğrusunu
+  önerir. Türkçe adlar da olur: `harita`, `takım`, `zorluk`, `süre`, `ses`.
+- Oyunda çıkan hatalar kırmızı satır olarak düşer; **KOPYALA** hepsini kopyalar.
+- Çok oyunculuda maçı etkileyen komutları (`map`, `bots`, `mode`, `money`, `friendlyfire`, `god`, `noclip`, `tp`,
+  `give`, `heal` …) yalnız oda sahibi kullanır.
+- `mode dm|casual|1v1` modu, `rounds 8|13|20|30|50` maçı alan tur sayısını değiştirir.
+
+| Bölüm | Komutlar |
+| --- | --- |
+| Ayarlar | `sens` `fov` `brightness` `volume` `crosshair` `keys` |
+| Maç | `map` `team` `bots` `difficulty` `mode` `rounds` `killlimit` `timelimit` `friendlyfire` `start` `restart` `endmatch` `stats` |
+| Deneme | `god` `infammo` `noclip` `give` `money` `heal` `respawn` `kill` `pos` `tp` `scope` `spawnprotect` |
+| Konsol | `help` `copy` `clear` `exit` |
+
+## Teknik notlar
+
+- Çarpışma ve hareket 1 m'lik ızgara (AABB) üzerinden yürür; haritalar
+  `MAP_DEFS` tanımlarından dinamik olarak kurulur.
+- three.js r128 yerel olarak gömülüdür. `libs/three.min.js` silinirse sayfa
+  CDN'den yüklemeyi dener; normal kullanımda internet gerekmez.
+- Geliştirici kancası `window.__dust2` açıktır: `player`, `keys`, `spread`,
+  `updatePlayer`, `props`, `walkable`, `npcClear`, `scene`, `fire`, `reload`,
+  `throwSmoke`, `cycleScope`, `setGod`, `setInf`, `damageTarget`, `npcInfo`,
+  `mode`, `state`, `tick`, `mp` vb.
+- Mini harita canlı konum, yön ve botları gösterir; harita başına ölçeklenir.
+
+## Sırada
+
+- 5v5 bomba imha modu: casual'ın kuralları üstüne kurulur (`game/match/rounds.js`).
+- Öbür oyuncuların ayak sesleri.
