@@ -54,9 +54,12 @@ for (pi = 0; pi < PCOUNT; pi++) {
   pPos[pi * 3 + 1] = rnd(0.3, 14);
   pPos[pi * 3 + 2] = rnd(-64, 68);
 }
+var dustDot = canvas2d(32, 32), dustGrad = dustDot.g.createRadialGradient(16, 16, 0, 16, 16, 16);      // toz tanesi: yumuşak nokta
+dustGrad.addColorStop(0, 'rgba(255,255,255,1)'); dustGrad.addColorStop(0.4, 'rgba(255,255,255,0.5)'); dustGrad.addColorStop(1, 'rgba(255,255,255,0)');
+dustDot.g.fillStyle = dustGrad; dustDot.g.fillRect(0, 0, 32, 32);
 var pGeo = new THREE.BufferGeometry();
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
 var dustPoints = new THREE.Points(pGeo, new THREE.PointsMaterial({
-  color: 0xe8dcbc, size: 0.09, transparent: true, opacity: 0.4, depthWrite: false
+  color: 0xe8dcbc, size: 0.075, map: new THREE.CanvasTexture(dustDot.c), transparent: true, opacity: 0.4, depthWrite: false
 }));
 scene.add(dustPoints);

@@ -17,6 +17,13 @@ function boxGeo(w, h, d, uvScale) {
   return g;
 }
 
+// tahta dokusunun damarı dikeydir: boxGeo kutusunun her yüzünde damarı uzun kenar boyunca çevirir
+function grainAlong(g, w, h, d) {
+  var uv = g.attributes.uv, dims = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]], f, k, u;
+  for (f = 0; f < 6; f++) if (dims[f][0] > dims[f][1]) for (k = f * 4; k < f * 4 + 4; k++) { u = uv.getX(k); uv.setXY(k, uv.getY(k), u); }
+  return g;
+}
+
 function mergeGeos(list) {
   var vCount = 0, iCount = 0, k, m;
   for (k = 0; k < list.length; k++) { vCount += list[k].attributes.position.count; iCount += list[k].index.count; }
@@ -41,10 +48,11 @@ function mergeGeos(list) {
 
 var batchGroups = null, batchMatCache = {};
 
+// noShadow: { cast, recv: false } gölgeyi kapatır · { noHit } mermi ve bot görüşü içinden geçer · { hidden } çizilmez, yalnız mermiyi tutar
 function batchAdd(key, mat, geo, noShadow) {
   if (!batchGroups) batchGroups = {};
   var b = batchGroups[key];
-  if (!b) b = batchGroups[key] = { mat: mat, geos: [], cast: !(noShadow && noShadow.cast === false), recv: !(noShadow && noShadow.recv === false) };
+  if (!b) b = batchGroups[key] = { mat: mat, geos: [], cast: !(noShadow && noShadow.cast === false), recv: !(noShadow && noShadow.recv === false), noHit: !!(noShadow && noShadow.noHit), hidden: !!(noShadow && noShadow.hidden) };
   b.geos.push(geo);
 }
 function batchMat(color) {
@@ -59,6 +67,8 @@ function flushBatches() {
     var b = batchGroups[k];
     var m = new THREE.Mesh(mergeGeos(b.geos), b.mat);
     m.castShadow = b.cast; m.receiveShadow = b.recv;
+    if (b.noHit) m.userData.noHit = true;
+    if (b.hidden) m.visible = false;
     worldRoot.add(m);
   }
   batchGroups = null;

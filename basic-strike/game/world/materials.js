@@ -73,10 +73,11 @@ function makeWorldMaterials(theme) {
     frame: new THREE.MeshLambertMaterial({ color: 0xb9b7b0 })
   };
   return {
-    wall: new THREE.MeshLambertMaterial({ map: texWall }),
-    floor: new THREE.MeshLambertMaterial({ map: texFloor }), floorMap: texFloor,
-    crate: new THREE.MeshLambertMaterial({ map: texCrate }),
-    barrel: new THREE.MeshLambertMaterial({ map: texBarrel }),
+    wall: new THREE.MeshLambertMaterial({ map: texPlainPlaster }),
+    floor: new THREE.MeshLambertMaterial({ map: texSandFloor }), floorMap: texSandFloor,
+    crate: new THREE.MeshLambertMaterial({ map: texPlanks, color: 0xc0925a }),
+    crateFrame: new THREE.MeshLambertMaterial({ map: texPlanks, color: 0x966b41 }),      // varsa kasaya gerçek çerçeve çakılır (builders.js)
+    barrel: new THREE.MeshLambertMaterial({ map: texBarrel }), barrelRim: true,          // varilin boğumları modellenir
     door: new THREE.MeshLambertMaterial({ color: 0x44604a }),
     frame: new THREE.MeshLambertMaterial({ color: 0x6b5a42 })
   };

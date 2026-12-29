@@ -3,8 +3,8 @@
 'use strict';
 
 var THEMES = {
-  sand: { skyTop: 0x4a7db5, skyMid: 0xbcd2e6, skyBot: 0xe6d7b6, fog: 0xd9c9a4, fogNear: 55, fogFar: 235,
-    sunColor: 0xffeccb, sunInt: 1.1, hemiSky: 0xcfe0f5, hemiGround: 0x8a7550, hemiInt: 0.75, dust: 0xe8dcbc,
+  sand: { skyTop: 0x4f83b4, skyMid: 0xc3d4dc, skyBot: 0xe9dcc0, fog: 0xe4d6b6, fogNear: 60, fogFar: 260,
+    sunColor: 0xffe2b0, sunInt: 1.12, hemiSky: 0xc3d3ea, hemiGround: 0x94774c, hemiInt: 0.66, dust: 0xe8dcbc, sun: [92, 100, 52],
     miniBg: '#20242b', miniFloor: '#c8b083', miniProp: '#463f36' },
   concrete: { skyTop: 0x5b7c9c, skyMid: 0xaebfcc, skyBot: 0xc9c3b6, fog: 0xb9b6ae, fogNear: 50, fogFar: 200,
     sunColor: 0xfff2dd, sunInt: 1.0, hemiSky: 0xc7d6e2, hemiGround: 0x6f6d66, hemiInt: 0.8, dust: 0xd8d4c8,
@@ -33,6 +33,7 @@ function applyTheme(name) {
   skyMat.uniforms.cBot.value.setHex(t.skyBot);
   scene.fog.color.setHex(t.fog); scene.fog.near = t.fogNear; scene.fog.far = t.fogFar;
   sun.color.setHex(t.sunColor); sun.intensity = t.sunInt;
+  if (t.sun) sun.position.set(t.sun[0], t.sun[1], t.sun[2]); else sun.position.set(70, 110, 55);      // güneşin yönü; tema vermezse bu
   hemi.color.setHex(t.hemiSky); hemi.groundColor.setHex(t.hemiGround); hemi.intensity = t.hemiInt;
   dustPoints.material.color.setHex(t.dust);
 }

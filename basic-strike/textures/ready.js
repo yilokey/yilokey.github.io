@@ -3,6 +3,8 @@
 'use strict';
 
 var texWall = wallTexture(), texFloor = floorTexture(), texCrate = crateTexture(), texBarrel = barrelTexture();
+var texFacade = facadeTexture(), texBlocks = blocksTexture(), texPlainPlaster = plainPlasterTexture(), texSandFloor = sandFloorTexture();
+var texPaving = pavingTexture(), texPlanks = planksTexture(), texGrain = grainTexture(), texFrond = frondTexture(), texPatch = patchTexture(), texDirt = dirtTexture();
 var texConcrete = concreteTexture(), texAsphalt = asphaltTexture();
 var texConcreteClean = concreteCleanTexture();
 var texBrickRed = brickRedTexture(), texTileFloor = tileFloorTexture();

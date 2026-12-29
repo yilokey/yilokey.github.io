@@ -23,10 +23,10 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Klasör | İçinde ne var |
 | --- | --- |
 | `index.html` | Menü ve ekran öğeleri, en altta yüklenen dosyaların listesi |
-| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası) |
+| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası, bina cepheleri; semt renkleri en üstte `ZONES`) |
 | `weapons/` | Her silah ayrı dosya: hasar, şarjör, geri tepme ve model |
 | `sounds/` | Sesler: silah, arayüz, oyuncu, bomba, tur (`synth.js` sesi hesaplar, `engine.js` çalar) |
-| `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları |
+| `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları (`desert.js` Dust II'nin sıvası, taşı, kumu, tahtası, tabelası) |
 | `css/` | Ekranların görünümü |
 | `previews/` | Harita ve silah resimleri |
 | `game/player/` | Oyuncu: hız, zıplama, doğuş, hasar alma, ölünce izleme |
@@ -196,7 +196,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `casual-oncesi` casual modu, para, bomba ve yeni Dust II'den önceki,
   `bot-kontrol-oncesi` bot kontrolü, iade, imha kiti ve 1v1 modundan önceki,
   `ingilizce-mvp-oncesi` İngilizce, MVP, elde taşınan bomba ve yeni maç sonu ekranından önceki,
-  `ses-oncesi` yeni silah ve arayüz seslerinden önceki hâli.
+  `ses-oncesi` yeni silah ve arayüz seslerinden önceki,
+  `dust2-gorunum-oncesi` Dust II'nin yeni cephelerinden ve dokularından önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -698,7 +699,7 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 
 | Harita | Özellik |
 | --- | --- |
-| **Dust II Flat** | Radar düzeninin düz zeminli yeniden yapımı: Long A, Mid/Catwalk, A Short, tüneller, B kapıları ve Pit hattı. Mid, Long ve B girişlerinde aralık kapılar, çatılı ve lambalı tüneller, arabalar, kum torbaları, A/B tabelaları, boyalı bomba bölgeleri; duvarların ardında evler, kubbeler ve palmiyeler. |
+| **Dust II Flat** | Radar düzeninin düz zeminli yeniden yapımı: Long A, Mid/Catwalk, A Short, tüneller, B kapıları ve Pit hattı. Mid, Long ve B girişlerinde aralık kapılar, çatılı ve lambalı tüneller, arabalar, kum torbaları, A/B tabelaları, boyalı bomba bölgeleri. Duvarlar ayrı ayrı binalardır; rengi nerede olduğunu söyler: A tarafı kiremit, B tarafı petrol mavisi, T tarafı aşı boyası, orta ve CT kireç rengi. |
 | **Aim Redline** | Depo salonu: beyaz tuğla duvarlar, yüksek pencereler, çelik makaslı tavan ve asma lambalar; kasa/konteyner siperleri, zeminde silah siluetleri ve sarı-siyah yükleme şeridi. |
 | **AWP Lego 2** | Lego kalesi arenası: altın üs, iki yönlü rampa, güvertede yürünebilir platform, tam ortada deliğin üzerinde dört kapılı kule, kemerli doğu-batı tüneli, rampaların korkulukları geçilmez, delikten güverteye çıkan ve dış cephelerdeki tırmanılabilir kırmızı merdivenler, mavi/kırmızı/yeşil baseplate doğuş alanları; **yalnızca AWP + Deagle** (bıçak ve bombalar dahil). |
 | **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ev cepheleri sokak duvarlarında; çeşme, kuyu, araba, saman balyası, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |

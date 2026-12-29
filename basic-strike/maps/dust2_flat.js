@@ -93,7 +93,7 @@
     addBarrel(36, -46); addBarrel(37.4, -46.2);
     addCrate(40, -47, 1.6, 1.6, 0.85);
     addCrate(40, -30, 1.6, 1.6, 0.85);
-    D.car(41, -23.2, 4.2, 1.9, 0x55788a);        // A Car
+    D.car(41, -23.2, 4.2, 1.9, 0x5f7f86);        // A Car
     addCrate(24.2, -36.6, 1.6, 1.6, 1.5);        // Short çıkışı
     addCrate(24.2, -38.1, 1.3, 1.3, 0.85);
     D.sandbags(19.6, -31.9, 2.6, 0.7);
@@ -106,14 +106,14 @@
     addCrate(28.5, 20, 1.4, 1.4, 0.85);
     addBarrel(38, 12);
     addCrate(42, 19, 1.4, 1.4, 0.85);
-    addBlock(44, 8, 0.4, 10, 2.2, 0x8f8a7a);    // Pit / Pit Plat ayrımı
+    addCrate(44, 8, 0.4, 10, 2.2, 0, worldMats.wall);    // Pit / Pit Plat ayrımı
 
     // B bölgesi eşyaları
     addCrate(-29.5, -40.5, 1.6, 1.6, 1.5);      // default
     addCrate(-34, -42.6, 1.2, 1.2, 0.85);
     addCrate(-44, -48, 2, 2, 1.7);
     addBarrel(-37, -46);
-    D.car(-30.4, -22.2, 4.1, 1.9, 0x9a4632);     // B Car
+    D.car(-30.4, -22.2, 4.1, 1.9, 0xa8553a);     // B Car
     addCrate(-43.6, -47.6, 1.2, 1.2, 0.85, 1.7);
     D.sandbags(-42.5, -27.5, 3, 0.7);
     addCrate(-43.5, -16, 2, 2, 0.9);
@@ -132,8 +132,8 @@
     D.roof(-19, -11, 13, 4, [[-15, -9], [-9.5, -9]]);
 
     // tabelalar
-    D.sign('A', 21.7, 3.85, 18.0, 0, 1, 0, 1.3);
-    D.sign('B', -24.65, 3.85, -29.5, 1, 0, 0, 1.3);
+    D.sign('A', 21.7, 4.02, 18.0, 0, 1, 0, 1.3);
+    D.sign('B', -24.65, 4.02, -29.5, 1, 0, 0, 1.3);
     D.sign('B', -35, 3.95, 10.12, 0, 1, 0, 1.2);
     D.sign('B', -3.6, 3.85, -15.35, 0, 1, -1, 1.2); D.sign('A', -1.4, 3.85, -15.35, 0, 1, 1, 1.2);
     D.sign('A', 17.7, 2.6, -10.8, -1, 0, -1, 1.5);
@@ -141,10 +141,6 @@
     // zemin işaretleri
     D.site(M.dust2_flat.sites.A, 'A');
     D.site(M.dust2_flat.sites.B, 'B');
-    D.groundText('T SPAWN', 9, -12, 44.5);
-    D.groundText('CT SPAWN', 8, 5.5, -30, Math.PI / 2);
-    groundTint(17, 8, -12, 44, 0x3fbf5f, 0.16);
-    groundTint(7, 12, 8.5, -30, 0x3fbf5f, 0.18);
   }
 
   // duvarlar kurulduktan sonra: duvar süsleri, arkadaki binalar, palmiyeler

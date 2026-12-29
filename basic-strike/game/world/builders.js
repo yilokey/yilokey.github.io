@@ -11,15 +11,47 @@ function addCrate(x, z, w, d, h, y0, mat) {
   g.translate(x + w / 2, y0 + h / 2, z + d / 2);
   var m = mat || worldMats.crate;
   batchAdd('crate_' + m.uuid, m, g);
+  if (m === worldMats.crate && worldMats.crateFrame) crateFrame(x, z, w, d, h, y0);
   props.push({ x0: x, x1: x + w, z0: z, z1: z + d, y0: y0, y1: y0 + h });
 }
+// kasanın kenar çıtaları ve yanlardaki çapraz; 2,5 cm taşar, çarpışmaya ve mermi hesabına girmez (mermiyi arkasındaki kutu tutar)
+function crateFrame(x, z, w, d, h, y0) {
+  var t = Math.min(0.13, h * 0.13), o = 0.025, m = worldMats.crateFrame, i, j;
+  function bar(bw, bh, bd, bx, by, bz, rot, ax) {
+    var g = grainAlong(boxGeo(bw, bh, bd, 1.4), bw, bh, bd);
+    if (rot) { if (ax) g.rotateX(rot); else g.rotateZ(rot); }
+    g.translate(bx, by, bz);
+    batchAdd('crateframe_' + m.uuid, m, g, { noHit: true });
+  }
+  for (i = 0; i < 2; i++) for (j = 0; j < 2; j++) {
+    bar(t, h + o, t, x + (i ? w + o - t / 2 : t / 2 - o), y0 + h / 2 + o / 2, z + (j ? d + o - t / 2 : t / 2 - o));
+    bar(w - t, t, t, x + w / 2, y0 + (i ? h + o - t / 2 : t / 2), z + (j ? d + o - t / 2 - 0.004 : t / 2 - o + 0.004));
+    bar(t, t, d - t, x + (j ? w + o - t / 2 - 0.004 : t / 2 - o + 0.004), y0 + (i ? h + o - t / 2 : t / 2), z + d / 2);
+  }
+  var iw = w - 2 * t, ih = h - 2 * t, id = d - 2 * t, s = Math.abs(x * 7 + z * 13) % 2 < 1 ? 1 : -1;
+  for (i = 0; i < 2; i++) {
+    bar(Math.sqrt(iw * iw + ih * ih), t * 0.8, 0.03, x + w / 2, y0 + h / 2, z + (i ? d + 0.004 : -0.004), Math.atan2(ih, iw) * s);
+    bar(0.03, t * 0.8, Math.sqrt(id * id + ih * ih), x + (i ? w + 0.004 : -0.004), y0 + h / 2, z + d / 2, Math.atan2(ih, id) * s, true);
+  }
+}
+// boğumlu sac varil: [yarıçap, yükseklik]
+var BARREL_RIM = [[0.48, 0], [0.49, 0.05], [0.46, 0.07], [0.46, 0.29], [0.485, 0.325], [0.46, 0.36], [0.46, 0.59], [0.485, 0.625], [0.46, 0.66], [0.46, 0.88], [0.49, 0.90], [0.49, 0.95], [0.46, 0.95], [0.455, 0.915], [0, 0.915]];
 function addMetalCrate(x, z, w, d, h, y0) {
   addCrate(x, z, w, d, h, y0, worldMats.crateMetal || worldMats.crate);
 }
 function addBarrel(x, z) {
-  var g = new THREE.CylinderGeometry(0.5, 0.5, 0.95, 14);
-  g.translate(x, 0.475, z);
-  batchAdd('barrel_' + worldMats.barrel.uuid, worldMats.barrel, g);
+  var g;
+  if (worldMats.barrelRim) {
+    g = new THREE.LatheGeometry(BARREL_RIM.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), 16);
+    g.rotateY(x * 3 + z); g.translate(x, 0, z);
+    // mermi boğumlu sac yerine sade silindire çarpar: ışın hesabı ucuz kalır
+    var hit = new THREE.CylinderGeometry(0.48, 0.48, 0.95, 12); hit.translate(x, 0.475, z);
+    batchAdd('barrelhit', worldMats.barrel, hit, { hidden: true });
+  } else {
+    g = new THREE.CylinderGeometry(0.5, 0.5, 0.95, 14);
+    g.translate(x, 0.475, z);
+  }
+  batchAdd('barrel_' + worldMats.barrel.uuid, worldMats.barrel, g, worldMats.barrelRim ? { noHit: true } : null);
   props.push({ x0: x - 0.5, x1: x + 0.5, z0: z - 0.5, z1: z + 0.5, y0: 0, y1: 0.95 });
 }
 function addStuds(x, z, w, d, y, color) {

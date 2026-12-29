@@ -97,6 +97,15 @@ function buildWallsAndFloor() {
   flushBatches();
 }
 
+// güneşin gölge alanını haritaya sığdırır; alan küçüldükçe gölge netleşir
+function fitSunShadow() {
+  var half = Math.min(110, Math.sqrt(GW * GW + GD * GD) / 2 + 8), c = sun.shadow.camera;
+  sun.target.position.set(GX + GW / 2, 0, GZ + GD / 2);
+  sun.position.add(sun.target.position);
+  c.left = c.bottom = -half; c.right = c.top = half;
+  c.updateProjectionMatrix();
+}
+
 function clearWorld() {
   for (var i = worldRoot.children.length - 1; i >= 0; i--) {
     var o = worldRoot.children[i];
@@ -134,6 +143,7 @@ function loadMap(id) {
   syncMapKit();
   def.build(MAP_KIT);
   buildGrid();
+  fitSunShadow();
   syncMapKit();
   buildWallsAndFloor();
   buildMinimap();
