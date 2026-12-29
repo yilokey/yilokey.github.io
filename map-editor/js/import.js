@@ -83,6 +83,8 @@
   }
 
   // ---------- oyunun fonksiyonlarına kulak ver ----------
+  brushWatch = p => { if (meas.cur) meas.cur.expandByPoint(BW.set(p[0], p[1], p[2])); };      // K.brush() ile çizilen parçanın kapladığı yer
+  const BW = new THREE.Vector3();
   const protoAdd = THREE.Object3D.prototype.add;
   worldRoot.add = function (o) {
     if (live()) rawObject(o);

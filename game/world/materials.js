@@ -2,7 +2,7 @@
    Her temanın duvar, zemin, kasa ve kapı malzemeleri. */
 'use strict';
 
-var bmWood = new THREE.MeshLambertMaterial({ map: texDoorWood });
+var bmWood = new THREE.MeshLambertMaterial({ map: texDoorWood });      // koyu ortak tahta
 var bmAshlar = new THREE.MeshLambertMaterial({ map: texAshlar });
 var bmAshlarTint = new THREE.MeshLambertMaterial({ map: texAshlar, color: 0x8d8878 });
 var bmIron = new THREE.MeshLambertMaterial({ color: 0x2c3032 });
@@ -12,16 +12,22 @@ var bmLeaf = new THREE.MeshLambertMaterial({ color: 0x4d7a35 });
 var bmSoil = new THREE.MeshLambertMaterial({ color: 0x54402a });
 var bmCrop = new THREE.MeshLambertMaterial({ color: 0x3f6b2b });
 
+// ortak kasa ve varil ailesi: Lego dışındaki bütün haritalarda aynı tahta kasa ve aynı boğumlu sac varil durur
+function commonProps() {
+  return {
+    crate: new THREE.MeshLambertMaterial({ map: texPlanks, color: 0xc0925a }),
+    crateFrame: new THREE.MeshLambertMaterial({ map: texPlanks, color: 0x966b41 }),      // varsa kasaya gerçek çerçeve çakılır (builders.js)
+    barrel: new THREE.MeshLambertMaterial({ map: texBarrel }), barrelRim: true           // varilin boğumları modellenir
+  };
+}
 // malzemeler yeni harita için üretilir
 function makeWorldMaterials(theme) {
-  if (theme === 'concrete') return {
+  if (theme === 'concrete') return Object.assign(commonProps(), {
     wall: new THREE.MeshLambertMaterial({ map: texConcrete }),
     floor: new THREE.MeshLambertMaterial({ map: texAsphalt }), floorMap: texAsphalt,
-    crate: new THREE.MeshLambertMaterial({ map: texCrate, color: 0x969ca3 }),
-    barrel: new THREE.MeshLambertMaterial({ map: texBarrel, color: 0x8c949c }),
     door: new THREE.MeshLambertMaterial({ color: 0x8f2f28 }),
     frame: new THREE.MeshLambertMaterial({ color: 0x33383d })
-  };
+  });
   if (theme === 'lego') return {
     wall: new THREE.MeshLambertMaterial({ map: texLegoWall }),
     floor: new THREE.MeshLambertMaterial({ map: texLegoFloor }), floorMap: texLegoFloor,
@@ -47,38 +53,29 @@ function makeWorldMaterials(theme) {
       ladder: new THREE.MeshLambertMaterial({ color: 0x7c1d1d })
     };
   }
-  if (theme === 'village') return {
-    wall: new THREE.MeshLambertMaterial({ map: texPlaster }),
+  if (theme === 'village') return Object.assign(commonProps(), {
+    wall: new THREE.MeshLambertMaterial({ map: texPlainPlaster }),
     floor: new THREE.MeshLambertMaterial({ map: texGrass }), floorMap: texGrass,
-    crate: new THREE.MeshLambertMaterial({ map: texCrate }),
-    barrel: new THREE.MeshLambertMaterial({ map: texBarrel }),
     door: new THREE.MeshLambertMaterial({ color: 0x6b4a2a }),
     frame: new THREE.MeshLambertMaterial({ color: 0x8c7a5b })
-  };
-  if (theme === 'warehouse') return {
+  });
+  if (theme === 'warehouse') return Object.assign(commonProps(), {
     wall: new THREE.MeshLambertMaterial({ map: texBrickWhite }),
-    floor: new THREE.MeshLambertMaterial({ map: texWarehouseFloor }), floorMap: texWarehouseFloor,
-    crate: new THREE.MeshLambertMaterial({ map: texCrate }),
-    crateMetal: new THREE.MeshLambertMaterial({ map: texMetalCrate }),
-    barrel: new THREE.MeshLambertMaterial({ map: texBarrel, color: 0xb8bcb4 }),
+    floor: new THREE.MeshLambertMaterial({ map: texWarehouseFloor }), floorMap: texWarehouseFloor, floorSize: 4,
+    crateMetal: new THREE.MeshLambertMaterial({ map: texMetalCrate, color: new THREE.Color(0x5f7a75).convertSRGBToLinear() }), crateRib: true,      // konteynere gerçek oluk ve köşe demiri takılır
     door: new THREE.MeshLambertMaterial({ color: 0x3d4442 }),
     frame: new THREE.MeshLambertMaterial({ color: 0x2c3033 })
-  };
-  if (theme === 'kaldrix') return {
+  });
+  if (theme === 'kaldrix') return Object.assign(commonProps(), {
     wall: new THREE.MeshLambertMaterial({ map: texBrickRed }),
-    floor: new THREE.MeshLambertMaterial({ map: texTileFloor, color: 0xb0b3b4 }), floorMap: texTileFloor,
-    crate: new THREE.MeshLambertMaterial({ map: texCrate, color: 0xc2a184 }),
-    barrel: new THREE.MeshLambertMaterial({ map: texBarrel }),
+    floor: new THREE.MeshLambertMaterial({ map: texTileFloor }), floorMap: texTileFloor, floorSize: 4,
     door: new THREE.MeshLambertMaterial({ color: 0x8f2f28 }),
     frame: new THREE.MeshLambertMaterial({ color: 0xb9b7b0 })
-  };
-  return {
+  });
+  return Object.assign(commonProps(), {
     wall: new THREE.MeshLambertMaterial({ map: texPlainPlaster }),
     floor: new THREE.MeshLambertMaterial({ map: texSandFloor }), floorMap: texSandFloor,
-    crate: new THREE.MeshLambertMaterial({ map: texPlanks, color: 0xc0925a }),
-    crateFrame: new THREE.MeshLambertMaterial({ map: texPlanks, color: 0x966b41 }),      // varsa kasaya gerçek çerçeve çakılır (builders.js)
-    barrel: new THREE.MeshLambertMaterial({ map: texBarrel }), barrelRim: true,          // varilin boğumları modellenir
     door: new THREE.MeshLambertMaterial({ color: 0x44604a }),
     frame: new THREE.MeshLambertMaterial({ color: 0x6b5a42 })
-  };
+  });
 }

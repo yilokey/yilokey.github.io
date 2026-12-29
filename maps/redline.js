@@ -4,19 +4,12 @@
   var M = window.BS_MAPS = window.BS_MAPS || {};
 
   function buildRedline(K) {
-    var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;
+    var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, warehouseCeiling = K.warehouseCeiling, D = window.BS_MAP_PARTS.depot(K), i;
     addRoom(-12, -17, 24, 34, txt('Depo Salonu'));
 
-    // zemin: takım alanları, silah siluetleri, tehlike şeridi
-    groundTint(6.5, 20, -9.0, 0, 0x3d7fd4, 0.12);
-    groundTint(6.5, 20, 9.0, 0, 0xa33b30, 0.12);
-    groundDecal(texWeaponDecal, 4.0, -5.1, 0, 0.25, true);
-    groundDecal(texWeaponDecal, 4.0, 5.1, 0, 0.25 + Math.PI, true);
-    groundDecal(texWeaponDecal, 3.6, 0, 5.0, 0.15, true);
-    groundDecal(texWeaponDecal, 3.6, 0, -5.0, 0.15 + Math.PI, true);
-    groundDecal(texWeaponDecal, 3.2, 4.2, 12.6, -0.5, true);
-    groundDecal(texWeaponDecal, 3.2, -4.2, -12.6, -0.5 + Math.PI, true);
-    hazardStrip(-11.45, -16, 3.2, 9.5);
+    // zemin: takım alanları ve sarı yol çizgileri
+    D.area(-11.6, -6.6, 2.6, 13.2, 'blue'); D.area(9, -6.6, 2.6, 13.2, 'red');
+    D.line(-3.4, -16.6, -3.28, 16.6, 0xb98f35); D.line(3.28, -16.6, 3.4, 16.6, 0xb98f35);
 
     // merkez çelik konteyner
     addMetalCrate(-1.5, -1.2, 3.0, 2.4, 2.3);
@@ -54,38 +47,19 @@
     // tavan + aydınlatma
     warehouseCeiling(-12, -17, 24, 34, 7.5);
 
-    // yüksek pencereler (dekor)
-    var glass = new THREE.MeshBasicMaterial({ color: 0xd9e6ea });
-    var wframe = new THREE.MeshLambertMaterial({ color: 0x3a3d3e });
-    var wz, sx, fx, fr, gl, wx, sz, fz, fr2, gl2;
-    for (wz = -12.5; wz <= 12.5; wz += 5) {
-      for (sx = -1; sx <= 1; sx += 2) {
-        fx = sx * 11.72;
-        fr = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 3.4), wframe);
-        fr.position.set(fx, 5.15, wz);
-        fr.userData.noHit = true; worldRoot.add(fr);
-        gl = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.5), glass);
-        gl.position.set(fx - sx * 0.09, 5.15, wz);
-        gl.rotation.y = -sx * Math.PI / 2;
-        gl.userData.noHit = true; worldRoot.add(gl);
-      }
-    }
-    for (wx = -6; wx <= 6; wx += 6) {
-      for (sz = -1; sz <= 1; sz += 2) {
-        fz = sz * 16.72;
-        fr2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.8, 0.14), wframe);
-        fr2.position.set(wx, 5.15, fz);
-        fr2.userData.noHit = true; worldRoot.add(fr2);
-        gl2 = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.5), glass);
-        gl2.position.set(wx, 5.15, fz - sz * 0.09);
-        if (sz > 0) gl2.rotation.y = Math.PI;
-        gl2.userData.noHit = true; worldRoot.add(gl2);
-      }
-    }
+    // duvarlar: iki ucunda kepenk, yukarıda pencereler, aralarda pano ve yangın dolabı
+    D.shutter(-12, -2.833, 'w', 4.4, 3.6, 'blue'); D.shutter(12, 2.833, 'e', 4.4, 3.6, 'red');
+    D.shutter(-9, -17, 'n', 3.6, 3.2, ''); D.shutter(9, 17, 's', 3.6, 3.2, '');
+    for (i = 0; i < 6; i++) { D.pane(-12, -14.17 + i * 5.667, 'w', 3.3, 1.5, 5); D.pane(12, -14.17 + i * 5.667, 'e', 3.3, 1.5, 5); }
+    [-9, -3, 3, 9].forEach(function (x) { D.pane(x, -17, 'n', 3.3, 1.5, 5); D.pane(x, 17, 's', 3.3, 1.5, 5); });
+    D.panel(-12, 9.2, 'w'); D.panel(12, -9.2, 'e'); D.hose(4.2, -17, 'n'); D.hose(-4.2, 17, 's');
   }
 
+  // duvarlar kurulduktan sonra: tuğla, çelik direkler, zemin
+  function redlinePostBuild(K) { window.BS_MAP_PARTS.depot(K).hall(); }
+
   function redlineSpawnList(K) {
-    var addBarrel = K.addBarrel, addCrate = K.addCrate, addMetalCrate = K.addMetalCrate, addRoom = K.addRoom, findClearSpot = K.findClearSpot, groundDecal = K.groundDecal, groundTint = K.groundTint, hazardStrip = K.hazardStrip, texWeaponDecal = K.texWeaponDecal, warehouseCeiling = K.warehouseCeiling, worldRoot = K.worldRoot;
+    var findClearSpot = K.findClearSpot;
     var blue = [], red = [], cols = [-11.2, -9.5, -7.8], rows = [5.0, 2.5, 0, -2.5, -5.0, -8.0], i, j, s;
     for (i = 0; i < cols.length; i++)
       for (j = 0; j < rows.length; j++) {
@@ -101,7 +75,7 @@
       name: 'Aim Redline', desc: txt('Depo salonu · kasa düelloları · hızlı tempo'), theme: 'warehouse',
       buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
       casual: { bomb: false, money: false, freeze: 3 },      // turlu mod: karşı takımı bitiren kazanır, silah serbest; tur başında 3 sn beklenir
-      wallH: 7.5, restricted: false, build: buildRedline, spawnsFn: redlineSpawnList,
+      wallH: 7.5, restricted: false, build: buildRedline, postBuild: redlinePostBuild, spawnsFn: redlineSpawnList,
       spawns: { blue: { x: -10.4, z: 0, yaw: -Math.PI / 2, name: txt('Mavi Spawn') }, red: { x: 10.4, z: 0, yaw: Math.PI / 2, name: txt('Kırmızı Spawn') } },
       miniLabels: [{ t: txt('MAVİ'), x: -4.2, z: 9.5 }, { t: txt('KIRMIZI'), x: 3.2, z: -9.5 }],
       routes: {

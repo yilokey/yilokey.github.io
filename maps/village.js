@@ -4,9 +4,9 @@
   var M = window.BS_MAPS = window.BS_MAPS || {};
 
   function buildVillage(K) {
-    var GD = K.GD, GW = K.GW, GX = K.GX, GZ = K.GZ, WALL_H = K.WALL_H, WALL_T = K.WALL_T, addBarrel = K.addBarrel, addCrate = K.addCrate, addRoom = K.addRoom, batchAdd = K.batchAdd, batchMat = K.batchMat, bloom = K.bloom, bmAshlarTint = K.bmAshlarTint, bmCrop = K.bmCrop, bmIron = K.bmIron, bmLampGlow = K.bmLampGlow, bmLeaf = K.bmLeaf, bmSoil = K.bmSoil, bmTrunk = K.bmTrunk, bmWood = K.bmWood, boxGeo = K.boxGeo, groundTint = K.groundTint, mergeGeos = K.mergeGeos, pi = K.pi, props = K.props, texAshlar = K.texAshlar, texDoorWood = K.texDoorWood, texPlaster = K.texPlaster, texPlasterGrey = K.texPlasterGrey, texPlasterOchre = K.texPlasterOchre, texPlasterRust = K.texPlasterRust, texPlasterYellow = K.texPlasterYellow, texRoofTile = K.texRoofTile, walkable = K.walkable, worldRoot = K.worldRoot;
+    var addBarrel = K.addBarrel, addCrate = K.addCrate, addRoom = K.addRoom, groundTint = K.groundTint;
     var __V = window.BS_MAP_PARTS.village(K);
-    var house = __V.house, tree = __V.tree, stall = __V.stall, fountain = __V.fountain, villageWell = __V.villageWell, villageHaystack = __V.villageHaystack, villageCart = __V.villageCart, villageBench = __V.villageBench, villageFence = __V.villageFence, villageGarden = __V.villageGarden, villageLamp = __V.villageLamp, villagePlanter = __V.villagePlanter, bananaPlanter = __V.bananaPlanter, villageWindmill = __V.villageWindmill, gableRoof = __V.gableRoof, villageChapel = __V.villageChapel, villageBarn = __V.villageBarn, villageSightBlock = __V.villageSightBlock;
+    var house = __V.house, tree = __V.tree, stall = __V.stall, fountain = __V.fountain, villageWell = __V.villageWell, villageHaystack = __V.villageHaystack, villageCart = __V.villageCart, villageBench = __V.villageBench, villageFence = __V.villageFence, villageGarden = __V.villageGarden, villageLamp = __V.villageLamp, villagePlanter = __V.villagePlanter, villageWindmill = __V.villageWindmill, villageChapel = __V.villageChapel, villageBarn = __V.villageBarn, villageSightBlock = __V.villageSightBlock;
     // ana cadde + kuzey/güney doğuş alanları
     addRoom(-8, -96, 16, 192, txt('Ana Cadde'));
     addRoom(-26, 70, 52, 26, txt('Mavi Doğuş'));
@@ -116,7 +116,7 @@
     addCrate(-24, 82, 1.6, 1.6, 0.9);
     addCrate(24, 80, 1.6, 1.6, 0.9);
     addBarrel(-24, 86); addBarrel(24, 84);
-    groundTint(36, 18, -14, 83, 0x3d7fd4, 0.10);
+    groundTint(36, 18, -14, 83, 0x3f6483, 0.1);
 
     // kırmızı doğuş alanı
     villageHaystack(-22, -76);
@@ -129,7 +129,7 @@
     addCrate(24, -82, 1.6, 1.6, 0.9);
     addCrate(-24, -80, 1.6, 1.6, 0.9);
     addBarrel(24, -86); addBarrel(-24, -84);
-    groundTint(36, 18, 14, -83, 0xa33b30, 0.10);
+    groundTint(36, 18, 14, -83, 0x8c4634, 0.1);
 
     // kuzey yolu
     stall(-20, -58.5, 0, 0xd0a03a);
@@ -275,17 +275,17 @@
     house(92, -10, 9, 8, 6.2, '#cfc0a2', '#7c3f2a');
     house(92, 20, 9, 8, 6.8, '#d8cbb0', '#8a4b32');
     house(92, 48, 9, 8, 6.2, '#cfc0a2', '#7c3f2a');
-    house(-33, -30, 7, 6, 6.0, '#d8cbb0', '#7c3f2a');
+    house(-27, -30, 7, 6, 6.0, '#d8cbb0', '#7c3f2a');
     house(-16, -44, 8, 6, 5.8, '#cfc0a2', '#8a4b32');
-    house(-33, -50, 7, 6, 6.2, '#d8cbb0', '#8a4b32');
+    house(-27, -50, 7, 6, 6.2, '#d8cbb0', '#8a4b32');
     house(14, -32, 7, 6, 6.0, '#cfc0a2', '#7c3f2a');
     house(16, -48, 8, 6, 5.6, '#d8cbb0', '#7c3f2a');
     house(-32, 28, 8, 6, 5.8, '#cfc0a2', '#8a4b32');
     house(-32, 44, 7, 6, 6.0, '#d8cbb0', '#7c3f2a');
     house(28, 30, 8, 6, 6.0, '#cfc0a2', '#8a4b32');
     house(30, 46, 7, 6, 5.6, '#d8cbb0', '#7c3f2a');
-    house(-71, 12, 8, 6, 5.6, '#cfc0a2', '#7c3f2a');
-    house(-71, 20, 7, 6, 5.8, '#d8cbb0', '#8a4b32');
+    house(-61, 12, 8, 6, 5.6, '#cfc0a2', '#7c3f2a');
+    house(-61, 20, 7, 6, 5.8, '#d8cbb0', '#8a4b32');
     house(61, 12, 8, 6, 5.6, '#cfc0a2', '#8a4b32');
     house(61, 20, 7, 6, 5.8, '#d8cbb0', '#7c3f2a');
     house(-60, -90, 8, 6, 5.8, '#cfc0a2', '#8a4b32');

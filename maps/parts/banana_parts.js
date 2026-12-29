@@ -5,6 +5,8 @@
 
   function helpers(K) {
     var boxGeo = K.boxGeo, props = K.props, texAshlar = K.texAshlar, texDoorWood = K.texDoorWood, texSandbag = K.texSandbag, worldRoot = K.worldRoot;
+    // taş rengi, cephelerdeki taşla (facade_parts.js) aynı
+    function stoneMat(hex) { return new THREE.MeshLambertMaterial({ map: texAshlar, color: new THREE.Color(hex).convertSRGBToLinear() }); }
 
   function bananaPallet(x, z, rot) {
     var wood = new THREE.MeshLambertMaterial({ map: texDoorWood });
@@ -41,11 +43,11 @@
   function bananaLowWall(x, z, len, alongX, h) {
     h = h || 1.0;
     var w = alongX ? len : 0.5, d = alongX ? 0.5 : len;
-    var body = new THREE.Mesh(boxGeo(w, h, d, 0.55), new THREE.MeshLambertMaterial({ map: texAshlar }));
+    var body = new THREE.Mesh(boxGeo(w, h, d, 0.55), stoneMat(0xd6cbb6));
     body.position.set(x + w / 2, h / 2, z + d / 2);
     body.castShadow = true; body.receiveShadow = true;
     worldRoot.add(body);
-    var cap = new THREE.Mesh(boxGeo(w + 0.16, 0.12, d + 0.16, 1.6), new THREE.MeshLambertMaterial({ map: texAshlar, color: 0x8f8a7c }));
+    var cap = new THREE.Mesh(boxGeo(w + 0.16, 0.12, d + 0.16, 1.6), stoneMat(0xbdb29e));
     cap.position.set(x + w / 2, h + 0.06, z + d / 2);
     cap.castShadow = true; cap.userData.noHit = true;
     worldRoot.add(cap);
@@ -53,12 +55,12 @@
   }
   function bananaPillar(x, z, h) {
     h = h || 2.4;
-    var stone = new THREE.MeshLambertMaterial({ map: texAshlar });
+    var stone = stoneMat(0xd6cbb6);
     var body = new THREE.Mesh(boxGeo(0.68, h, 0.68, 0.6), stone);
     body.position.set(x, h / 2, z);
     body.castShadow = true; body.receiveShadow = true;
     worldRoot.add(body);
-    var cap = new THREE.Mesh(boxGeo(0.9, 0.14, 0.9, 1.6), new THREE.MeshLambertMaterial({ map: texAshlar, color: 0x8f8a7c }));
+    var cap = new THREE.Mesh(boxGeo(0.9, 0.14, 0.9, 1.6), stoneMat(0xbdb29e));
     cap.position.set(x, h + 0.07, z);
     cap.castShadow = true; cap.userData.noHit = true;
     worldRoot.add(cap);
@@ -107,7 +109,7 @@
     }
   }
   function bananaBigDoor(x, z, rotY, double, arched) {
-    var stone = new THREE.MeshLambertMaterial({ map: texAshlar });
+    var stone = stoneMat(0xd6cbb6);
     var wood = new THREE.MeshLambertMaterial({ map: texDoorWood });
     var iron = new THREE.MeshLambertMaterial({ color: 0x2c3032 });
     var glow = new THREE.MeshBasicMaterial({ color: 0xffd58a });
@@ -151,7 +153,7 @@
     var iron = new THREE.MeshLambertMaterial({ color: 0x2c3032 });
     var red = new THREE.MeshLambertMaterial({ color: 0x87281f });
     var white = new THREE.MeshLambertMaterial({ color: 0xe8e2d2 });
-    var stone = new THREE.MeshLambertMaterial({ map: texAshlar });
+    var stone = stoneMat(0xd6cbb6);
     var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY || 0;
     var i;
     for (i = -1; i <= 1; i += 2) {

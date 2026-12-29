@@ -15,15 +15,15 @@ var THEMES = {
   legofield: { skyTop: 0x4d87c7, skyMid: 0xa9cbe8, skyBot: 0xeaf0f6, fog: 0xdfe8f0, fogNear: 85, fogFar: 320,
     sunColor: 0xffffff, sunInt: 1.2, hemiSky: 0xdfeaf7, hemiGround: 0x8d9298, hemiInt: 0.95, dust: 0xf4f7fa,
     miniBg: '#1e2430', miniFloor: '#9aa6bb', miniProp: '#b08a2e' },
-  village: { skyTop: 0x5a8fbe, skyMid: 0xbfd7e6, skyBot: 0xf0e3c6, fog: 0xdfd6c2, fogNear: 60, fogFar: 220,
-    sunColor: 0xffe7bd, sunInt: 1.2, hemiSky: 0xd8e6f2, hemiGround: 0x7c8a5b, hemiInt: 0.85, dust: 0xf2ead2,
-    miniBg: '#1f261f', miniFloor: '#9a9a7e', miniProp: '#4c5a3c' },
-  warehouse: { skyTop: 0x6f7c88, skyMid: 0xaeb8c0, skyBot: 0xd6d2c6, fog: 0xc4c6c4, fogNear: 34, fogFar: 170,
-    sunColor: 0xfff4e2, sunInt: 0.55, hemiSky: 0xdfe6ea, hemiGround: 0x8d8778, hemiInt: 1.0, dust: 0xe8e4da,
+  village: { skyTop: 0x4f86b8, skyMid: 0xbcd2de, skyBot: 0xe8ddc6, fog: 0xd9d3c4, fogNear: 60, fogFar: 230,
+    sunColor: 0xffe6bc, sunInt: 1.1, hemiSky: 0xc6d6e8, hemiGround: 0x8a7c60, hemiInt: 0.66, dust: 0xeee4ca, sun: [84, 96, 58],
+    miniBg: '#1f2420', miniFloor: '#a59c86', miniProp: '#4b4a3c' },
+  warehouse: { skyTop: 0x6f7c88, skyMid: 0xaeb8c0, skyBot: 0xd6d2c6, fog: 0xc4c6c0, fogNear: 34, fogFar: 170,
+    sunColor: 0xfff2dc, sunInt: 0.62, hemiSky: 0xd3dcdc, hemiGround: 0x837a68, hemiInt: 0.6, dust: 0xe8e4da, sun: [16, 100, 24],      // ışık çatı bantlarından, neredeyse dik gelir
     miniBg: '#1a1d20', miniFloor: '#8f9498', miniProp: '#464c53' },
-  kaldrix: { skyTop: 0x93a3b0, skyMid: 0xdfe4e7, skyBot: 0xf7f7f3, fog: 0xe8e9e7, fogNear: 140, fogFar: 520,
-    sunColor: 0xffffff, sunInt: 1.15, hemiSky: 0xe4ecf2, hemiGround: 0x9a9a94, hemiInt: 0.9, dust: 0xeceae4,
-    miniBg: '#1b1e22', miniFloor: '#8a9094', miniProp: '#5c6165' }
+  kaldrix: { skyTop: 0x5c83a6, skyMid: 0xc4d0d6, skyBot: 0xeadcc4, fog: 0xdcd3c3, fogNear: 70, fogFar: 260,
+    sunColor: 0xffe0b4, sunInt: 1.12, hemiSky: 0xc2d0e2, hemiGround: 0x86705c, hemiInt: 0.64, dust: 0xe6d3bc, sun: [76, 92, 60],
+    miniBg: '#211d1b', miniFloor: '#a79f92', miniProp: '#5e4238' }
 };
 
 function applyTheme(name) {

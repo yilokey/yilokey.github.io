@@ -44,6 +44,7 @@ Her değişiklik bu tarayıcıda taslak olarak saklanır. Tarayıcı verilerini 
 - Rampa yalnız kuzey-güney yönünde olur; tırmanılan merdiven yalnız doğuya ya da batıya bakar. Doğu-batı çıkışı için basamak kullan.
 - Botlar rampa, basamak ve merdiven çıkmaz. Yollarını düz zeminden geçir.
 - Her takıma bir üs ve en az bir bot yolu gerekir. Bombalı casual için A ve B bölgesi ile taktikler de gerekir.
+- Fabrika ve depo süsleri (kapı, kepenk, pencere) duvar çizgisinin üstüne konur; duvarları "bütün duvarlar" parçası giydirir.
 - Lego parçaları kendi renklerini yalnız "Lego sahası" temasında alır.
 
 ## Dosyalar

@@ -1,100 +1,18 @@
 /* BASIC-STRIKE · Dokular: depo
-   Aim Redline: beyaz tuğla, depo zemini, metal kasa, tehlike şeridi ve silah silüeti. */
+   Aim Redline: boyalı tuğla, perdahlı beton, sac levha (rengini harita verir), tehlike şeridi ve silah silüeti. Tuğla ve beton brick.js'teki ortak üreticilerden gelir. */
 'use strict';
 
-function brickWhiteTexture() {
-  var o = canvas2d(512, 512), g = o.g, i, row, col, x, y, bw = 128, bh = 64;
-  g.fillStyle = '#c9c2b2'; g.fillRect(0, 0, 512, 512);
-  for (row = 0; row < 8; row++) {
-    var off = (row % 2) * (bw / 2);
-    for (col = -1; col < 5; col++) {
-      x = col * bw + off; y = row * bh;
-      var sh = 0.93 + Math.random() * 0.07;
-      g.fillStyle = 'rgb(' + Math.round(228 * sh) + ',' + Math.round(221 * sh) + ',' + Math.round(204 * sh) + ')';
-      g.fillRect(x + 2, y + 2, bw - 4, bh - 4);
-      g.fillStyle = 'rgba(255,255,255,0.22)'; g.fillRect(x + 2, y + 2, bw - 4, 3);
-      g.fillStyle = 'rgba(120,112,96,0.22)'; g.fillRect(x + 2, y + bh - 6, bw - 4, 4);
-      if (Math.random() < 0.2) {
-        g.fillStyle = 'rgba(120,112,96,0.14)';
-        g.beginPath(); g.arc(x + 12 + Math.random() * (bw - 24), y + 10 + Math.random() * (bh - 20), 3 + Math.random() * 6, 0, 6.283); g.fill();
-      }
-    }
-  }
-  for (i = 0; i < 24; i++) {
-    var rx = Math.random() * 512, ry = Math.random() * 512, rr = 24 + Math.random() * 70;
-    var grd = g.createRadialGradient(rx, ry, 2, rx, ry, rr);
-    grd.addColorStop(0, 'rgba(108,102,90,0.10)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd; g.beginPath(); g.arc(rx, ry, rr, 0, 6.283); g.fill();
-  }
-  for (i = 0; i < 9000; i++) {
-    g.fillStyle = Math.random() < 0.5 ? 'rgba(92,88,78,0.05)' : 'rgba(255,255,255,0.06)';
-    g.fillRect(Math.random() * 512, Math.random() * 512, 1.6, 1.6);
-  }
-  return tex(o.c);
-}
-function warehouseFloorTexture() {
-  var o = canvas2d(512, 512), g = o.g, i, k, x, y, r, grd;
-  g.fillStyle = '#b3b0a8'; g.fillRect(0, 0, 512, 512);
-  for (i = 0; i < 26; i++) {
-    x = Math.random() * 512; y = Math.random() * 512; r = 30 + Math.random() * 90;
-    grd = g.createRadialGradient(x, y, 4, x, y, r);
-    grd.addColorStop(0, Math.random() < 0.55 ? 'rgba(140,138,132,0.18)' : 'rgba(214,212,206,0.20)');
-    grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
-  }
-  g.strokeStyle = 'rgba(96,94,88,0.5)'; g.lineWidth = 3;
-  for (i = 0; i <= 2; i++) {
-    g.beginPath(); g.moveTo(i * 256, 0); g.lineTo(i * 256, 512); g.stroke();
-    g.beginPath(); g.moveTo(0, i * 256); g.lineTo(512, i * 256); g.stroke();
-  }
-  for (i = 0; i < 14; i++) {
-    x = Math.random() * 512; y = Math.random() * 512; r = 8 + Math.random() * 26;
-    grd = g.createRadialGradient(x, y, 1, x, y, r);
-    grd.addColorStop(0, 'rgba(48,46,42,0.20)'); grd.addColorStop(1, 'rgba(48,46,42,0)');
-    g.fillStyle = grd; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
-  }
-  g.strokeStyle = 'rgba(60,58,54,0.22)'; g.lineWidth = 4;
-  for (i = 0; i < 6; i++) {
-    x = Math.random() * 512; y = Math.random() * 512;
-    g.beginPath(); g.moveTo(x, y);
-    for (k = 0; k < 3; k++) { x += rnd(-30, 30); y += rnd(20, 60); g.lineTo(x, y); }
-    g.stroke();
-  }
-  for (i = 0; i < 12000; i++) {
-    g.fillStyle = Math.random() < 0.55 ? 'rgba(80,78,72,0.10)' : 'rgba(232,230,224,0.09)';
-    g.fillRect(Math.random() * 512, Math.random() * 512, 1.6, 1.6);
-  }
-  return tex(o.c);
-}
+function brickWhiteTexture() { return brickTexture(4410, [[222, 217, 205, 0.5], [212, 207, 194, 0.3], [229, 225, 214, 0.2]], '196,190,176', 'rgba(164,104,82,0.75)'); }
+function warehouseFloorTexture() { return slabTexture(9307, [150, 148, 141], [188, 185, 177], false); }
 
 function metalCrateTexture() {
-  var o = canvas2d(256, 256), g = o.g, i, y, x, yy, rr, grd;
-  g.fillStyle = '#6f7a72'; g.fillRect(0, 0, 256, 256);
-  for (y = 0; y < 256; y += 32) {
-    g.fillStyle = 'rgba(38,44,40,0.35)'; g.fillRect(0, y, 256, 6);
-    g.fillStyle = 'rgba(190,198,190,0.18)'; g.fillRect(0, y + 6, 256, 4);
+  var S = 512, R = dsSeed(3107), o = dsTone(S, S, 2, [206, 208, 204], [250, 250, 246], [[4, 3, 0.22], [11, 11, 0.18], [44, 44, 0.16]], R), g = o.g, i, x, y, h, gr;
+  for (i = 0; i < 26; i++) {                        // yağmur ve pas akıntısı
+    x = R() * S; y = R() * S; h = 40 + R() * 150; gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(118,74,44,' + (0.12 + R() * 0.16).toFixed(2) + ')'); gr.addColorStop(1, 'rgba(118,74,44,0)');
+    g.fillStyle = gr; dsWrap(S, S, x, y, h, function (a, b) { g.save(); g.translate(0, b - y); g.fillRect(a, y, 2 + (i % 4) * 2, h); g.restore(); });
   }
-  g.fillStyle = 'rgba(42,46,44,0.85)';
-  g.fillRect(0, 0, 14, 256); g.fillRect(242, 0, 14, 256);
-  g.fillRect(0, 0, 256, 12); g.fillRect(0, 244, 256, 12);
-  g.fillStyle = 'rgba(24,26,25,0.9)';
-  for (i = 0; i < 16; i++) {
-    g.beginPath(); g.arc(7, 12 + i * 16, 2.4, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(249, 12 + i * 16, 2.4, 0, 6.283); g.fill();
-  }
-  g.fillStyle = 'rgba(220,220,208,0.26)';
-  g.font = 'bold 22px Arial'; g.textAlign = 'center';
-  g.fillText('MIL-07', 128, 74);
-  for (i = 0; i < 26; i++) {
-    x = Math.random() * 256; yy = Math.random() * 256; rr = 4 + Math.random() * 20;
-    grd = g.createRadialGradient(x, yy, 1, x, yy, rr);
-    grd.addColorStop(0, 'rgba(126,74,40,0.32)'); grd.addColorStop(1, 'rgba(126,74,40,0)');
-    g.fillStyle = grd; g.beginPath(); g.arc(x, yy, rr, 0, 6.283); g.fill();
-  }
-  for (i = 0; i < 1200; i++) {
-    g.fillStyle = Math.random() < 0.5 ? 'rgba(30,34,32,0.10)' : 'rgba(210,214,206,0.08)';
-    g.fillRect(Math.random() * 256, Math.random() * 256, 1.5, 1.5);
-  }
+  for (i = 0; i < 60; i++) { x = R() * S; y = R() * S; g.strokeStyle = 'rgba(60,58,52,0.3)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 70, y + (R() - 0.5) * 26); g.stroke(); }      // çizik
+  dsGrain(g, S, S, 8000, 1.4, 'rgba(56,56,50,0.10)', 'rgba(255,255,255,0.12)', R);
   return tex(o.c);
 }
 function hazardTexture() {

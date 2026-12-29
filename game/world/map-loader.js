@@ -80,13 +80,12 @@ function buildWallsAndFloor() {
     }
     var pad = new THREE.Mesh(mergeGeos(padGeos), padMat);
     pad.renderOrder = 1;
-    pad.receiveShadow = true; pad.userData.noHit = true;
+    pad.receiveShadow = true; pad.userData.noHit = true; pad.userData.pad = true;
     worldRoot.add(pad);
   } else {
     var fw2 = GW + 50, fd2 = GD + 50;
     if (currentMap.theme === 'legofield') worldMats.floorMap.repeat.set(fw2 / 2, fd2 / 2);
-    else if (currentMap.theme === 'kaldrix') worldMats.floorMap.repeat.set(fw2 / 16, fd2 / 16);
-    else worldMats.floorMap.repeat.set(fw2 / 6, fd2 / 6);
+    else { var fs = worldMats.floorSize || 6; worldMats.floorMap.repeat.set(fw2 / fs, fd2 / fs); }      // floorSize: zemin dokusunun kapladığı metre
     floor = new THREE.Mesh(new THREE.PlaneGeometry(fw2, fd2), worldMats.floor);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(GX + GW / 2, 0, GZ + GD / 2);
@@ -123,7 +122,7 @@ function clearWorld() {
   ledgeRamps.length = 0;
   rails.length = 0;
   ROOMS.length = 0;
-  grid = null;
+  grid = null; brush = null;
   wallMesh = null; floor = null;
   if (typeof clearBots === 'function') clearBots();
   if (typeof clearEffects === 'function') clearEffects();

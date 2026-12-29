@@ -15,7 +15,7 @@ var texLegoPlate = legoPlateTexture(), texLegoGold = legoGoldTexture(), texWhite
 var texPlaster = plasterTexture(), texCobble = cobbleTexture(), texGrass = grassTexture();
 var texAshlar = ashlarTexture(), texRoofTile = roofTileTexture(), texDoorWood = doorWoodTexture();
 var texStreet = streetCobbleTexture(), texGrate = grateTexture(), texSandbag = sandbagTexture();
-var texWoodBarrel = woodBarrelTexture();
+var texWoodBarrel = woodBarrelTexture(), texStraw = strawTexture(), texFoliage = foliageTexture();
 var texPlasterYellow = plasterTintTexture('#dcb066', 'rgba(166,118,44,0.20)', 'rgba(246,228,174,0.26)');
 var texPlasterOchre = plasterTintTexture('#cc9a65', 'rgba(146,92,44,0.22)', 'rgba(240,212,168,0.24)');
 var texPlasterRust = plasterTintTexture('#b46c54', 'rgba(118,58,38,0.22)', 'rgba(226,176,142,0.22)');

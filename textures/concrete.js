@@ -34,33 +34,12 @@ function concreteTexture() {
   return tex(o.c);
 }
 
-// temiz dökme beton: yatay kalıp izleri + bağlantı noktaları (KALDRIX)
+// temiz dökme beton, 2 m x 2 m: kalıp tahtası izi ve hava kabarcıkları (sabit tohumlu)
 function concreteCleanTexture() {
-  var o = canvas2d(512, 512), g = o.g, i, x, y, r, grd;
-  g.fillStyle = '#b9bab7'; g.fillRect(0, 0, 512, 512);
-  for (i = 0; i < 24; i++) {
-    g.fillStyle = 'rgba(' + (150 + Math.random() * 40 | 0) + ',' + (152 + Math.random() * 40 | 0) + ',' + (150 + Math.random() * 40 | 0) + ',' + (0.05 + Math.random() * 0.06).toFixed(3) + ')';
-    g.fillRect(0, Math.random() * 512, 512, 8 + Math.random() * 40);
-  }
-  g.strokeStyle = 'rgba(112,114,112,0.32)'; g.lineWidth = 2;
-  for (i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(0, i * 128); g.lineTo(512, i * 128); g.stroke(); }
-  g.strokeStyle = 'rgba(112,114,112,0.16)';
-  for (i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128, 512); g.stroke(); }
-  g.fillStyle = 'rgba(96,98,96,0.5)';
-  for (x = 0; x < 4; x++) for (y = 0; y < 4; y++) {
-    g.beginPath(); g.arc(x * 128 + 20, y * 128 + 20, 3.4, 0, 6.283); g.fill();
-    g.beginPath(); g.arc(x * 128 + 108, y * 128 + 20, 3.4, 0, 6.283); g.fill();
-  }
-  for (i = 0; i < 7000; i++) {
-    g.fillStyle = Math.random() < 0.5 ? 'rgba(90,92,90,0.06)' : 'rgba(226,228,226,0.07)';
-    g.fillRect(Math.random() * 512, Math.random() * 512, 1.5, 1.5);
-  }
-  for (i = 0; i < 16; i++) {
-    x = Math.random() * 512; y = Math.random() * 512; r = 24 + Math.random() * 60;
-    grd = g.createRadialGradient(x, y, 2, x, y, r);
-    grd.addColorStop(0, 'rgba(84,86,84,0.10)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = grd; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
-  }
+  var S = 512, R = dsSeed(808), o = dsTone(S, S, 2, [172, 166, 154], [205, 199, 187], [[2, 5, 0.22], [6, 8, 0.18], [24, 24, 0.14], [80, 80, 0.12]], R), g = o.g, i;
+  for (i = 0; i < 4; i++) { g.fillStyle = 'rgba(74,68,58,0.20)'; g.fillRect(0, i * 128, S, 2); g.fillStyle = 'rgba(255,252,242,0.12)'; g.fillRect(0, i * 128 + 2, S, 2); }      // kalıp tahtası izi
+  for (i = 0; i < 260; i++) { g.fillStyle = 'rgba(62,56,48,' + (0.12 + R() * 0.25).toFixed(2) + ')'; g.beginPath(); g.ellipse(R() * S, R() * S, 0.8 + R() * 2.2, 0.8 + R() * 1.6, 0, 0, 6.283); g.fill(); }
+  dsGrain(g, S, S, 11000, 1.5, 'rgba(66,60,50,0.12)', 'rgba(255,252,244,0.12)', R);
   return tex(o.c);
 }
 function asphaltTexture() {    var o = canvas2d(512, 512), g = o.g, i, x, y;

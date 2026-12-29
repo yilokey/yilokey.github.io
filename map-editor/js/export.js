@@ -27,7 +27,7 @@
 
   // mark: önizleme için her nesnenin önüne işaret koyar
   MapEd.generate = function (M, o) {
-    const mark = o && o.mark, mats = {}, matLines = [], used = {}, parts = {};
+    const mark = o && o.mark, mats = {}, matLines = [], used = {}, parts = {}, postParts = {};      // parts: build'de, postParts: duvarlardan sonra kullanılan parça dosyaları
     function matVar(m) {
       if (!m) return 'null';
       if (Array.isArray(m)) return '[' + m.map(matVar).join(', ') + ']';
@@ -73,7 +73,7 @@
       }
       const a = t.fields.slice();
       while (a.length && 'opt' in a[a.length - 1] && JSON.stringify(e[a[a.length - 1].k]) === JSON.stringify(a[a.length - 1].opt)) a.pop();
-      if (t.src !== 'K') parts[t.src] = 1;
+      if (t.src !== 'K') (t.post && t.src !== 'dust' ? postParts : parts)[t.src] = 1;
       return (t.src === 'K' ? 'K' : t.src) + '.' + t.fn + '(' + a.map(q => val(q, e[q.k])).join(', ') + ');';
     }
 
@@ -123,14 +123,14 @@
     Object.keys(M.mats).forEach(k => { if (M.mats[k]) head.push('K.worldMats.' + k + ' = ' + (typeof M.mats[k] === 'string' ? matVar(M.mats[k]) : matNew(M.mats[k])) + ';'); });
     if (M.floorColor !== null && M.floorColor !== undefined) head.push('K.worldMats.floor.color.setHex(' + hex(M.floorColor) + ');');
     if (hasLego) head.push('// Lego parçalarının malzemeleri yalnız "legofield" temasında hazır gelir', 'if (!K.worldMats.gold) {', '  K.worldMats.gold = K.worldMats.trim = new THREE.MeshLambertMaterial({ color: 0xd9a72a });', '  K.worldMats.goldSide = K.worldMats.goldTop = new THREE.MeshLambertMaterial({ map: K.texLegoPlate, color: 0xe3b32e });', '  K.worldMats.ladder = new THREE.MeshLambertMaterial({ color: 0x7c1d1d });', '}');
-    Object.keys(parts).filter(p => p !== 'street' && p !== 'dust').forEach(p => head.push('var ' + p + ' = window.BS_MAP_PARTS.' + p + '(K);'));
+    Object.keys(parts).filter(p => p !== 'dust').forEach(p => head.push('var ' + p + ' = window.BS_MAP_PARTS.' + p + '(K);'));
     if (parts.dust) head.push('dust = window.BS_MAP_PARTS.dust(K);');
     head.concat(matLines, build).forEach(l => out.push(l ? '    ' + l : ''));
     out.push('  }', '');
     const hasPost = post.length > (mark ? 1 : 0) || parts.dust;
     if (hasPost) {
       out.push('  // duvarlar kurulduktan sonra', '  function postBuild(K) {');
-      if (parts.street) out.push('    var street = window.BS_MAP_PARTS.street(K);');
+      Object.keys(postParts).forEach(p => out.push('    var ' + p + ' = window.BS_MAP_PARTS.' + p + '(K);'));
       post.forEach(l => out.push('    ' + l));
       if (parts.dust) out.push('    dust.finish();', '    dust = null;');
       out.push('  }', '');

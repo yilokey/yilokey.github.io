@@ -99,7 +99,7 @@ var LANG_EN = {
   'ORTA': 'MID',
 
   // maps/kaldrix.js
-  'Arena · tuğla köprü teras · iki merdiven · beton ve kasa siperleri': 'Arena · brick bridge terrace · two stairs · concrete and crate cover',
+  'Tuğla fabrikası avlusu · kemerli köprü · iki merdiven · yakın mesafe': 'Brick factory yard · arched bridge · two stairs · close range',
 
   // weapons/knife.js
   'BIÇAK': 'KNIFE',

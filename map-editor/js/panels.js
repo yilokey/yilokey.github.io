@@ -68,7 +68,7 @@
   const hexs = c => '#' + ((c === null || c === undefined ? 0xffffff : c) >>> 0).toString(16).padStart(6, '0');
   function color(c, set) { const i = el('input', { type: 'color', value: hexs(c), title: 'Renk' }); i.addEventListener('change', () => set(parseInt(i.value.slice(1), 16))); return i; }
   function select(v, opts, set) { const s = el('select'); for (const k in opts) s.append(el('option', { value: k, textContent: opts[k] })); s.value = v === null || v === undefined ? '' : String(v); s.addEventListener('change', () => set(s.value)); return s; }
-  const TEX = { texAshlar: 'Kesme taş', texPlaster: 'Sıva', texPlasterGrey: 'Gri sıva', texPlasterOchre: 'Aşı sıva', texPlasterRust: 'Pas sıva', texPlasterYellow: 'Sarı sıva', texConcrete: 'Beton', texConcreteClean: 'Temiz beton', texBrickRed: 'Kırmızı tuğla', texTileFloor: 'Karo', texRoofTile: 'Kiremit', texDoorWood: 'Ahşap', texLegoPlate: 'Lego plaka', texWeaponDecal: 'Silah çizimi', texGrate: 'Mazgal', texSandbag: 'Çuval', texWoodBarrel: 'Ahşap varil' };
+  const TEX = { texAshlar: 'Kesme taş', texPlaster: 'Sıva', texPlasterGrey: 'Gri sıva', texPlasterOchre: 'Aşı sıva', texPlasterRust: 'Pas sıva', texPlasterYellow: 'Sarı sıva', texConcrete: 'Beton', texConcreteClean: 'Temiz beton', texBrickRed: 'Kırmızı tuğla', texStraw: 'Saman', texTileFloor: 'Karo', texRoofTile: 'Kiremit', texDoorWood: 'Ahşap', texLegoPlate: 'Lego plaka', texWeaponDecal: 'Silah çizimi', texGrate: 'Mazgal', texSandbag: 'Çuval', texWoodBarrel: 'Ahşap varil' };
   const WORLD = { wall: 'Duvar', crate: 'Kasa', crateMetal: 'Çelik kasa', barrel: 'Varil', floor: 'Zemin', door: 'Kapı', frame: 'Çerçeve', goldSide: 'Lego altın', goldTop: 'Lego altın üst', gold: 'Düz altın', trim: 'Lego kenar', ladder: 'Lego merdiven' };
   const KIT = { bmWood: 'Ahşap', bmAshlarTint: 'Koyu taş', bmIron: 'Demir', bmLampGlow: 'Lamba ışığı', bmTrunk: 'Ağaç gövdesi', bmLeaf: 'Yaprak', bmSoil: 'Toprak', bmCrop: 'Ekin' };
   function material(m, set, none) {
@@ -144,7 +144,7 @@
   }
 
   // ---------- harita ayarları ----------
-  const THEME = { sand: 'Çöl', village: 'Köy', warehouse: 'Depo', kaldrix: 'Tuğla arena', legofield: 'Lego sahası', concrete: 'Beton', lego: 'Lego' };
+  const THEME = { sand: 'Çöl', village: 'Köy', warehouse: 'Depo', kaldrix: 'Tuğla fabrikası', legofield: 'Lego sahası', concrete: 'Beton', lego: 'Lego' };
   MapEd.themeNames = THEME;
   const GUN = { rifle: 'AK-47', rifle2: 'M4A4', sniper: 'AWP' }, PIS = { pistol: 'USP-S', pistol2: 'Deagle', glock: 'Glock' };
   let panelM = null;                                  // paneldeki alanların yazdığı harita; geri alınca değişir

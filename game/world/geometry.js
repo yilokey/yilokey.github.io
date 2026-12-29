@@ -62,6 +62,7 @@ function batchMat(color) {
   return m;
 }
 function flushBatches() {
+  if (brush) brush.flush();                         // brush.js ile çizilenler
   if (!batchGroups) return;
   for (var k in batchGroups) {
     var b = batchGroups[k];

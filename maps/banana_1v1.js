@@ -23,8 +23,8 @@
     addRoom(-15, 14, 8, 10, txt('Kırmızı Geçit'));
 
     // zemin: takım alanları ve doğuş yazıları
-    groundTint(6.4, 6.4, 10, -22, 0x3d7fd4, 0.2);
-    groundTint(6.4, 6.4, -11, 20, 0xa33b30, 0.2);
+    groundTint(6.4, 6.4, 10, -22, 0x3f6483, 0.22);
+    groundTint(6.4, 6.4, -11, 20, 0x8c4634, 0.22);
     groundDecal(labelTexture(txt('MAVİ')), 3.4, 10, -22, 0, true);
     groundDecal(labelTexture(txt('KIRMIZI')), 3.8, -11, 20, 0, true);
 

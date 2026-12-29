@@ -1,226 +1,91 @@
 /* BASIC-STRIKE · Harita parçaları: Sokak cepheleri
-   Duvarları pencere, kapı, balkon ve çatılarla kaplar. Köy ve Banana kullanır. */
+   Bütün duvarları yan yana köy evlerine böler: taş ya da sıvalı zemin kat, pencere, kapı, dükkân, cumba ve kiremit çatı. Zemini taşla döşer.
+   Köy ve Banana kullanır. Görüntü K.brush() ve cephe takımıyla (facade_parts.js) çizilir; mermiyi motorun düz duvarı tutar. */
 (function () {
   var P = window.BS_MAP_PARTS = window.BS_MAP_PARTS || {};
 
-  function helpers(K) {
-    var GD = K.GD, GW = K.GW, GX = K.GX, GZ = K.GZ, WALL_H = K.WALL_H, WALL_T = K.WALL_T, bloom = K.bloom, boxGeo = K.boxGeo, mergeGeos = K.mergeGeos, pi = K.pi, texAshlar = K.texAshlar, texDoorWood = K.texDoorWood, texPlaster = K.texPlaster, texPlasterGrey = K.texPlasterGrey, texPlasterOchre = K.texPlasterOchre, texPlasterRust = K.texPlasterRust, texPlasterYellow = K.texPlasterYellow, texRoofTile = K.texRoofTile, walkable = K.walkable, worldRoot = K.worldRoot;
+  P.street = function (K) {
+    var OV = 0.55, SL = 0.42;                       // saçak payı ve çatı eğimi
 
-  function bananaHash(a, b, c) {
-    var h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2246822519)) | 0;
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-  }
-  function bananaStreetScene() {
-    var mats = {
-      stone: new THREE.MeshLambertMaterial({ map: texAshlar }),
-      quoin: new THREE.MeshLambertMaterial({ map: texAshlar, color: 0xb4ae9f }),
-      trim: new THREE.MeshLambertMaterial({ map: texAshlar, color: 0xd8d2c3 }),
-      yellow: new THREE.MeshLambertMaterial({ map: texPlasterYellow }),
-      ochre: new THREE.MeshLambertMaterial({ map: texPlasterOchre }),
-      rust: new THREE.MeshLambertMaterial({ map: texPlasterRust }),
-      grey: new THREE.MeshLambertMaterial({ map: texPlasterGrey }),
-      cream: new THREE.MeshLambertMaterial({ map: texPlaster }),
-      roof: new THREE.MeshLambertMaterial({ map: texRoofTile }),
-      wood: new THREE.MeshLambertMaterial({ map: texDoorWood }),
-      woodDark: new THREE.MeshLambertMaterial({ color: 0x150c04 }),
-      iron: new THREE.MeshLambertMaterial({ color: 0x2b2f30 }),
-      glass: new THREE.MeshBasicMaterial({ color: 0x04080b }),
-      shutterG: new THREE.MeshLambertMaterial({ color: 0x2b4232 }),
-      shutterB: new THREE.MeshLambertMaterial({ color: 0x452c17 }),
-      leaf: new THREE.MeshLambertMaterial({ color: 0x1b3a12 }),
-      bloom: new THREE.MeshLambertMaterial({ color: 0x4d100a }),
-      glow: new THREE.MeshBasicMaterial({ color: 0xffd58a }),
-      zinc: new THREE.MeshLambertMaterial({ color: 0x6d7274 })
-    };
-    var FB = {}, up = new THREE.Vector3(0, 1, 0), tmpG;
-    function fb(key, w, h, d, lx, ly, lz, uv, rx, F) {
-      tmpG = boxGeo(w, h, d, uv || 0.3);
-      if (rx) tmpG.rotateX(rx);
-      tmpG.translate(lx, ly, lz);
-      tmpG.applyMatrix4(F);
-      (FB[key] || (FB[key] = [])).push(tmpG);
-    }
-    function fcyl(key, r, h, lx, ly, lz, F) {
-      tmpG = new THREE.CylinderGeometry(r, r, h, 7);
-      tmpG.translate(lx, ly, lz);
-      tmpG.applyMatrix4(F);
-      (FB[key] || (FB[key] = [])).push(tmpG);
-    }
-    function ftorus(key, rad, tube, lx, ly, lz, F) {
-      tmpG = new THREE.TorusGeometry(rad, tube, 6, 14, Math.PI);
-      tmpG.translate(lx, ly, lz);
-      tmpG.applyMatrix4(F);
-      (FB[key] || (FB[key] = [])).push(tmpG);
-    }
-    var manualDoors = [[-7.0, 21.5], [7.0, -21.5], [-19.7, 11.6]];
-    function nearManualDoor(wx, wz) {
-      for (var mi = 0; mi < manualDoors.length; mi++) {
-        var ddx = wx - manualDoors[mi][0], ddz = wz - manualDoors[mi][1];
-        if (ddx * ddx + ddz * ddz < 5.5) return true;
+    function bananaStreetScene() {
+      var B = K.brush(), F = P.facade(K), PAL = F.PAL, T = B.T, H = K.WALL_H, manual = [[-7.0, 21.5], [7.0, -21.5], [-19.7, 11.6]];      // elle konmuş kapıların önü boş kalır
+      B.hideEngine();
+      B.ground('setts', function (x, z) { return B.mix(0xe2dacb, 0xb7a588, Math.max(0, B.smooth(x + 40, z + 90, 8) - 0.4) * 0.9); }, ['grass', 0xc9c3a2]);
+
+      function pick(list, r) { return list[Math.floor(r * list.length * 0.9999)]; }
+      function style(p) {
+        var r = function (n) { return B.hash(p[0] * 1.7 + n * 31, p[1] * 2.3 - n * 17); }, w = pick(PAL.wall, r(1));
+        return { wall: w, base: r(2), shutter: pick(PAL.shutter, r(3)), door: r(4) < 0.5 ? PAL.wood : B.mul(pick(PAL.shutter, r(3)), 0.9), trim: r(5) < 0.6 ? PAL.trim : PAL.stone, r: r };
       }
-      return false;
-    }
-    var segs = [], i2, j2, j0, i0, len, wl, wr, wn, ws;
-    for (i2 = GX; i2 <= GX + GW; i2++) {
-      j2 = GZ;
-      while (j2 < GZ + GD) {
-        wl = walkable(i2 - 1, j2); wr = walkable(i2, j2);
-        if (wl !== wr) {
-          j0 = j2;
-          while (j2 < GZ + GD && (walkable(i2 - 1, j2) !== walkable(i2, j2))) j2++;
-          len = j2 - j0;
-          if (wl) segs.push({ ox: i2 - WALL_T / 2, oz: j0, dx: 0, dz: 1, nx: -1, nz: 0, len: len });
-          else segs.push({ ox: i2 + WALL_T / 2, oz: j2, dx: 0, dz: -1, nx: 1, nz: 0, len: len });
-        } else j2++;
-      }
-    }
-    for (j2 = GZ; j2 <= GZ + GD; j2++) {
-      i2 = GX;
-      while (i2 < GX + GW) {
-        wn = walkable(i2, j2 - 1); ws = walkable(i2, j2);
-        if (wn !== ws) {
-          i0 = i2;
-          while (i2 < GX + GW && (walkable(i2, j2 - 1) !== walkable(i2, j2))) i2++;
-          len = i2 - i0;
-          if (wn) segs.push({ ox: i2, oz: j2 - WALL_T / 2, dx: -1, dz: 0, nx: 0, nz: -1, len: len });
-          else segs.push({ ox: i0, oz: j2 + WALL_T / 2, dx: 1, dz: 0, nx: 0, nz: 1, len: len });
-        } else i2++;
-      }
-    }
-    var si, ci, t, chW, seg, F, lC, rA, rB, rC, pk, stoneBuild;
-    var plasterKeys = ['yellow', 'ochre', 'cream', 'grey', 'rust'];
-    for (si = 0; si < segs.length; si++) {
-      seg = segs[si];
-      F = new THREE.Matrix4();
-      F.makeBasis(new THREE.Vector3(seg.dx, 0, seg.dz), up, new THREE.Vector3(seg.nx, 0, seg.nz));
-      F.setPosition(seg.ox, 0, seg.oz);
-      t = 0; ci = 0;
-      while (t < seg.len - 0.05) {
-        chW = 3.6 + bananaHash(si * 17 + seg.ox, seg.oz * 3 + ci, 7) * 3.2;
-        if (chW > seg.len - t) chW = seg.len - t;
-        if (seg.len - t - chW < 2.0) chW = seg.len - t;
-        rA = bananaHash(si * 13 + ci * 7, ci, si);
-        rB = bananaHash(ci * 31 + 5, si * 17, 3);
-        rC = bananaHash(si + 101, ci + 7, 11);
-        lC = t + chW / 2;
-        stoneBuild = rA > 0.8;
-        pk = stoneBuild ? 'stone' : plasterKeys[Math.floor(rB * plasterKeys.length)];
-        var wx0 = seg.ox + seg.dx * lC, wz0 = seg.oz + seg.dz * lC;
-        var shutKey = rC < 0.55 ? 'shutterG' : 'shutterB';
-        var winY = 4.85;
-        // taş taban + sıva gövde
-        fb('stone', chW - 0.03, 1.05, 0.1, lC, 0.525, 0.05, 0.3, 0, F);
-        if (stoneBuild) fb('stone', chW - 0.03, WALL_H - 1.02, 0.075, lC, 1.02 + (WALL_H - 1.02) / 2, 0.038, 0.2, 0, F);
-        else {
-          fb(pk, chW - 0.08, WALL_H - 1.37, 0.06, lC, 1.02 + (WALL_H - 1.37) / 2, 0.03, 0.42, 0, F);
-          fb('trim', chW - 0.06, 0.12, 0.1, lC, 3.62, 0.05, 0.5, 0, F);
-        }
-        // köşe taşları (yalnızca parsel uçlarında)
-        var segEnd = t + chW >= seg.len - 0.08;
-        if (stoneBuild) {
-          var endsX = [];
-          if (ci === 0) endsX.push(t + 0.3);
-          if (segEnd) endsX.push(t + chW - 0.3);
-          for (var ei = 0; ei < endsX.length; ei++) {
-            for (var qy = 0.36; qy < WALL_H - 0.55; qy += 0.62) {
-              var qw = (Math.round(qy / 0.62) % 2) ? 0.56 : 0.38;
-              fb('quoin', qw, 0.28, 0.07, endsX[ei], qy, 0.055, 0.9, 0, F);
-            }
+      function depth(e, u0, u1) { var d = 8, u, i; for (u = Math.max(0, Math.floor(u0)); u < u1; u++) for (i = 1; i <= d; i++) if (B.walk(e, u, -i)) { d = i - 1; break; } return Math.max(0.6, d - T / 2); }
+
+      B.edges().forEach(function (e) {
+        var c0 = B.corner(e, -1), c1 = B.corner(e, e.len), n = Math.max(1, Math.round(e.len / 5.8)), cuts = [0], lastBay = false, i;
+        for (i = 1; i < n; i++) cuts.push(Math.round((i * e.len / n + (B.hash(e.x + i * 3, e.z - i) - 0.5) * 1.8) * 2) / 2); cuts.push(e.len);
+        function dark(u, y) { var d = 1; if (c0 < 0) d *= 1 - 0.3 * Math.max(0, 1 - Math.max(0, u - T / 2) / 1.1); if (c1 < 0) d *= 1 - 0.3 * Math.max(0, 1 - Math.max(0, e.len - T / 2 - u) / 1.1); return d * (y < 0.05 ? 0.72 : 1) * (0.94 + B.smooth(B.eu(e, u) + e.x * 3 + 700, y * 1.5 + e.z + 700, 4) * 0.12); }
+        for (i = 0; i < n; i++) lot(i);
+
+        function lot(i) {
+          var u0 = cuts[i], u1 = cuts[i + 1], w = u1 - u0, first = i === 0, last = i === n - 1, a = first && c0 > 0 ? -T / 2 : u0, b = last && c1 > 0 ? e.len + T / 2 : u1;
+          // köşe evin iki cephesi aynı renkte olsun diye biçim köşe noktasından seçilir
+          var key = first ? B.pt(e, 0, 0, 0) : last ? B.pt(e, e.len, 0, 0) : B.pt(e, (u0 + u1) / 2, 0.5, 0), s = style([key[0], key[2]]), r = function (q) { return B.hash(key[0] * 3.1 + q * 13 + e.nx * 5, key[2] * 1.9 + q * 7 + e.nz * 5); };
+          var top = H + (first || last ? 0 : [0, 0, 0.45, 0.9][Math.floor(r(1) * 4)]), base = s.base < 0.34 ? 2.95 : 0.75, stone = s.base < 0.34;
+          function wall(y0, y1, mat, col, out) {
+            var us = [a], q, j; if (first && c0 < 0) us.push(0.9); for (q = Math.ceil(u0 / 2) * 2; q < u1 - 0.3; q += 2) if (q > us[us.length - 1] + 0.4) us.push(q); if (last && c1 < 0) { while (us.length > 1 && us[us.length - 1] > e.len - 1.3) us.pop(); us.push(e.len - 0.9); } us.push(b);
+            if (out && first && c0 > 0) us[0] -= out; if (out && last && c1 > 0) us[us.length - 1] += out;      // köşede iki taş yüz birleşsin
+            for (j = 0; j + 1 < us.length; j++) { var p = us[j], t = us[j + 1], O = T / 2 + (out || 0); B.quad('u', mat, [B.pt(e, p, O, y0), B.pt(e, t, O, y0), B.pt(e, t, O, y1), B.pt(e, p, O, y1)], [e.nx, 0, e.nz], [[B.eu(e, p), y0], [B.eu(e, t), y0], [B.eu(e, t), y1], [B.eu(e, p), y1]], [B.mul(col, dark(p, y0)), B.mul(col, dark(t, y0)), B.mul(col, dark(t, y1)), B.mul(col, dark(p, y1))]); }
           }
+          wall(0, Math.min(base, 0.75), 'stone', PAL.stone, 0.03); if (stone) wall(0.75, base, 'stone', PAL.stone, 0.03); wall(base, top + 0.1, 'plaster', s.wall);
+          B.on('d', 'flat', e, (a + b) / 2, b - a, base + 0.02, stone ? 0.14 : 0.07, 0.05, 0, stone ? PAL.wood : s.trim); if (!stone && s.base > 0.6) B.on('d', 'flat', e, (a + b) / 2, b - a, 3.32, 0.1, 0.06, 0, s.trim);
+          // köşe taşları
+          if ((first && c0 > 0) || (last && c1 > 0)) [first && c0 > 0 ? a : null, last && c1 > 0 ? b : null].forEach(function (q, k) { if (q === null) return; for (var y = base + 0.2, j = 0; y < top - 0.5; y += 0.42, j++) { var l = j % 2 ? 0.5 : 0.3; B.on('d', 'stone', e, q + (k ? -1 : 1) * (l / 2 - 0.02), l, y, 0.36, 0.05, 0, PAL.stone); } });
+
+          var mid = (u0 + u1) / 2, p = B.pt(e, mid, T / 2, 0), dep = depth(e, u0, u1);
+          B.at(p[0], p[2], Math.atan2(e.nx, e.nz), function () { front(w - (first && c0 < 0 ? 0.6 : 0) - (last && c1 < 0 ? 0.6 : 0), s, r, top, stone, manual.some(function (m) { var x = p[0] - m[0], z = p[2] - m[1]; return x * x + z * z < 7; })); });
+          roof(u0, u1, first ? c0 : 0, last ? c1 : 0, top, dep, s, r);
         }
-        // pencere
-        var winAt = function (wxw, wyw, wide) {
-          var ww = wide ? 1.02 : 0.86, wh = wide ? 1.32 : 1.14;
-          fb('trim', 0.14, wh + 0.26, 0.1, wxw - ww / 2 - 0.07, wyw, 0.05, 1, 0, F);
-          fb('trim', 0.14, wh + 0.26, 0.1, wxw + ww / 2 + 0.07, wyw, 0.05, 1, 0, F);
-          fb('trim', ww + 0.28, 0.14, 0.1, wxw, wyw + wh / 2 + 0.07, 0.05, 1, 0, F);
-          fb('trim', ww + 0.28, 0.14, 0.1, wxw, wyw - wh / 2 - 0.07, 0.05, 1, 0, F);
-          fb('glass', ww, wh, 0.03, wxw, wyw, 0.075, 1, 0, F);
-          fb('woodDark', 0.045, wh, 0.02, wxw, wyw, 0.085, 1, 0, F);
-          fb('woodDark', ww, 0.045, 0.02, wxw, wyw, 0.085, 1, 0, F);
-          fb(shutKey, 0.4, wh + 0.08, 0.05, wxw - ww / 2 - 0.28, wyw, 0.09, 1, 0, F);
-          fb(shutKey, 0.4, wh + 0.08, 0.05, wxw + ww / 2 + 0.28, wyw, 0.09, 1, 0, F);
-          fb('trim', ww + 0.42, 0.1, 0.24, wxw, wyw - wh / 2 - 0.2, 0.1, 1, 0, F);
-          if (bananaHash(si, ci, Math.round(wxw * 7)) < 0.68) {
-            fb('woodDark', ww + 0.2, 0.22, 0.24, wxw, wyw - wh / 2 - 0.36, 0.16, 1, 0, F);
-            for (var fi = -1; fi <= 1; fi++) {
-              fb('leaf', 0.16, 0.16, 0.16, wxw + fi * 0.24, wyw - wh / 2 - 0.22, 0.24, 1, 0, F);
-              if (fi === 0) fb('bloom', 0.13, 0.13, 0.13, wxw, wyw - wh / 2 - 0.14, 0.26, 1, 0, F);
-            }
+
+        function front(w, s, r, top, stone, keep) {
+          var up = 4.85, wide = w > 5, k = r(3), pots = r(9) < 0.4, off;
+          if (w < 1.6) return;
+          // zemin kat
+          if (!keep) {
+            if (w >= 4.6 && k < 0.16) F.shop(0, Math.min(3.4, w - 1.3), s, pick([0xa65a42, 0x55705f, 0x5f7f8b, 0xb98f4a], r(4)));
+            else if (w >= 3 && k < 0.62) {
+              off = wide ? (r(5) < 0.5 ? -1 : 1) * w * 0.22 : 0; F.door(off, r(6) < 0.35 ? 1.6 : 1.05, 2.2, s, { top: r(7) < 0.5, canopy: r(8) < 0.32 });
+              if (wide) F.win(-off * 1.15, 1.75, 0.8, 1.1, s, { bars: stone || r(10) < 0.4, shut: r(11) < 0.2 }); if (r(12) < 0.42) F.lantern(off + (off > 0 ? -1.15 : 1.15), 2.45);
+            } else if (w >= 2.4) [wide ? -0.24 : 0, wide ? 0.24 : null].forEach(function (q, j) { if (q !== null) F.win(q * w, 1.75, 0.8, 1.1, s, { bars: stone, shut: r(13 + j) < 0.3, pot: pots && !stone }); });
           }
-        };
-        // kapı (bazı parsellerde)
-        if (rA < 0.24 && chW >= 3.2 && !nearManualDoor(wx0, wz0)) {
-          var dwx = lC + (rC - 0.5) * Math.max(0, chW - 3.0) * 0.3;
-          var dbl = rC > 0.62, darc = rC > 0.84;
-          var dw2 = dbl ? 1.72 : 1.06, dh2 = dbl ? 2.45 : 2.24, pi;
-          fb('wood', dw2, dh2, 0.08, dwx, dh2 / 2, 0.1, 0.6, 0, F);
-          for (pi = 1; pi < (dbl ? 6 : 4); pi++)
-            fb('woodDark', 0.035, dh2 - 0.1, 0.02, dwx - dw2 / 2 + dw2 * pi / (dbl ? 6 : 4), dh2 / 2, 0.15, 1, 0, F);
-          fb('trim', 0.16, dh2 + 0.16, 0.12, dwx - dw2 / 2 - 0.09, dh2 / 2, 0.12, 1, 0, F);
-          fb('trim', 0.16, dh2 + 0.16, 0.12, dwx + dw2 / 2 + 0.09, dh2 / 2, 0.12, 1, 0, F);
-          fb('trim', dw2 + 0.42, 0.18, 0.16, dwx, dh2 + 0.08, 0.12, 1, 0, F);
-          fb('trim', dw2 + 0.5, 0.09, 0.4, dwx, 0.045, 0.2, 0.8, 0, F);
-          if (darc) ftorus('trim', dw2 / 2 + 0.08, 0.1, dwx, dh2 + 0.18, 0.11, F);
-          fb('iron', 0.07, 0.1, 0.26, dwx + dw2 / 2 + 0.45, 2.86, 0.1, 1, 0, F);
-          fb('glow', 0.16, 0.22, 0.16, dwx + dw2 / 2 + 0.45, 2.72, 0.2, 1, 0, F);
-        } else if (rB > 0.42 && chW >= 3.4) {
-          winAt(lC, 2.35, false);
-          if (chW >= 5.4) winAt(lC + chW * 0.26, 2.35, false);
-        }
-        // üst kat pencereleri
-        if (chW >= 5.4) {
-          winAt(lC - chW * 0.23, winY, true);
-          winAt(lC + chW * 0.23, winY, true);
-        } else if (chW >= 3.2) winAt(lC, winY, false);
-        // balkon
-        if (rC > 0.78 && chW >= 4.4) {
-          var balX = chW >= 5.4 ? lC - chW * 0.23 : lC;
-          fb('trim', 2.0, 0.13, 0.85, balX, winY - 0.8, 0.4, 1, 0, F);
-          fb('trim', 2.0, 0.1, 0.1, balX, winY - 0.82, 0.78, 1, 0, F);
-          for (var bi = 0; bi < 7; bi++)
-            fb('iron', 0.045, 1.0, 0.045, balX - 0.88 + bi * 0.293, winY - 0.24, 0.74, 1, 0, F);
-          fb('iron', 1.9, 0.06, 0.06, balX, winY + 0.26, 0.74, 1, 0, F);
-          fb('iron', 1.9, 0.05, 0.05, balX, winY + 0.02, 0.74, 1, 0, F);
-          fb('leaf', 0.42, 0.2, 0.2, balX - 0.55, winY - 0.68, 0.8, 1, 0, F);
-          fb('bloom', 0.16, 0.14, 0.16, balX + 0.5, winY - 0.64, 0.8, 1, 0, F);
-        }
-        // saçak + kiremit çatı
-        fb('trim', chW, 0.24, 0.18, lC, WALL_H - 0.31, 0.07, 0.7, 0, F);
-        fb('roof', chW + 0.1, 0.12, 2.6, lC, WALL_H + 0.2, -0.55, 0.55, 0.3, F);
-        // çatı katı + anten
-        if (rB > 0.55) {
-          var ah = 0.9 + rC * 1.5;
-          fb(pk, chW - 0.3, ah, 2.3, lC, WALL_H + ah / 2, -1.28, 0.4, 0, F);
-          fb('roof', chW - 0.1, 0.12, 2.6, lC, WALL_H + ah + 0.14, -1.35, 0.55, 0.28, F);
-          if (rA > 0.5) {
-            fcyl('zinc', 0.035, 2.0, lC + chW * 0.18, WALL_H + ah + 1.05, -1.3, F);
-            for (var ai = 0; ai < 4; ai++)
-              fb('zinc', 0.9 - ai * 0.12, 0.03, 0.03, lC + chW * 0.18, WALL_H + ah + 1.5 + ai * 0.22, -1.3, 1, 0, F);
+          // üst kat
+          if (w >= 4.4 && !lastBay && r(15) < 0.3 && (lastBay = true)) { F.bay(0, Math.min(2.9, w - 1.6), 3.75, top - 0.32, 0.5, s); if (w > 6.4) [-1, 1].forEach(function (q) { F.win(q * (w / 2 - 0.85), up, 0.6, 1.2, { shutter: null, trim: s.trim }); }); }
+          else {
+            lastBay = false; var n = w < 3.4 ? 1 : w < 6.6 ? 2 : 3, j; for (j = 0; j < n; j++) F.win((j - (n - 1) / 2) * w / n, up, 0.85, 1.3, s, { shut: r(20 + j) < 0.16, pot: pots && r(30 + j) < 0.8 });
           }
+          if (!keep && r(16) < 0.1 && w > 3.6) F.vine((r(17) < 0.5 ? -1 : 1) * (w / 2 - 0.5), 1.9, 4.3, 1.7, r(18) < 0.7 ? PAL.bloom[0] : null, Math.floor(r(19) * 900));
+          if (r(21) < 0.4) { var x = w / 2 - 0.12; B.box('d', 'flat', 0.09, top - 0.7, 0.09, x, (top - 0.7) / 2 + 0.3, 0.09, 0x8b8272); [1.2, 3.1, 5.2].forEach(function (y) { B.box('d', 'flat', 0.15, 0.05, 0.13, x, y, 0.07, 0x6f675a); }); }
         }
-        // yağmur borusu
-        if (rC < 0.35) fcyl('zinc', 0.055, WALL_H - 0.5, t + 0.24, (WALL_H - 0.5) / 2, 0.1, F);
-        // duvar feneri
-        if (rA > 0.86) {
-          fb('iron', 0.07, 0.08, 0.24, lC, 3.9, 0.1, 1, 0, F);
-          fb('glow', 0.15, 0.2, 0.15, lC, 3.76, 0.2, 1, 0, F);
-          fb('iron', 0.2, 0.05, 0.2, lC, 3.88, 0.2, 1, 0, F);
+
+        // iki yüzlü kiremit çatı; köşede komşu cepheyle 45 derece birleşir
+        function roof(u0, u1, k0, k1, top, dep, s, r) {
+          var w = u1 - u0, D = Math.min(3.4, dep / 2 + T / 4), deep = dep > 6.7;
+          if (k0 > 0 && k1 > 0) D = Math.min(D, (w + T) / 2); else if (k0 > 0 || k1 > 0) D = Math.min(D, w + T / 2);
+          function A(o) { return k0 > 0 ? -T / 2 - o : k0 < 0 ? T / 2 + o : u0; } function Q(o) { return k1 > 0 ? e.len + T / 2 + o : k1 < 0 ? e.len - T / 2 - o : u1; }
+          function Y(o) { return top + 0.14 - o * SL; } function V(u, o, y) { return B.pt(e, u, T / 2 + o, y === undefined ? Y(o) : y); }
+          var c = B.mix(PAL.tile, 0xd9b8a2, r(40)), ye = Y(OV), y;
+          F.slope('u', [V(A(OV), OV), V(Q(OV), OV), V(Q(-D), -D), V(A(-D), -D)], c);
+          if (deep) F.slope('u', [V(Q(-2 * D), -2 * D, top + 0.14), V(A(-2 * D), -2 * D, top + 0.14), V(A(-D), -D), V(Q(-D), -D)], c);
+          B.rod('d', 'flat', V(A(-D), -D), V(Q(-D), -D), 0.1, 0xa8674e, 6);
+          // saçak altı, alın tahtası ve mertek uçları
+          B.quad('d', 'flat', [V(A(0), 0, ye - 0.03), V(Q(0), 0, ye - 0.03), V(Q(OV), OV, ye - 0.03), V(A(OV), OV, ye - 0.03)], [0, -1, 0], null, B.mul(PAL.wood, 0.9));
+          B.quad('d', 'flat', [V(A(OV), OV, ye - 0.07), V(Q(OV), OV, ye - 0.07), V(Q(OV), OV, ye + 0.03), V(A(OV), OV, ye + 0.03)], [e.nx, 0, e.nz], null, 0x9a6048);
+          var f = k0 < 0 ? u0 + 0.9 : u0 + 0.25, g = k1 < 0 ? u1 - 0.9 : u1 - 0.25, m = Math.max(1, Math.round((g - f) / 0.75)); for (y = 0; y <= m; y++) B.on('d', 'flat', e, f + (g - f) * y / m, 0.09, ye - 0.09, 0.12, OV - 0.08, 0, PAL.wood);
+          // evler arasındaki yan duvar
+          [[k0, u0, -1], [k1, u1, 1]].forEach(function (q) { if (q[0]) return; var no = [e.dx * q[2], 0, e.dz * q[2]], lo = H - 0.4; B.quad('u', 'plaster', [V(q[1], 0, lo), V(q[1], -D, lo), V(q[1], -D), V(q[1], 0)], no, null, s.wall); if (deep) B.quad('u', 'plaster', [V(q[1], -D, lo), V(q[1], -2 * D, lo), V(q[1], -2 * D, top + 0.14), V(q[1], -D)], no, null, s.wall); });
+          if (D > 1.8 && w > 3 && r(41) < 0.4) { var h = V((u0 + u1) / 2 + (r(42) - 0.5) * w * 0.4, -D * 0.72); F.chimney('u', h[0], h[1] - 0.25, h[2], 1.25); }
         }
-        t += chW; ci++;
-      }
+      });
+      B.contact();
     }
-    for (var mk in FB) {
-      if (!FB[mk].length) continue;
-      var mesh = new THREE.Mesh(mergeGeos(FB[mk]), mats[mk]);
-      mesh.userData.noHit = true;
-      mesh.receiveShadow = true;
-      worldRoot.add(mesh);
-    }
-  }
     return { bananaStreetScene: bananaStreetScene };
-  }
-
-  P.street = helpers;
+  };
 })();

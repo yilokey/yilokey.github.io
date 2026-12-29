@@ -7,7 +7,7 @@
   const T = MapEd.types = {};
   MapEd.cats = {
     room: ['Alan', '#8d9aa8'], cover: ['Siper ve yapı', '#d9a441'], village: ['Köy', '#7fb069'], street: ['Sokak', '#c98f6b'],
-    desert: ['Çöl', '#d8b25c'], lego: ['Lego', '#e06c5a'], ground: ['Zemin ve ışık', '#8f8fd0'], raw: ['Ham parça', '#7a838c'],
+    desert: ['Çöl', '#d8b25c'], lego: ['Lego', '#e06c5a'], factory: ['Fabrika ve depo', '#b0664c'], ground: ['Zemin ve ışık', '#8f8fd0'], raw: ['Ham parça', '#7a838c'],
     game: ['Oyun', '#4aa3ff'], tactic: ['Bot taktiği', '#c07be0']
   };
   // alan: anahtar, etiket, tür, ilk değer, {opt: komutun kendi varsayılanı, sel: seçenekler}
@@ -84,7 +84,26 @@
   def('l_arch', 'Lego tünel kemeri', 'lego', 'point', 'lego', 'archTrimX', [x], { hint: 'Hep z = 0 çevresinde, 6 m geniş.' });
   def('l_dark', 'Koyu tünel tavanı', 'lego', 'rect', 'lego', 'darkCeil', [x, z, w(6), d(6)]);
 
-  const team = f('team', 'Takım', 'sel', 'blue', { sel: { blue: 'Mavi', red: 'Kırmızı' } });
+  const team = f('team', 'Takım', 'sel', 'blue', { sel: { blue: 'Mavi', red: 'Kırmızı' } }), len = v => f('len', 'Uzunluk', 'size', v), alongX = f('alongX', 'Doğu-batı uzansın', 'bool', true);
+  const side = f('side', 'Hangi duvarda', 'sel', 'n', { sel: { n: 'Kuzey', s: 'Güney', w: 'Batı', e: 'Doğu' } });
+  def('f_barrier', 'Beton bariyer', 'factory', 'len', 'arena', 'barrier', [x, z, len(4), alongX, f('h', 'Yükseklik', 'size', 0.95, { opt: 0.95 })], { thick: 0.7 });
+  def('f_block', 'Beton blok', 'factory', 'rect', 'arena', 'block', [x, z, w(1.2), d(1.2), h(1.2)]);
+  def('f_bricks', 'Tuğla istifi', 'factory', 'rect', 'arena', 'bricks', [x, z, w(2.3), d(2.3), h(2.1)]);
+  def('f_wagon', 'Tuğla vagonu', 'factory', 'point', 'arena', 'wagon', [x, z]);
+  def('f_track', 'Dar hat ray (süs)', 'factory', 'len', 'arena', 'track', [x, z, len(10), alongX], { thick: 0.8, mid: true });
+  def('f_steps', 'Tuğla merdiven', 'factory', 'rect', 'arena', 'steps', [x, z, w(4.9), d(4), h(2.8), f('n', 'Basamak sayısı', 'int', 7), f('dir', 'İndiği yön', 'sel', 1, { sel: { 1: 'Batı', '-1': 'Doğu' } })], { hint: 'Basamak başına en çok 0,55 m çıkılır.' });
+  def('f_bridge', 'Kemerli köprü', 'factory', 'rect', 'arena', 'bridge', [x, z, w(14), d(10), f('h', 'Üst yüzey (Y)', 'size', 2.8), f('legs', 'Ayaklar [x0, x1, z0, z1]', 'json', [[0, 1.6, 0, 10], [12.4, 14, 0, 10]]), f('arches', 'Kemerler [eksen, yer, baş, son, yön]', 'json', [['x', 0, 1.6, 12.4, -1], ['x', 10, 1.6, 12.4, 1]])], { hint: 'Ayak ve kemer ölçüleri köprünün kuzeybatı köşesinden sayılır.' });
+  def('f_door', 'Fabrika kapısı (süs)', 'factory', 'point', 'arena', 'door', [x, z, f('w', 'En', 'size', 7), f('ns', 'Baktığı yön', 'sel', 1, { sel: { 1: 'Güney', '-1': 'Kuzey' } }), team], { hint: 'Duvar çizgisinin üstüne koy.' });
+  def('f_zone', 'Boyalı doğuş alanı', 'factory', 'rect', 'arena', 'zone', [x, z, w(12), d(3.6), team]);
+  def('f_yard', 'Fabrika cepheleri (bütün duvarlar)', 'factory', 'none', 'arena', 'yard', [], { post: true, once: true, hint: 'Duvarları tuğla ve pencereyle kaplar, dışarıya fabrikayı kurar.' });
+  def('w_shutter', 'Kepenk kapı (süs)', 'factory', 'point', 'depot', 'shutter', [x, z, side, f('w', 'En', 'size', 4.4), h(3.6), f('team', 'Renk', 'sel', 'blue', { sel: { blue: 'Mavi', red: 'Kırmızı', '': 'Gri' } })], { hint: 'Duvar çizgisinin üstüne koy.' });
+  def('w_pane', 'Demir pencere (süs)', 'factory', 'point', 'depot', 'pane', [x, z, side, f('w', 'En', 'size', 3.3), h(1.5), f('y', 'Y (orta)', 'num', 5)]);
+  def('w_panel', 'Elektrik panosu (süs)', 'factory', 'point', 'depot', 'panel', [x, z, side]);
+  def('w_hose', 'Yangın dolabı (süs)', 'factory', 'point', 'depot', 'hose', [x, z, side]);
+  def('w_line', 'Zemin çizgisi', 'factory', 'seg', 'depot', 'line', [f('x1', 'X 1', 'num', 0), f('z1', 'Z 1', 'num', 0), f('x2', 'X 2', 'num', 0.12), f('z2', 'Z 2', 'num', 8), col(0xb98f35)]);
+  def('w_area', 'Boyalı takım alanı', 'factory', 'rect', 'depot', 'area', [x, z, w(2.6), d(13.2), team]);
+  def('w_hall', 'Depo cepheleri (bütün duvarlar)', 'factory', 'none', 'depot', 'hall', [], { post: true, once: true, hint: 'Duvarları boyalı tuğla, çelik direk ve boruyla kaplar.' });
+
   T.decal = { id: 'decal', label: 'Zemin çıkartması', cat: 'ground', shape: 'point', fields: [f('kind', 'Tür', 'sel', 'label', { sel: { label: 'Yazı', letter: 'Harf', tex: 'Doku' } }), f('text', 'Yazı / harf', 'text', 'MAVİ'), f('tex', 'Doku', 'tex', 'texGrate'), f('size', 'Boyut', 'size', 3.4), x, z, rot, f('lit', 'Işıktan etkilensin', 'bool', true)] };
   def('tint', 'Zemin rengi', 'ground', 'crect', 'K', 'groundTint', [w(6), d(6), x, z, col(0x3d7fd4), f('op', 'Saydamlık', 'num', 0.2)]);
   def('hazard', 'Tehlike şeridi', 'ground', 'rect', 'K', 'hazardStrip', [x, z, w(3), d(8)]);

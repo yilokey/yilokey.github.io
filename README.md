@@ -23,7 +23,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Klasör | İçinde ne var |
 | --- | --- |
 | `index.html` | Menü ve ekran öğeleri, en altta yüklenen dosyaların listesi |
-| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası, bina cepheleri; semt renkleri en üstte `ZONES`) |
+| `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `dust_parts.js` Dust II'nin kapısı, arabası, tabelası, bina cepheleri, semt renkleri en üstte `ZONES`; `facade_parts.js` köy evlerinin penceresi, kapısı, cumbası, çatısı ve renkleri `PAL`; `arena_parts.js` Kaldrix'in fabrikası; `depot_parts.js` Redline'ın deposu) |
 | `weapons/` | Her silah ayrı dosya: hasar, şarjör, geri tepme ve model |
 | `sounds/` | Sesler: silah, arayüz, oyuncu, bomba, tur (`synth.js` sesi hesaplar, `engine.js` çalar) |
 | `textures/` | Duvar, zemin, kasa, silah ve efekt dokuları (`desert.js` Dust II'nin sıvası, taşı, kumu, tahtası, tabelası) |
@@ -197,7 +197,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `bot-kontrol-oncesi` bot kontrolü, iade, imha kiti ve 1v1 modundan önceki,
   `ingilizce-mvp-oncesi` İngilizce, MVP, elde taşınan bomba ve yeni maç sonu ekranından önceki,
   `ses-oncesi` yeni silah ve arayüz seslerinden önceki,
-  `dust2-gorunum-oncesi` Dust II'nin yeni cephelerinden ve dokularından önceki hâli.
+  `dust2-gorunum-oncesi` Dust II'nin yeni cephelerinden ve dokularından önceki,
+  `harita-kurallari-oncesi` Kaldrix küçülmeden ve haritalar ortak görsel kurallara geçmeden önceki hâli.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -222,7 +223,7 @@ döner, önünde takımının renginde bir asker durur; harita, takım veya ince
 silah değişince sahne de değişir. Bölümler soldadır:
 
 - **OYNA:** Üstteki düğmelerden modu (**Ölüm Maçı**, **Casual** ya da **1v1**), kartlardan haritayı seç: Dust II Flat, Aim Redline (depo),
-  AWP Lego 2, Köy, Kaldrix (tuğla arena). 1v1 modunda yalnız 1v1 haritaları (Banana 1v1) çıkar.
+  AWP Lego 2, Köy, Kaldrix (tuğla fabrikası). 1v1 modunda yalnız 1v1 haritaları (Banana 1v1) çıkar.
 - **MAÇ AYARLARI:** Bot sayısı, zorluk; ölüm maçında
   öldürme hedefi ve süre, casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
   arasıdır; oyunu ilk kez açanda 0'dır. Toplam takım mevcudu 15'i geçemez; kendi takımında en fazla 14 bot
@@ -700,14 +701,37 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 | Harita | Özellik |
 | --- | --- |
 | **Dust II Flat** | Radar düzeninin düz zeminli yeniden yapımı: Long A, Mid/Catwalk, A Short, tüneller, B kapıları ve Pit hattı. Mid, Long ve B girişlerinde aralık kapılar, çatılı ve lambalı tüneller, arabalar, kum torbaları, A/B tabelaları, boyalı bomba bölgeleri. Duvarlar ayrı ayrı binalardır; rengi nerede olduğunu söyler: A tarafı kiremit, B tarafı petrol mavisi, T tarafı aşı boyası, orta ve CT kireç rengi. |
-| **Aim Redline** | Depo salonu: beyaz tuğla duvarlar, yüksek pencereler, çelik makaslı tavan ve asma lambalar; kasa/konteyner siperleri, zeminde silah siluetleri ve sarı-siyah yükleme şeridi. |
+| **Aim Redline** | Depo salonu: alt yarısı yeşil boyalı beyaz tuğla duvarlar, çelik direkler, demir çerçeveli pencereler, çelik makaslı ve ışıklıklı sac tavan, asma lambalar. Mavi ve kırmızı kepenk takımların tarafını gösterir; siperler tahta kasa, konteyner ve varildir. |
 | **AWP Lego 2** | Lego kalesi arenası: altın üs, iki yönlü rampa, güvertede yürünebilir platform, tam ortada deliğin üzerinde dört kapılı kule, kemerli doğu-batı tüneli, rampaların korkulukları geçilmez, delikten güverteye çıkan ve dış cephelerdeki tırmanılabilir kırmızı merdivenler, mavi/kırmızı/yeşil baseplate doğuş alanları; **yalnızca AWP + Deagle** (bıçak ve bombalar dahil). |
-| **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ev cepheleri sokak duvarlarında; çeşme, kuyu, araba, saman balyası, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |
+| **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ege köyü görünümünde: kireç ve krem sıva, taş zemin kat, tahta kepenk, cumba, kiremit çatı, arnavut kaldırımı. Her cephe birkaç eve bölünür, komşu evler birbirine benzemez. Çeşme, kuyu, araba, saman yığını, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |
 | **Banana 1v1** | 2 kişilik muz sokağı düellosu: mavi doğuş sağ üstte, kırmızı doğuş sol altta; taş duvarlı dar sokak, paletler, kasalar ve variller. Çevrimdışı 1v1 bot, çok oyunculuda 1'e 1. Doğuş koruması yoktur; taraflardan biri ölünce tur yeniden başlar ve turlar ilerledikçe doğuş noktaları yer değiştirir. |
-| **Kaldrix** | Tuğla duvarlı kapalı arena (~88 × 116 m): kırmızı tuğla çevre duvarı ve gri harç bandı, ortada iki yandan merdivenle çıkılan, altından kemerli geçit veren tuğla köprü/teras, beton siper duvarları, L köşeler, kademeli beton basamaklar, kırmızı tuğla bloklar ve kasa yığınları. İki takım da beşer doğuş pedinde başlar. |
+| **Kaldrix** | Terk edilmiş tuğla fabrikasının avlusu (44 × 58 m; eskisinin yarı ölçüsü): ortada iki yandan merdivenle çıkılan, altından iki tünel geçen kemerli tuğla köprü; beton bariyerler, kademeli platformlar, paletli tuğla istifleri, dekovil hattı ve vagonlar, kasa yığınları. Dışarıda testere çatılı fabrikalar, bacalar ve su kulesi. Takımlar kendi renkli kapısının önündeki beşer noktada başlar; doğuş noktaları birbirini görmez. |
 
 Her harita kendi temasını, dokularını, doğuş noktalarını, bot rotalarını ve mini
 haritasını getirir. Oyuncu ve bot doğuşları takıma göre ayrıdır.
+
+### Haritaların görsel kuralları
+
+Bütün haritalar aynı kurallara uyar; yeni harita ya da parça yaparken de bunlara bak.
+AWP Lego 2 bilerek dışarıdadır, o oyuncak gibi görünür.
+
+1. **Az renk.** Bir haritada bir ana duvar malzemesi, bir zemin, bir vurgu rengi olur (Kaldrix kırmızı
+   tuğla, Redline yeşil boya, Köy kireç sıva). Saf beyaz ve doygun renk kullanılmaz.
+2. **Takım renkleri** hep aynıdır: koyu mavi `0x3f6483`, kiremit kırmızısı `0x8c4634`. Yalnız takımın
+   tarafını gösterir (kapı, kepenk, zemin çizgisi).
+3. **Doku ölçüsü metreye bağlıdır.** Bir dokunun kapladığı alan `game/world/brush.js` → `BRUSH_TILE` içinde
+   yazar; metre başına 200-260 piksel. Parça büyüyünce doku esnemez, tekrar eder.
+4. **Yeni dokular tohumludur** (`dsSeed`): `Math.random` kullanılmaz, her açılışta aynı görüntü çıkar.
+5. **Aynı kasa ve varil.** Tahta kasa ve boğumlu varil ortaktır (`game/world/materials.js` → `commonProps`).
+   Tek istisna Banana'nın tahta fıçıları.
+6. **Işık.** Tek yönlü sıcak güneş. Her cismin dibi koyulaşır, yere değen her şeyin altında yumuşak gölge
+   vardır (`contact()`). Işıktan etkilenmeyen malzeme yalnız lamba ve pencere ışığında kullanılır.
+7. **Boş yüzey kalmaz ama süs yığılmaz.** Uzun duvar 5-6 metrede bir bölünür (direk, ayak ya da ev sınırı).
+   Yan yana iki bölme aynı olmaz. Her süsün bir işi vardır: kapı, pencere, boru, pano.
+8. **Süs mermiyi tutmaz.** Ayrıntılı görüntü ayrı, merminin çarptığı sade kutu ayrıdır (`hitBox`); oyun
+   bu yüzden hızlı kalır.
+
+Parçalar görüntüyü `K.brush()` ile çizer; 3, 6 ve 8. kuralların çoğunu o kendiliğinden uygular.
 
 ### Banana 1v1 tur kuralları
 
