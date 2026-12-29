@@ -155,7 +155,7 @@ function mpNetTick(dt) {
   if (!startedOnce) return;
   if (mpRole === 'guest') mpPlayAcc = 0;
   if (!mpNetDue(dt)) return;
-  if (mpRole === 'guest') { mpSendState(mpPlayerState()); return; }
+  if (mpRole === 'guest') { if (!watching) mpSendState(mpPlayerState()); return; }
   var bots = [];
   for (var wi = 0; wi < targets.length; wi++) {
     var wb = targets[wi];
@@ -170,7 +170,7 @@ function mpNetTick(dt) {
   var self = mpPlayerState();
   self.id = mpSelfId; self.name = userName || txt('ANA MAKİNE'); self.team = player.team;
   self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0;
-  var players = [self];
+  var players = watching ? [] : [self];
   for (var id in mpGuests) {
     var g = mpGuests[id];
     if (!g.team) continue;

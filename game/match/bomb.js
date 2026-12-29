@@ -98,13 +98,13 @@ function bombEvent(ev) {
   var mine = bomb.by === myKey();
   if (ev === 'give' || ev === 'take') {
     if (mine) { showBuyNote(txt('Bomba sende · A ya da B bölgesinde {0} ile kur · {1} ile eline al', bindLabel('use'), bindLabel('bomb'))); playEquip('pistol'); }
-    else if (ev === 'take' && player.team === 'blue') showBuyNote(txt('Bombayı bir arkadaşın aldı'));
+    else if (ev === 'take' && inTeam('blue')) showBuyNote(txt('Bombayı bir arkadaşın aldı'));
   } else if (ev === 'drop') {
-    if (player.team === 'blue') showBuyNote(txt('Bomba yere düştü'));
+    if (inTeam('blue')) showBuyNote(txt('Bomba yere düştü'));
   } else if (ev === 'plant') {
     round.planted = true;
     playBombPlanted(nadeVolume(bomb.x, bomb.z, 60));
-    roundBanner(txt('BOMBA KURULDU'), txt('{0} bölgesi · {1}', bomb.site, (player.team === 'blue' ? txt('patlayana kadar koru') : txt('imha et'))), 'blue', 3.5);
+    roundBanner(txt('BOMBA KURULDU'), watching ? txt('{0} BÖLGESİ', bomb.site) : txt('{0} bölgesi · {1}', bomb.site, (player.team === 'blue' ? txt('patlayana kadar koru') : txt('imha et'))), 'blue', 3.5);
   } else if (ev === 'defuse') playBombDefused(nadeVolume(bomb.x, bomb.z, 60));
   else if (ev === 'boom') bombBoom();
   casualHud();
@@ -114,7 +114,7 @@ function bombEvent(ev) {
 function bombGive() {
   if (!bombOn()) return;
   var keys2 = [];
-  if (player.team === 'blue') keys2.push(myKey());
+  if (inTeam('blue')) keys2.push(myKey());
   for (var id in mpGuests) if (mpGuests[id].team === 'blue' && mpGuests[id].joined) keys2.push('p:' + id);
   localBots().forEach(function (t) { if (t.team === 'blue') keys2.push(botKey(t)); });
   if (!keys2.length) return;

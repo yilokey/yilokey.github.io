@@ -64,6 +64,7 @@ function mpShowTeamPick(show) {
 function mpGuestChooseTeam(team) {
   if (mpRole !== 'guest') return;
   if (team !== 'blue' && team !== 'red') return;
+  if (matchOn()) { chooseSide(team); return; }          // maç sürerken: game/match/sides.js
   var acts = mpTeamPickEl ? mpTeamPickEl.querySelectorAll('.mtp-team') : [];
   for (var i = 0; i < acts.length; i++) acts[i].classList.toggle('sel', acts[i].getAttribute('data-team') === team);
   for (var t = 0; t < teamBtns.length; t++) teamBtns[t].classList.toggle('sel', teamBtns[t].getAttribute('data-team') === team);
@@ -84,7 +85,7 @@ function mpGuestHandleMessage(m) {
     var gmsg = chatSanitize(txtOpen(m.m));
     if (!gmsg) return;
     var gmode = m.md === 'all' ? 'all' : 'team';
-    chatAddLine(m.nm || txt('OYUNCU'), m.tm === 'red' ? 'red' : 'blue', gmsg, gmode, false);
+    chatAddLine(m.nm || txt('OYUNCU'), m.tm === 'red' || m.tm === 'blue' ? m.tm : null, gmsg, gmode, false);
     return;
   }
   if (m.t === 'sys') {
@@ -109,7 +110,7 @@ function mpGuestHandleMessage(m) {
     if (!mpStarted && startedOnce && mpMatchEntered) toLobby();      // sahibi maçsız döndü
     mpRenderRoster(); mpApplyMpLocks();
     var lbl = (mpRoomNameView ? txt('"{0}" lobisine', mpRoomNameView) : txt('Lobiye')) + (mpRoomLockedView ? txt(' (şifreli)') : '');
-    if (!mpAssignedTeam) {
+    if (!mpAssignedTeam && !m.watch) {
       mpShowTeamPick(true);
       mpSetStatus(txt('{0} bağlandın. {1}', lbl, (mpStarted ? txt('Maç sürüyor, takımın atanıyor…') : txt('Kartlardan takımını seç.'))));
     } else {
@@ -147,11 +148,8 @@ function mpGuestHandleMessage(m) {
     return;
   }
   if (m.t === 'assigned') {
-    mpAssignedTeam = m.team === 'red' ? 'red' : 'blue';
-    matchTeam = mpAssignedTeam;
-    player.team = mpAssignedTeam;
-    mpShowTeamPick(false);
-    syncLobbyUI(); updateTeamHud(); updateMapHud();
+    mpSideAssigned(m);                       // game/match/sides.js
+    if (m.watch) { mpSetStatus(txt('İzleyicisin. Oyunda {0} ile takım seçebilirsin.', bindLabel('side'))); return; }
     mpSetStatus((txtOpen(m.note) || (txt('Takımın: {0}', mpTeamLabel(mpAssignedTeam)))) + (mpStarted ? '' : txt(' · Ana makine maçı başlatacak.')));
     return;
   }
@@ -233,7 +231,7 @@ function mpGuestHandleMessage(m) {
   if (m.t === 'gn') { mpApplyGrenade(m); return; }
   if (m.t === 'kf') { mpApplyKf(m); return; }
   if (m.t === 'pd') {
-    if (!m.kid || m.kid === mpSelfId) return;
+    if (watching || !m.kid || m.kid === mpSelfId) return;
     player.lastHit = unpackHit(m.h);
     if (typeof m.ahp === 'number') {
       // ana makine otoriter can yolladı: hasarı yeniden uygulama, canı birebir eşitle

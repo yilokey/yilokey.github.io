@@ -55,7 +55,7 @@ body:not(.menu-still) .mode-lobby .wshow-img{display:none}
 /* oyun içi HUD */
 .hud{text-shadow:0 1px 4px rgba(0,0,0,.9)}
 #topleft{font-size:14px}#area{font-size:18px}.teambadge{font-size:11px;letter-spacing:1px;border-radius:3px;padding:3px 10px}
-#mapbox{border:1px solid rgba(255,255,255,.25);border-radius:4px;background:rgba(8,10,13,.7)}
+#mapbox{border:1px solid rgba(255,255,255,.28);border-radius:8px;background:rgba(12,15,19,.72)}
 #bottombar{font-size:12px;opacity:.4;border:0;border-radius:3px;background:rgba(8,10,13,.5)}
 @media (max-width:1260px){#bottombar{font-size:10px;letter-spacing:0;padding:5px 8px}}
 @media (max-width:1100px){#bottombar{width:max-content;max-width:96vw;white-space:normal;text-align:center;bottom:4px}}

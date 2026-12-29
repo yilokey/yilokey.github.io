@@ -50,7 +50,7 @@ function mpHostHandleHello(rec, m) {
     return;
   }
   var old = mpGuests[cid];
-  var known = old && old !== rec && old.team ? mpRemember(old) : mpKnown[cid];     // kopup dönen oyuncu
+  var known = old && old !== rec && (old.team || old.watch) ? mpRemember(old) : mpKnown[cid];     // kopup dönen oyuncu
   delete mpKnown[cid];
   if (old && old !== rec) {
     delete mpGuests[cid];
@@ -63,18 +63,19 @@ function mpHostHandleHello(rec, m) {
   mpGuests[cid] = rec;
   mpConnected = true;
   rec.back = !!known;
-  if (known) { rec.team = known.team; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; rec.mvp = known.mvp || 0; rec.k0 = known.k0 || 0; mpRecallRound(rec, known.c); }
+  if (known) { rec.team = known.team; rec.watch = !!known.watch; rec.was = known.was; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; rec.mvp = known.mvp || 0; rec.k0 = known.k0 || 0; mpRecallRound(rec, known.c); }
   var joinedCfg = mpRulesPayload();
   mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || txt('ANA MAKİNE'),
     room: mpRoomName, locked: !!mpRoomPass,
     cfg: joinedCfg, roster: mpRosterPayload(), balance: mpBalance, started: mpStarted,
-    team: rec.team });
+    team: rec.team, watch: !!rec.watch });
   mpBroadcastRoster();
   chatAddSystem(txtNet('{0} oyuna katıldı', rec.name));
   mpBroadcast({ t: 'sys', m: txtNet('{0} oyuna katıldı', rec.name) });
   mpSetStatus(known ? txt('{0} geri döndü.', rec.name) : txt('{0} lobiye katıldı. Takım kartından seçim yapması bekleniyor…', rec.name));
   // maç sürerken kodla katılan oyuncu takım kartı beklemeden doğrudan maça alınır
-  if (known) mpHostAssignTeam(rec, known.team, true);
+  if (known && known.watch) mpHostWatch(rec, true);
+  else if (known) mpHostAssignTeam(rec, known.team, true);
   else if (mpStarted && startedOnce) {
     var jc = mpHostTeamCounts(rec);
     mpHostAssignTeam(rec, jc.blue <= jc.red ? 'blue' : 'red');
@@ -84,7 +85,7 @@ function mpHostHandleHello(rec, m) {
 }
 function mpHostTeamCounts(exceptRec) {
   var c = { blue: 0, red: 0 };
-  if (matchTeam === 'red') c.red++; else c.blue++;
+  if (!watching) { if (matchTeam === 'red') c.red++; else c.blue++; }
   for (var id in mpGuests) {
     var g = mpGuests[id];
     if (g === exceptRec || !g.team) continue;
@@ -95,7 +96,7 @@ function mpHostTeamCounts(exceptRec) {
 // back: kopup dönen oyuncu, takımına hemen geri girer
 function mpHostAssignTeam(rec, wanted, back) {
   wanted = wanted === 'red' ? 'red' : 'blue';
-  if (duelMap()) wanted = matchTeam === 'blue' ? 'red' : 'blue';
+  if (duelMap() && !watching) wanted = matchTeam === 'blue' ? 'red' : 'blue';
   var counts = mpHostTeamCounts(rec);
   var team = wanted, note = '';
   if (mpBalance) {
@@ -107,8 +108,13 @@ function mpHostAssignTeam(rec, wanted, back) {
   }
   if (rec.joined && !back && startedOnce && !matchEnded && casualOn() && round.on) { mpHostTeamLater(rec, team); return rec.team; }
   if (back && rec.team !== team) rec.joined = false;
-  var changed = rec.team !== team;
+  var changed = rec.team !== team, live = mpStarted && matchOn();
+  if (live && !back && changed && !casualOn()) {         // yeni tarafında dolu canla hemen doğar
+    rec.hp = rec.ar = 100; rec.dead = false; rec.hpAt = performance.now(); rec.duelGraceUntil = rec.hpAt + 1000; rec.last = null;
+  }
   rec.team = team;
+  if (rec.watch) { rec.watch = false; rec.joined = false; }
+  if (live && !back && changed && rec.stAt) mpHostSaySide(rec);
   if (changed && rec.avatar) { mpRemoveAvatar(rec.id); rec.avatar = null; }
   mpSendTo(rec.id, { t: 'assigned', team: team, note: note });
   mpSetStatus(txt('{0} → {1} takımı{2}', rec.name, mpTeamLabel(team), (note ? txt(' · dengeleme') : '')));
@@ -126,7 +132,7 @@ function mpHostDropGuest(rec, reason, ban, silent) {
   if (rec.id && mpGuests[rec.id] !== rec) return;
   ctrlReturn(rec);
   if (rec.id && ban) mpBanned[rec.id] = 1;
-  if (rec.id && silent && rec.team) mpKnown[rec.id] = mpRemember(rec);
+  if (rec.id && silent && (rec.team || rec.watch)) mpKnown[rec.id] = mpRemember(rec);
   if (rec.id) delete mpGuests[rec.id];
   if (!silent && rec.id) {
     mpConnSend(rec.conn, { t: ban ? 'ban' : 'kick', m: reason || (ban ? txtNet('Ana makine seni yasakladı.') : txtNet('Ana makine seni lobiden attı.')) });
@@ -265,12 +271,12 @@ function mpHostHandleMessage(rec, m) {
     if (!cmsg) return;
     var cmode = m.md === 'all' ? 'all' : 'team';
     mpChatRelay(rec.team, rec.name || txt('OYUNCU'), cmode, cmsg, rec.id);
-    if (cmode === 'all' || rec.team === player.team) {
+    if (cmode === 'all' || (rec.team || null) === mySide()) {
       chatAddLine(rec.name || txt('OYUNCU'), rec.team, cmsg, cmode, false);
     }
     return;
   }
-  if (m.t === 'team') { mpHostAssignTeam(rec, m.team); return; }
+  if (m.t === 'team') { if (m.team === 'spec') mpHostWatch(rec); else mpHostAssignTeam(rec, m.team); return; }
   if (m.t === 'png') { mpSendTo(rec.id, { t: 'pong', ts: m.ts }); return; }
   if (m.t === 'pong') {
     if (typeof m.ts === 'number') rec.ping = Math.max(1, Math.round(performance.now() - m.ts));
@@ -278,6 +284,7 @@ function mpHostHandleMessage(rec, m) {
   }
   if (mpHostCasualMsg(rec, m)) return;           // casual-sync.js
   if (m.t === 'st') {
+    if (rec.watch) return;              // yolda kalmış paket
     if (casualOn() && round.on && m.rp !== mpLife(rec.ctlSeq)) return;        // önceki turdan ya da bot devralmadan önceden kalan paket
     rec.stAt = performance.now();
     if (!m.ok) {                          // güvenli kanaldan bir mesaj yolda: şimdilik yalnız konum
@@ -387,6 +394,7 @@ function mpHostHandleMessage(rec, m) {
   if (m.t === 'play') {
     // Konuk maça girmek istiyor: maç sürüyorsa başlatma paketini yeniden gönder
     if (!mpStarted) return;
+    if (rec.watch) { mpHostShowMatch(rec); mpBroadcastRoster(); return; }
     if (!rec.team) mpHostAssignTeam(rec, 'blue');
     if (!rec.avatar) rec.avatar = mpMakePlayerAvatar(rec.id, rec.name, rec.team);
     mpSendTo(rec.id, mpStartPayload());
@@ -406,6 +414,7 @@ function mpHostStartAll() {
     g.kills = 0; g.deaths = 0; g.assists = 0; g.mvp = g.k0 = 0;      // yeni maç: tablo ve can sıfırdan
     g.hp = null; g.dead = false; g.last = null; g.buying = false; g.buyUntil = 0;
     g.joined = false; g.nextTeam = ''; g.at = null; g.stAt = 0; g.helmet = true; g.cash = CASH_START; g.ctrl = null; g.ctlSeq = 0;      // casual
+    if (g.watch) continue;
     if (!g.team) {
       var wanted = counts.blue <= counts.red ? 'blue' : 'red';
       mpHostAssignTeam(g, wanted);

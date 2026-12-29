@@ -80,6 +80,7 @@ function gameStep(draw) {
   dustPoints.position.x = Math.sin(t * 0.07) * 1.5;
   dustPoints.position.z = Math.cos(t * 0.05) * 1.5;
 
+  specHud();                        // game/ui/casual-hud.js
   updateBuyMenu();
   drawMinimap();
 

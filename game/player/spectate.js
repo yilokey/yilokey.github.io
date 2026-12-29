@@ -1,5 +1,5 @@
-/* BASIC-STRIKE · Casual: ölünce izleme
-   Tur bitene kadar ayaktaki takım arkadaşlarını izlersin: önce onun gözünden (spectate-view.js), eğilme tuşuyla (Ctrl)
+/* BASIC-STRIKE · Ölünce ve izleyiciyken izleme
+   İzleyici (game/match/sides.js) iki takımdaki herkesi, her modda izler. Casual'da ölen, tur bitene kadar ayaktaki takım arkadaşlarını izlersin: önce onun gözünden (spectate-view.js), eğilme tuşuyla (Ctrl)
    arkasından. Dışarıdan bakarken fare etrafına baktırır. Sol tık sonraki, sağ tık önceki oyuncu. Kimse kalmadıysa
    kurulan bombaya ya da öldüğün yere bakılır. */
 'use strict';
@@ -21,7 +21,7 @@ function specStop() {
   specViewStop();
 }
 function specList() {
-  return targets.filter(function (t) { return t.team === player.team && t.state === 'alive' && t.group.parent; });
+  return targets.filter(function (t) { return (watching || t.team === player.team) && t.state === 'alive' && t.group.parent; });
 }
 function specKeyOf(t) { return t.isRemote ? 'p:' + t.netId : 'b:' + t.id; }
 function specTarget() {
@@ -41,6 +41,7 @@ function specNext(step) {
 }
 // loop.js: kamera kurulduktan sonra
 function specCamera(dt) {
+  if (!spec.on && watching && matchOn() && player.hp <= 0) watchSit();
   if (!spec.on) return;
   if (player.hp > 0) { specStop(); return; }
   spec.t += dt;
@@ -87,5 +88,5 @@ function specText() {
   if (!spec.on || spec.t < SPEC_WAIT) return '';
   var t = specTarget();
   if (t) return txt('{0} · {1} can', unitName(t), Math.round(t.hp));
-  return bomb.st === 'planted' ? txt('Bomba') : txt('Takımından kimse kalmadı');
+  return bomb.st === 'planted' ? txt('Bomba') : watching ? txt('Şu an izlenecek kimse yok') : txt('Takımından kimse kalmadı');
 }

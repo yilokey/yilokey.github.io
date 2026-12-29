@@ -66,6 +66,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | 1v1: tur başı bekleme (2 sn) | `game/match/duel.js` → `DUEL_WAIT` |
 | Satın alınanın iadesi | `game/match/refund.js` |
 | Ölünce izleme: göz ve dışarıdan görüntü | `game/player/spectate-view.js` (kimi izlediğin `spectate.js`) |
+| Maçta taraf değiştirme ve izleyicilik (kurallar) | `game/match/sides.js`; `M` ekranı `game/ui/side-menu.js`, görünüşü `css/side-menu.css` |
+| Mini harita: boyut, yakınlık, rakibin görünme süresi | `game/world/minimap.js` → `RADAR`, `radar.k`, `RADAR_FADE` |
 | Ölünce botun kontrolünü alma | `game/player/control.js` |
 | Merdivene tırmanma hızı ve hissi | `game/player/climb.js` → `CLIMB_UP`, `CLIMB_DOWN` |
 | "Emin misin" pencereleri (lobiye dönme, harita değişme) | `game/ui/sure-dialog.js` |
@@ -253,7 +255,7 @@ FPS'te aynıdır.
 
 **Oyun içi yazılar** (AYARLAR): FPS ve ping, bölge adı ve konum, takım adı, tuş
 yardımı, harita ve öldürme sayısı ayrı ayrı ya da **HEPSİNİ GİZLE** ile kapatılır.
-Can, mermi, skor ve mini harita her zaman görünür.
+Can, mermi, skor ve mini harita her zaman görünür. **MİNİ HARİTA** anahtarı kapatılırsa harita dönmez, okun döner.
 
 Ayarlar anında uygulanır ve kaydedilir. Maçtayken de `Esc` ile aynı ekrana girilir.
 
@@ -293,6 +295,7 @@ Varsayılan tuşlar:
 | `4` `5` `6` | Sis / Flaş / HE bombasını **ele al** (aynı tuş: bırak) |
 | `7` | C4 sendeyse **ele al**; bölgede `Sol tık` basılı tutunca kurar |
 | `Tab` (basılı) | Skor tablosunu göster |
+| `M` | **Taraf seç:** mavi, kırmızı ya da izleyici (`1` `2` `3` ya da fare; `M` / `Esc` kapatır) |
 | `R` | Şarjör değiştir (mermi bitmeden değiştirmek daha hızlıdır) |
 | `Ctrl` (basılı) | Eğil: alçal, yavaşla, isabeti artır. İzlerken: göz / dışarıdan görüntü |
 | `Sağ tık` | AWP dürbünü (**1x → 2x → çık**); bıçakta **saplama (75, 2 kat yavaş)**; bombada **yakına at** |
@@ -300,10 +303,23 @@ Varsayılan tuşlar:
 | `Shift` | Sessiz / yavaş yürü |
 | `U` | **Takım sohbeti** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
 | `Y` | **Herkese açık sohbet** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
-| `Esc` | Oynarken menüyü aç / kapat (oyun durmaz). Konsol, sohbet ya da silah menüsü açıksa yalnız onu kapatır |
+| `Esc` | Oynarken menüyü aç / kapat (oyun durmaz). Konsol, sohbet, silah menüsü ya da taraf seçme ekranı açıksa yalnız onu kapatır |
 
 Aynı silahı yeniden
 seçmek kaldırma animasyonunu tekrar oynatmaz.
+
+### Taraf değiştirme ve izleyici
+
+Oynarken `M` ile seçilir. Bulunduğun tarafı seçersen hiçbir şey değişmez.
+
+- **Ölüm maçı:** karşı tarafın bölgesinde hemen, dolu canla doğarsın; öldürme sayıların kalır.
+- **Casual:** sıradaki turda geçersin. İzleyiciyken tur başı beklemesinde seçersen hemen girersin.
+- **1v1:** bota karşı oynarken bot öbür tarafa geçer. İki kişi oynarken yalnız boş tarafa geçilir.
+- **İzleyici** her modda hemen olunur: silahın ve bomba yere düşer, takımda sayılmazsın, botlar seni görmez.
+  İki takımdaki herkesi gözünden ya da dışarıdan izlersin (sol / sağ tık kişi, `Ctrl` görüntü) ve mini haritada
+  herkesi görürsün. İzleyicinin takım yazısını yalnız izleyiciler okur.
+- İzleyiciler skor tablosunun en altında yazar. Lobiye dönülünce herkes yeniden takımındadır.
+- Konsoldan: `team blue`, `team red`, `team spec`.
 
 ### Oyuna dönünce fare
 
@@ -435,8 +451,10 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   Kaydedilmez: oyun yeniden açılınca kapalıdır.
 - Sağ üstte skor, canlı bot sayıları ve takım rozeti; sol üstte **FPS'in hemen
   yanında kendi ping'in**, harita adı ve bulunduğun bölge (callout) görünür.
-- **Radar (mini harita):** yalnızca **kendi takım arkadaşlarını** gösterir;
-  rakip oyuncular ve botlar radarda görünmez.
+- **Mini harita:** seninle birlikte kayar ve baktığın yöne döner. Takım arkadaşların baktıkları yönle görünür,
+  uzaktakiler kenara yapışır, düşenin yerinde kısa süre çarpı kalır. Rakip yalnız **sen ya da bir takım arkadaşın onu
+  görüyorken** görünür, gözden kaybolunca solar. Sis, bomba bölgeleri (A, B) ve doğuşların rengi de çizilir;
+  takım adı yazmaz.
 
 ## Silahlar ve ekipman
 
@@ -602,7 +620,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Vurulunca düşerler; başlarının üstündeki can/zırh barları ve doğuş koruması
   çerçevesi durumlarını gösterir. 5 saniye sonra kendi doğuşlarında yeniden
   doğarlar.
-- Mini haritada takım renkleriyle görünürler.
+- Takım arkadaşın olan botlar mini haritada hep görünür, rakip botlar yalnız görüldüklerinde.
 
 ## Çok Oyunculu
 
@@ -639,7 +657,7 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
   **KIRMIZI** düğmeleri vardır. Ana makine buradan istediği katılımcının
   takımını atar; katılımcı da kendi satırındaki düğmelerle **veya sağ
   alttaki takım düğmelerinden** takım değişikliği isteyebilir. Seçili takım
-  vurgulu görünür; dengeleme açıksa atama sayılara göre düzeltilir.
+  vurgulu görünür; dengeleme açıksa atama sayılara göre düzeltilir. Maç sürerken herkes `M` ile de taraf seçer ya da izleyici olur.
 - **Yetkiler:** harita, bot sayıları, zorluk, öldürme hedefi, süre ve takım
   dengeleme ayarlarını **yalnızca ana makine** değiştirebilir. Katılımcılarda bu
   alanlar kilitlidir; maçı da ana makine başlatır.
@@ -785,7 +803,8 @@ yalnız sen durursun.
   `updatePlayer`, `props`, `walkable`, `npcClear`, `scene`, `fire`, `reload`,
   `throwSmoke`, `cycleScope`, `setGod`, `setInf`, `damageTarget`, `npcInfo`,
   `mode`, `state`, `tick`, `mp` vb.
-- Mini harita canlı konum, yön ve botları gösterir; harita başına ölçeklenir.
+- Mini haritanın resmi harita yüklenirken çarpışma verisinden çizilir (`buildMinimap`); yeni haritada ayrıca bir şey yazmak
+  gerekmez, harita dosyasındaki `miniLabels` satırı artık kullanılmaz.
 
 ## Sırada
 

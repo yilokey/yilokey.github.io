@@ -52,7 +52,7 @@ function buyShield() { return loadOpen || (buyOpen && buyFirst) || roundFrozen()
 
 // ---------- aç / kapat ----------
 function openBuyMenu(first) {
-  if (buyOpen || !startedOnce || matchEnded || paused || menuOpen || consoleOpen || chatOpen) return false;
+  if (buyOpen || sideOpen || watching || !startedOnce || matchEnded || paused || menuOpen || consoleOpen || chatOpen) return false;
   if (mapRestricted()) {              // silahları sabit harita (AWP Lego 2): menü hiç açılmaz
     if (!first && player.hp > 0) { showBuyNote(txt('Bu haritada silahlar sabit: {0}', loadoutText())); uiSound('no'); }
     return false;
@@ -243,13 +243,13 @@ function updateBuyMenu() {
     }
   }
   if (!buyHintEl) return;
-  var playing = startedOnce && !matchEnded && !paused && !menuOpen && !buyOpen && !consoleOpen && !chatOpen;
+  var playing = startedOnce && !matchEnded && !paused && !menuOpen && !buyOpen && !sideOpen && !consoleOpen && !chatOpen;
   var text = '';
   if (playing && performance.now() < buyNoteUntil) text = buyHintEl.textContent;
   else {
     buyHintEl.classList.remove('note');
     if (playing && !locked && !dragFallback) text = lockTimer || lockBusy || escHeld ? '' : txt('Fareyi kilitlemek için bir tuşa bas ya da tıkla');
-    else if (playing && hudShow.help && !mapRestricted() && !ctrlOn() && (!casualOn() || roundCanBuy()) && inBuyZone()) text = bindLabel('buy') + (moneyOn() ? txt(' · satın al') : txt(' · silah değiştir'));
+    else if (playing && hudShow.help && !watching && !mapRestricted() && !ctrlOn() && (!casualOn() || roundCanBuy()) && inBuyZone()) text = bindLabel('buy') + (moneyOn() ? txt(' · satın al') : txt(' · silah değiştir'));
   }
   if (buyHintEl.textContent !== text) buyHintEl.textContent = text;
   buyHintEl.style.display = text ? 'block' : 'none';

@@ -49,10 +49,8 @@ function aliveDots(id, c) {
 }
 function casualHud() {
   var on = casualOn() && startedOnce && !matchEnded && round.on, c;
-  var dead = on && player.hp <= 0;
-  if (hudWas.dead !== dead) { hudWas.dead = dead; document.body.classList.toggle('dead', dead); }          // ölüyken nişan ve mermi gizli
   if (hudWas.body !== on) { hudWas.body = on; document.body.classList.toggle('casual', on); if (!on) { roundBannerOff(); useHint(''); chEl.cashLog.innerHTML = ''; } }
-  if (!on) { hudOn('actBar', false); hudOn('specBar', false); hudOn('cashBox', false); hudOn('bombTag', false); return; }
+  if (!on) { hudOn('actBar', false); hudOn('cashBox', false); hudOn('bombTag', false); return; }
   c = teamCounts();
   aliveDots('aliveBlue', c.blue);
   aliveDots('aliveRed', c.red);
@@ -64,12 +62,17 @@ function casualHud() {
     hudText('actName', act.kind === 'plant' ? txt('BOMBA KURULUYOR') : player.cutter ? txt('KİTLE İMHA EDİLİYOR') : txt('BOMBA İMHA EDİLİYOR'));
     chEl.actFill.style.transform = 'scaleX(' + Math.min(1, act.t / act.need).toFixed(3) + ')';
   }
-  var who = specText();
-  hudOn('specBar', who);
-  if (who) { hudText('specName', who); hudText('specHelp', specTarget() ? txt('{0} sonraki · {1} önceki', (ctrlAble(specTarget()) ? txt('{0} botu kontrol et · ', bindLabel('use')) : '') + bindLabel('crouch') + (specFps ? txt(' dışarıdan bak · ') : txt(' gözünden bak · ')) + bindLabel('fire'), bindLabel('alt')) : txt('Yeni tur başlayınca doğacaksın')); }
-  document.body.classList.toggle('specfps', !!specHid);
   hudOn('bombTag', bombMine() && player.hp > 0);
   if (bombMine()) hudText('bombTag', txt('BOMBA SENDE'));
+}
+// her modda, her karede: izlenenin adı ve tuşlar
+function specHud() {
+  var on = matchOn(), dead = on && player.hp <= 0 && (watching || (casualOn() && round.on)), who = on ? specText() : '', t = who ? specTarget() : null, side = t && watching ? t.team : '';
+  if (hudWas.dead !== dead) { hudWas.dead = dead; document.body.classList.toggle('dead', dead); }          // ölüyken nişan ve mermi gizli
+  hudOn('specBar', who);
+  if (hudWas.specSide !== side) { hudWas.specSide = side; chEl.specName.className = side; }
+  if (who) { hudText('specName', who); hudText('specHelp', specTarget() ? txt('{0} sonraki · {1} önceki', (ctrlAble(specTarget()) ? txt('{0} botu kontrol et · ', bindLabel('use')) : '') + bindLabel('crouch') + (specFps ? txt(' dışarıdan bak · ') : txt(' gözünden bak · ')) + bindLabel('fire'), bindLabel('alt')) + (watching ? txt(' · {0} taraf seç', bindLabel('side')) : '') : watching ? txt('{0} ile bir takıma geçebilirsin', bindLabel('side')) : txt('Yeni tur başlayınca doğacaksın')); }
+  document.body.classList.toggle('specfps', !!specHid);
 }
 // maç çubuğunun ortası: süre, kurulduysa BOMBA
 function casualClock() {

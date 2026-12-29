@@ -68,7 +68,7 @@ function endMatch(reason) {
   dcClose(true);
   paused = true;
   closeChat(false, true);
-  closeBuyMenu(true);
+  closeBuyMenu(true); closeSideMenu(true);
   hideScoreboard();
   triggerHeld = false; triggerQueued = false;
   for (var ek in keys) keys[ek] = false;
@@ -81,7 +81,7 @@ function endMatch(reason) {
   overlayEl.style.display = 'flex';
   endFill(scoreTeams(), player.team === 'red' ? 'red' : 'blue', matchScore.blue === matchScore.red ? '' : matchScore.blue > matchScore.red ? 'blue' : 'red', reason);      // game/ui/match-end.js
   if (mpRole === 'host' && mpConnected) mpHostEndAll(reason);
-  recordCareerMatch();
+  if (!watching) recordCareerMatch();
   if (round.on) casualStop();
   updateTeamScoreHud();
   updateMatchHudVisibility();

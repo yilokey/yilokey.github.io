@@ -43,7 +43,7 @@ function localBots() { return targets.filter(function (t) { return !t.isRemote &
 function teamCounts() {
   var c = { blue: { all: 0, up: 0 }, red: { all: 0, up: 0 } };
   function add(team, up) { var s = c[team === 'red' ? 'red' : 'blue']; s.all++; if (up) s.up++; }
-  add(player.team, player.hp > 0);
+  if (!watching) add(player.team, player.hp > 0);
   if (mpRole === 'host') for (var id in mpGuests) if (mpGuests[id].team && mpGuests[id].joined) add(mpGuests[id].team, mpGuestUp(mpGuests[id]));
   for (var i = 0; i < targets.length; i++) if (mpRole !== 'host' || !targets[i].isRemote) add(targets[i].team, targets[i].state === 'alive');
   return c;
@@ -83,7 +83,7 @@ function casualStartRound() {
   round.fresh = fresh; round.flip = false;
   round.phase = 'freeze'; round.left = freezeTime(fresh);
   round.win = round.why = ''; round.planted = false; round.tock = 0;
-  if (round.nextTeam) { matchTeam = player.team = round.nextTeam; round.nextTeam = ''; player.hp = 0; }
+  if (round.nextTeam) { sideEnter(round.nextTeam); round.nextTeam = ''; player.hp = 0; sideTell(); }
   mpHostTeamMoves();
   clearEffects(); clearGuns(); bombReset();
   assistLedger = {};
@@ -100,6 +100,7 @@ function casualStartRound() {
   mvpRoundStart();
 }
 function casualPlaceMe(sp, fresh) {
+  if (watching) { watchSit(); return; }
   kitKeep = !fresh && player.hp > 0;
   spawnForce = sp;
   respawn();
@@ -184,8 +185,8 @@ function casualJudge() {
   var c = teamCounts(), blueUp = c.blue.up > 0, redUp = c.red.up > 0;
   if (!c.blue.all || !c.red.all) {                 // karşıda hiç kimse yok (0 bot, arkadaş bekleniyor): tur bitmez, süre başa döner
     if (round.left <= 0) round.left = ROUND_TIME;
-    if (mpHostWaiting(c.blue.all ? 'red' : 'blue')) { round.n--; casualStartRound(); return; }
-    if (!blueUp && !redUp) casualWin(round.planted ? 'blue' : '', 'draw');      // yalnız sen vardın ve öldün: sıradaki tur
+    if (mpHostWaiting('blue') && !c.blue.all || mpHostWaiting('red') && !c.red.all || (round.nextTeam && !c[round.nextTeam].all)) { round.n--; casualStartRound(); return; }
+    if ((c.blue.all || c.red.all) && !blueUp && !redUp) casualWin(round.planted ? 'blue' : '', 'draw');      // yalnız sen vardın ve öldün: sıradaki tur
     return;
   }
   if (!redUp && blueUp) casualWin('blue', 'kill');
@@ -233,7 +234,7 @@ function casualSwapSides() {
   matchTeam = player.team = otherTeam(player.team);
   if (round.nextTeam) round.nextTeam = otherTeam(round.nextTeam);
   localBots().forEach(function (t) { setAvatarTeam(t, otherTeam(t.team)); t.cash = CASH_START; });
-  for (var id in mpGuests) { mpGuests[id].cash = CASH_START; if (mpGuests[id].team) mpGuests[id].team = otherTeam(mpGuests[id].team); }
+  for (var id in mpGuests) { mpGuests[id].cash = CASH_START; mpHostFlip(mpGuests[id]); }
   cash = CASH_START;
   round.loss.blue = round.loss.red = 0;
   round.half = !round.half;
@@ -248,7 +249,7 @@ function casualRestoreSides() {
   var b = matchBots.blue;
   matchBots.blue = matchBots.red; matchBots.red = b;
   matchTeam = player.team = otherTeam(matchTeam);
-  for (var id in mpGuests) if (mpGuests[id].team) mpGuests[id].team = otherTeam(mpGuests[id].team);
+  for (var id in mpGuests) mpHostFlip(mpGuests[id]);
   casualFlipped = false;
   mpHostTeamsFlipped();
 }
@@ -258,6 +259,7 @@ var ROUND_WHY = {
   kill: txt('Karşı takımın hepsi öldü'), bomb: txt('Bomba patladı'), defuse: txt('Bomba imha edildi'), time: txt('Süre doldu'), draw: txt('Ayakta kimse kalmadı')
 };
 function casualRoundIntro(fresh) {
+  if (watching) { roundBanner(fresh && round.n > 1 ? txt('TARAFLAR DEĞİŞTİ') : txt('TUR {0}', round.n), '', '', 4); return; }
   if (fresh && round.n > 1) {
     roundBanner(txt('TARAFLAR DEĞİŞTİ'), txt('Artık {0} · {1}', (player.team === 'blue' ? txt('mavi takımdasın') : txt('kırmızı takımdasın')), sideJob()), player.team, 6);
     chatAddSystem(txt('Taraflar değişti · {0} takımdasın', (player.team === 'blue' ? txt('mavi') : txt('kırmızı'))));
@@ -268,8 +270,8 @@ function sideJob() {
   return player.team === 'blue' ? txt('Bombayı A ya da B bölgesine kur') : txt('A ve B bölgelerini koru');
 }
 function casualRoundOutro() {
-  var mine = round.win === player.team;
+  var mine = inTeam(round.win);
   roundBanner(round.win ? txt('{0} TAKIM TURU KAZANDI', txtUp(teamTr(round.win))) : txt('TUR BERABERE'),
     round.why === 'time' && !bombOn() ? (round.win ? txt('Süre doldu, ayakta daha çok kişisi var') : txt('Süre doldu, iki takım da eşit')) : ROUND_WHY[round.why] || '', round.win, ROUND_OVER);
-  playRoundEnd(round.win ? (mine ? 1 : -1) : 0);
+  playRoundEnd(round.win && !watching ? (mine ? 1 : -1) : 0);
 }

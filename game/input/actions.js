@@ -7,7 +7,7 @@ var BIND_SLOT = { rifle: 1, pistol: 2, knife: 3, smoke: 4, flash: 5, he: 6, bomb
 
 // bir pencere açıkken ya da oda sahibi beklenirken oyun tuşları çalışmaz
 function inputBlocked() {
-  return paused || menuOpen || chatOpen || buyOpen || consoleOpen || loadOpen || mpFrozen();
+  return paused || menuOpen || chatOpen || buyOpen || sideOpen || consoleOpen || loadOpen || mpFrozen();
 }
 function inputDown(code, repeat) {
   keys[code] = true;
@@ -32,6 +32,7 @@ function inputDown(code, repeat) {
   else if (id === 'drop') dropHeld();
   else if (id === 'use') { if (!bombUse()) useGun(); }        // bomba işi basılı tutulunca yürür: stepMyAct
   else if (id === 'score') showScoreboard();
+  else if (id === 'side') openSideMenu();
   else if (id === 'chatTeam') openChat('team');
   else if (id === 'chatAll') openChat('all');
   else if (id === 'console') dcOpen();

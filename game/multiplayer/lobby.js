@@ -16,10 +16,10 @@ function mpStartPayload() {
 function mpRosterPayload() {
   var players = [];
   if (mpRole === 'host') {
-    players.push({ id: mpSelfId, name: userName || txt('ANA MAKİNE'), team: matchTeam, host: true, av: currentAvatarId() });
+    players.push({ id: mpSelfId, name: userName || txt('ANA MAKİNE'), team: watching ? null : matchTeam, watch: watching, host: true, av: currentAvatarId() });
     for (var id in mpGuests) {
       var g = mpGuests[id];
-      players.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, host: false, av: g.avatarId || '' });
+      players.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, watch: !!g.watch, host: false, av: g.avatarId || '' });
     }
   } else {
     players = mpRosterCache.slice();
@@ -31,10 +31,10 @@ function mpRenderRoster() {
   if (!mpRosterEl) return;
   var list = [];
   if (mpRole === 'host') {
-    list.push({ id: mpSelfId, name: userName || txt('ANA MAKİNE'), team: matchTeam, host: true, av: currentAvatarId() });
+    list.push({ id: mpSelfId, name: userName || txt('ANA MAKİNE'), team: watching ? null : matchTeam, watch: watching, host: true, av: currentAvatarId() });
     for (var id in mpGuests) {
       var g = mpGuests[id];
-      list.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, host: false, av: g.avatarId || '' });
+      list.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, watch: !!g.watch, host: false, av: g.avatarId || '' });
     }
   } else if (mpRole === 'guest') {
     list = mpRosterCache.slice();
@@ -64,6 +64,9 @@ function mpRenderRoster() {
     if (p.host) {
       var tag = document.createElement('span'); tag.className = 'mptag'; tag.textContent = txt('ANA MAKİNE'); row.appendChild(tag);
     }
+    if (p.watch) {
+      var wt = document.createElement('span'); wt.className = 'mptag'; wt.textContent = txt('İZLEYİCİ'); row.appendChild(wt);
+    }
     if (canChangeTeam) {
       var sw = document.createElement('span');
       sw.className = 'mpteamsw';
@@ -82,7 +85,7 @@ function mpRenderRoster() {
     } else {
       var tm = document.createElement('span');
       tm.className = 'mpteam';
-      tm.textContent = p.team ? mpTeamLabel(p.team) : txt('TAKIM SEÇİYOR');
+      tm.textContent = p.team ? mpTeamLabel(p.team) : p.watch ? '' : txt('TAKIM SEÇİYOR');
       row.appendChild(tm);
     }
     if (mpRole === 'host' && !p.host && p.id !== mpSelfId) {

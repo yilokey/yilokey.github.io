@@ -129,7 +129,7 @@ function equipGadget(type) {
 function updateNadeView(dt) {
   if (gadgetSel === 'c4') { updateC4View(dt); return; }                 // bomb-view.js
   var A = nadeAct, parts = gadgetGroup.userData.parts[gadgetSel];
-  var active = !paused && !menuOpen && !chatOpen && !buyOpen && player.hp > 0 && !roundNoFire();
+  var active = !paused && !menuOpen && !chatOpen && !buyOpen && !sideOpen && player.hp > 0 && !roundNoFire();
   if (!active) cancelNade();
   else if (A.phase === 'idle' && raiseT > 0.6 && (triggerQueued || triggerHeavyQueued) && performance.now() / 1000 >= nextThrowTime) {
     A.phase = 'pull'; A.t = 0; A.all = 0;

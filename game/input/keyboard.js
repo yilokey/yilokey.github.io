@@ -33,6 +33,12 @@ window.addEventListener('keydown', function (e) {
     if (BUY_WALK.indexOf(act) >= 0) keys[code] = true;
     return;
   }
+  if (sideOpen) {                       // taraf seçme ekranı: oyun sürer, yürünür
+    if (code !== 'F12') e.preventDefault();
+    if (!e.repeat && sideMenuKey(code)) return;
+    if (BUY_WALK.indexOf(act) >= 0) keys[code] = true;
+    return;
+  }
   if (code === 'Tab') e.preventDefault();
   if (paused || menuOpen) {
     if (code === 'Space' || code === 'Escape') e.preventDefault();

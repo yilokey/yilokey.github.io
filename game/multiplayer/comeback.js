@@ -139,7 +139,7 @@ function mpHostLost(msg) {
 
 // ---------- ODA SAHİBİ: kopan oyuncuların takımı ve sayıları ----------
 function mpRemember(rec) {
-  return { team: rec.team, kills: rec.kills || 0, deaths: rec.deaths || 0, assists: rec.assists || 0, mvp: rec.mvp || 0, k0: rec.k0 || 0, c: round.on ? mpRememberRound(rec) : null };
+  return { team: rec.team, watch: !!rec.watch, was: rec.was, kills: rec.kills || 0, deaths: rec.deaths || 0, assists: rec.assists || 0, mvp: rec.mvp || 0, k0: rec.k0 || 0, c: round.on ? mpRememberRound(rec) : null };
 }
 // buluşma sunucusuyla bağlantı koparsa oda kodu ölmesin: yeniden bağlan
 function mpKeepRoom(peer) {
@@ -186,7 +186,7 @@ function mpSaveRoom() {
   if (mpRole !== 'host' || !mpRoomCode) return;
   var guests = {}, bots = [], id;
   for (id in mpKnown) guests[id] = mpKnown[id];
-  for (id in mpGuests) if (mpGuests[id].team) guests[id] = mpRemember(mpGuests[id]);
+  for (id in mpGuests) if (mpGuests[id].team || mpGuests[id].watch) guests[id] = mpRemember(mpGuests[id]);
   for (var i = 0; i < targets.length; i++) {
     var b = targets[i];
     if (b.isRemote || b.isGhost) continue;
@@ -199,7 +199,7 @@ function mpSaveRoom() {
   try {
     localStorage.setItem(MP_ROOM_KEY, JSON.stringify({
       at: Date.now(), code: mpRoomCode, name: mpRoomName, pass: mpRoomPass, banned: mpBanned, guests: guests,
-      map: selectedMapId, team: matchTeam, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, mode: matchMode, goal: roundGoal, casual: casualSave(),
+      map: selectedMapId, team: matchTeam, watch: watching, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, mode: matchMode, goal: roundGoal, casual: casualSave(),
       started: startedOnce && !matchEnded, score: matchScore, clock: matchClock, left: matchTimeLeft, stats: stats,
       botStats: bots, botSeq: botIdSeq, me: me, live: Object.keys(mpGuests).filter(function (g) { return mpGuests[g].team; }),
       loadout: loadout, swap: duelSwap, round: duelRound
@@ -224,7 +224,7 @@ function mpResumeRoom() {
   matchBots = { blue: s.bots.blue | 0, red: s.bots.red | 0 };
   botDifficulty = s.diff; killLimit = s.kill; timeLimit = s.time; mpBalance = !!s.balance; friendlyFire = !!s.ff;
   persistSettings();
-  if (s.started) { startMatch(); mpRestoreMatch(s); mpHoldBegin(s.live); }
+  if (s.started) { watching = !!s.watch; startMatch(); mpRestoreMatch(s); mpHoldBegin(s.live); }
   else { syncLobbyUI(); setMenuTab('mp'); }
   mpKnown = s.guests || {};
   mpBanned = s.banned || {};

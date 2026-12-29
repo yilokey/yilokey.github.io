@@ -33,7 +33,7 @@ function appendSbRow(sec, data) {
 function scoreTeams() {
   var teams = { blue: [], red: [] };
   var pt = player.team === 'red' ? 'red' : 'blue';
-  teams[pt].push({ team: pt, mvp: stats.mvp || 0, name: userName || txt('SEN'), kills: stats.kills, deaths: stats.deaths || 0,
+  if (!watching) teams[pt].push({ team: pt, mvp: stats.mvp || 0, name: userName || txt('SEN'), kills: stats.kills, deaths: stats.deaths || 0,
     assists: stats.assists || 0,
     hp: ctrlOn() ? 0 : Math.max(0, Math.round(player.hp)), alive: player.hp > 0 && !ctrlOn(), self: true, cash: cash,
     ping: mpRole ? (mpRole === 'host' ? 0 : mpPingMs) : null, hideHp: false });
@@ -50,7 +50,7 @@ function scoreTeams() {
     if (t.isRemote && ctlBy[t.netId]) { alive = false; hp = 0; }
     teams[tm].push({ team: tm, mvp: mvpCount(t), name: t.name + (by ? ' (' + by.name + ')' : ''), kills: st.kills || 0, deaths: st.deaths || 0, assists: st.assists || 0, hp: hp,
       alive: alive, waiting: t.state === 'down' && !casualOn(), self: false, cash: mpRole === 'guest' ? mateCash[specKeyOf(t)] : st.cash,
-      ping: t.isRemote ? mpPingFor(t.netId) : null, hideHp: tm !== pt });
+      ping: t.isRemote ? mpPingFor(t.netId) : null, hideHp: !watching && tm !== pt });
   }
   function rank(a, b) { return b.kills - a.kills || b.mvp - a.mvp || a.deaths - b.deaths; }
   teams.blue.sort(rank); teams.red.sort(rank);
@@ -84,6 +84,15 @@ function renderScoreboard() {
     for (var ri = 0; ri < teams[team].length; ri++) appendSbRow(sec, teams[team][ri]);
     sbTeamsEl.appendChild(sec);
   }
+  renderWatchers();
+}
+// en altta izleyiciler; kimse izlemiyorsa satır görünmez
+function renderWatchers() {
+  var box = document.getElementById('sbWatch'), list = watcherList();
+  box.classList.toggle('on', list.length > 0);
+  if (!list.length) return;
+  box.firstChild.textContent = txt('İZLEYİCİLER · {0}', list.length);
+  box.lastChild.textContent = list.map(function (p) { return p.self ? txt('{0} (sen)', p.name) : p.name; }).join(', ');
 }
 function showScoreboard() {
   if (!startedOnce || paused || matchEnded || overlayMode !== 'playing') return;

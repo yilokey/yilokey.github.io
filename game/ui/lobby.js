@@ -8,22 +8,22 @@ function mpLobbyPlayers() {
   var list = [];
   if (!mpRole) return list;
   if (mpRole === 'host') {
-    list.push({ id: mpSelfId, name: userName || txt('SEN'), team: matchTeam, host: true, me: true, av: currentAvatarId() });
+    list.push({ id: mpSelfId, name: userName || txt('SEN'), team: matchTeam, watch: watching, host: true, me: true, av: currentAvatarId() });
     for (var id in mpGuests) {
       var g = mpGuests[id];
-      list.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, host: false, me: false, av: g.avatarId || '' });
+      list.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, watch: !!g.watch, host: false, me: false, av: g.avatarId || '' });
     }
   } else if (mpRole === 'guest') {
     var cache = mpRosterCache || [];
     for (var i = 0; i < cache.length; i++) {
       var p = cache[i];
-      list.push({ id: p.id, name: p.name || txt('OYUNCU'), team: p.team || null, host: !!p.host, me: p.id === mpSelfId, av: p.av || '' });
+      list.push({ id: p.id, name: p.name || txt('OYUNCU'), team: p.team || null, watch: !!p.watch, host: !!p.host, me: p.id === mpSelfId, av: p.av || '' });
     }
     var mine = false;
     for (var j = 0; j < list.length; j++) {
       if (!list[j].me) continue;
       mine = true;
-      if (mpAssignedTeam) list[j].team = mpAssignedTeam;
+      if (mpAssignedTeam && !list[j].watch) list[j].team = mpAssignedTeam;
       if (!list[j].av) list[j].av = currentAvatarId();
     }
     if (!mine) list.push({ id: mpSelfId, name: userName || txt('SEN'), team: mpAssignedTeam || null, host: false, me: true, av: currentAvatarId() });
@@ -104,6 +104,7 @@ function renderLobbySlots(el, team, count, includeMe) {
 function mpLobbyTeamCounts() {
   var list = mpLobbyPlayers(), b = 0, r = 0;
   for (var i = 0; i < list.length; i++) {
+    if (list[i].watch) continue;
     if (list[i].team === 'red') r++; else b++;
   }
   return { blue: b, red: r, any: list.length > 0 };
@@ -205,11 +206,7 @@ function setTeam(team) {
     mpSetStatus(txt('Takım değişikliği ana makineye gönderildi…'));
     return;
   }
-  if (startedOnce && !matchEnded && casualOn()) {       // casual: tur bitince geçersin
-    round.nextTeam = team === player.team ? '' : team;
-    chatAddSystem(round.nextTeam ? txt('Sonraki turda {0} takıma geçeceksin', (team === 'blue' ? txt('mavi') : txt('kırmızı'))) : txt('Takımında kalıyorsun'));
-    return;
-  }
+  if (matchOn()) { chooseSide(team); return; }          // maç sürerken: game/match/sides.js
   matchTeam = team;
   player.team = team;
   clampBotCounts();

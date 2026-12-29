@@ -9,7 +9,7 @@ function updateTargets(dt) {
   for (var i6 = 0; i6 < targets.length; i6++) {
     var t = targets[i6];
     if (t.bar && t.bar.sprite) {
-      t.bar.sprite.visible = t.state === 'alive' && t.team === player.team;
+      t.bar.sprite.visible = t.state === 'alive' && (watching || t.team === player.team);
       // yakındaki botların barları ekranı kaplamasın: mesafeye göre ölçekle
       var bdx = t.group.position.x - player.x, bdz = t.group.position.z - player.z;
       var bd = Math.sqrt(bdx * bdx + bdz * bdz);

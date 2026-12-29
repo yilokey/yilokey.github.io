@@ -29,6 +29,7 @@ var BINDS = [
   { id: 'use', group: txt('SİLAH VE BOMBA'), name: txt('Kullan'), note: txt('yerden silah al · bomba kur, imha et'), def: ['KeyE', ''], hold: true },
 
   { id: 'score', group: txt('EKRAN VE SOHBET'), name: txt('Skor tablosu'), note: txt('basılı tut'), def: ['Tab', ''], hold: true },
+  { id: 'side', group: txt('EKRAN VE SOHBET'), name: txt('Taraf seç'), note: txt('mavi, kırmızı ya da izleyici'), def: ['KeyM', ''] },
   { id: 'chatTeam', group: txt('EKRAN VE SOHBET'), name: txt('Takıma yaz'), def: ['KeyU', ''] },
   { id: 'chatAll', group: txt('EKRAN VE SOHBET'), name: txt('Herkese yaz'), def: ['KeyY', ''] },
   { id: 'console', group: txt('EKRAN VE SOHBET'), name: txt('Konsol'), note: txt('önce GELİŞTİRİCİ bölümünden aç'), def: ['Backquote', ''] }

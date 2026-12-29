@@ -6,8 +6,8 @@
 .teambadge{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:1.6px;padding:2px 9px;border-radius:2px}
 .teambadge.blue{background:rgba(50,120,210,.22);border:1px solid rgba(90,170,255,.6);color:#b6d9ff}
 .teambadge.red{background:rgba(190,60,45,.22);border:1px solid rgba(255,110,90,.6);color:#ffc0b5}
-#mapbox{right:16px;top:14px;background:rgba(8,10,12,.62);border:1px solid rgba(255,255,255,.14);border-radius:2px;padding:5px;line-height:0}
-#minimap{display:block;width:auto;height:auto;max-width:168px;max-height:168px;image-rendering:pixelated}
+#mapbox{right:16px;top:14px;padding:0;overflow:hidden;line-height:0}
+#minimap{display:block;width:176px;height:176px}
 #bottombar{left:50%;bottom:12px;transform:translateX(-50%);font-size:11px;background:rgba(8,10,12,.6);padding:6px 13px;border-radius:2px;border:1px solid rgba(255,255,255,.09);white-space:nowrap;letter-spacing:.2px}
 #crosshair{position:fixed;left:50%;top:50%;z-index:6;pointer-events:none}
 .ch{position:absolute;background:#4dff88;box-shadow:0 0 2px rgba(0,0,0,.9)}

@@ -118,6 +118,7 @@ function toLobby() {
     if (mpRole === 'host') mpHostLobbyAll();
     mpStarted = false;
   }
+  watchOver();
   mpMatchEntered = false;
   paused = true;
   menuOpen = false;
@@ -131,7 +132,7 @@ function toLobby() {
 function showOverlay(mode) {
   dcClose(true);
   closeChat(false, true);
-  closeBuyMenu(true);
+  closeBuyMenu(true); closeSideMenu(true);
   setLockWait(false);
   overlayMode = mode;
   menuOpen = mode === 'pause' && startedOnce && !matchEnded;

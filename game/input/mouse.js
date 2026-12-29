@@ -13,7 +13,7 @@ var lockWait = false, lockTimer = 0, lockLost = -1e9, lockFreed = -1e9, lockEver
 var lockSoft = false;   // kilit reddedilirse sürükleme moduna geçme, oyuncunun bir tuşa basmasını ya da tıklamasını bekle
 var lockPromise = false, rawMissing = false;      // tarayıcı söz (promise) veriyor mu, ham girişi hiç desteklemiyor mu
 var lockBusy = false, lockAgain = false;          // yanıt beklenen istek var mı, bu sırada yenisi istendi mi
-function lockWanted() { return startedOnce && !matchEnded && !paused && !menuOpen && !buyOpen && !consoleOpen && !chatOpen && !loadThenBuy; }
+function lockWanted() { return startedOnce && !matchEnded && !paused && !menuOpen && !buyOpen && !sideOpen && !consoleOpen && !chatOpen && !loadThenBuy; }
 function setLockWait(on) {
   clearTimeout(lockTimer);
   lockTimer = 0;
@@ -203,7 +203,7 @@ function turnView(x, y) {
 }
 document.addEventListener('mousemove', function (e) {
   if (dragging) dragMoved += Math.abs(e.movementX) + Math.abs(e.movementY);
-  if (paused || menuOpen || consoleOpen || chatOpen || buyOpen || loadOpen || mpFrozen()) return;
+  if (paused || menuOpen || consoleOpen || chatOpen || buyOpen || sideOpen || loadOpen || mpFrozen()) return;
   if (!locked && !lockWait && !(dragFallback && dragging)) return;
   lookMove(e.movementX, e.movementY, e.timeStamp);
 });

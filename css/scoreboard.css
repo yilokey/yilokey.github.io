@@ -26,4 +26,7 @@
 .sb-row.me .sb-name::after{content:" · " attr(data-you);font-size:7.5px;letter-spacing:1px;color:#c9a25c}
 .sb-row.dead{opacity:.5}
 .sb-row.dead .sb-name{color:#949c9f}
+#sbWatch{display:none;align-items:baseline;gap:12px;padding:9px 16px;border-top:1px solid var(--line2);font-size:13px;color:#e4e8ec}
+#sbWatch.on{display:flex}
+#sbWatch b{flex:none;font-size:12px;letter-spacing:.6px;color:#aab3bc}
 .sb-foot{padding:8px 16px;border-top:1px solid var(--line2);font-size:8.5px;letter-spacing:.8px;color:#7d807a;text-align:center}

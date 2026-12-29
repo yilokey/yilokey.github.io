@@ -7,7 +7,7 @@ var botFlashMat = new THREE.SpriteMaterial({ map: flashMat.map, transparent: tru
   blending: THREE.AdditiveBlending, depthWrite: false });
 
 function drawBotBar(t) {
-  if (t.team !== player.team) {          // rakip canı görünmez
+  if (!watching && t.team !== player.team) {          // rakip canı görünmez
     if (t.bar && t.bar.sprite) t.bar.sprite.visible = false;
     return;
   }

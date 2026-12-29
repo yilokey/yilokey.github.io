@@ -13,7 +13,7 @@ function mvpRoundStart() {
 }
 // takımlardaki herkes: up ayakta mı, kills bu turda, all bütün maçta, o sayıları tutan kayıt
 function mvpList() {
-  var L = [{ key: myKey(), name: userName || txt('OYUNCU'), team: player.team, up: player.hp > 0 && !ctrlOn(), o: stats }], id, g;
+  var L = watching ? [] : [{ key: myKey(), name: userName || txt('OYUNCU'), team: player.team, up: player.hp > 0 && !ctrlOn(), o: stats }], id, g;
   for (id in mpGuests) {
     g = mpGuests[id];
     if (g.team && g.joined) L.push({ key: 'p:' + id, name: g.name, team: g.team, up: mpGuestUp(g) && !g.ctrl, o: g });

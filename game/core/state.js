@@ -23,6 +23,8 @@ var botDifficulty = 'normal', killLimit = 30, timeLimit = 0;
 var matchMode = 'dm', roundGoal = 13;     // oyun modu: dm ölüm maçı, casual turlu maç (game/match/rounds.js); casual'da kaç tur kazanan maçı alır
 var matchScore = { blue: 0, red: 0 }, matchEnded = false, matchTimeLeft = 0, matchClock = 0;
 var selectedMenuTab = 'play';
+var watching = false;    // izleyici misin: takımda değilsin, doğmazsın (game/match/sides.js)
+var radarTurn = true;    // ayar: mini harita baktığın yöne göre dönsün mü (game/world/minimap.js)
 var menuStill = false;   // ayar: menüde 3B sahne yerine sabit resim (game/ui/menu-scene.js)
 var fpsGame = 120, fpsMenu = 120;   // ayar: maçta ve lobide en fazla FPS. İlk açılışta ekranın Hz değeri olur (fpsFromScreen, game/ui/settings.js)
 var hudShow = { fps: true, place: true, team: true, help: true, score: true };   // ayar: oyun içi yazılar (game/ui/hud-options.js)

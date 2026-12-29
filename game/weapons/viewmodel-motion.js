@@ -35,7 +35,7 @@ function updateWeapon(dt) {
     return;
   }
   if (w.melee) {
-    if (!paused && !menuOpen && !chatOpen && !buyOpen && player.hp > 0) {
+    if (!paused && !menuOpen && !chatOpen && !buyOpen && !sideOpen && player.hp > 0) {
       if (triggerHeavyQueued) fireShot(true);
       else if (triggerQueued) fireShot(false);
     }
@@ -67,7 +67,7 @@ function updateWeapon(dt) {
   stepReload();                            // game/weapons/reload.js
   if (!reloading && !gadgetSel && player.hp > 0 && awpBoltT <= 0 &&
       ammo[curW] <= 0 && reserve[curW] > 0) startReload();
-  var active = !paused && !menuOpen && !chatOpen && !buyOpen && player.hp > 0;
+  var active = !paused && !menuOpen && !chatOpen && !buyOpen && !sideOpen && player.hp > 0;
   if (active && (w.auto ? triggerHeld : triggerQueued)) {
     fireShot(false);
   }

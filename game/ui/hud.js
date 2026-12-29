@@ -62,9 +62,10 @@ function updateViewTeam(team) {
 function updateTeamHud() {
   updateViewTeam(player.team);
   if (teamBadgeEl) {
-    teamBadgeEl.textContent = player.team === 'blue' ? txt('MAVİ TAKIM') : txt('KIRMIZI TAKIM');
-    teamBadgeEl.className = 'teambadge ' + player.team;
+    teamBadgeEl.textContent = watching ? txt('İZLEYİCİ') : player.team === 'blue' ? txt('MAVİ TAKIM') : txt('KIRMIZI TAKIM');
+    teamBadgeEl.className = 'teambadge ' + (mySide() || 'spec');
   }
+  document.body.classList.toggle('watching', watching);
   syncAvatarUI();
 }
 function updateMapHud() {

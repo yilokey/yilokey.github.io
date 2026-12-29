@@ -40,7 +40,7 @@ function unitName(t) {
 }
 
 // ---------- devralma ----------
-function ctrlAble(t) { return !!t && !t.isRemote && casualOn() && round.phase === 'live' && spec.on && t.team === player.team && t.state === 'alive'; }
+function ctrlAble(t) { return !!t && !watching && !t.isRemote && casualOn() && round.phase === 'live' && spec.on && t.team === player.team && t.state === 'alive'; }
 function ctrlAsk() {
   var t = specTarget(), now = performance.now(), o;
   if (!ctrlAble(t) || now - ctrl.askAt < 400) { if (spec.t >= SPEC_WAIT) uiSound('no'); return; }
@@ -104,6 +104,19 @@ function ctrlReleaseAll() {
     rec.dead = true;
   }
   ctrlClear();
+}
+// oda sahibi ya da tek oyuncu izleyici oluyor: kontrol ettiği bot kendi oynamayı sürdürür
+function ctrlReturnMe() {
+  var t = ctrl.t;
+  if (!ctrlOn()) return;
+  avatarPlace(t, { x: player.x, z: player.z, yaw: player.yaw });
+  t.hp = player.hp; t.armor = player.armor; t.helmet = player.helmet; t.cutter = player.cutter; t.kit = ctrlMyKit();
+  t.nextPlan = t.nextThink = 0; t.nav = null; t.post = null;
+  botHoldGun(t); botFillMag(t); drawBotBar(t);
+  if (bombMine()) { bomb.by = botKey(t); bombTell('give'); }
+  player.hp = 0; ctrl.t = null; ctrl.name = '';
+  rebuildHittables();
+  if (mpRole) { delete ctlBy[mpSelfId]; mpBroadcast({ t: 'ctl', frm: mpSelfId, b: '' }); }
 }
 function ctrlMyKit() {
   var k = botKit(effectiveRifle(), effectivePistol());

@@ -50,6 +50,7 @@ function specWeapon(dt) {
     if (i >= 0) curW = i;
     resetNade();
     raiseT = 0; meleeSwingT = 0; slideT = gunKick = gunRise = gunRiseV = 0;
+    updateViewTeam(t.team);
     updateViewModelVisibility();
   }
   if (!paused && raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
@@ -105,5 +106,6 @@ function specViewStop() {
   specHandsOff();
   curW = bestGun(); raiseT = 1; meleeSwingT = 0; gunKick = slideT = gunRise = gunRiseV = 0;
   player.crouch = bobAmt = moveAmt = 0;
+  updateViewTeam(player.team);
   updateViewModelVisibility();
 }

@@ -66,6 +66,10 @@ function mpHostJoinRound(rec) {
     else entityHide(rec.avatar);
   }
   rebuildHittables();
+  mpHostShowRound(rec);
+}
+// turu, bombayı, yerdeki silahları ve bot kontrolünü bu konuğa anlatır
+function mpHostShowRound(rec) {
   mpHostRoundTo(rec);
   mpSendTo(rec.id, { t: 'bomb', ev: '', s: bombPack() });
   guns.forEach(function (g) {
@@ -86,13 +90,13 @@ function mpHostRoundTo(rec) {
 }
 function mpHostSendRound() {
   if (mpRole !== 'host') return;
-  for (var id in mpGuests) if (mpGuests[id].team) mpHostRoundTo(mpGuests[id]);
+  for (var id in mpGuests) if (mpGuests[id].team || mpGuests[id].watch) mpHostRoundTo(mpGuests[id]);
 }
 // herkese kendi takımındakilerin parası (skor tablosu)
 function mpHostSendCash() {
   if (mpRole !== 'host' || !moneyOn() || !round.on) return;
   var c = { blue: {}, red: {} }, id;
-  c[player.team][myKey()] = cash;
+  if (!watching) c[player.team][myKey()] = cash;
   for (id in mpGuests) if (mpGuests[id].team) c[mpGuests[id].team]['p:' + id] = mpGuests[id].cash || 0;
   localBots().forEach(function (t) { c[t.team][botKey(t)] = t.cash || 0; });
   for (id in mpGuests) if (mpGuests[id].team) mpSendTo(id, { t: 'mc', m: c[mpGuests[id].team] });
@@ -102,11 +106,17 @@ function mpHostSendCash() {
 // maç sürerken takım değiştirmek isteyen konuk sıradaki turda geçer
 function mpHostTeamLater(rec, team) {
   rec.nextTeam = team === rec.team ? '' : team;
+  mpSendTo(rec.id, { t: 'assigned', team: rec.team, next: rec.nextTeam });
   mpSendTo(rec.id, { t: 'sys', m: rec.nextTeam ? txtNet('Sonraki turda {0} takıma geçeceksin', (team === 'blue' ? txtNet('mavi') : txtNet('kırmızı'))) : txtNet('Takımında kalıyorsun') });
 }
 function mpHostTellTeam(rec) {
   if (rec.avatar) setAvatarTeam(rec.avatar, rec.team);
-  mpSendTo(rec.id, { t: 'assigned', team: rec.team });
+  mpSendTo(rec.id, { t: 'assigned', team: rec.team, next: rec.nextTeam || '' });
+}
+// devre arası: takımı, izleyiciyse döneceği takım da değişir
+function mpHostFlip(rec) {
+  if (rec.team) rec.team = otherTeam(rec.team);
+  if (rec.was) rec.was = otherTeam(rec.was);
 }
 function mpHostTeamMoves() {
   var moved = false;
@@ -116,6 +126,7 @@ function mpHostTeamMoves() {
     rec.team = rec.nextTeam; rec.nextTeam = '';
     rec.dead = true;                                   // yeni takımda tabancayla başlar
     mpHostTellTeam(rec);
+    mpHostSaySide(rec);
     moved = true;
   }
   if (moved) mpBroadcastRoster();
@@ -229,7 +240,7 @@ function mpRoundMsg(m) {
   roundGoal = m.goal;
   matchScore.blue = m.sc[0]; matchScore.red = m.sc[1];
   cash = me.cash;
-  matchTeam = player.team = me.team;
+  if (me.team) matchTeam = player.team = me.team;
   ctlSeq = me.cs | 0;
   if (fresh) {
     ctrlClear();
@@ -240,7 +251,8 @@ function mpRoundMsg(m) {
       casualPlaceMe({ x: me.at[0], z: me.at[1], yaw: me.at[2] }, !me.keep);
       player.hp = me.hp; player.armor = me.ar; player.helmet = me.he; player.cutter = !!me.cu;
       if (m.ph === 'freeze') casualRoundIntro(round.fresh);
-    } else casualSitOut();
+    } else if (watching) { watchSit(); if (m.ph === 'freeze') casualRoundIntro(round.fresh); }
+    else casualSitOut();
     updateHudHealth(); updateMapHud();
   } else if (ctrlOn() && !me.up) {                     // bağlantın kopmuştu, bot artık kendi oynuyor
     ctrlClear();

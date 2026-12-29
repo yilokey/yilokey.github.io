@@ -133,7 +133,7 @@ function planClear(team, bots) {
 // plan takım sohbetinde söylenir: insan oyuncular da ona göre oynayabilir
 function tacSay(team, t, text) {
   if (!t) return;
-  if (player.team === team) chatAddLine(t.name, team, text, 'team', false);
+  if (inTeam(team)) chatAddLine(t.name, team, text, 'team', false);
   if (mpRole === 'host') mpChatRelay(team, t.name, 'team', text);
 }
 

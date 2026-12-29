@@ -218,7 +218,7 @@ window.__dust2 = {
       hp: Math.round(player.hp), armor: Math.round(player.armor),
       protect: +Math.max(0, player.protectUntil - performance.now() / 1000).toFixed(2),
       spawn: teamSpawnDef(player.team).name, deathT: +Math.max(0, deathT).toFixed(2),
-      map: currentMapId, mapName: currentMap ? currentMap.name : '', team: player.team,
+      map: currentMapId, mapName: currentMap ? currentMap.name : '', team: player.team, watching: watching,
       botsBlue: matchBots.blue, botsRed: matchBots.red, difficulty: botDifficulty,
       scoreBlue: matchScore.blue, scoreRed: matchScore.red, matchEnded: matchEnded,
       killLimit: killLimit, timeLimit: timeLimit, matchTimeLeft: +matchTimeLeft.toFixed(1), matchClock: +matchClock.toFixed(1),

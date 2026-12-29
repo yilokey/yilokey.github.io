@@ -22,9 +22,9 @@ function endWorth(p) { return p.kills * 2 + p.assists + p.mvp * 3 - p.deaths * 0
 /* teams: scoreTeams() (scoreboard.js) · mine: senin takımın · win: kazanan takım, berabereyse boş */
 function endFill(teams, mine, win, reason) {
   var all = teams.blue.concat(teams.red), me = all.filter(function (p) { return p.self; })[0], other = mine === 'blue' ? 'red' : 'blue', box, best;
-  document.getElementById('endcard').className = win ? (win === mine ? 'won' : 'lost') : 'draw';
+  document.getElementById('endcard').className = win && me ? (win === mine ? 'won' : 'lost') : 'draw';
   document.getElementById('endArt').style.backgroundImage = 'url("previews/' + currentMapId + '_hero.jpg")';
-  endPut('endResult', win ? (win === mine ? txt('ZAFER') : txt('YENİLGİ')) : txt('BERABERE'));
+  endPut('endResult', !win ? txt('BERABERE') : !me ? txt('MAÇ BİTTİ') : win === mine ? txt('ZAFER') : txt('YENİLGİ'));
   endPut('endWinner', win ? (win === 'blue' ? txt('MAVİ TAKIM KAZANDI') : txt('KIRMIZI TAKIM KAZANDI')) : txt('İKİ TAKIM DA EŞİT'));
   endPut('endEyebrow', modeName() + ' · ' + currentMap.name);
   endPut('endReason', txt('{0} · {1} maç süresi', txtOpen(reason), fmtClock(matchClock)));
@@ -48,7 +48,7 @@ function endFill(teams, mine, win, reason) {
 
   box = document.getElementById('endMine');
   box.innerHTML = '';
-  [[txt('Öldürme'), me.kills], [txt('Ölüm'), me.deaths], [txt('Asist'), me.assists], [txt('Kafadan'), stats.kills > 0 ? txt('%{0}', Math.round(stats.headshots / stats.kills * 100)) : '—']].forEach(function (x) {
+  if (me) [[txt('Öldürme'), me.kills], [txt('Ölüm'), me.deaths], [txt('Asist'), me.assists], [txt('Kafadan'), stats.kills > 0 ? txt('%{0}', Math.round(stats.headshots / stats.kills * 100)) : '—']].forEach(function (x) {
     var d = endNode('div');
     d.appendChild(endNode('b', '', x[1])); d.appendChild(endNode('small', '', x[0]));
     box.appendChild(d);

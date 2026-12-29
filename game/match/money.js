@@ -55,7 +55,7 @@ function payOne(key, n, why) {
   mpSendTo(rec.id, { t: 'cash', c: rec.cash, add: n, why: why });
 }
 function payTeam(team, n, why) {
-  if (player.team === team) payOne('me', n, why);
+  if (inTeam(team)) payOne('me', n, why);
   for (var id in mpGuests) if (mpGuests[id].team === team) payOne('p:' + id, n, why);
   localBots().forEach(function (t) { if (t.team === team) payOne(t, n); });
 }

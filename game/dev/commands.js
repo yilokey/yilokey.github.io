@@ -36,9 +36,15 @@ var COMMANDS = [
       if (!selectMap(id, true)) return cmdErr(txt('Harita değiştirilemedi. Banana 1v1 en çok iki kişiyle oynanır.'));
       dcLog(txt('Harita: {0}{1}', currentMap.name, (startedOnce ? txt(', botlar yeniden doğdu.') : '')), 'ok');
     } },
-  { name: 'team', alias: ['takim'], group: txt('MAÇ'), args: '<blue|red>', desc: txt('takım değiştir'), need: 1,
-    opts: function (i) { return i ? [] : TEAMS; }, now: function () { return player.team; },
+  { name: 'team', alias: ['takim'], group: txt('MAÇ'), args: '<blue|red|spec>', desc: txt('takım değiştir ya da izleyici ol'), need: 1,
+    opts: function (i) { return i ? [] : TEAMS.concat('spec'); }, now: function () { return watching ? 'spec' : player.team; },
     run: function (a) {
+      if (/^(spec|izle)/i.test(a[0])) {
+        if (!matchOn()) return cmdErr(txt('İzleyicilik yalnız maç sürerken seçilir.'));
+        chooseSide('spec');
+        dcLog(txt('İzleyicisin. Dönmek için: team blue ya da team red'), 'ok');
+        return;
+      }
       var t = cmdTeam(a[0]);
       if (!t) return cmdErr(txt('Kullanım: team blue ya da team red'));
       setTeam(t);
@@ -117,6 +123,7 @@ var COMMANDS = [
     dcLog(txt('Can ve zırh dolduruldu.'), 'ok');
   } },
   { name: 'respawn', alias: ['dog'], group: txt('DENEME'), desc: txt('hemen yeniden doğ'), host: true, match: true, run: function () {
+    if (watching) return cmdErr(txt('İzleyiciyken olmaz. Önce takım seç: team blue'));
     if (round.on) casualPlaceMe(casualSpots(player.team)(), player.hp <= 0);
     else respawn();
     dcLog(txt('Yeniden doğdun: {0}', teamSpawnDef(player.team).name), 'ok');

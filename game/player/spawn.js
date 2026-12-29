@@ -78,6 +78,7 @@ function pickSpawnSpot(team, forPlayer, includePlayer) {
   return spots[fallback];
 }
 function respawn() {
+  if (watching) { watchSit(); return; }              // izleyici doğmaz: game/match/sides.js
   var sp = spawnForce || pickSpawnSpot(player.team, true, false), casual = casualOn() && round.on;
   player.x = sp.x; player.y = 0; player.z = sp.z; stepEase = 0;
   player.vx = player.vy = player.vz = 0;
