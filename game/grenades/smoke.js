@@ -3,7 +3,8 @@
 'use strict';
 
 var smokeTex = smokeTexture();
-var SMOKE_PUFFS = 34, SMOKE_TIME = 16;            // bulut sayısı, süresi (sn)
+var SMOKE_PUFFS = 40, SMOKE_TIME = 16;            // bulut sayısı, süresi (sn)
+var SMOKE_R = 3.74, SMOKE_H = 3.4;                 // görüşü kestiği yarıçap: yana ve yukarı (m)
 
 function smokeBlocks(ax, ay, az, bx, by, bz) {
   for (var i = 0; i < smokes.length; i++) {
@@ -13,19 +14,19 @@ function smokeBlocks(ax, ay, az, bx, by, bz) {
     var len2 = dx * dx + dy * dy + dz * dz;
     var t = len2 > 0 ? ((s.x - ax) * dx + (s.y - ay) * dy + (s.z - az) * dz) / len2 : 0;
     t = Math.max(0, Math.min(1, t));
-    var cx2 = ax + dx * t - s.x, cy2 = ay + dy * t - s.y, cz2 = az + dz * t - s.z;
-    if (cx2 * cx2 + cy2 * cy2 + cz2 * cz2 < 3.4 * 3.4) return true;
+    var cx2 = (ax + dx * t - s.x) / SMOKE_R, cy2 = (ay + dy * t - s.y) / SMOKE_H, cz2 = (az + dz * t - s.z) / SMOKE_R;
+    if (cx2 * cx2 + cy2 * cy2 + cz2 * cz2 < 1) return true;
   }
   return false;
 }
 // can: yerde kalan kutu
 function startSmoke(x, y, z, can) {
-  var grp = new THREE.Group(), parts = [], dim = THEMES[currentMap.theme] && THEMES[currentMap.theme].snow ? 0.74 : 1;      // karda beyaz duman seçilmez, biraz gri olur
+  var grp = new THREE.Group(), parts = [], dim = THEMES[currentMap.theme] && THEMES[currentMap.theme].snow ? 0.95 : 1;      // karda açık duman seçilmez, biraz daha koyu olur
   for (var i = 0; i < SMOKE_PUFFS; i++) {
     var m = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0, depthWrite: false }));
     // bulutun içinde eşit dağılım: altta geniş, üste doğru daralan kubbe
-    var h = Math.pow((i + 0.5) / SMOKE_PUFFS, 0.9), a = i * 2.39996, r = Math.sqrt((i * 0.618) % 1) * 3.0 * Math.sqrt(1 - h * h * 0.72);
-    var tone = 0.60 + h * 0.27 + Math.random() * 0.07; tone *= dim;                  // altı gölgede, üstü aydınlık
+    var h = Math.pow((i + 0.5) / SMOKE_PUFFS, 0.9), a = i * 2.39996, r = Math.sqrt((i * 0.618) % 1) * 3.45 * Math.sqrt(1 - h * h * 0.72);
+    var tone = 0.46 + h * 0.19 + Math.random() * 0.06; tone *= dim;                  // hafif gri; altı gölgede, üstü aydınlık
     m.material.color.setRGB(tone * 0.985, tone, tone * 1.02);
     m.material.rotation = Math.random() * 6.28;
     m.userData = { noHit: true, tx: Math.cos(a) * r, ty: 0.35 + h * 2.75, tz: Math.sin(a) * r, late: Math.random() * 0.45,

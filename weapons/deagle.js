@@ -4,46 +4,78 @@
   var W = window.BS_WEAPONS = window.BS_WEAPONS || {};
 
   function build(K) {
-    var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, plateX = K.plateX, plateZ = K.plateZ, notchPts = K.notchPts;
-    var mMat = K.mMat, wMat = K.wMat, bMat = K.bMat, oMat = K.oMat, kMat = K.kMat;
-    var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat, lensMat = K.lensMat;
-    var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat, matteMat = K.matteMat, holeMat = K.holeMat;
-    var g = new THREE.Group();
-    // çerçeve + kabza
-    wp(g, 0.048, 0.046, 0.290, 0, -0.002, -0.080, kMat);
-    wpr(g, 0.050, 0.132, 0.068, 0, -0.090, 0.044, -0.20, 0, 0, bMat);
-    wpr(g, 0.054, 0.012, 0.072, 0, -0.156, 0.057, -0.20, 0, 0, kMat);
-    wp(g, 0.022, 0.012, 0.105, 0, -0.048, -0.020, bMat);     // korkuluk
-    wp(g, 0.022, 0.030, 0.012, 0, -0.036, -0.068, bMat);     // korkuluğun önü
-    wp(g, 0.012, 0.030, 0.012, 0, -0.032, -0.025, bMat);     // tetik
-    wpr(g, 0.016, 0.038, 0.020, 0, 0.048, 0.090, -0.35, 0, 0, bMat); // horoz
-    // sürgü (ateş/reload'da hareket eder)
+    var plateX = K.plateX, plateZ = K.plateZ, cylZ = K.cylZ, cylX = K.cylX, wp = K.wp, arcPts = K.arcPts, notchPts = K.notchPts, loft = K.loft, slabX = K.slabX, slabZ = K.slabZ, turn = K.turn;
+    var satin = K.satinMat, dark = K.matteMat, gray = K.steelDarkMat, steel = K.blueMat, rubber = K.rubberMat, hole = K.holeMat;
+    var g = new THREE.Group(), i, s;
+    function box(p, w, y0, y1, z0, z1, x, mat, b) { return slabX(p, [[z0, y0], [z1, y0], [z1, y1], [z0, y1]], w, x, mat, b === undefined ? 0.002 : b); }
+    var BORE = 0.042;                  // namlunun yüksekliği
+
+    // ---------- namlu: çerçeveye sabit, yanları dik, üstü çatı gibi daralır ----------
+    slabZ(g, [[-0.0245, 0.013], [0.0245, 0.013], [0.0275, 0.017], [0.0275, 0.058], [0.0255, 0.063], [0.0150, 0.0905], [-0.0150, 0.0905], [-0.0255, 0.063], [-0.0275, 0.058], [-0.0275, 0.017]], -0.405, -0.1185, satin, 0.004,
+      [arcPts(0, BORE, 0.0165, 0, 345, 23)]);
+    turn(g, [[0.0215, -0.398], [0.0215, -0.4075], [0.0195, -0.4095], [0.0150, -0.4095], [0.0138, -0.4080]], BORE, satin, { seg: 28 });    // namlu ağzının halkası
+    turn(g, [[0.0138, -0.4080], [0.0130, -0.380]], BORE, dark, { seg: 28 });
+    cylZ(g, 0.0135, 0.0135, 0.004, 0, BORE, -0.382, hole, 20);
+    for (s = -1; s < 2; s += 2) box(g, 0.0012, 0.0265, 0.0285, -0.385, -0.140, s * 0.0277, dark, 0.0003);                 // yanlardaki ince oluk
+    // üst kızak: enine yuvalı, ucunda arpacık
+    var top = [[-0.398, 0.089], [-0.398, 0.0935], [-0.392, 0.0975], [-0.318, 0.0975]];
+    for (i = 0; i < 9; i++) { var z = -0.312 + i * 0.020; top.push([z, 0.0975], [z + 0.0015, 0.0930], [z + 0.0075, 0.0930], [z + 0.009, 0.0975]); }
+    top.push([-0.1185, 0.0975], [-0.1185, 0.089]);
+    slabX(g, top, 0.0245, 0, satin, 0.0012);
+    plateX(g, [[-0.386, 0.097], [-0.360, 0.114], [-0.350, 0.114], [-0.347, 0.097]], 0.0080, 0, dark);
+    cylZ(g, 0.0026, 0.0026, 0.001, 0, 0.1080, -0.3478, K.sightMat, 12);
+    // namlunun sürgüye giren arka ucu: sürgü geri gidince görünür
+    slabZ(g, [[-0.020, 0.018], [0.020, 0.018], [0.021, 0.060], [0.012, 0.086], [-0.012, 0.086], [-0.021, 0.060]], -0.121, -0.050, gray, 0.002);
+
+    // ---------- çerçeve ----------
+    slabX(g, [[-0.338, -0.004], [-0.338, -0.018], [-0.326, -0.029], [-0.100, -0.035], [0.010, -0.040], [0.064, -0.040], [0.082, -0.031], [0.101, -0.021], [0.100, -0.013], [0.080, -0.004]], 0.050, 0, satin, 0.0035);
+    slabX(g, [[-0.108, -0.028], [-0.114, -0.060], [-0.111, -0.083], [-0.099, -0.093], [-0.004, -0.091], [0.012, -0.080], [0.008, -0.073], [-0.007, -0.0815], [-0.096, -0.0835], [-0.1015, -0.078], [-0.1035, -0.060], [-0.097, -0.028]], 0.024, 0, satin, 0.002);      // köşeli tetik korkuluğu
+    slabX(g, [[-0.050, -0.034], [-0.052, -0.048], [-0.061, -0.066], [-0.056, -0.069], [-0.044, -0.054], [-0.036, -0.034]], 0.012, 0, dark, 0.0015);
+    cylX(g, 0.0062, 0.0525, 0, -0.016, -0.128, gray, 16);                                    // sökme pimi
+    cylX(g, 0.0036, 0.0515, 0, -0.024, -0.030, dark, 12); cylX(g, 0.0036, 0.0515, 0, -0.022, 0.052, dark, 12);
+    slabX(g, [[-0.050, -0.018], [-0.050, -0.010], [-0.012, -0.006], [0.012, -0.007], [0.012, -0.016], [-0.010, -0.018]], 0.005, -0.0268, dark, 0.0015);     // sürgü tutucu (sol)
+    // horoz: tırtıllı mahmuz
+    slabX(g, [[0.066, -0.006], [0.090, -0.006], [0.093, 0.030], [0.106, 0.050], [0.103, 0.058], [0.090, 0.056], [0.079, 0.036]], 0.015, 0, dark, 0.002);
+
+    // ---------- kabza: baklava desenli kauçuk ----------
+    loft(g, [{ c: [-0.032, 0.036], r: [0.0245, 0.0350], a: 78, e: 3.2 }, { c: [-0.050, 0.040], r: [0.0265, 0.0335], a: 78, e: 2.9 }, { c: [-0.085, 0.047], r: [0.0285, 0.0340], a: 78, e: 2.7 }, { c: [-0.125, 0.0555], r: [0.0280, 0.0355], a: 78, e: 2.8 }, { c: [-0.153, 0.0615], r: [0.0265, 0.0365], a: 78, e: 3 }], rubber, { seg: 26, su: 30, sv: 6 });
+    for (s = -1; s < 2; s += 2) { cylX(g, 0.0088, 0.004, s * 0.0278, -0.085, 0.047, satin, 20); cylX(g, 0.0058, 0.002, s * 0.0302, -0.085, 0.047, dark, 16); }      // kabza vidası
+    cylX(g, 0.0060, 0.008, -0.0245, -0.047, 0.024, gray, 14);                                // şarjör düğmesi
+
+    // ---------- sürgü: ateşte ve şarjör değiştirirken geri gider ----------
     var slide = new THREE.Group(); g.add(slide);
-    wp(slide, 0.056, 0.080, 0.425, 0, 0.045, -0.1225, steelMat);
-    wp(slide, 0.026, 0.014, 0.385, 0, 0.090, -0.1225, steelDarkMat);
-    wp(slide, 0.044, 0.066, 0.050, 0, 0.038, -0.3575, steelDarkMat);
-    cylZ(slide, 0.023, 0.023, 0.030, 0, 0.038, -0.3960, steelDarkMat, 14);
-    cylZ(slide, 0.0145, 0.0145, 0.003, 0, 0.038, -0.4105, holeMat, 14);  // namlu deliği
-    wp(slide, 0.0575, 0.080, 0.004, 0, 0.045, -0.118, steelDarkMat);     // sürgü ile namlunun birleştiği çizgi
-    wp(slide, 0.004, 0.024, 0.066, 0.0275, 0.066, -0.070, bMat);         // boş kovan yuvası
-    // gez ve arpacık: üst kızağın üzerinde, üstleri aynı hizada (y 0.114)
-    for (var gr = 0; gr < 11; gr++) wp(slide, 0.0265, 0.005, 0.006, 0, 0.0955, -0.266 + gr * 0.022, matteMat);   // kızak olukları
-    wp(slide, 0.016, 0.004, 0.044, 0, 0.0985, -0.291, matteMat);
-    plateX(slide, [[-0.313, 0.098], [-0.287, 0.114], [-0.277, 0.114], [-0.274, 0.098]], 0.0080, 0, matteMat);
-    cylZ(slide, 0.0026, 0.0026, 0.001, 0, 0.1080, -0.2748, sightMat, 12);
-    wp(slide, 0.044, 0.012, 0.026, 0, 0.0920, 0.062, matteMat);  // gez yuvası
-    plateX(slide, [[0.040, 0.096], [0.056, 0.105], [0.058, 0.096]], 0.036, 0, matteMat);
-    plateZ(slide, notchPts(0.038, 0.097, 0.114, 0.0105, 0.0100, 0.004), 0.016, 0, 0, 0.064, matteMat);
-    wp(g, 0.012, 0.012, 0.030, 0.032, 0.008, 0.020, steelDarkMat); // emniyet
-    wp(g, 0.010, 0.010, 0.010, -0.030, -0.008, -0.040, steelDarkMat); // sökme pimi
-    for (var p3 = 0; p3 < 3; p3++) wp(slide, 0.058, 0.046, 0.008, 0, 0.042, 0.055 + p3 * 0.015, steelDarkMat);
-    wp(slide, 0.058, 0.024, 0.024, 0, 0.030, 0.075, bMat);
+    slabZ(slide, [[-0.0265, -0.002], [0.0265, -0.002], [0.0290, 0.002], [0.0290, 0.060], [0.0270, 0.065], [0.0165, 0.0925], [0.0130, 0.0950], [-0.0130, 0.0950], [-0.0165, 0.0925], [-0.0270, 0.065], [-0.0290, 0.060], [-0.0290, 0.002]], -0.1165, 0.074, satin, 0.004);
+    box(slide, 0.0560, -0.0025, 0.0115, -0.335, -0.110, 0, satin, 0.0025);                    // namlunun altından öne uzanan kollar
+    slabX(slide, [[-0.114, 0.0935], [-0.114, 0.0975], [0.030, 0.0975], [0.036, 0.0935]], 0.0245, 0, satin, 0.0012);
+    for (s = -1; s < 2; s += 2) for (i = 0; i < 7; i++) slabX(slide, [[0.022 + i * 0.0068, 0.030], [0.0255 + i * 0.0068, 0.030], [0.0275 + i * 0.0068, 0.058], [0.024 + i * 0.0068, 0.058]], 0.0024, s * 0.0291, satin, 0.0010);    // parmak tırtılları
+    // boş kovan yuvası (sağ üst), içinde fişek yatağı
+    slabZ(slide, [[0.0100, 0.046], [0.0294, 0.046], [0.0294, 0.0605], [0.0274, 0.0655], [0.0168, 0.0932], [0.0100, 0.0932]], -0.104, -0.034, hole, 0.0004);
+    slabZ(slide, [[0.0100, 0.049], [0.0298, 0.049], [0.0298, 0.0605], [0.0278, 0.0655], [0.0180, 0.0915], [0.0100, 0.0915]], -0.101, -0.062, gray, 0.0008);
+    // emniyet: iki yanda yuvarlak mil ve öne uzanan kol
+    for (s = -1; s < 2; s += 2) {
+      cylX(slide, 0.0090, 0.005, s * 0.0305, 0.016, 0.052, dark, 18);
+      slabX(slide, [[0.056, 0.0215], [0.054, 0.0105], [0.026, 0.0065], [0.022, 0.0105], [0.026, 0.0145]], 0.004, s * 0.0312, dark, 0.0012);
+      cylX(slide, 0.0017, 0.0012, s * 0.0293, 0.026, 0.038, K.sightMat, 10);
+    }
+    // gez: çentikli levha ve yuvası (üstü arpacıkla aynı hizada: y 0.114)
+    wp(slide, 0.040, 0.010, 0.026, 0, 0.0955, 0.056, dark);
+    plateX(slide, [[0.034, 0.096], [0.050, 0.105], [0.052, 0.096]], 0.034, 0, dark);
+    plateZ(slide, notchPts(0.038, 0.097, 0.114, 0.0105, 0.0100, 0.004), 0.016, 0, 0, 0.058, dark);
+    for (s = -1; s < 2; s += 2) cylZ(slide, 0.0024, 0.0024, 0.001, s * 0.0115, 0.1075, 0.0663, K.sightMat, 12);
+    K.fuse(slide);
     slide.userData.baseZ = 0;
     slide.userData.travel = 0.052;
     g.userData.slide = slide;
-    var mag = wp(g, 0.046, 0.120, 0.050, 0, -0.080, 0.042, kMat);
+
+    // ---------- şarjör: kabzanın içindeki çelik kutu ve dışarıda kalan tabanı ----------
+    var mag = new THREE.Group(); mag.position.set(0, -0.080, 0.042); g.add(mag);
+    loft(mag, [{ c: [0.050, -0.006], r: [0.0165, 0.0235], a: 78, e: 7 }, { c: [-0.074, 0.0195], r: [0.0165, 0.0235], a: 78, e: 7 }], steel, { seg: 24 });
+    loft(mag, [{ c: [-0.0735, 0.0195], r: [0.0270, 0.0370], a: 78, e: 3.4 }, { c: [-0.0820, 0.0212], r: [0.0275, 0.0375], a: 78, e: 3.4 }, { c: [-0.0870, 0.0222], r: [0.0250, 0.0350], a: 78, e: 3.2 }], dark, { seg: 26 });
+    K.fuse(mag);
     g.userData.mag = mag;
-    var mzP2 = new THREE.Object3D(); mzP2.position.set(0, 0.038, -0.43); g.add(mzP2); g.userData.muzzle = mzP2;
+
+    K.fuse(g);
+    var mzP2 = new THREE.Object3D(); mzP2.position.set(0, BORE, -0.43); g.add(mzP2); g.userData.muzzle = mzP2;
     return g;
   }
 

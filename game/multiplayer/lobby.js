@@ -5,7 +5,7 @@
 function mpTeamLabel(team) { return team === 'red' ? txt('KIRMIZI') : txt('MAVİ'); }
 function mpRulesPayload() {
   return { map: selectedMapId, bots: { blue: matchBots.blue, red: matchBots.red },
-    diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, mode: matchMode, goal: roundGoal };
+    diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, mode: matchMode, goal: roundGoal, warm: warmPack() };
 }
 // konuğu maça alan mesaj
 function mpStartPayload() {
@@ -115,6 +115,7 @@ function mpRenderRoster() {
 function mpApplyHostCfg(m) {
   if (!m) return;
   var newMap = false;
+  warmNet = m.warm || null;
   if (m.mode === 'dm' || m.mode === 'casual') matchMode = m.mode;
   if (ROUND_GOALS.indexOf(m.goal) >= 0) roundGoal = m.goal;
   if (m.map && MAP_DEFS[m.map] && m.map !== selectedMapId) {
@@ -122,8 +123,14 @@ function mpApplyHostCfg(m) {
     selectedMapId = m.map;
     mpAvatars = {}; mpRemote = null; mpBotGhosts = {};
     loadMap(m.map);
+    if (warmNet && startedOnce && !matchEnded && casualMode()) warmBegin();
     newMap = true;
     if (currentMap.restricted && !casualOn() && player.hp > 0 && startedOnce) switchWeapon(spawnClass === 'pistol' ? 4 : 2, true, true);
+  }
+  if (warmNet && startedOnce && !matchEnded && casualMode() && !warm.on) {      // aynı haritada maç baştan başladı
+    if (round.on) casualStop();
+    warmBegin();
+    respawn();
   }
   if (m.bots) {
     matchBots.blue = Math.max(0, Math.min(15, parseInt(m.bots.blue, 10) || 0));

@@ -76,7 +76,7 @@ function updateReloadView(gw, w, boltQ) {
   mag.visible = o.magOn;
   mag.position.copy(mag.userData.base).add(o.mag.p);
   mag.quaternion.multiplyQuaternions(o.mag.q, mag.userData.baseQ);
-  if (U.charge) { U.charge.position.z = U.charge.userData.baseZ + o.pull * 0.060; }          // AK kurma kolu
+  if (U.charge) { U.charge.position.z = U.charge.userData.baseZ + o.pull * U.charge.userData.travel; }          // AK kurma kolu
   if (U.catch) U.catch.position.x = U.catch.userData.baseX + o.pull * 0.005;                 // M4 sürgü mandalı
   if (U.bolt) {
     U.bolt.position.z = U.bolt.userData.baseZ + o.back * AWP_BOLT.back;

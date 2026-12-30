@@ -1,8 +1,12 @@
 /* BASIC-STRIKE · Flaş bombası
-   Parlama, görüş hattı ve kör olma. */
+   Parlama, görüş hattı ve kör olma. Bomba görüş açısındaysa ve arada engel yoksa tam kör eder; nişanın ona ne kadar
+   yakın olduğu fark etmez. Arkası dönük ya da duvarın ardındaki etkilenmez. */
 'use strict';
 
-var flashBlind = 0, flashBlindT = 0;
+var FLASH_TIME = 3.5;              // körlük (sn); son 1,2 saniyesinde görüş yavaşça açılır
+var FLASH_BOT = 3.8, FLASH_BOT_COS = 0.55;      // botta körlük süresi ve görüş açısının yarısının kosinüsü
+var FLASH_RANGE = 156;             // en uzak etki (m)
+var flashBlind = 0, flashBlindT = 0, _flV = new THREE.Vector3();
 
 function losClear(ax, ay, az, bx, by, bz) {
   var dx = bx - ax, dy = by - ay, dz = bz - az;
@@ -21,27 +25,26 @@ function losClear(ax, ay, az, bx, by, bz) {
   }
   return true;
 }
+// nokta ekranda mı; dürbün açıkken de dürbünsüz görüş açısına bakılır
+function flashSeen(x, y, z) {
+  camera.updateMatrixWorld();
+  camera.worldToLocal(_flV.set(x, y, z));
+  var f = -_flV.z, k = Math.tan(baseFov * Math.PI / 360);
+  if (f <= 0) return false;
+  return _flV.length() < 1 || (Math.abs(_flV.x) < f * k * camera.aspect * 1.05 && Math.abs(_flV.y) < f * k * 1.3);
+}
 // y: bombanın durduğu zemin; parlama en az göğüs hizasından yayılır
 function startFlash(x, y, z) {
   flashBlast(x, y, z);
   soundFrom(x, z, function () { playFlashBang(nadeVolume(x, z, 60)); });
   var fy = Math.max(1.4, y + 0.3);
-  var dx = player.x - x, dy = (player.y + 1.5) - fy, dz = player.z - z;
-  var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-  if (d < 156 && losClear(x, fy, z, player.x, player.y + 1.5, player.z)) {
-    var dot;
-    if (d < 0.5) dot = 1;
-    else {
-      var toFlash = new THREE.Vector3(-dx / d, -dy / d, -dz / d);
-      var fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
-      dot = toFlash.dot(fwd);
-    }
-    var eff = Math.max(0, (dot - 0.25) / 0.75) * Math.max(0, 1 - d / 156);
-    if (eff > 0.04) {
-      flashBlind = Math.min(1, eff * (d < 6 ? 1.1 : 0.9));
-      flashBlindT = 1.1 + 2.4 * eff;
-      playFlashRing(Math.max(0.1, eff));
-    }
+  // ayaktaysan kendi gözün, ölüyken gözünden izlediğin kişinin gözü
+  var eye = camera.position, dx = eye.x - x, dz = eye.z - z;
+  if ((player.hp > 0 || specEyes()) && dx * dx + dz * dz < FLASH_RANGE * FLASH_RANGE
+    && ((flashSeen(x, fy, z) && losClear(x, fy, z, eye.x, eye.y, eye.z)) || (flashSeen(x, y + 0.1, z) && losClear(x, y + 0.1, z, eye.x, eye.y, eye.z)))) {
+    flashBlind = 1;
+    flashBlindT = FLASH_TIME;
+    playFlashRing(1);
   }
   for (var i = 0; i < targets.length; i++) {
     var t = targets[i];
@@ -49,11 +52,10 @@ function startFlash(x, y, z) {
     if (t.state !== 'alive') continue;
     var bdx = t.group.position.x - x, bdz = t.group.position.z - z;
     var bd = Math.sqrt(bdx * bdx + bdz * bdz);
-    if (bd < 144 && losClear(x, fy, z, t.group.position.x, t.group.position.y + 1.2, t.group.position.z)) {
-      var face = bd < 0.01 ? 1 : (-Math.sin(t.group.rotation.y) * bdx - Math.cos(t.group.rotation.y) * bdz) / bd;
-      var seff = Math.max(0, (face - 0.2) / 0.8) * Math.max(0, 1 - bd / 144);
-      if (seff > 0.1) {
-        t.stunT = Math.max(t.stunT || 0, 1.2 + seff * 2.6);
+    if (bd < FLASH_RANGE && losClear(x, fy, z, t.group.position.x, t.group.position.y + 1.2, t.group.position.z)) {
+      var face = bd < 0.01 ? 1 : (Math.sin(t.group.rotation.y) * bdx + Math.cos(t.group.rotation.y) * bdz) / bd;      // 1: bot tam ona bakıyor
+      if (face > FLASH_BOT_COS) {
+        t.stunT = Math.max(t.stunT || 0, FLASH_BOT);
         t.target = null;
         t.group.rotation.y += (Math.random() - 0.5) * 1.4;
       }

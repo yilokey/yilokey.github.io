@@ -179,7 +179,7 @@ function mpNetTick(dt) {
   var players = watching ? [] : [self];
   for (var id in mpGuests) {
     var g = mpGuests[id];
-    if (!g.team) continue;
+    if (!g.team || !g.stAt) continue;                    // henüz oyuna girmemiş oyuncu haritada görünmez
     var defW = g.pendingW || (g.avatar && g.avatar.curGunId) || (mapRestricted() ? 'sniper' : 'rifle');
     var gp = g.avatar ? g.avatar.group : null;
     var gs = g.last || { x: gp ? gp.position.x : 0, y: gp ? gp.position.y : 0, z: gp ? gp.position.z : 0, ya: gp ? gp.rotation.y : 0,

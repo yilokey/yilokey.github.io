@@ -38,7 +38,7 @@ function askMap(id) {
   askSure({
     title: txt('{0} haritasına geçilsin mi?', MAP_DEFS[id].name),
     text: (mpRole === 'host' ? txt('Maç odadaki herkes için hemen bu haritaya taşınır.') : txt('Maç hemen bu haritaya taşınır.'))
-      + (casualOn() || matchMode === 'casual' ? txt(' Turlar ve para sıfırdan başlar.') : ''),
+      + (matchMode === 'casual' ? txt(' Turlar ve para sıfırdan başlar.') : ''),
     yes: txt('EVET, HARİTAYI DEĞİŞTİR')
   }, function () { selectMap(id, false); });
 }

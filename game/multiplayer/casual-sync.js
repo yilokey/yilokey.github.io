@@ -47,26 +47,36 @@ function mpHostPlace(rec, sp, fresh) {
   avatarPlace(rec.avatar, sp);
 }
 function mpHostPlaceGuests(fresh, spot) {
-  for (var id in mpGuests) if (mpGuests[id].team) mpHostPlace(mpGuests[id], spot[mpGuests[id].team](), fresh);
+  for (var id in mpGuests) {
+    var g = mpGuests[id];
+    if (!g.team) continue;
+    if (g.stAt || g.joined) mpHostPlace(g, spot[g.team](), fresh); else mpHostBench(g);
+  }
   rebuildHittables();
+}
+// bu turda oynamıyor: henüz bağlanmadı ya da tur sürerken geldi
+function mpHostBench(rec) {
+  rec.joined = false; rec.hp = 0; rec.ar = 0; rec.dead = true;
+  if (typeof rec.cash !== 'number') rec.cash = CASH_START;
+  if (rec.avatar) entityHide(rec.avatar);
 }
 // maça sonradan giren ya da kopup dönen konuk ('start' gönderildikten sonra)
 function mpHostJoinRound(rec) {
+  var late = false;
   if (!casualOn() || !round.on) return;
   if (!rec.joined && round.phase === 'freeze') {
     var next = casualSpots(rec.team), sp = next(), i;
     for (i = 0; i < 9 && spawnSpotBlocked(rec.team, sp, true); i++) sp = next();
     mpHostPlace(rec, sp, true);
-  } else if (!rec.joined) {
-    rec.hp = 0; rec.ar = 0; rec.dead = true;
-    if (typeof rec.cash !== 'number') rec.cash = CASH_START;
-    if (rec.avatar) entityHide(rec.avatar);
-  } else if (rec.at && rec.avatar) {
+    late = true;
+  } else if (!rec.joined) mpHostBench(rec);
+  else if (rec.at && rec.avatar) {
     if (mpGuestUp(rec)) { avatarPlace(rec.avatar, { x: rec.at[0], z: rec.at[1], yaw: rec.at[2] }); rec.avatar.hp = rec.hp; }
     else entityHide(rec.avatar);
   }
   rebuildHittables();
   mpHostShowRound(rec);
+  if (late && bomb.st === 'none') bombGive();            // mavi takım boştu, bomba kimsede değildi
 }
 // turu, bombayı, yerdeki silahları ve bot kontrolünü bu konuğa anlatır
 function mpHostShowRound(rec) {
@@ -214,6 +224,7 @@ function mpHostCasualMsg(rec, m) {
 // true: mesaj buradaydı
 function mpGuestCasualMsg(m) {
   var av;
+  if (m.t === 'warm') { warmMsg(m); return true; }
   if (m.t === 'rnd') { if (startedOnce && !matchEnded) mpRoundMsg(m); return true; }
   if (m.t === 'bomb') { if (startedOnce && round.on) mpBombMsg(m); return true; }
   if (m.t === 'cash') { cash = m.c | 0; if (m.add) cashShow(m.add, m.why); if (buyOpen) renderBuyMenu(); return true; }
@@ -232,8 +243,13 @@ function mpGuestCasualMsg(m) {
 }
 // yeni tur, turun başlaması, bitmesi ya da maça sonradan giriş
 function mpRoundMsg(m) {
-  if (!casualOn()) return;
-  var me = m.me, fresh = !round.on || m.id !== round.id, was = round.phase;
+  if (!casualMode()) return;
+  var me = m.me, first = warm.on, fresh, was;
+  if (first) warmLeave();                              // ısınma bitti
+  // late: tur başında henüz bağlanamamıştın, bekleme sürerken yetiştin
+  var late = m.ph === 'freeze' && me.up && player.hp <= 0 && !watching;
+  fresh = !round.on || m.id !== round.id || late;
+  was = round.phase;
   if (!round.on) { round = roundZero(); round.on = true; roundTimeFor(currentMap); }
   round.id = m.id; round.n = m.n; round.phase = m.ph; round.left = m.left; round.win = m.win || ''; round.why = m.why || '';
   round.half = !!m.half; round.fresh = !!m.fr; round.planted = !!m.pl; round.tock = 0;
@@ -261,6 +277,7 @@ function mpRoundMsg(m) {
     if (m.ph === 'live') { casualGoLive(); round.left = m.left; }
     else if (m.ph === 'over') casualRoundOutro();
   }
+  if (first && m.ph === 'freeze' && me.up) warmShop();
   updateTeamScoreHud();
 }
 // tur sürerken geldin: takımını izle, sıradaki turda doğarsın
@@ -274,7 +291,7 @@ function casualSitOut() {
   updateViewModelVisibility();
   specBegin();
   spec.t = SPEC_WAIT;
-  chatAddSystem(txt('Tur sürüyor, sıradaki turda doğacaksın'));
+  if (round.phase !== 'freeze') chatAddSystem(txt('Tur sürüyor, sıradaki turda doğacaksın'));
 }
 // saatler oda sahibininkiyle aynı kalsın (konum paketindeki süre)
 function mpRoundClock(left) {

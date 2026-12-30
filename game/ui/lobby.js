@@ -54,8 +54,8 @@ function syncLobbyStage() {
   if (lobbyMapNameEl) lobbyMapNameEl.textContent = def ? def.name.toUpperCase() : txt('HARİTA SEÇ');
   if (lobbyMapDescEl) lobbyMapDescEl.textContent = def ? def.desc : '';
   if (lobbyTeamFactEl) lobbyTeamFactEl.textContent = matchTeam === 'blue' ? txt('MAVİ') : txt('KIRMIZI');
-  if (lobbyGoalFactEl) lobbyGoalFactEl.textContent = casualOn() ? txt('{0} TUR', roundGoal) : killLimit > 0 ? killLimit : txt('SINIRSIZ');
-  if (lobbyTimeFactEl) lobbyTimeFactEl.textContent = timeLimit > 0 && !casualOn() ? txt('{0} DK', timeLimit) : txt('SINIRSIZ');
+  if (lobbyGoalFactEl) lobbyGoalFactEl.textContent = casualMode() ? txt('{0} TUR', roundGoal) : killLimit > 0 ? killLimit : txt('SINIRSIZ');
+  if (lobbyTimeFactEl) lobbyTimeFactEl.textContent = timeLimit > 0 && !casualMode() ? txt('{0} DK', timeLimit) : txt('SINIRSIZ');
   var totals = teamTotals(), bTot = totals.blue, rTot = totals.red;
   // sayılar burada yazılır: odaya biri girip çıkınca da bu fonksiyon çağrılır
   var duelUI = !!(currentMap && currentMap.duel);
@@ -99,7 +99,7 @@ function syncLobbyUI() {
   if (sumTeamEl) sumTeamEl.textContent = matchTeam === 'blue' ? txt('Mavi Takım') : txt('Kırmızı Takım');
   if (sumBotsEl) sumBotsEl.textContent = duelUI ? '1v1' : (bTot + 'v' + rTot);
   if (sumDiffEl) sumDiffEl.textContent = DIFF_TR[botDifficulty] || txt('Normal');
-  if (sumGoalEl) sumGoalEl.textContent = casualOn() ? txt('{0} tur', roundGoal) : killLimit > 0 ? txt('{0} öldürme', killLimit) : txt('Sınırsız');
+  if (sumGoalEl) sumGoalEl.textContent = casualMode() ? txt('{0} tur', roundGoal) : killLimit > 0 ? txt('{0} öldürme', killLimit) : txt('Sınırsız');
   if (sumTimeEl) sumTimeEl.textContent = timeLimit > 0 ? txt('{0} dakika', timeLimit) : txt('Sınırsız');
   if (briefMapEl) briefMapEl.textContent = mapName.toUpperCase();
   if (briefSubEl) briefSubEl.textContent = mapDesc;
@@ -164,6 +164,7 @@ function selectMap(id, restart) {
   if (round.on) casualStop();
   selectedMapId = id;
   if (changed) loadMap(id);
+  if (startedOnce && !matchEnded && casualMode() && !warmSkip) warmBegin();
   if (mpRole) { mpAvatars = {}; mpRemote = null; mpBotGhosts = {}; }
   clampBotCounts();
   syncLobbyUI();

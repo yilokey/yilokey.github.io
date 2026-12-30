@@ -27,9 +27,13 @@ var spawnForce = null;             // sıradaki doğuşun yeri
 function freezeTime(fresh) { return (currentMap.casual && currentMap.casual.freeze) || (fresh ? ROUND_FREEZE_LONG : ROUND_FREEZE); }
 function roundTimeFor(def) { ROUND_TIME = (def.casual && def.casual.time) || 120; }
 function casualMap(def) { return (def && def.casual) || null; }
-function casualOn() { return matchMode === 'casual' && !!casualMap(currentMap); }
-function moneyOn() { return casualOn() && !!currentMap.casual.money; }
-function bombOn() { return casualOn() && !!currentMap.casual.bomb; }
+// …Mode, …Map: seçili modun ve haritanın kuralı. …On: o kural şu an işliyor mu; ısınmada işlemez (warmup.js)
+function casualMode() { return matchMode === 'casual' && !!casualMap(currentMap); }
+function moneyMap() { return casualMode() && !!currentMap.casual.money; }
+function bombMap() { return casualMode() && !!currentMap.casual.bomb; }
+function casualOn() { return casualMode() && !warm.on; }
+function moneyOn() { return moneyMap() && !warm.on; }
+function bombOn() { return bombMap() && !warm.on; }
 function roundLive() { return casualOn() && round.phase === 'live'; }
 // tur başı beklemesi: yürünmez, ateş edilmez, etrafa bakılır ve silah alınır (1v1'in kısa beklemesi: duelFrozen, duel.js)
 function roundFrozen() { return casualOn() && startedOnce && round.phase !== 'live' && round.phase !== 'over'; }
@@ -50,7 +54,7 @@ function teamCounts() {
 }
 
 // ---------- maç ----------
-// maç başladı ya da maçta harita değişti (tek başına oynayan ya da oda sahibi)
+// ısınma bitti: ilk tur (tek başına oynayan ya da oda sahibi)
 function casualBegin() {
   round = roundZero();
   round.on = true;
@@ -65,6 +69,7 @@ function casualBegin() {
 function casualStop() {
   ctrlClear();
   casualRestoreSides();
+  warm.on = false;
   round = roundZero();
   spawnForce = null; kitKeep = false;
   clearGuns(); bombReset(); specStop(); casualHud(); casualClockReset();

@@ -63,6 +63,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Silahı susturuculu yapmak (kısık ses, namlu alevi yok) | `weapons/` içindeki silah, `def` satırına `silenced: true` |
 | Casual: tur süresi (2 dk), tur başı bekleme (8 sn), maçı alan tur seçenekleri | `game/match/rounds.js` → `ROUND_TIME`, `ROUND_FREEZE`, `ROUND_GOALS` |
 | Casual: bir haritaya özel tur başı bekleme (AWP Lego ve Redline 3 sn) | `maps/` içindeki harita, `casual` satırı → `freeze` |
+| Casual: ısınma (30 sn, herkes bağlanınca 12 sn) | `game/match/warmup.js` → `WARM_TIME`, `WARM_READY` |
+| Flaşın kör etme süresi (3,5 sn) | `game/grenades/flash.js` → `FLASH_TIME` |
 | 1v1: tur başı bekleme (2 sn) | `game/match/duel.js` → `DUEL_WAIT` |
 | Satın alınanın iadesi | `game/match/refund.js` |
 | Ölünce izleme: göz ve dışarıdan görüntü | `game/player/spectate-view.js` (kimi izlediğin `spectate.js`) |
@@ -111,6 +113,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
 | Vurulanın ne kadar savrulduğu (silaha göre), düşme hızı | `game/character/ragdoll.js` → `RAG_PUSH`, `RAG_GRAV` |
 | Elin silahı nereden tuttuğu | `weapons/` içindeki silah, `hold` satırları |
+| Silahın yuvarlak hatlı ve pahlı parçaları (AK-47, Deagle, AWP dürbünü) | `weapons/` içindeki silah, `loft`, `slabX`, `slabZ`, `turn` ve `lens` satırları (tanımları `game/weapons/materials.js`) |
+| Silahın ahşabı, çeliği, kabza kauçuğu ve dürbün camı | `textures/weapons.js` → `woodTex`, `blueSteelTex`, `satinSteelTex`, `rubberTex`, `lensTex` |
 | Gez ve arpacık | `weapons/` içindeki silah, `build` içinde "gez" ve "arpacık" yazan satırlar (mat siyah rengi `game/weapons/materials.js` → `matteMat`) |
 | Askerin eğilmesi, çömelme yüksekliği, adım boyu | `game/character/pose.js` → `AIM_LEAN`, `CROUCH_DROP`, `gaitLength` |
 | Haritada kasa, duvar, doğuş yeri, bot yolu | `map-editor/index.html` ya da `maps/` içindeki harita |
@@ -210,7 +214,11 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `ayaz-oncesi` karlı harita Ayaz eklenmeden önceki,
   `hasar-oncesi` zırhlı ve zırhsız hasar değerlerinden önceki,
   `arayuz-oncesi` sadeleşen arayüzden önceki,
-  `izleme-oncesi` izlerken dürbün ve sabit bakıştan önceki hâli.
+  `izleme-oncesi` izlerken dürbün ve sabit bakıştan önceki,
+  `isinma-oncesi` ısınma, yeni flaş ve sisten önceki,
+  `ak-oncesi` yeni AK-47 modelinden önceki,
+  `deagle-oncesi` yeni Deagle ve AWP'nin camlı dürbününden önceki hâli.
+  `_yedek/ak-eski/` yalnız eski AK'nin, `_yedek/deagle-awp-eski/` eski Deagle ve AWP'nin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -244,8 +252,8 @@ silah değişince sahne de değişir. Bölümler soldadır:
   "Silah menüsü").
 - **ÇOK OYUNCULU:** Oda açma ve odaya katılma (aşağıda "Çok Oyunculu").
 - **AYARLAR:** dil (Türkçe / English; ilk açılışta sistemin dili Türkçeyse Türkçe, değilse İngilizce gelir),
-  fare hassasiyeti, parlaklık, ses, görüş açısı (FOV, varsayılan
-  75°), nişan çizgisi (renk / boyut / kalınlık / boşluk / nokta / dinamik) ve
+  fare hassasiyeti, parlaklık, ses, görüş açısı (FOV, 60-95,
+  varsayılan 65°), nişan çizgisi (renk / boyut / kalınlık / boşluk / nokta / dinamik) ve
   **Kar yağışı**: karlı haritalarda yağan karı kapatır.
   **Sabit arka plan**: açınca menüde 3B sahne yerine haritanın resmi görünür,
   zayıf bilgisayarı yormaz.
@@ -363,6 +371,10 @@ KONTROLLER bölümünden değiştir (örneğin `C`).
 
 Turlu takım maçı. **OYNA** ekranındaki **Casual** düğmesiyle seçilir.
 
+- Maç **ısınmayla** başlar: en çok 30 saniye, odadaki herkes bağlanınca 12 saniyeye iner (zaten azsa kaldığı yerden
+  sürer). Isınmada ölünce hemen doğarsın, silahlar serbesttir, skor sayılmaz. Bitince her şey sıfırlanır ve ilk tur başlar.
+- Isınmaya yetişemeyen ya da maça sonradan gelen, tur başı beklemesindeyse hemen oynar; tur sürüyorsa takımını izler,
+  sıradaki turda doğar.
 - Ölen, tur bitene kadar doğmaz; ayaktaki takım arkadaşlarını onların gözünden izler (sol tık
   sonraki, sağ tık önceki, `Ctrl` dışarıdan görüntü). Gözünden izlerken bakış sabittir ve AWP dürbünü de görünür. Turu kazanan takım bir puan alır.
 - İzlediğin takım arkadaşı **bot** ise `E` ile kontrolünü alırsın: canı, silahı ve bombasıyla
@@ -547,8 +559,8 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   gider.
 - **Sis:** yere oturunca duman çıkarır ve 16 saniye görüşü keser; botlar dumanın içinden
   ateş edemez. Aynı anda en fazla 3 sis aktif olur.
-- **Flaş:** patladığında **ona doğru bakan ve görüş hattı açık** olan herkesi
-  (botlar dahil) geçici olarak kör eder; **etki yarıçapı 156 m'dir** (eski
+- **Flaş:** patladığında **görüş açısında olan** ve arada engel bulunmayan herkesi
+  (botlar dahil) tam kör eder, nişanın tam üstünde olması gerekmez; **etki yarıçapı 156 m'dir** (eski
   değerin 3 katı). **Arkasını dönen veya arada duvar olan etkilenmez.**
 - **HE:** alan hasarı verir; dost ateşi kapalıyken takım arkadaşına
   zarar vermez, kendi bomban seni yakar. HUD'daki ekipman
@@ -692,7 +704,7 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
   girebilir; ana makine şifre koyduysa şifreyi de bilmesi gerekir.
 - **Sohbet:** `U` takım, `Y` herkes. Mesajlar ana makine üzerinden dağıtılır;
   takım mesajını yalnızca aynı takım görür, herkes mesajını tüm oyuncular görür.
-  Yazarken oyun durmaz, hareket/ateş kilitlenir; mesajlar 6,5 saniye sonra
+  Yazarken oyun durmaz, hareket/ateş kilitlenir; mesajlar 8 saniye sonra
   sohbet geçmişinden silinir.
 - **Oda sahibi koparsa:** oyuncular hemen düşmez, ekranda geri sayım çıkar ve
   15 saniye beklenir. Beklerken herkes olduğu yerde durur: yürünmez, ateş edilmez,
@@ -705,6 +717,8 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 - Oda sahibi alt+tab yapınca maç diğer oyuncular için sürer; Esc de maçı
   durdurmaz. İkisinde de oda sahibinin askeri haritada durur ve vurulabilir.
 - **ODAYI KAPAT** ve **OYUNDAN ÇIK** bilerek çıkıştır; oyuncular bekletilmez.
+- Vuruşlar oda sahibine geliş sırasıyla işlenir: ölen birinin yoldaki mermisi sayılmaz, iki kişi birbirini
+  aynı anda vurup öldüremez (atılmış el bombası yine patlar).
 - Kopan oyuncu aynı kodla dönerse takımı ve sayıları kaldığı yerden sürer.
 - **Casual'da** turlara, paraya, bombaya ve yerdeki silahlara oda sahibi karar verir, herkes
   aynısını görür. Tur sürerken katılan oyuncu izler, sıradaki turda doğar. Kopup aynı turda

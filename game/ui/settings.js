@@ -12,15 +12,14 @@ try {
   var rawSettings = localStorage.getItem('dust2-settings-r7');
   stored = JSON.parse(rawSettings || '{}') || {};
   if (!rawSettings) {
-    // r6 ayarlarını koru; yeni varsayılan FOV 75 uygulanır
+    // r6 ayarlarını koru
     var legacy = JSON.parse(localStorage.getItem('dust2-settings-r6') || '{}') || {};
     for (var lk in legacy) stored[lk] = legacy[lk];
-    delete stored.fov;
   }
 } catch (e) { stored = {}; }
 if (stored.sens > 0) sens = sensClean(stored.sens);
 if (typeof stored.rawMouse === 'boolean') rawMouse = stored.rawMouse;
-if (typeof stored.fov === 'number') baseFov = stored.fov;
+if (typeof stored.fov === 'number' && stored.fovV === 2) baseFov = fovClean(stored.fov);      // eski sürüm 75'i herkese kendisi yazıyordu: o kayıt sayılmaz, 65'ten başlanır
 if (typeof stored.vol === 'number') vol = stored.vol;
 // eski sürümün kendiliğinden verdiği "OYUNCU42" gibi adlar girilmiş sayılmaz, oyuncuya sorulur
 if (typeof stored.name === 'string' && (stored.nameSet || !/^OYUNCU\d\d$/.test(stored.name))) userName = sanitizeName(stored.name);
@@ -81,7 +80,7 @@ function persistSettings() {
   try {
     var bots = (duelMap() && preDuelBots) || matchBots;
     localStorage.setItem('dust2-settings-r7', JSON.stringify({
-      sens: sens, rawMouse: rawMouse, fov: baseFov, vol: vol, god: godMode, inf: infAmmo,
+      sens: sens, rawMouse: rawMouse, fov: baseFov, fovV: 2, vol: vol, god: godMode, inf: infAmmo,
       brightness: brightness, crosshair: chCfg, devconsole: devConsoleEnabled,
       map: selectedMapId, mapFree: lastFreeMap, team: casualFlipped ? otherTeam(matchTeam) : matchTeam,           // devre arasındaki taraf değişimi ayara yazılmaz
       botsBlue: casualFlipped ? bots.red : bots.blue, botsRed: casualFlipped ? bots.blue : bots.red,
@@ -93,7 +92,7 @@ function persistSettings() {
 }
 function syncSettingLabels() {
   if (sensEl) sensEl.value = sens;
-  if (fovEl) fovEl.value = baseFov;
+  if (fovEl) { fovEl.min = FOV_MIN; fovEl.max = FOV_MAX; fovEl.value = baseFov; }
   if (volEl) volEl.value = vol;
   if (brightEl) brightEl.value = brightness;
   if (sensValEl) sensValEl.value = sensText(sens);
@@ -177,7 +176,7 @@ if (volEl) volEl.addEventListener('input', function () {
   syncSettingLabels(); persistSettings();
 });
 if (fovEl) fovEl.addEventListener('input', function () {
-  baseFov = parseInt(fovEl.value, 10) || 75;
+  baseFov = fovClean(parseInt(fovEl.value, 10));
   applySettings();
   syncSettingLabels(); persistSettings();
 });

@@ -204,8 +204,8 @@ function radarUnits(now) {
 function radarSmokes() {
   for (var i = 0; i < smokes.length; i++) {
     var s = smokes[i], p = radarPoint(s.x, s.z), a = Math.min(1, s.age / 1.2, Math.max(0, (s.dur - s.age) / 2));
-    mctx.fillStyle = 'rgba(214,220,228,' + (0.62 * a).toFixed(3) + ')';
-    mctx.beginPath(); mctx.arc(p.x, p.y, 3.4 * radar.k, 0, 6.283); mctx.fill();
+    mctx.fillStyle = 'rgba(186,191,198,' + (0.62 * a).toFixed(3) + ')';
+    mctx.beginPath(); mctx.arc(p.x, p.y, SMOKE_R * radar.k, 0, 6.283); mctx.fill();
   }
 }
 // görüş açın: hafif aydınlık koni

@@ -18,7 +18,7 @@ function gameStep(draw) {
   var wasX = player.x, wasZ = player.z;
   updatePlayer(dt);
   tickMatchClock(dt);
-  if (casualOn()) casualTick(dt); else stepGuns(dt);      // game/match/rounds.js, game/weapons/dropped-guns.js
+  if (casualOn()) casualTick(dt); else { stepGuns(dt); warmTick(dt); }      // game/match/rounds.js, warmup.js, game/weapons/dropped-guns.js
   var movedDist = Math.sqrt((player.x - wasX) * (player.x - wasX) + (player.z - wasZ) * (player.z - wasZ));
 
   var eye = EYE - player.crouch * (EYE - 1.02);

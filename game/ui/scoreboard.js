@@ -60,7 +60,7 @@ function renderScoreboard() {
   if (!sbTeamsEl) return;
   scoreboardEl.classList.toggle('rounds', casualOn());        // MVP sütunu yalnız turlu maçta
   if (sbMapEl) sbMapEl.textContent = (currentMap ? currentMap.name.toUpperCase() : 'DUST II') + ' · ' +
-    (casualOn() ? txt('TUR {0}', round.n) : timeLimit > 0 ? fmtClock(matchTimeLeft) : fmtClock(matchClock));
+    (warm.on ? txt('ISINMA') : casualOn() ? txt('TUR {0}', round.n) : timeLimit > 0 ? fmtClock(matchTimeLeft) : fmtClock(matchClock));
   document.getElementById('sbHpHead').textContent = moneyOn() ? txt('PARA') : txt('CAN');
   var teams = scoreTeams(), pt = player.team === 'red' ? 'red' : 'blue';
   sbTeamsEl.innerHTML = '';

@@ -2,7 +2,9 @@
    AWP dürbünü (1x, 2x) ve ateş sonrası sürgü hareketi. */
 'use strict';
 
-var baseFov = 75, scopeLevel = 0;
+var FOV_MIN = 60, FOV_MAX = 95, FOV_DEF = 65;      // görüş açısı ayarının sınırları ve ilk açılıştaki değeri
+var baseFov = FOV_DEF, scopeLevel = 0;
+function fovClean(v) { return Math.max(FOV_MIN, Math.min(FOV_MAX, Math.round(v) || FOV_DEF)); }
 var AWP_BOLT_TIME = 1.2;           // ateşten sonra silahın kurulma süresi (sn); bitince dürbün açılır ve hemen ateş edilebilir
 var AWP_EARLY = 0.15;              // kurulmaya bu kadar kala basılan ateş boşa gitmez, silah kurulur kurulmaz atılır
 var awpBoltT = 0, awpRescopeLevel = 0, awpRescopePending = false, awpBoltSnd = 0;

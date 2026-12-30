@@ -46,9 +46,10 @@ function updateTeamScoreHud() {
   if (blueScoreEl) blueScoreEl.textContent = matchScore.blue;
   if (redScoreEl) redScoreEl.textContent = matchScore.red;
   if (casualOn() && round.on) casualClock();
+  else if (warm.on) { if (matchGoalEl) matchGoalEl.textContent = warmGoal(); }
   else if (matchGoalEl) matchGoalEl.textContent = killLimit > 0 ? txt('HEDEF {0}', killLimit) : txt('HEDEF SINIRSIZ');
   if (matchTimerEl && !(casualOn() && round.on)) {
-    matchTimerEl.textContent = timeLimit > 0 ? fmtClock(matchTimeLeft) : fmtClock(matchClock);
+    matchTimerEl.textContent = warm.on ? fmtClock(Math.ceil(warm.left)) : timeLimit > 0 ? fmtClock(matchTimeLeft) : fmtClock(matchClock);
   }
   var bsEl = document.getElementById('briefScore');
   if (bsEl && startedOnce) bsEl.textContent = txt('Skor  {0} : {1}', matchScore.blue, matchScore.red);

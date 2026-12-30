@@ -6,7 +6,7 @@
   function build(K) {
     var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ;
     var mMat = K.mMat, wMat = K.wMat, bMat = K.bMat, oMat = K.oMat, kMat = K.kMat;
-    var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat, lensMat = K.lensMat;
+    var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat;
     var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat;
     var g = new THREE.Group();
     // dipçik + şasi
@@ -27,18 +27,47 @@
     cylZ(g, 0.018, 0.018, 0.62, 0, 0.018, -0.56, bMat, 10);
     cylZ(g, 0.024, 0.022, 0.055, 0, 0.018, -0.90, bMat, 10);
     wp(g, 0.030, 0.024, 0.050, 0, 0.050, -0.76, mMat);       // namlu bandı
-    // dürbün
-    cylZ(g, 0.030, 0.030, 0.30, 0, 0.115, -0.12, bMat, 14);
-    cylZ(g, 0.042, 0.034, 0.07, 0, 0.115, -0.29, bMat, 14);  // objektif
-    cylZ(g, 0.036, 0.030, 0.05, 0, 0.115, 0.06, bMat, 14);   // göz merceği
-    wp(g, 0.030, 0.030, 0.012, 0, 0.115, -0.325, lensMat);
-    wp(g, 0.020, 0.030, 0.030, 0, 0.075, -0.22, mMat);       // yüzük
-    wp(g, 0.020, 0.030, 0.030, 0, 0.075, -0.02, mMat);       // yüzük
-    // dürbün kuleleri + askı halkası
-    wp(g, 0.030, 0.018, 0.030, 0, 0.150, -0.09, mMat);
-    wp(g, 0.018, 0.026, 0.018, 0, 0.163, -0.09, mMat);
-    wp(g, 0.014, 0.030, 0.026, 0.036, 0.115, -0.10, mMat);
-    wp(g, 0.012, 0.024, 0.012, 0, -0.062, 0.330, bMat);
+    // ---------- dürbün: içi oyuk boru, iki ucunda bombeli cam (ekseni y 0.115) ----------
+    var Y = 0.115, sc = K.scopeMat, turn = K.turn, lens = K.lens, slabX = K.slabX, cylX = K.cylX, i, s;
+    // arkadan öne tek gövde: göz merceği, boru, objektif. İki uçta içeri dönen ağız camı çevreler
+    turn(g, [[0.0295, 0.103], [0.0310, 0.105], [0.0345, 0.105], [0.0360, 0.103], [0.0360, 0.088], [0.0340, 0.085], [0.0340, 0.048], [0.0270, 0.022], [0.0260, 0.018],
+      [0.0260, -0.186], [0.0275, -0.194], [0.0425, -0.238], [0.0440, -0.246], [0.0440, -0.330], [0.0450, -0.333], [0.0450, -0.344], [0.0435, -0.346], [0.0405, -0.346], [0.0392, -0.344]], Y, sc, { seg: 36 });
+    turn(g, [[0.0392, -0.344], [0.0388, -0.318]], Y, K.matteMat, { seg: 36 }); turn(g, [[0.0290, 0.084], [0.0295, 0.1030]], Y, K.matteMat, { seg: 36 });      // ağızların mat içi
+    lens(g, 0.0295, 0.0065, Y, 0.092, 1, K.glassMat);
+    lens(g, 0.0390, 0.0080, Y, -0.326, -1, K.glassMat);
+    // büyütme halkası (tırtıllı) ve netlik halkası
+    turn(g, [[0.0325, 0.047], [0.0362, 0.046], [0.0362, 0.028], [0.0290, 0.027]], Y, sc, { seg: 56, knurl: 0.0011 });
+    turn(g, [[0.0340, 0.076], [0.0349, 0.075], [0.0349, 0.070], [0.0340, 0.069]], Y, sc, { seg: 32 });
+    for (i = 0; i < 5; i++) {                                    // büyütme halkasının beyaz çizgileri
+      var an = (62 + i * 14) * Math.PI / 180, tick = wp(g, 0.0012, 0.0008, i === 2 ? 0.0075 : 0.0045, Math.cos(an) * 0.0344, Y + Math.sin(an) * 0.0344, 0.0525, K.sightMat);
+      tick.rotation.z = an - Math.PI / 2;
+    }
+    // ayar kuleleri: üstte yükseklik, sağda yan, solda netlik
+    turn(g, [[0.0265, -0.056], [0.0295, -0.058], [0.0295, -0.106], [0.0265, -0.108]], Y, sc, { seg: 32 });      // kulelerin oturduğu kalın bölüm
+    function turret(rx, ry, x, y, h) {
+      var t = new THREE.Group(), r = 0.0135;
+      turn(t, [[0.0000, h], [r - 0.002, h], [r, h - 0.002], [r, h - 0.004]], 0, sc, { seg: 26 });
+      turn(t, [[r - 0.0004, h - 0.004], [r + 0.0004, h - 0.005], [r + 0.0004, 0.0100], [r - 0.0004, 0.0090]], 0, sc, { seg: 40, knurl: 0.0009 });
+      turn(t, [[r - 0.001, 0.0092], [r - 0.001, 0.0070], [r + 0.0015, 0.0060], [r + 0.0015, -0.004]], 0, sc, { seg: 26 });
+      wp(t, 0.0009, 0.0006, 0.0040, 0, r - 0.0008, 0.0072, K.sightMat);
+      t.rotation.set(rx, ry, 0); t.position.set(x, y, -0.082); t.updateMatrix();
+      t.children.slice().forEach(function (o) { o.updateMatrix(); o.applyMatrix4(t.matrix); g.add(o); });
+    }
+    turret(-Math.PI / 2, 0, 0, Y + 0.0275, 0.027);
+    turret(0, Math.PI / 2, 0.0275, Y, 0.022);
+    turret(0, -Math.PI / 2, -0.0275, Y, 0.017);
+    // iki kelepçe: boruyu saran halka, raya basan ayak, yanlarda vidalar
+    for (i = 0; i < 2; i++) {
+      var rz = i ? -0.006 : -0.158;
+      turn(g, [[0.0262, rz + 0.0120], [0.0315, rz + 0.0110], [0.0325, rz + 0.0098], [0.0325, rz - 0.0098], [0.0315, rz - 0.0110], [0.0262, rz - 0.0120]], Y, sc, { seg: 32 });
+      slabX(g, [[rz - 0.0105, 0.068], [rz + 0.0105, 0.068], [rz + 0.0105, 0.094], [rz - 0.0105, 0.094]], 0.034, 0, sc, 0.002);
+      for (s = -1; s < 2; s += 2) {
+        slabX(g, [[rz - 0.0095, Y - 0.0065], [rz + 0.0095, Y - 0.0065], [rz + 0.0095, Y + 0.0065], [rz - 0.0095, Y + 0.0065]], 0.008, s * 0.0335, sc, 0.0015);
+        cylX(g, 0.0030, 0.0095, s * 0.0335, Y, rz - 0.0050, steelDarkMat, 10); cylX(g, 0.0030, 0.0095, s * 0.0335, Y, rz + 0.0050, steelDarkMat, 10);
+        cylX(g, 0.0048, 0.0050, s * 0.0180, 0.0770, rz, steelDarkMat, 12);
+      }
+    }
+    wp(g, 0.012, 0.024, 0.012, 0, -0.062, 0.330, bMat);          // askı halkası
     // cıvata kolu
     var bolt = wp(g, 0.050, 0.050, 0.085, 0.042, 0.045, 0.05, mMat);
     bolt.userData.baseZ = 0.05;
@@ -50,6 +79,8 @@
     g.userData.mag = mag;
     wp(g, 0.020, 0.012, 0.100, 0, -0.060, 0.010, mMat);
     wp(g, 0.010, 0.028, 0.012, 0, -0.045, 0.005, bMat);
+    bolt.userData.live = mag.userData.live = true;               // bunlar hareket eder, ayrı kalır
+    K.fuse(g);
     var mzS = new THREE.Object3D(); mzS.position.set(0, 0.018, -0.945); g.add(mzS); g.userData.muzzle = mzS;
     return g;
   }

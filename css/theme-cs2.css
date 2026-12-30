@@ -62,7 +62,7 @@ body:not(.menu-still) .mode-lobby .wshow-img{display:none}
 #matchbar .mscore.blue{background:rgba(91,155,213,.22);border-right:0}#matchbar .mscore.red{background:rgba(224,88,74,.22);border-left:0}
 #matchbar .mscore.mine{box-shadow:inset 0 -3px 0 currentColor}
 #matchTimer{font-size:var(--t4)}#matchGoal{font-size:var(--t1);opacity:.7}
-.chatline{font-size:var(--t2)}#chatbar{border:1px solid rgba(255,255,255,.35);border-radius:4px}#chatinput{font-size:var(--t3)}#chatmode,#chathint{font-size:var(--t1)}
+#chatbar{border:1px solid rgba(255,255,255,.35);border-radius:4px}#chatinput{font-size:var(--t3)}#chatmode,#chathint{font-size:var(--t1)}
 #deathcount{font-size:var(--t3);border-radius:4px}#protecthint{font-size:var(--t2);border-radius:4px}
 .sb-card,.mtp-card,.mpask-card{border:1px solid rgba(255,255,255,.2);border-radius:6px}
 .sb-top b{font-size:var(--t3);letter-spacing:.8px}

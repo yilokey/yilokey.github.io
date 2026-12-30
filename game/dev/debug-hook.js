@@ -197,7 +197,7 @@ window.__dust2 = {
   },
   tick: function (dt) {
     tickMatchClock(dt);
-    if (casualOn()) casualTick(dt); else stepGuns(dt);
+    if (casualOn()) casualTick(dt); else { stepGuns(dt); warmTick(dt); }
     if (deathT > 0) { deathT -= dt; if (!duelMap() && deathT <= 0) { respawn(); if (deathEl) deathEl.style.display = 'none'; updateHudHealth(); } }
     duelTick(dt);
     updateWeapon(dt); updateTargets(dt); mpNetTick(dt);

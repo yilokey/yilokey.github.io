@@ -12,6 +12,7 @@ function chatAllowed() {
 var chatHistory = [];            // son mesajlar (sohbet açılınca tekrar gösterilir)
 var chatFadeTimers = [];
 var CHAT_HISTORY_MAX = 60;
+var CHAT_SHOW = 4, CHAT_SHOW_MS = 8000;      // oynarken en çok kaç mesaj, ne kadar süre görünür
 
 function chatClearFadeTimers() {
   for (var i = 0; i < chatFadeTimers.length; i++) clearTimeout(chatFadeTimers[i]);
@@ -53,11 +54,11 @@ function chatRestoreTransient() {
   chatClearFadeTimers();
   chatLogEl.classList.remove('open');
   chatLogEl.innerHTML = '';
-  var start = Math.max(0, chatHistory.length - 3);
+  var start = Math.max(0, chatHistory.length - CHAT_SHOW);
   for (var i = start; i < chatHistory.length; i++) {
     var line = chatBuildLine(chatHistory[i]);
     chatLogEl.appendChild(line);
-    chatFadeLine(line, 6500);
+    chatFadeLine(line, CHAT_SHOW_MS);
   }
 }
 function chatShowHistory() {
@@ -81,8 +82,8 @@ function chatPush(entry) {
   } else {
     var line = chatBuildLine(entry);
     chatLogEl.appendChild(line);
-    while (chatLogEl.children.length > 3) chatLogEl.removeChild(chatLogEl.firstChild);
-    chatFadeLine(line, 6500);
+    while (chatLogEl.children.length > CHAT_SHOW) chatLogEl.removeChild(chatLogEl.firstChild);
+    chatFadeLine(line, CHAT_SHOW_MS);
   }
 }
 function chatAddLine(name, team, text, mode, isYou) {

@@ -52,6 +52,7 @@ function startMatch() {
     rebuildMapSpawns();
     duelHoldStart();
   }
+  if (casualMode() && (mpRole === 'guest' ? warmNet : !warmSkip)) warmBegin();      // game/match/warmup.js
   startedOnce = true;
   matchEnded = false;
   matchScore = { blue: 0, red: 0 };
@@ -79,7 +80,7 @@ function startMatch() {
   if (casualOn() && mpRole !== 'guest') casualBegin();      // game/match/rounds.js
   if (mpRole === 'guest') mpMatchEntered = true;
   resumeGame();
-  showMatchLoad(true);                  // kapanınca silah seçme menüsü açılır
+  showMatchLoad(!warm.on);              // kapanınca silah seçme menüsü açılır; ısınma varsa ilk turda açılacak
   return true;
 }
 function resumeGame() {

@@ -226,6 +226,15 @@ var LANG_EN = {
   'Öldürme hedefi doldu': 'Kill limit reached',
   'Süre doldu': 'Time is up',
 
+  // game/match/warmup.js
+  'ISINMA': 'WARMUP',
+  'ISINMA · {0}/{1} OYUNCU': 'WARMUP · {0}/{1} PLAYERS',
+  'Oyuncular bekleniyor, skor sayılmaz': 'Waiting for players, kills do not count',
+  'Maç birazdan başlıyor, skor sayılmaz': 'The match starts soon, kills do not count',
+  'HERKES BAĞLANDI': 'EVERYONE IS IN',
+  'Maç {0} saniye sonra başlıyor': 'The match starts in {0} seconds',
+  'Isınma: kalan {0} sn': 'Warmup: {0} s left',
+
   // game/match/rounds.js
   'Kırmızı': 'Red',
   'Mavi': 'Blue',

@@ -39,8 +39,8 @@ function syncRulesUI() {
   modeNoteEl.textContent = modeNote() + (crowd ? ' · ' + txt('1v1 için odada en çok 2 kişi olmalı') : '');
   goalSegEl.title = txt('En çok {0} tur. {1} tur sonra taraflar değişir.', (roundGoal * 2 - 1), (roundGoal - 1));
   document.getElementById('botRules').style.display = duelMap() ? 'none' : '';       // 1v1'de sayı hep bire birdir
-  document.getElementById('dmRules').style.display = casualOn() ? 'none' : '';
-  document.getElementById('casualRules').style.display = casualOn() ? '' : 'none';
+  document.getElementById('dmRules').style.display = casualMode() ? 'none' : '';
+  document.getElementById('casualRules').style.display = casualMode() ? '' : 'none';
 }
 // mod düğmelerinin yanındaki kısa açıklama
 function modeNote() {
@@ -49,10 +49,10 @@ function modeNote() {
   var c = casualMap(currentMap);
   return !c ? '' : c.bomb ? txt('Turlu: bombayı kur ya da imha et') : txt('Turlu: karşı takımı bitiren kazanır');
 }
-function modeName() { return duelMap() ? txt('1v1 düello') : !casualOn() ? txt('Ölüm maçı') : bombOn() ? txt('Casual, bomba imha') : 'Casual'; }
+function modeName() { return duelMap() ? txt('1v1 düello') : !casualMode() ? txt('Ölüm maçı') : bombMap() ? txt('Casual, bomba imha') : 'Casual'; }
 // maçın hedefi tek satırda: 30 öldürme · 10 dk ya da ilk 8 tur
 function goalText() {
-  if (casualOn()) return txt('{0} tur kazanan', roundGoal);
+  if (casualMode()) return txt('{0} tur kazanan', roundGoal);
   return (killLimit > 0 ? txt('{0} öldürme', killLimit) : txt('hedefsiz')) + ' · ' + (timeLimit > 0 ? txt('{0} dk', timeLimit) : txt('süresiz'));
 }
 
@@ -73,7 +73,7 @@ function setMatchMode(v) {
 }
 function setRoundGoal(v) {
   v = parseInt(v, 10);
-  if (mpRole === 'guest' || ROUND_GOALS.indexOf(v) < 0 || (startedOnce && !matchEnded && casualOn())) return false;
+  if (mpRole === 'guest' || ROUND_GOALS.indexOf(v) < 0 || (startedOnce && !matchEnded && casualMode())) return false;
   roundGoal = v;
   syncLobbyUI();
   persistSettings();
@@ -96,7 +96,7 @@ function setKillLimit(v) {
   v = parseInt(v, 10);
   if (v !== 0 && v !== 15 && v !== 30 && v !== 50) return false;
   killLimit = v;
-  if (startedOnce && !matchEnded && !casualOn()) { matchScore.blue = 0; matchScore.red = 0; }
+  if (startedOnce && !matchEnded && !casualMode()) { matchScore.blue = 0; matchScore.red = 0; }
   syncLobbyUI();
   persistSettings();
   updateTeamScoreHud();

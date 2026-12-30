@@ -63,6 +63,7 @@ function mpHostHandleHello(rec, m) {
   mpGuests[cid] = rec;
   mpConnected = true;
   rec.back = !!known;
+  if (known) rec.inAt = performance.now();
   if (known) { rec.team = known.team; rec.watch = !!known.watch; rec.was = known.was; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; rec.mvp = known.mvp || 0; rec.k0 = known.k0 || 0; mpRecallRound(rec, known.c); }
   var joinedCfg = mpRulesPayload();
   mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || txt('ANA MAKİNE'),
@@ -264,6 +265,8 @@ function mpSendAuthPd(rec, dmg, head, weaponId, killerName, killerTeam, kid, noS
     kid: kid || null, w: weaponId, ns: !!noScope, sm: !!throughSmoke, bl: !!blind,
     ahp: typeof rec.hp === 'number' ? rec.hp : 100, aar: typeof rec.ar === 'number' ? rec.ar : 0 });
 }
+// Vuruşlar oda sahibine geliş sırasıyla işlenir. Vuran o sırada ölmüşse mermisi sayılmaz: iki kişi birbirini aynı anda öldüremez
+function mpLateHit(rec) { return !!rec.dead || rec.hp === 0 || (casualOn() && round.on && !rec.joined); }
 function mpHostHandleMessage(rec, m) {
   if (m.t === 'ch') {
     if (!startedOnce) return;
@@ -286,7 +289,9 @@ function mpHostHandleMessage(rec, m) {
   if (m.t === 'st') {
     if (rec.watch) return;              // yolda kalmış paket
     if (casualOn() && round.on && m.rp !== mpLife(rec.ctlSeq)) return;        // önceki turdan ya da bot devralmadan önceden kalan paket
+    var first = !rec.stAt;
     rec.stAt = performance.now();
+    if (first && !rec.joined && casualOn() && round.on && round.phase === 'freeze') { mpHostJoinRound(rec); return; }      // tur başı beklemesine yetişti
     if (!m.ok) {                          // güvenli kanaldan bir mesaj yolda: şimdilik yalnız konum
       if (rec.last) ['x', 'y', 'z', 'ya', 'pi', 'c', 'T', 'at', 'clk'].forEach(function (f) { rec.last[f] = m[f]; });
       if (rec.avatar) mpRemoteMove(rec.avatar, m);
@@ -300,6 +305,7 @@ function mpHostHandleMessage(rec, m) {
     if (rec.avatar) mpRemoteUpdate(rec.avatar, m);
     return;
   }
+  if (m.t === 'in') { rec.inAt = performance.now(); return; }        // yüklemesi bitti: game/match/warmup.js
   if (m.t === 'zm') { rec.zm = Math.max(0, Math.min(2, m.z | 0)); return; }        // dürbününü açtı ya da kapattı
   if (m.t === 'hs') {
     mpHeadshotCue(m.x, m.y, m.z);
@@ -337,7 +343,7 @@ function mpHostHandleMessage(rec, m) {
     return;
   }
   if (m.t === 'bd') {
-    if (!startedOnce) return;
+    if (!startedOnce || mpLateHit(rec)) return;
     var bt = null;
     for (var i = 0; i < targets.length; i++) {
       if (targets[i].id === m.id && !targets[i].isRemote && !targets[i].isGhost) { bt = targets[i]; break; }
@@ -350,7 +356,7 @@ function mpHostHandleMessage(rec, m) {
     return;
   }
   if (m.t === 'pd') {
-    if (!startedOnce) return;
+    if (!startedOnce || mpLateHit(rec)) return;
     if (!m.to || m.to === mpSelfId) {
       if (!canHurt(rec.team, player.team)) return;
       var was = player.hp > 0, ownHit = rec.team === player.team;

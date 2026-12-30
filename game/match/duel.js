@@ -34,8 +34,8 @@ function duelBaseDef(team) {
 }
 
 // tur değişirken yolda olan mesaj: bomba bir önceki turda atılmış
-function mpRoundNo() { return casualOn() ? round.id : duelRound; }
-function mpOldRound(m) { return (duelMap() || casualOn()) && typeof m.rd === 'number' && m.rd !== mpRoundNo(); }
+function mpRoundNo() { return casualMode() ? round.id : duelRound; }
+function mpOldRound(m) { return (duelMap() || casualMode()) && typeof m.rd === 'number' && m.rd !== mpRoundNo(); }
 
 function duelNoteDeath() {
   if (!duelMap() || !startedOnce || matchEnded) return;

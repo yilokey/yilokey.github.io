@@ -9,7 +9,7 @@
 var COMMANDS = [
   // ---------- ayarlar ----------
   cmdNumber('sens', [], txt('fare hassasiyeti'), SENS_MIN, SENS_MAX, sensText, function () { return sens; }, function (v) { sens = sensClean(v); }),
-  cmdNumber('fov', [], txt('görüş açısı'), 60, 120, 0, function () { return baseFov; }, function (v) { baseFov = Math.round(v); }),
+  cmdNumber('fov', [], txt('görüş açısı'), FOV_MIN, FOV_MAX, 0, function () { return baseFov; }, function (v) { baseFov = fovClean(v); }),
   cmdNumber('brightness', ['parlaklik'], txt('ekran parlaklığı'), 0.6, 1.8, 2, function () { return brightness; }, function (v) { brightness = v; }),
   cmdNumber('volume', ['vol', 'ses'], txt('ses (0.5 ya da 50 yaz)'), 0, 1, 2, function () { return vol; }, function (v) { vol = v; }, function (v) { return v > 1 ? v / 100 : v; }),
   { name: 'crosshair', alias: ['ch', 'nisan'], group: txt('AYARLAR'), args: txt('<özellik> <değer>'), desc: txt('nişan çizgisi'),
@@ -124,7 +124,7 @@ var COMMANDS = [
   } },
   { name: 'respawn', alias: ['dog'], group: txt('DENEME'), desc: txt('hemen yeniden doğ'), host: true, match: true, run: function () {
     if (watching) return cmdErr(txt('İzleyiciyken olmaz. Önce takım seç: team blue'));
-    if (round.on) casualPlaceMe(casualSpots(player.team)(), player.hp <= 0);
+    if (casualOn() && round.on) casualPlaceMe(casualSpots(player.team)(), player.hp <= 0);
     else respawn();
     dcLog(txt('Yeniden doğdun: {0}', teamSpawnDef(player.team).name), 'ok');
   } },
@@ -251,7 +251,8 @@ function cmdStats() {
   var alive = { blue: 0, red: 0 };
   for (var i = 0; i < targets.length; i++) if (targets[i].state === 'alive') alive[targets[i].team]++;
   dcLog(txt('Harita: {0} · Takım: {1} · Skor: {2} - {3}', (currentMap ? currentMap.name : '-'), (player.team === 'blue' ? txt('mavi') : txt('kırmızı')), matchScore.blue, matchScore.red));
-  if (round.on) dcLog(txt('Tur: {0} (ilk {1}) · {2} · kalan {3} sn', round.n, roundGoal, { freeze: txt('hazırlık'), live: txt('oynanıyor'), over: txt('bitti') }[round.phase], Math.ceil(round.planted ? bomb.left : round.left)) + (moneyOn() ? txt(' · Para: {0}', cashText(cash)) : ''));
+  if (warm.on) dcLog(txt('Isınma: kalan {0} sn', Math.ceil(warm.left)));
+  else if (round.on) dcLog(txt('Tur: {0} (ilk {1}) · {2} · kalan {3} sn', round.n, roundGoal, { freeze: txt('hazırlık'), live: txt('oynanıyor'), over: txt('bitti') }[round.phase], Math.ceil(round.planted ? bomb.left : round.left)) + (moneyOn() ? txt(' · Para: {0}', cashText(cash)) : ''));
   dcLog(txt('Can: {0} · Zırh: {1} · Silah: {2}', Math.max(0, Math.round(player.hp)), Math.round(player.armor), currentWeapon().name));
   dcLog(txt('Bomba: sis {0}, flaş {1}, el bombası {2}', nades.smoke, nades.flash, nades.he));
   dcLog(txt('Ayaktaki askerler: mavi {0}, kırmızı {1} · FPS: {2}', alive.blue, alive.red, fpsVal.toFixed(0)));

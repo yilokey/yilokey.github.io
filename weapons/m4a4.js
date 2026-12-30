@@ -6,7 +6,7 @@
   function build(K) {
     var wp = K.wp, wpr = K.wpr, cylZ = K.cylZ, cylX = K.cylX, cylY = K.cylY, plateX = K.plateX, plateZ = K.plateZ, arcPts = K.arcPts;
     var mMat = K.mMat, wMat = K.wMat, bMat = K.bMat, oMat = K.oMat, kMat = K.kMat;
-    var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat, lensMat = K.lensMat;
+    var steelMat = K.steelMat, steelDarkMat = K.steelDarkMat;
     var bladeMat = K.bladeMat, bladeEdgeMat = K.bladeEdgeMat, sightMat = K.sightMat, matteMat = K.matteMat;
     var g = new THREE.Group();
     // alıcı + üst ray

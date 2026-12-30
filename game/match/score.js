@@ -46,7 +46,7 @@ function addTeamScore(team, n) {
   if (!startedOnce || matchEnded) return;
   if (mpRole === 'guest') return;                    // skor yetkisi ana makinede
   if (team !== 'blue' && team !== 'red') return;
-  if (casualOn()) return;                            // casual'da puanı turu kazanan alır
+  if (casualMode()) return;                          // casual'da puanı turu kazanan alır
   matchScore[team] += (n || 1);
   updateTeamScoreHud();
   checkMatchEnd();
@@ -55,7 +55,7 @@ function addTeamScore(team, n) {
 function checkMatchEnd() {
   if (!startedOnce || matchEnded) return;
   if (mpRole === 'guest') return;                    // bitişi ana makine duyurur
-  if (casualOn()) return;                            // casual: game/match/rounds.js
+  if (casualMode()) return;                          // casual: game/match/rounds.js
   if (killLimit > 0 && (matchScore.blue >= killLimit || matchScore.red >= killLimit)) {
     endMatch(txtNet('Öldürme hedefi doldu'));
   } else if (timeLimit > 0 && matchTimeLeft <= 0) {
@@ -92,7 +92,7 @@ function endMatch(reason) {
 function tickMatchClock(dt) {
   if (!startedOnce || paused || matchEnded) return;
   matchClock += dt;
-  if (timeLimit > 0 && !casualOn()) {
+  if (timeLimit > 0 && !casualMode()) {
     matchTimeLeft = Math.max(0, matchTimeLeft - dt);
     if (matchTimeLeft <= 0) checkMatchEnd();
   }
