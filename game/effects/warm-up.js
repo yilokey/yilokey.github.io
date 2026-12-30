@@ -32,6 +32,8 @@ function warmEffects() {
   });
   put(new THREE.Mesh(knifeMarkGeo, decalMat));
   put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+  put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ map: smokeBaseTex, transparent: true, depthWrite: false })));       // sisin tabanı ve içindeki perde
+  put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false })));
   camera.add(g);
   renderer.render(scene, camera);        // hemen ardından gelen ilk gerçek kare bunun üstüne çizilir
   camera.remove(g);

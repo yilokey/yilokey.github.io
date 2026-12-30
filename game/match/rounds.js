@@ -138,6 +138,7 @@ function casualPlaceBots(fresh, spot) {
     t.spawnPos = spot[t.team]();
     t.spawnYaw = t.spawnPos.yaw;
     if (!keep) { botPoorKit(t); armor = t.armor; }
+    else if (t.kit.pistol < 0) t.kit.pistol = mapRestricted() ? 4 : teamPistol(t.team);      // sen kontrol ederken tabancasını atmışsın
     reviveBotAtSpawn(t, nowS);
     t.armor = armor;
     t.target = null; t.cover = null; t.shyT = t.lostT = t.peekUntil = t.nextThink = 0; t.heardT = t.hurtT = -99;
@@ -154,7 +155,7 @@ function casualKit() {
       loadout.rifle = -1; loadout.pistol = teamPistol(player.team);
       player.armor = 0; player.helmet = false;
       nades.smoke = nades.flash = nades.he = 0;
-    }
+    } else if (loadout.pistol < 0) loadout.pistol = teamPistol(player.team);      // sağ kaldın ama tabancanı atmışsın: tüfeğin olsa da her tura tabancayla başlarsın
   } else {                                        // serbest haritalar: seçtiğin silahlar hep seninle
     if (!kitKeep || loadout.rifle < 0) loadout.rifle = freePick.rifle;
     if (!kitKeep || loadout.pistol < 0) loadout.pistol = freePick.pistol;

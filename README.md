@@ -232,7 +232,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/sohbet-eski/` oynarken koyu kutulu sohbetin, `_yedek/el-bombasi-eski/` zırhın yarıya
   indirdiği el bombasının, `_yedek/oldurme-listesi-eski/` bomba adını karşı dilde yazan öldürme
   listesinin, `_yedek/hayalet-oyuncu-eski/` canı 0,3 kalan oyuncunun karşıda ölü göründüğü hasar
-  hesabının dosyalarıdır.
+  hesabının, `_yedek/sis-silah-eski/` tabanı kesik duran sisin ve ölenin iki silah düşürdüğü
+  hâlin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -434,7 +435,8 @@ Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha ç
   $3400'e kadar artar.
 - Öldürme $300 (AWP $100, bıçak $1500), bomba kurma ya da imha $300. Bombayı kurup kaybeden
   mavi takım kişi başı $800 daha alır.
-- Turu sağ bitirenin silahları, zırhı ve bombaları kalır, mermisi dolar; ölen yalnız
+- Turu sağ bitirenin silahları, zırhı ve bombaları kalır, mermisi dolar (tabancasını
+  attıysa, tüfeği olsa da, takımının tabancası verilir); ölen yalnız
   tabancayla başlar.
 
 | Alınan | Fiyat | Kim alabilir |
@@ -582,7 +584,9 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   ve kasadan seker, kasanın üstünde kalabilir. Koşarken atınca biraz daha uzağa
   gider.
 - **Sis:** yere oturunca duman çıkarır ve 16 saniye görüşü keser; botlar dumanın içinden
-  ateş edemez. Aynı anda en fazla 3 sis aktif olur.
+  ateş edemez. Aynı anda en fazla 3 sis aktif olur. Duman yere yayılır, kasanın üstünde patlarsa yanındaki
+  zemine kadar iner. İçine girince 2,7 metreden ötesi görünmez, kenara gelince açılır
+  (`game/grenades/smoke.js` → `SMOKE_VEIL`).
 - **Flaş:** patladığında **görüş açısında olan** ve arada engel bulunmayan herkesi
   (botlar dahil) tam kör eder, nişanın tam üstünde olması gerekmez; **etki yarıçapı 156 m'dir** (eski
   değerin 3 katı). **Arkasını dönen veya arada duvar olan etkilenmez.**

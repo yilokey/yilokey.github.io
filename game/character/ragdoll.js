@@ -78,7 +78,8 @@ function startRagdoll(t, hit) {
   if (part === 'leg') R.legHold[ragHitLeg(R, hit)] = 0;
 
   // --- silah elden düşer ---
-  if (t.curGunId === 'c4') setAvatarGunVisible(t, false);      // elindeki bomba zaten yere düşer: bomb.js
+  // casual'da yere alınabilen gerçek silah düşer (dropped-guns.js), bomba da öyle (bomb.js): elindeki ayrıca düşerse iki tane görünür
+  if (t.curGunId === 'c4' || casualOn()) setAvatarGunVisible(t, false);
   var gm = t.gunModels[t.curGunId], box = gm.userData.span;
   R.gun = { za: box[1] * 0.92, zb: box[0] * 0.92, p: new Float64Array(6), q: new Float64Array(6), up: new THREE.Vector3(0, 1, 0).applyQuaternion(t.gunG.quaternion) };
   R.gun.up.applyAxisAngle(_rA.set(0, 1, 0), yaw);

@@ -105,5 +105,6 @@ function drawFrame(dt) {
   updateMenuScene(dt);
   if (loadHoldsDraw() || (!loadOpen && menuCoversWorld())) return;
   if (warmPending && camera.visible) warmEffects();
+  stepSmokeVeil();                 // game/grenades/smoke.js
   renderer.render(scene, camera);
 }

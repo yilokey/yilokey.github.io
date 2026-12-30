@@ -20,6 +20,19 @@ function cloudTexture(tones, blobs) {
   return new THREE.CanvasTexture(c);
 }
 function smokeTexture() { return cloudTexture(['222,224,226', '255,255,255'], 58); }
+// sisin yere yayılan tabanı: ortası dolu, kenarı dağınık biter
+function smokeBaseTexture() {
+  var N = 256, c = document.createElement('canvas'); c.width = c.height = N;
+  var x = c.getContext('2d'), i, H = N / 2;
+  function dab(px, py, r, k) {
+    var g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, 'rgba(238,239,241,' + k + ')'); g.addColorStop(0.5, 'rgba(238,239,241,' + k * 0.75 + ')'); g.addColorStop(1, 'rgba(238,239,241,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+  }
+  dab(H, H, H * 0.92, 1); dab(H, H, H * 0.86, 1);
+  for (i = 0; i < 40; i++) { var a = i * 2.39996, d = H * (0.50 + Math.random() * 0.20); dab(H + Math.cos(a) * d, H + Math.sin(a) * d, H * (0.18 + Math.random() * 0.12), 0.7); }
+  return new THREE.CanvasTexture(c);
+}
 function fireTexture() { return cloudTexture(['255,122,30', '255,226,140'], 46); }
 // yerdeki yanık: ortası koyu, kenarı dağınık is
 function scorchTexture() {
