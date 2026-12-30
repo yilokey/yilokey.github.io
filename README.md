@@ -231,7 +231,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/tabanca-tutus-eski/` küçük kabzalı Deagle'ın ve eski tabanca tutuşlarının,
   `_yedek/sohbet-eski/` oynarken koyu kutulu sohbetin, `_yedek/el-bombasi-eski/` zırhın yarıya
   indirdiği el bombasının, `_yedek/oldurme-listesi-eski/` bomba adını karşı dilde yazan öldürme
-  listesinin dosyalarıdır.
+  listesinin, `_yedek/hayalet-oyuncu-eski/` canı 0,3 kalan oyuncunun karşıda ölü göründüğü hasar
+  hesabının dosyalarıdır.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -742,6 +743,8 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 - **ODAYI KAPAT** ve **OYUNDAN ÇIK** bilerek çıkıştır; oyuncular bekletilmez.
 - Vuruşlar oda sahibine geliş sırasıyla işlenir: ölen birinin yoldaki mermisi sayılmaz, iki kişi birbirini
   aynı anda vurup öldüremez (atılmış el bombası yine patlar).
+- Can yarımın altına inince oyuncu ölür (`game/player/damage.js` → `hpLeft`): ağda ve ekranda can tam sayıya
+  yuvarlandığı için, yoksa bir ekranda ölü görünen oyuncu kendi ekranında oynamayı sürdürür.
 - Kopan oyuncu aynı kodla dönerse takımı ve sayıları kaldığı yerden sürer.
 - **Casual'da** turlara, paraya, bombaya ve yerdeki silahlara oda sahibi karar verir, herkes
   aynısını görür. Tur sürerken katılan oyuncu izler, sıradaki turda doğar. Kopup aynı turda

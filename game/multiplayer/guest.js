@@ -237,7 +237,7 @@ function mpGuestHandleMessage(m) {
       // ana makine otoriter can yolladı: hasarı yeniden uygulama, canı birebir eşitle
       // (doğuş koruması yalnızca ana makinede tutulur; buradaki yerel koruma pencere farkı yüzünden
       //  paketi yutarsa senkron kayar ve oyuncu ana makinede ölümsüz görünür)
-      if (player.hp <= 0 && deathT > 0 && m.ahp > 0) return;   // ölüm sonrası gelen bayat paket
+      if (player.hp <= 0 && m.ahp > 0) return;   // ölüm sonrası gelen bayat paket: ölüyü diriltmesin
       var prevAhp = player.hp;
       player.hp = Math.max(0, m.ahp);
       if (typeof m.aar === 'number') player.armor = Math.max(0, m.aar);

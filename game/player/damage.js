@@ -13,6 +13,9 @@ function splitHit(armor, helmet, dmg, head, weaponId, byBot) {
   if (def && def.helmDmg) return { hp: head ? def.helmDmg : dmg / BARE_MUL, armor: soak };
   return { hp: dmg - soak, armor: soak };        // bıçak, bot mermisi
 }
+/* Vuruştan sonra kalan can. Yarımdan az kalan can 0 sayılır: ağda ve ekranda can yuvarlanır; 0,3 canı kalan oyuncu
+   karşı tarafta ölü görünür ama kendi ekranında oynamayı sürdürürdü. Can düşüren her yer bunu kullanır */
+function hpLeft(hp, dmg) { var left = hp - dmg; return left < 0.5 ? 0 : left; }
 function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam, byBot) {
   if (player.hp <= 0 || godMode) return;
   if (!startedOnce) return;                                    // başlamadan ölümsüzlük
@@ -22,7 +25,7 @@ function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam
   spawnBlood({ x: player.x, y: player.y + 1.1, z: player.z }, head, false);
   var cut = splitHit(player.armor, player.helmet, dmg, head, weaponId, byBot);
   player.armor -= cut.armor;
-  player.hp = Math.max(0, player.hp - cut.hp);
+  player.hp = hpLeft(player.hp, cut.hp);
   dmgFlashT = 0.55;
   if (dmgFlashEl) dmgFlashEl.style.opacity = '0.5';
   playHurt();

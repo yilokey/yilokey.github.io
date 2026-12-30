@@ -16,7 +16,7 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
   spawnBlood(bp, head, false);
   var cut = splitHit(t.armor, t.helmet, dmg, head, weaponId, byBot);
   t.armor -= cut.armor;
-  t.hp -= cut.hp;
+  t.hp = hpLeft(t.hp, cut.hp);
   if (byPlayer && !own && t.hp > 0) {           // vurulan bot atışın geldiği yeri hatırlar
     t.lastSeenX = player.x; t.lastSeenZ = player.z; t.lastSeenT = nowS;
     if (t.hp < 40) t.retreatT = Math.max(t.retreatT || 0, 2.5);

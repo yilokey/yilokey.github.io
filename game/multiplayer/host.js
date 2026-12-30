@@ -232,7 +232,7 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
   if (rec.avatar) spawnBlood({ x: rec.avatar.group.position.x, y: rec.avatar.group.position.y + (head ? 1.5 : 1.05), z: rec.avatar.group.position.z }, !!head, false);
   var cut = splitHit(rec.ar, rec.helmet, dmg, head, weaponId, byBot);
   rec.ar -= cut.armor;
-  rec.hp = Math.max(0, rec.hp - cut.hp);
+  rec.hp = hpLeft(rec.hp, cut.hp);
   if (rec.last) { rec.last.hp = rec.hp; rec.last.ar = rec.ar; }
   if (rec.hp > 0) return;
   rec.dead = true; rec.deadAt = performance.now(); rec.deathHit = packHit(hit);
