@@ -17,6 +17,7 @@ function weaponLabel(id) {
 // satır: vuran · (kör) · silah · (dürbünsüz) (sis) (kafa) · vurulan. İkonlar: game/ui/feed-icons.js
 function addKillFeed(killerName, victimName, killerTeam, victimTeam, head, involvedPlayer, weaponId, noScope, throughSmoke, blind) {
   if (!killFeedEl || !startedOnce || matchEnded) return;
+  killerName = txtOpen(killerName); victimName = txtOpen(victimName);      // hazır ad (BOMBA, OYUNCU): senin dilinde
   var meName = myName();
   var myKill = involvedPlayer && killerName === meName, myDeath = involvedPlayer && victimName === meName;
   var row = document.createElement('div');

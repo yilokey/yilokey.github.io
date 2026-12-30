@@ -20,7 +20,7 @@ function mpApplyKf(m) {
 }
 function mpBroadcastKf(kn, kt, vn, vt, head, kid, vid, weaponId, noScope, throughSmoke, blind) {
   if (mpRole !== 'host' || !mpConnected) return;
-  mpBroadcast({ t: 'kf', kn: kn || 'BOT', kt: kt || 'blue', vn: vn || txt('OYUNCU'), vt: vt || 'red',
+  mpBroadcast({ t: 'kf', kn: kn || 'BOT', kt: kt || 'blue', vn: vn || txtNet('OYUNCU'), vt: vt || 'red',
     head: !!head, kid: kid || null, vid: vid || null, w: weaponId || null, ns: !!noScope, sm: !!throughSmoke, bl: !!blind });
 }
 

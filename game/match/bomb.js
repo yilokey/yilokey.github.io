@@ -195,13 +195,13 @@ function bombHurtAll() {
   function hitAt(x, y, z) { var h = blastHit(bomb.x, bomb.z, x, y, z); h.w = 'bomb'; h.dy = 0.7; return h; }
   localBots().forEach(function (t) {
     var g = t.group.position, d = dmgAt(g.x, g.y, g.z);
-    if (t.state === 'alive' && d > 1) damageTarget(t, d, false, false, 'blue', txt('BOMBA'), 'bomb', false, false, 'c4', hitAt(g.x, g.y, g.z));
+    if (t.state === 'alive' && d > 1) damageTarget(t, d, false, false, 'blue', txtNet('BOMBA'), 'bomb', false, false, 'c4', hitAt(g.x, g.y, g.z));
   });
   for (var id in mpGuests) {
     var rec = mpGuests[id], L = rec.last;
     if (!L || !mpGuestUp(rec)) continue;
     var dg = dmgAt(L.x, L.y || 0, L.z);
-    if (dg > 1) mpSendAuthPd(rec, dg, false, 'bomb', txt('BOMBA'), 'blue', 'c4', false, false, false, hitAt(L.x, L.y || 0, L.z));
+    if (dg > 1) mpSendAuthPd(rec, dg, false, 'bomb', txtNet('BOMBA'), 'blue', 'c4', false, false, false, hitAt(L.x, L.y || 0, L.z));
   }
   var dm = player.hp > 0 ? dmgAt(player.x, player.y, player.z) : 0;
   if (dm > 1) {
@@ -209,7 +209,7 @@ function bombHurtAll() {
     hurtPlayer(dm, false, 'bomb', null, txt('BOMBA'), 'blue');
     if (player.hp <= 0) {
       addKillFeed(txt('BOMBA'), myName(), 'blue', player.team, false, true, 'bomb');
-      mpBroadcastKf(txt('BOMBA'), 'blue', myName(), player.team, false, null, mpSelfId, 'bomb');
+      mpBroadcastKf(txtNet('BOMBA'), 'blue', myName(), player.team, false, null, mpSelfId, 'bomb');
     }
   }
 }

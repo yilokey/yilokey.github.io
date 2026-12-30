@@ -3,10 +3,10 @@
 'use strict';
 
 var WEAPON_IMAGES = {
-  rifle: 'previews/weapons/ak47.png?v=20270104s',
-  sniper: 'previews/weapons/awp.png?v=20270104s',
-  rifle2: 'previews/weapons/m4a4.png?v=20270104s',
-  pistol: 'previews/weapons/usps.png?v=20270104s',
-  glock: 'previews/weapons/glock.png?v=20270104s',
-  pistol2: 'previews/weapons/deagle.png?v=20270104s'
+  rifle: 'previews/weapons/ak47.png?v=20270104t',
+  sniper: 'previews/weapons/awp.png?v=20270104t',
+  rifle2: 'previews/weapons/m4a4.png?v=20270104t',
+  pistol: 'previews/weapons/usps.png?v=20270104t',
+  glock: 'previews/weapons/glock.png?v=20270104t',
+  pistol2: 'previews/weapons/deagle.png?v=20270104t'
 };

@@ -227,7 +227,7 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
   if (typeof rec.hp !== 'number') rec.hp = 100;
   if (typeof rec.ar !== 'number') rec.ar = 0;
   var aKey = kid === mpSelfId ? meKey() : (kid && mpGuests[kid] ? recKey(mpGuests[kid]) : 'b:' + (killerName || '?') + '|' + (killerTeam || '?'));
-  var kn = killerName || txt('OYUNCU'), kt = killerTeam || 'red', own = kt === rec.team;      // own: takım arkadaşı vurdu
+  var kn = killerName || txtNet('OYUNCU'), kt = killerTeam || 'red', own = kt === rec.team;      // own: takım arkadaşı vurdu
   if (!own) assistRecord(rec.id, aKey, killerName || txt('OYUNCU'), Math.min(dmg, Math.max(0, rec.hp)));
   if (rec.avatar) spawnBlood({ x: rec.avatar.group.position.x, y: rec.avatar.group.position.y + (head ? 1.5 : 1.05), z: rec.avatar.group.position.z }, !!head, false);
   var cut = splitHit(rec.ar, rec.helmet, dmg, head, weaponId, byBot);
@@ -263,7 +263,7 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
 function mpSendAuthPd(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit, byBot) {
   if (!rec || !rec.id) return;
   mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid, noScope, throughSmoke, blind, hit, byBot);
-  mpSendTo(rec.id, { t: 'pd', dmg: dmg, head: !!head, kn: killerName || txt('OYUNCU'), kt: killerTeam,
+  mpSendTo(rec.id, { t: 'pd', dmg: dmg, head: !!head, kn: killerName || txtNet('OYUNCU'), kt: killerTeam,
     kid: kid || null, w: weaponId, ns: !!noScope, sm: !!throughSmoke, bl: !!blind,
     ahp: typeof rec.hp === 'number' ? rec.hp : 100, aar: typeof rec.ar === 'number' ? rec.ar : 0 });
 }

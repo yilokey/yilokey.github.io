@@ -5,8 +5,8 @@
 
 // model: weapons/ içindeki kimliği. Sıra numarası kaydedilir ve ağdan gider: yenisini sona ekle
 var KNIFE_LOOKS = [
-  { model: 'knife', name: txt('Klasik Bıçak'), img: 'previews/weapons/knife.png?v=20270104s' },
-  { model: 'karambit', name: 'Karambit', img: 'previews/weapons/karambit.png?v=20270104s' }
+  { model: 'knife', name: txt('Klasik Bıçak'), img: 'previews/weapons/knife.png?v=20270104t' },
+  { model: 'karambit', name: 'Karambit', img: 'previews/weapons/karambit.png?v=20270104t' }
 ];
 var knifeLook = 0;                 // senin seçtiğin
 var viewKnife = 0;                 // ekrandaki elde duran: seninki ya da izlediğin oyuncununki

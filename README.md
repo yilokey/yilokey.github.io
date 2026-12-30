@@ -230,7 +230,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/ak-eski/` yalnız eski AK'nin, `_yedek/deagle-awp-eski/` eski Deagle ve AWP'nin,
   `_yedek/tabanca-tutus-eski/` küçük kabzalı Deagle'ın ve eski tabanca tutuşlarının,
   `_yedek/sohbet-eski/` oynarken koyu kutulu sohbetin, `_yedek/el-bombasi-eski/` zırhın yarıya
-  indirdiği el bombasının dosyalarıdır.
+  indirdiği el bombasının, `_yedek/oldurme-listesi-eski/` bomba adını karşı dilde yazan öldürme
+  listesinin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.

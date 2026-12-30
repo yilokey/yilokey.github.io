@@ -33,13 +33,13 @@ function startHE(x, y, z, throwerTeam, owner) {
       creditKill('', ownerBot.name, tt, own ? -1 : 1, 'he');
       mpBroadcastKf(ownerBot.name, tt, myName(), player.team, false, null, mpSelfId, 'he');
     } else if (heWasAlive && player.hp <= 0 && mpConnected && mpRole && !(own && mine)) {
-      addKillFeed(ownerBot ? ownerBot.name : txt('EL BOMBASI'), myName(), tt, player.team, false, true, 'he');
       if (mpRole === 'host') {
+        addKillFeed(ownerBot ? ownerBot.name : txt('EL BOMBASI'), myName(), tt, player.team, false, true, 'he');
         if (ownerRec) creditKill(recKey(ownerRec), recName(ownerRec), tt, own ? -1 : 1, 'he');
         if (!own) addTeamScore(tt, 1);
-        mpBroadcastKf(txt('EL BOMBASI'), tt, myName(), player.team, false, owner || null, mpSelfId, 'he');
-      } else {
-        mpSendHost({ t: 'dth', kn: ownerBot ? ownerBot.name : txt('EL BOMBASI'), kt: tt, kid: owner || null, head: false, w: 'he' });
+        mpBroadcastKf(txtNet('EL BOMBASI'), tt, myName(), player.team, false, owner || null, mpSelfId, 'he');
+      } else {                                       // konuk: satırı oda sahibinin 'kf' mesajı yazar
+        mpSendHost({ t: 'dth', kn: ownerBot ? ownerBot.name : txtNet('EL BOMBASI'), kt: tt, kid: owner || null, head: false, w: 'he' });
       }
     }
     if (dp < 10) shakeT = Math.max(shakeT, 0.4 * (1 - dp / 10));
