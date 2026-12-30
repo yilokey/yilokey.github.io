@@ -112,7 +112,6 @@ function syncLobbyUI() {
   if (godEl) godEl.checked = godMode;
   if (infEl) infEl.checked = infAmmo;
   syncRulesUI();
-  syncWeaponCards();
   syncSpawnPick();
   syncProfileUI();
   syncLobbyStage();
@@ -168,7 +167,6 @@ function selectMap(id, restart) {
   if (mpRole) { mpAvatars = {}; mpRemote = null; mpBotGhosts = {}; }
   clampBotCounts();
   syncLobbyUI();
-  syncWeaponCards();
   if (startedOnce) {
     clearBots();
     if (typeof clearEffects === 'function') clearEffects();

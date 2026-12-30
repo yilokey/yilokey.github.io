@@ -1,6 +1,6 @@
 /* BASIC-STRIKE · Menü sahnesi
-   Lobide menünün arkasındaki canlı görüntü: asker seçili haritada durur, elinde
-   SİLAHLAR ekranında seçilen silah vardır, harita onun etrafında yavaşça döner.
+   Lobide menünün arkasındaki canlı görüntü: asker seçili haritada tüfeğiyle durur, harita onun
+   etrafında yavaşça döner. Envanter açıkken elinde seçilen bıçak vardır.
    "Sabit arka plan" ayarı açıkken 3B çizilmez, haritanın resmi görünür. */
 'use strict';
 
@@ -103,8 +103,7 @@ function removeMenuSoldier() {
   menuSoldier = null;
 }
 function menuSoldierWeapon() {
-  var idx = weaponAllowed(menuWeapon) ? menuWeapon : effectiveRifle();
-  return WEAPONS[idx].id;
+  return selectedMenuTab === 'inventory' ? 'knife' : WEAPONS[effectiveRifle()].id;
 }
 
 /* duruşlar: silah göğüs önünde çapraz (tüfek), iki elle aşağıda (tabanca).
@@ -112,10 +111,11 @@ function menuSoldierWeapon() {
 var MENU_POSE = {
   long:   { body: 0.42, g: [0.085, -0.225, -0.300], r: [0.72, -0.34, 0.16] },
   pistol: { body: 0.42, g: [0.020, -0.360, -0.330], r: [0.22, -0.95, 0.00] },
-  knife:  { body: 0.42, g: [0.215, -0.270, -0.300], r: [0.30, 0.80, 0.10] }
+  knife:  { body: 0.42, g: [0.150, -0.130, -0.360], r: [0.75, 0.95, 0.10] },
+  claw:   { body: 0.42, g: [0.060, -0.110, -0.380], r: [1.15, -0.10, 3.00] }      // ters tutuş
 };
 function poseMenuSoldier(dt, now, ang) {
-  var t = menuSoldier, p = MENU_POSE[t.hold.cls] || MENU_POSE.long, lift = floorLift();
+  var t = menuSoldier, p = MENU_POSE[t.hold.claw ? 'claw' : t.hold.cls] || MENU_POSE.long, lift = floorLift();
   var breath = menuCalm ? 0 : Math.sin(now * 1.5), look = menuCalm ? 0 : Math.sin(now * 0.37) * 0.10;
   if (t.switchT < 1) t.switchT = Math.min(1, t.switchT + dt / 0.4);
   var sw = smooth01(1 - t.switchT), i;
@@ -194,6 +194,7 @@ function updateMenuScene(dt) {
     menuSoldier = buildMenuSoldier(matchTeam);
   }
   var id = menuSoldierWeapon();
+  setAvatarKnife(menuSoldier, knifeLook);
   if (menuSoldier.curGunId !== id) setAvatarWeapon(menuSoldier, id, true);
 
   if (!menuCalm) menuPhase += dt * MENU_TURN;
@@ -201,12 +202,12 @@ function updateMenuScene(dt) {
     : menuSpot.mid + Math.sin(menuPhase / Math.max(0.35, menuSpot.half)) * menuSpot.half;
   poseMenuSoldier(dt, performance.now() / 1000, ang);
 
-  // bölüm açıkken asker sağdaki boşluğa kayar; silah incelenirken kamera yaklaşır ve silahı ortalar
+  // bölüm açıkken asker sağdaki boşluğa kayar; envanterde kamera yaklaşır ve bıçağı ortalar
   var ease = Math.min(1, dt * 5), w = window.innerWidth, h = window.innerHeight;
-  var gun = selectedMenuTab === 'loadout', awp = menuSoldier.curGunId === 'sniper';   // AWP uzun: daha geriden bak
-  var wantDist = gun && !awp ? 3.6 : MENU_DIST;
+  var gun = selectedMenuTab === 'inventory', awp = id === 'sniper';                    // AWP uzun: daha çok yer ister
+  var wantDist = gun ? 2.5 : MENU_DIST;
   var pxPerM = h / (2 * wantDist * Math.tan(MENU_FOV * Math.PI / 360));
-  var wantX = w / 2 - menuFreeCenter() + (selectedMenuTab === 'play' ? 0 : (awp ? 0.3 : 0.2) * pxPerM), wantY = gun ? h * 0.08 : 0;
+  var wantX = w / 2 - menuFreeCenter() + (selectedMenuTab === 'play' ? 0 : (awp ? 0.3 : 0.2) * pxPerM), wantY = gun ? -h * 0.16 : 0;
   if (!menuShiftX) { menuShiftX = wantX; menuShiftY = wantY; menuDist = wantDist; }
   menuShiftX += (wantX - menuShiftX) * ease;
   menuShiftY += (wantY - menuShiftY) * ease;

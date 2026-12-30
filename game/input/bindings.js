@@ -19,6 +19,7 @@ var BINDS = [
   { id: 'rifle', group: txt('SİLAH VE BOMBA'), name: txt('Tüfek'), def: ['Digit1', ''] },
   { id: 'pistol', group: txt('SİLAH VE BOMBA'), name: txt('Tabanca'), def: ['Digit2', ''] },
   { id: 'knife', group: txt('SİLAH VE BOMBA'), name: txt('Bıçak'), note: txt('%20 hızlı koşarsın'), def: ['Digit3', ''] },
+  { id: 'inspect', group: txt('SİLAH VE BOMBA'), name: txt('Bıçağı çevir'), note: txt('bıçak elindeyken'), def: ['KeyF', ''] },
   { id: 'smoke', group: txt('SİLAH VE BOMBA'), name: txt('Sis bombası'), note: txt('tekrar bas: bırak'), def: ['Digit4', ''] },
   { id: 'flash', group: txt('SİLAH VE BOMBA'), name: txt('Flaş bombası'), note: txt('tekrar bas: bırak'), def: ['Digit5', ''] },
   { id: 'he', group: txt('SİLAH VE BOMBA'), name: txt('El bombası'), note: txt('tekrar bas: bırak'), def: ['Digit6', ''] },
@@ -32,7 +33,7 @@ var BINDS = [
   { id: 'side', group: txt('EKRAN VE SOHBET'), name: txt('Taraf seç'), note: txt('mavi, kırmızı ya da izleyici'), def: ['KeyM', ''] },
   { id: 'chatTeam', group: txt('EKRAN VE SOHBET'), name: txt('Takıma yaz'), def: ['KeyU', ''] },
   { id: 'chatAll', group: txt('EKRAN VE SOHBET'), name: txt('Herkese yaz'), def: ['KeyY', ''] },
-  { id: 'console', group: txt('EKRAN VE SOHBET'), name: txt('Konsol'), note: txt('önce GELİŞTİRİCİ bölümünden aç'), def: ['Backquote', ''] }
+  { id: 'console', group: txt('EKRAN VE SOHBET'), name: txt('Konsol'), note: txt('önce Ayarlar → Geliştirici bölümünden aç'), def: ['Backquote', ''] }
 ];
 // hiçbir işe verilemeyen tuşlar: Esc menüyü açar, diğerleri tarayıcının ve Windows'undur
 var KEYS_LOCKED = ['Escape', 'F12', 'MetaLeft', 'MetaRight', 'ContextMenu', 'AltRight'];

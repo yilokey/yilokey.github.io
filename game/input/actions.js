@@ -17,7 +17,7 @@ function inputDown(code, repeat) {
     if (id === 'fire' || id === 'alt') { specNext(id === 'fire' ? 1 : -1); return; }
     if (id === 'crouch') { specToggle(); return; }
     if (id === 'use') { ctrlAsk(); return; }
-    if (BIND_SLOT[id] || id === 'reload' || id === 'drop' || id === 'buy' || id === 'last') return;
+    if (BIND_SLOT[id] || id === 'reload' || id === 'drop' || id === 'buy' || id === 'last' || id === 'inspect') return;
   }
   if (BIND_SLOT[id]) chooseSlot(BIND_SLOT[id]);
   else if (id === 'fire') { triggerHeld = true; triggerQueued = true; }
@@ -28,6 +28,7 @@ function inputDown(code, repeat) {
   }
   else if (id === 'reload') startReload();
   else if (id === 'last') lastWeapon();
+  else if (id === 'inspect') inspectKnife();
   else if (id === 'buy') toggleBuyMenu();
   else if (id === 'drop') dropHeld();
   else if (id === 'use') { if (!bombUse()) useGun(); }        // bomba işi basılı tutulunca yürür: stepMyAct

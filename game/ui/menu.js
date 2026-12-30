@@ -4,6 +4,7 @@
 
 // --- sekmeler ---
 function setMenuTab(name) {
+  if (name === 'controls' || name === 'dev') { setSettingsPart(name); name = 'settings'; }      // Ayarlar'ın bölümleri
   var found = false;
   for (var i = 0; i < tabPanes.length; i++) {
     var on = tabPanes[i].getAttribute('data-pane') === name;
@@ -15,7 +16,6 @@ function setMenuTab(name) {
   document.getElementById('card').setAttribute('data-view', name);        // css: OYNA'da maç özeti gizli, ayarlar zaten ekranda
   for (var j = 0; j < navBtns.length; j++)
     navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === name);
-  if (name === 'dev') updateDevState();
 }
 
 for (var nbI = 0; nbI < navBtns.length; nbI++) {

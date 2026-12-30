@@ -11,6 +11,7 @@ function warmEffects() {
   function show(o) { shown.push([o, o.visible]); o.visible = true; }
   function put(o) { o.position.set((g.children.length % 5) * 0.3 - 0.6, 0, -3); g.add(o); }
   for (id in weaponGroups) show(weaponGroups[id]);
+  show(knifeViews[1 - viewKnife]);          // elinde olmayan öbür bıçak
   show(gadgetGroup); show(gadgetLeft); show(knifeTrail);
   for (k in gadgetGroup.userData.parts) {
     show(gadgetGroup.userData.parts[k].all);
@@ -22,7 +23,7 @@ function warmEffects() {
     var M = heldModel(w.id);
     if (M.mag) { put(new THREE.Mesh(M.body.geo, M.body.mats)); put(new THREE.Mesh(M.mag.geo, M.mag.mats)); }
   });
-  [['can', true], ['open', true], ['hook', true], ['hook', false]].forEach(function (h) {      // şarjör değiştiren eller
+  [['can', true], ['open', true], ['hook', true], ['hook', false], ['claw', false], ['twirl', false]].forEach(function (h) {      // şarjör değiştiren eller
     var hg = handGeometry(viewArmsTeam, h[0], h[1]);
     put(new THREE.Mesh(hg, soldierMats(hg, viewArmsTeam, 'rigid')));
   });

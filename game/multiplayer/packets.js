@@ -111,7 +111,7 @@ function mpSendWorld(players, bots) {
     var p = players[i];
     live['p' + p.id] = 1;
     p.slot = mpSlotOf('p' + p.id);
-    info.p.push([p.slot, p.id, p.name, p.team, p.k, p.d, p.as, p.zm | 0]);          // zm: AWP dürbünü 0, 1, 2
+    info.p.push([p.slot, p.id, p.name, p.team, p.k, p.d, p.as, p.zm | 0, p.kn | 0]);          // zm: AWP dürbünü 0, 1, 2 · kn: bıçağının görünüşü
   }
   for (i = 0; i < bots.length; i++) {
     var b = bots[i];
@@ -202,7 +202,7 @@ function mpReadWorld(conn, ok, T, clk) {
     var age = getU8() / 2;
     e = getPlayer();
     if (!r) continue;
-    e.id = r[1]; e.name = r[2]; e.team = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6]; e.zm = r[7] | 0;
+    e.id = r[1]; e.name = r[2]; e.team = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6]; e.zm = r[7] | 0; e.kn = r[8] | 0;
     e.T = T - age; e.clk = clk;
     m.players.push(e);
   }

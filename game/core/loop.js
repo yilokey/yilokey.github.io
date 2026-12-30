@@ -94,8 +94,8 @@ function gameStep(draw) {
     updateHudAmmo();
     updateTeamScoreHud();
     if (scoreboardVisible) renderScoreboard();
-    if (menuVisible() && selectedMenuTab === 'dev') updateDevState();
-    if (menuVisible() && selectedMenuTab === 'settings') updateFpsNow();
+    if (menuVisible() && selectedMenuTab === 'settings' && settingsPart === 'dev') updateDevState();
+    if (menuVisible() && selectedMenuTab === 'settings' && settingsPart === 'video') updateFpsNow();
   }
 
   if (draw) drawFrame(dt);

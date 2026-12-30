@@ -18,6 +18,19 @@ function rebuildMapSpawns() {
     mapSpawns.blue = makeSpawnList(currentMap.spawns.blue, 15);
     mapSpawns.red = makeSpawnList(currentMap.spawns.red, 15);
   }
+  fillSpawns(mapSpawns.blue);
+  fillSpawns(mapSpawns.red);
+}
+/* Kalabalık takımda iki kişi aynı noktada doğup iç içe kalmasın: liste, var olan noktaların yanındaki boş yerlerle
+   tamamlanır (sen ve en çok 15 bot) */
+var SPAWN_MIN = 16;
+function fillSpawns(list) {
+  if (!list) return;
+  for (var r = 1.7; r <= 9 && list.length < SPAWN_MIN; r += 0.9) for (var b = 0, n = list.length; b < n && list.length < SPAWN_MIN; b++) for (var a = 0; a < 12 && list.length < SPAWN_MIN; a++) {
+    var s = list[b], x = s.x + Math.cos(a * Math.PI / 6) * r, z = s.z + Math.sin(a * Math.PI / 6) * r;
+    if (!openAt(x, z) || !npcClear(x, z, 0.55) || !lineClearCells(s.x, s.z, x, z)) continue;
+    if (!list.some(function (o) { return (o.x - x) * (o.x - x) + (o.z - z) * (o.z - z) < 1.5 * 1.5; })) list.push({ x: x, z: z, yaw: s.yaw });
+  }
 }
 
 function teamSpawnDef(team) {

@@ -68,6 +68,7 @@ function specWeapon(dt) {
   if (!paused && raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
   if (gadgetSel === 'c4') { V.typing = t.busy ? (V.typing || 0) + dt : 0; drawC4View(dt, t.busy ? V.typing : -1); return; }
   if (gadgetSel) { specNade(t, dt); return; }
+  setViewKnife(t.knife);
   w = currentWeapon(); gw = weaponGroups[w.id];
   if (w.melee) {
     if ((t.meleeT || 0) > V.melee + 0.2) startKnifeSwing(!!t.meleeHeavy);
@@ -117,6 +118,7 @@ function specHandsOff() {
 function specViewStop() {
   specHide(null);
   specHandsOff();
+  setViewKnife(knifeLook);
   curW = bestGun(); raiseT = 1; meleeSwingT = 0; gunKick = slideT = gunRise = gunRiseV = 0;
   player.crouch = bobAmt = moveAmt = 0;
   updateViewTeam(player.team);

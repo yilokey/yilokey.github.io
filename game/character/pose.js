@@ -178,7 +178,7 @@ function poseHeldItem(t, P, H, now, windup, fling) {
     eulerQ(_pQ, 0, P.pitch, 0);
     g.position.copy(_pV3.applyQuaternion(_pQ)); g.position.x += ax; g.position.y += ay + br; g.position.z += az;
   } else if (cls === 'knife') {
-    var kp = knifePose3P(ms, P.heavy);             // game/weapons/knife-motion.js
+    var kp = knifePose3P(ms, P.heavy, H.claw);             // game/weapons/knife-motion.js
     g.quaternion.copy(kp.q).premultiply(eulerQ(_pQ, 0, P.pitch * 0.55, 0));
     g.position.set(ax + kp.p.x, ay + kp.p.y - sw * 0.14 + br, az + kp.p.z + sw * 0.10 - P.pitch * 0.02);
   } else if (cls === 'c4') {

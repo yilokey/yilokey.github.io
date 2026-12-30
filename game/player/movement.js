@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Hareket
-   Yürüme, koşma, eğilme, zıplama ve yerçekimi. Merdiven: climb.js */
+   Yürüme, koşma, eğilme, zıplama ve yerçekimi. Merdiven: climb.js · öbür oyunculara çarpma: bodies.js */
 'use strict';
 
 /* Kasaya ya da basamağa çıkıp inince ayak bir anda yer değiştirir; göz onu yumuşakça izler. stepEase: gözün o an ne kadar
@@ -35,6 +35,7 @@ function updatePlayer(dt) {
   player.vx += (wx - player.vx) * acc;
   player.vz += (wz - player.vz) * acc;
 
+  bodySlide(dt);
   var slid = mapLine && !noclip && slidePlayer(dt);       // eğik duvar: outline.js
   var nx = player.x + player.vx * dt;
   if (slid) { /* yeri değişti */ }
@@ -44,8 +45,9 @@ function updatePlayer(dt) {
   if (slid) { /* yeri değişti */ }
   else if (noclip || !moveBlocked(player.x, nz, player.y)) player.z = nz;
   else player.vz *= 0.2;
+  if (bodyClash(player.x, player.y, player.z, wasX, player.y, wasZ)) { player.x = wasX; player.z = wasZ; }      // gövde ile duvar arasına sıkıştı
 
-  var g0 = groundHeight(player.x, player.z, player.y);
+  var g0 = Math.max(groundHeight(player.x, player.z, player.y), bodyGround(player.y));
   var slope = 1.3 * Math.sqrt((player.x - wasX) * (player.x - wasX) + (player.z - wasZ) * (player.z - wasZ));
   if (g0 > player.y && g0 - player.y <= STEP + 0.01) {
     var rise = g0 - player.y;
@@ -68,7 +70,7 @@ function updatePlayer(dt) {
     var ny = player.y + (player.vy + GRAV * dt * 0.5) * dt;      // yarım adım payı: zıplama yüksekliği FPS'e göre değişmez
 
     if (player.vy > 0) {
-      ny = railCeil(ny);
+      ny = bodyCeil(railCeil(ny));
       for (var k = 0; k < props.length; k++) {
         var p = props[k];
         if (propNear(p, player.x, player.z, PR)) {
@@ -85,7 +87,7 @@ function updatePlayer(dt) {
       }
     }
     if (player.vy <= 0) {
-      var gy = groundHeight(player.x, player.z, player.y + 0.001);
+      var gy = Math.max(groundHeight(player.x, player.z, player.y + 0.001), bodyGround(player.y));
       if (ny <= gy) { ny = gy; player.vy = 0; player.grounded = true; }
       else player.grounded = false;
     } else player.grounded = false;
@@ -98,6 +100,7 @@ function updatePlayer(dt) {
   if (!isFinite(moveAmt)) moveAmt = 0;
   bobAmt += (moveAmt - bobAmt) * Math.min(1, dt * 8);
   bobT += dt * 10 * Math.max(bobAmt, 0.001);
+  if (go) bodyPush(dt);                           // en sonda: itilmek yürümek sayılmaz, nişanı bozmaz
 }
 
 var bobT = 0, bobAmt = 0, stepAcc = 0, stepFlip = false, moveAmt = 0;

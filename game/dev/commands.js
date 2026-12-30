@@ -22,7 +22,7 @@ var COMMANDS = [
     },
     now: function () { return txt('{0}, boyut {1}, kalınlık {2}, boşluk {3}, nokta {4}, dinamik {5}', chCfg.color, chCfg.size, chCfg.thickness, chCfg.gap, chCfg.dot, chCfg.dynamic); },
     run: cmdCrosshair },
-  { name: 'keys', alias: ['tuslar', 'binds'], group: txt('AYARLAR'), desc: txt('tuşların listesi (KONTROLLER bölümünden değişir)'), run: function () {
+  { name: 'keys', alias: ['tuslar', 'binds'], group: txt('AYARLAR'), desc: txt('tuşların listesi (Ayarlar → Kontroller bölümünden değişir)'), run: function () {
     for (var i = 0; i < BINDS.length; i++) dcLog(BINDS[i].name + ': ' + (binds[BINDS[i].id].filter(Boolean).map(keyName).join(' / ') || txt('tuş yok')));
   } },
 

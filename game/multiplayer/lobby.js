@@ -141,7 +141,7 @@ function mpApplyHostCfg(m) {
   if (typeof m.time === 'number') timeLimit = m.time;
   if (typeof m.balance === 'boolean') mpBalance = m.balance;
   if (typeof m.ff === 'boolean') friendlyFire = m.ff;
-  syncLobbyUI(); syncSettingLabels(); syncWeaponCards(); mpApplyMpLocks(); mpRenderRoster();
+  syncLobbyUI(); syncSettingLabels(); mpApplyMpLocks(); mpRenderRoster();
   if (newMap && startedOnce && !matchEnded) showMatchLoad(false);
 }
 function mpBroadcastCfg() {

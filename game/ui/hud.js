@@ -29,7 +29,7 @@ function updateHudAmmo() {
   var suf = scopeLevel === 2 ? ' · 2x' : scopeLevel === 1 ? ' · 1x' : '';
   if (wcur.melee) {
     ammoEl.textContent = '—';
-    wepEl.textContent = wcur.name;
+    wepEl.textContent = viewKnife ? txt('KARAMBİT') : wcur.name;
     updateHudNades();
     return;
   }

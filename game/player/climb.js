@@ -70,10 +70,13 @@ function stepClimb(dt, f, s) {
   if (Math.abs(ladderV) < 0.02 && !want) ladderV = 0;
   var y = player.y + ladderV * dt;
   if (ladderV > 0 && hitsProp(player.x, player.z, y)) { y = player.y; ladderV = 0; }
+  if (bodyClash(player.x, y, player.z, player.x, player.y, player.z)) { y = player.y; ladderV = 0; }      // merdivende biri var
+  var wasX = player.x, wasZ = player.z;
   // merdivenin yüzüne yanaş, yana kay
   var nx = player.x + (c.x + n * (PR + 0.05) - player.x) * Math.min(1, dt * 9), nz = player.z + wz * CLIMB_SIDE * dt;
   if ((nx - player.x) * n > 0 ? !circleHitsWall(nx, player.z) && !hitsProp(nx, player.z, y) : !moveBlocked(nx, player.z, y)) player.x = nx;
   if (!moveBlocked(player.x, nz, y)) player.z = nz;
+  if (bodyClash(player.x, y, player.z, wasX, y, wasZ)) { player.x = wasX; player.z = wasZ; }
   ladderPath += Math.abs(y - player.y);
   if (ladderPath > 0.58) { ladderPath = 0; playLadder(held('walk')); }
   player.y = y;

@@ -2,7 +2,8 @@
 
 [data-key]{font-style:normal}
 .infoblock [data-key]{color:#fff}
-.tabpane[data-pane=controls] .pane-head .btn{flex:none;white-space:nowrap}
+.bindtop{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;font-size:var(--t2);color:#aeb7c0}
+.bindtop .btn{flex:none;white-space:nowrap}
 #bindResetAll:disabled{opacity:.4;cursor:default}
 .bindgroup{margin-bottom:14px}
 .bindhead,.bindrow{display:grid;grid-template-columns:minmax(0,1fr) 128px 128px 30px;align-items:center;gap:8px}

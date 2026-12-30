@@ -1,18 +1,30 @@
-/* BASIC-STRIKE · Ayarlar, kontroller, geliştirici ve çok oyunculu sekmeleri */
+/* BASIC-STRIKE · Ayarlar ve çok oyunculu ekranları. Tuş listesi: controls.css */
+
+/* üstte yapışık duran başlık ve bölümler */
+.sethead{position:sticky;top:-28px;z-index:3;margin:-28px -28px 20px;padding:28px 28px 0;background:#0a0d11;border-bottom:1px solid rgba(255,255,255,.12)}
+.sethead h2{margin:0 0 16px;font-size:var(--t5);font-weight:800;letter-spacing:1px;line-height:1;color:#fff}
+.subnav{display:flex;flex-wrap:wrap;gap:0 26px}
+.subbtn{appearance:none;margin-bottom:-1px;padding:10px 0 11px;border:0;border-bottom:3px solid transparent;background:none;font-size:var(--t3);font-weight:700;letter-spacing:.2px;color:#aeb7c0;cursor:pointer;transition:color .12s}
+.subbtn:hover{color:#fff}
+.subbtn.active{color:#fff;border-bottom-color:#fff}
+.setpart{display:none}
+.setpart.on{display:block}
+.setpart .panel{margin-bottom:14px}
+/* tek ayar: solda adı, sağda kontrolü */
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 270px 52px;align-items:center;gap:0 16px;min-height:46px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:var(--t2);color:#d6dbe0}
+.section-title+.srow,.chprev+.srow{border-top:0}
+.srow small{display:block;margin-top:2px;font-size:var(--t1);line-height:1.4;color:#97a1ab}
+.srow>b{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.srow>.seg,.srow>.switch,.srow>input[type=color]{grid-column:2/-1;justify-self:end}
+.srow>input[type=color]{width:52px;height:28px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:4px;background:none;cursor:pointer}
+.srow>.numbox{width:100%;padding:4px 6px}
+.devopen{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.devopen .hint{margin:0}
+.devopen .btn{flex:none}
 
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .panel{border:1px solid rgba(255,255,255,.075);background:rgba(9,12,15,.58);backdrop-filter:blur(3px);border-radius:4px;padding:13px 14px;min-width:0}
-.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.row{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--t1);margin:10px 0 2px;color:#c4cad1;letter-spacing:.3px}
-.row b{color:#fff;font-weight:700}
-.chgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
-.chin{display:flex;align-items:center;gap:6px;font-size:var(--t1);color:#c4cad1}
-.chin input[type=color]{width:31px;height:21px;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:none;cursor:pointer}
-.chin input[type=range]{flex:1}
-.chin b{width:24px;text-align:right;color:#fff;font-size:var(--t1)}
-.chchecks{display:flex;flex-direction:column;gap:6px;font-size:var(--t1);margin-top:8px;color:#c4cad1}
-.chchecks label{display:flex;align-items:center;gap:6px;cursor:pointer}
-.chprev{position:relative;height:66px;margin-top:9px;border:1px solid rgba(255,255,255,.07);border-radius:4px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.03),transparent 60%),repeating-linear-gradient(0deg,transparent 0 15px,rgba(255,255,255,.025) 15px 16px)}
+.chprev{position:relative;height:120px;margin-bottom:6px;border:1px solid rgba(255,255,255,.07);border-radius:4px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.03),transparent 60%),repeating-linear-gradient(0deg,transparent 0 15px,rgba(255,255,255,.025) 15px 16px)}
 .chprev i{position:absolute;left:50%;top:50%;background:#4dff88;box-shadow:0 0 2px rgba(0,0,0,.9)}
 .chprev #chPrevDot{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#4dff88}
 .toggles{display:flex;flex-direction:column;gap:6px;margin-top:4px}

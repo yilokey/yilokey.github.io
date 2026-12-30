@@ -2,20 +2,8 @@
    A* ile engelleri dolaşan rota ve yürüme. */
 'use strict';
 
-// botların birbirinin ve oyuncunun içinden geçmesini engelle
-function botBlocked(nx, nz, self) {
-  if (player.hp > 0) {
-    var pdx = nx - player.x, pdz = nz - player.z;
-    if (pdx * pdx + pdz * pdz < 0.55 * 0.55) return true;
-  }
-  for (var bi = 0; bi < targets.length; bi++) {
-    var o = targets[bi];
-    if (o === self || o.state !== 'alive') continue;
-    var dx = nx - o.group.position.x, dz = nz - o.group.position.z;
-    if (dx * dx + dz * dz < 0.62 * 0.62) return true;
-  }
-  return false;
-}
+// ölüm maçı botu: birbirinin ve rakibin içinden geçmesin
+function botBlocked(nx, nz, self) { return botBodyAt(self, nx, nz, 0.62); }        // game/player/bodies.js
 function nearestClearCell(cx, cz) {
   for (var r = 0; r <= 6; r++) {
     for (var i = -r; i <= r; i++) {
@@ -178,7 +166,8 @@ function botMoveTo(t, tx, tz, maxStep, dt) {
     if (gd < 0.05) return false;
   }
   st = Math.min(gd, maxStep);
-  var nx = px + (gx / gd) * st, nz = pz + (gz / gd) * st;
+  var go = botSteer(t, gx / gd, gz / gd, dt);
+  var nx = px + go.x * st, nz = pz + go.z * st;
   var ox2 = px, oz2 = pz;
   var slid = mapLine && slideBot(t, nx, nz);       // eğik duvarda duvar boyunca kayar
   if (!slid && npcClear(nx, pz, 0.4) && !botBlocked(nx, pz, t)) { t.group.position.x = nx; }

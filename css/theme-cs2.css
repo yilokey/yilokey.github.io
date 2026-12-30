@@ -5,20 +5,10 @@
 --orange:#e9edf1;--orange2:#fff;--blue:#5b9bd5;--red:#e0584a;--green:#6cc04a;--go:#4f9d32;--go2:#5fb33f;
 --pn:rgba(16,20,26,.78);--ui:"Bahnschrift","Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
 }
-/* silahlar */
-.wshow,.wcard,.panel{border:1px solid var(--line);border-radius:6px;background:var(--pn)}
-.wshow::before{background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.1),transparent 65%)}
-.wcard:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
-.wcard.sel .wname{color:#fff}.wcard.sel .wkey{background:#fff;border-color:#fff;color:#0b0e12}
-.wmeta .wname{font-size:var(--t3)}.wmeta .wkey{font-size:var(--t1);border-radius:4px}.wcard .wtag{font-size:var(--t1);white-space:normal}
-.wstats{grid-template-columns:1fr;gap:5px}.wstat{grid-template-columns:64px minmax(0,1fr);font-size:var(--t1);color:#a3adb7}
-.wstat i{height:4px}.wstat i::before{background:#fff}
-.ldtop b{color:#fff}.ldtop span{font-size:var(--t1)}.ldstat{border-left-color:rgba(255,255,255,.3)}.ldstat small{font-size:var(--t1);letter-spacing:.6px}.ldstat b{font-size:var(--t4)}
-#loadoutNote{font-size:var(--t2)}
+.panel{border:1px solid var(--line);border-radius:6px;background:var(--pn)}
 
 /* ayarlar / kontroller / MP */
 .panel{padding:16px 18px;backdrop-filter:blur(8px)}
-.row{font-size:var(--t2)}.row b,.chin b{color:#fff}.chin{font-size:var(--t1)}.chchecks{font-size:var(--t2)}
 .tgl{min-height:44px;padding:8px 0;font-size:var(--t2);color:#d6dbe0;background:none;border:0;border-top:1px solid var(--line2);border-radius:0}.tgl:hover{color:#fff}.tgl small{margin-top:2px;font-size:var(--t1);color:#97a1ab}
 .toggles{gap:0;margin-top:0}.toggles .tgl:first-child,.section-title+.tgl{border-top:0}
 .switch{width:44px;height:24px}.switch i::after{left:3px;top:3px;width:18px;height:18px}
@@ -28,19 +18,6 @@
 .mpcodein{border-radius:4px}.mpcodein:focus{border-color:#fff;box-shadow:none}
 .mprow{font-size:var(--t2);border-radius:4px}.mpempty{font-size:var(--t1)}
 .mprow .mptag,.mprow .mpteam{font-size:var(--t1)}.mprow .mpteamsw button,.mprow .mpact button{font-size:var(--t1)}
-
-.settings-grid+.infoblock{margin-top:16px}
-/* silahlar ekranı: canlı sahnede asker silahı zaten elinde tutar */
-body:not(.menu-still) .mode-lobby .wshow-img{display:none}
-.loadout-stage{grid-template-columns:1fr}
-.wshow{order:2;padding:16px 18px}
-.wshow::before{display:none}
-/* kartlar maçtaki silah menüsüyle (buy-menu.css) aynı görünür; zemin opak kalmalı, yoksa silah resminin siyah kutusu görünür */
-.wcard{background:#1c1f24;border-color:rgba(255,255,255,.12);border-radius:4px}.wcard:hover{background:#292d33;transform:none}
-.wcard.sel,.wcard.sel:hover{border-color:#fff;background:#292d33;box-shadow:none}
-.wthumb{background:none}.wthumb::after{display:none}.wthumb img{mix-blend-mode:screen}.wmeta .wname{font-weight:700;letter-spacing:.3px;text-transform:none}
-.wthumb{height:84px}.wmeta{padding:8px 11px 10px}
-.wshow .wstats{padding:12px 0 2px;border:0;grid-template-columns:1fr 1fr;gap:9px 24px}.wshow .wstat{font-size:var(--t1);grid-template-columns:70px minmax(0,1fr)}
 
 /* oyun içi HUD */
 .hud{text-shadow:0 1px 4px rgba(0,0,0,.9)}

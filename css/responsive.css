@@ -39,6 +39,8 @@
   .maps{margin-top:20px;grid-template-columns:repeat(3,minmax(0,1fr))}
   .tabpane:not([data-pane=play]){width:auto;height:auto;margin:10px -16px 0;padding:20px 16px}
   .playbox{padding:18px 16px}
+  .sethead{position:static;margin:-20px -16px 16px;padding:20px 16px 0}
+  .srow{grid-template-columns:minmax(0,1fr) minmax(110px,46%) 44px;gap:0 10px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}

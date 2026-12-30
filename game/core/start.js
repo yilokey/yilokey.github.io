@@ -4,8 +4,7 @@
 
 loadMap(selectedMapId);
 player.team = matchTeam;
-menuWeapon = effectiveRifle();
-syncWeaponCards();
+syncInventory();
 syncProfileUI();
 switchWeapon(effectiveRifle(), true, true);
 applySettings();

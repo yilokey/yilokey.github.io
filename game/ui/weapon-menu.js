@@ -1,31 +1,6 @@
-/* BASIC-STRIKE · Silahlar ekranı
-   Menüdeki silah inceleme kartları ve eldeki silahı değiştirme. Maçtaki seçim menüsü: buy-menu.js */
+/* BASIC-STRIKE · Doğuş silahı
+   Ölüyken tüfek ya da tabanca sınıfı seçme ve eldeki silahı değiştirme. Maçtaki seçim menüsü: buy-menu.js */
 'use strict';
-
-function updateLoadoutDetail() {
-  var w = WEAPONS[menuWeapon];
-  if (!w) return;
-  if (loadoutNameEl) loadoutNameEl.textContent = w.name;
-  if (loadoutTagEl) loadoutTagEl.textContent = WEAPON_TAGS[w.id] || '';
-  if (loadoutDmgEl) loadoutDmgEl.textContent = w.dmg;
-  if (loadoutRpmEl) loadoutRpmEl.textContent = w.rpm;
-  if (loadoutMagEl) loadoutMagEl.textContent = w.magSize;
-  var bars = document.querySelectorAll('#loadoutBars i'), vals = WEAPON_BARS[w.id] || [];
-  for (var b = 0; b < bars.length; b++) bars[b].style.setProperty('--v', (vals[b] || 0) + '%');
-  if (loadoutNoteEl) loadoutNoteEl.textContent = WEAPON_NOTES[w.id] || '';
-  var img = WEAPON_IMAGES[w.id];
-  if (wshowImageEl && img && wshowImageEl.getAttribute('src') !== img) {
-    wshowImageEl.setAttribute('src', img);
-    wshowImageEl.setAttribute('alt', w.name);
-  }
-}
-function syncWeaponCards() {
-  for (var i = 0; i < wcards.length; i++) {
-    var wi = parseInt(wcards[i].getAttribute('data-w'), 10);
-    wcards[i].classList.toggle('sel', wi === menuWeapon);
-  }
-  updateLoadoutDetail();
-}
 
 // --- doğum ekranı: tüfek / tabanca sınıfı seçimi ---
 function chooseSpawnClass(cls) {
@@ -78,21 +53,6 @@ function setLoadoutWeapon(idx) {
   return true;
 }
 
-// --- menüdeki inceleme kartları ---
-function showWeaponInfo(idx) {
-  if (!WEAPONS[idx]) return false;
-  menuWeapon = idx;
-  syncWeaponCards();
-  return true;
-}
-
-wcards.forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    initAudio();
-    var wi = parseInt(btn.getAttribute('data-w'), 10);
-    showWeaponInfo(wi);
-  });
-});
 var spawnBtns = document.querySelectorAll('#spawnpick .spawnbtn');
 for (var sbI = 0; sbI < spawnBtns.length; sbI++) {
   (function (btn) {

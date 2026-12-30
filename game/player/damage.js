@@ -8,9 +8,10 @@ var BARE_MUL = 1.5;
    Kask yoksa (helmet false) kafa korunmaz, AWP zırhı deler. Kasklı kafaya giden hasar silahın helmDmg değeridir. */
 function splitHit(armor, helmet, dmg, head, weaponId, byBot) {
   if (!(armor > 0) || weaponId === 'sniper' || (head && helmet === false)) return { hp: dmg, armor: 0 };
+  if (weaponId === 'he') return { hp: dmg, armor: Math.min(armor, dmg * 0.5) };      // el bombası zırhı deler ama aşındırır
   var soak = Math.min(armor, dmg * (head ? 0.25 : 0.5)), gun = !byBot && window.BS_WEAPONS[weaponId], def = gun && gun.def;
   if (def && def.helmDmg) return { hp: head ? def.helmDmg : dmg / BARE_MUL, armor: soak };
-  return { hp: dmg - soak, armor: soak };        // bıçak, el bombası, bot mermisi
+  return { hp: dmg - soak, armor: soak };        // bıçak, bot mermisi
 }
 function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam, byBot) {
   if (player.hp <= 0 || godMode) return;

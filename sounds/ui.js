@@ -55,7 +55,7 @@ function uiKind(b) {
   if (b.id === 'play' || b.id === 'rematch' || b.classList.contains('mtp-team')) return 'start';
   if (b.hasAttribute('data-quit') || /^(toLobby|endLobby|mpLeave|quitNo|sureNo|bindCancel|mpAskCancel|mpBusyCancel|dcClose)$/.test(b.id)) return 'back';
   if (b.classList.contains('primary') || b.classList.contains('solid')) return 'ok';
-  if (/\b(mcard|wcard|modebtn|tsel|avopt|askmap|spawnbtn)\b/.test(b.className)) return 'pick';
+  if (/\b(mcard|kcard|modebtn|tsel|avopt|askmap|spawnbtn)\b/.test(b.className)) return 'pick';
   return 'tap';
 }
 // bütün düğmeler buradan geçer; ses, düğmenin işi (örneğin harita yükleme) başlamadan çalar

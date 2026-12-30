@@ -86,18 +86,6 @@ function botGo(t, x, z, speed, dt, nowS) {
   if (R.tries > 4) { R.tries = 0; t.taskKey = ''; t.nextPlan = 0; }
   return false;
 }
-// gövdeler iç içe girmesin
-function botBodyAt(t, x, z) {
-  function hit(ox, oz) {
-    var a = (x - ox) * (x - ox) + (z - oz) * (z - oz);
-    if (a > 0.42 * 0.42) return false;
-    var p = t.group.position;
-    return a < (p.x - ox) * (p.x - ox) + (p.z - oz) * (p.z - oz);        // zaten içindeyse uzaklaşabilsin
-  }
-  if (player.hp > 0 && hit(player.x, player.z)) return true;
-  for (var i = 0; i < targets.length; i++) if (targets[i] !== t && targets[i].state === 'alive' && hit(targets[i].group.position.x, targets[i].group.position.z)) return true;
-  return false;
-}
 // düşmanın göremediği en yakın yer
 function botCover(t, ex, ez) {
   var p = t.group.position, best = null, bs = 1e9;

@@ -66,6 +66,7 @@ if (stored.hudShow && typeof stored.hudShow === 'object')
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
 if (typeof stored.radarTurn === 'boolean' && stored.radarV === 2) radarTurn = stored.radarTurn;      // eski sürüm açık olarak kendi kaydediyordu
 if (typeof stored.snowFall === 'boolean') snowFall = stored.snowFall;
+loadKnifeLook(stored.knife);      // eski sürüm seçimi buraya yazıyordu
 if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsole;
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;
 if (stored.killLimit === 0 || stored.killLimit === 15 || stored.killLimit === 30 || stored.killLimit === 50) killLimit = stored.killLimit;
@@ -85,7 +86,7 @@ function persistSettings() {
       map: selectedMapId, mapFree: lastFreeMap, team: casualFlipped ? otherTeam(matchTeam) : matchTeam,           // devre arasındaki taraf değişimi ayara yazılmaz
       botsBlue: casualFlipped ? bots.red : bots.blue, botsRed: casualFlipped ? bots.blue : bots.red,
       difficulty: botDifficulty, killLimit: killLimit, timeLimit: timeLimit, mode: matchMode, rounds: roundGoal,
-      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, radarTurn: radarTurn, radarV: 2, snowFall: snowFall, keys: bindSave(),
+      name: userName, nameSet: hasPlayerName(), avatar: avatarId, menuStill: menuStill, radarTurn: radarTurn, radarV: 2, snowFall: snowFall, knife: knifeLook, keys: bindSave(),
       fpsGame: fpsGame, fpsMenu: fpsMenu, fpsPicked: fpsPicked, hudShow: hudShow, hudV: 2
     }));
   } catch (e) {}
@@ -128,6 +129,24 @@ function applySettings() {
 
 syncSettingLabels();
 syncCrosshairUI();
+
+// --- ayarların bölümleri: Geliştirici, Genel, Görüntü, Fare ve nişan, Kontroller ---
+var settingsPart = 'general';
+function setSettingsPart(id) {
+  settingsPart = id;
+  var i, on, parts = document.querySelectorAll('.setpart'), btns = document.querySelectorAll('.subbtn');
+  for (i = 0; i < parts.length; i++) parts[i].classList.toggle('on', parts[i].getAttribute('data-part') === id);
+  for (i = 0; i < btns.length; i++) {
+    on = btns[i].getAttribute('data-part') === id;
+    btns[i].classList.toggle('active', on);
+    btns[i].setAttribute('aria-pressed', on);
+  }
+  document.querySelector('.tabpane[data-pane=settings]').scrollTop = 0;
+  if (id === 'dev') updateDevState();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.subbtn'), function (b) {
+  b.addEventListener('click', function () { setSettingsPart(b.getAttribute('data-part')); });
+});
 
 // --- sınırsız şarjör / ölümsüzlük / konsol anahtarları ---
 function syncToggles() {

@@ -18,8 +18,15 @@ for (wid = 0; wid < WEAPON_ORDER.length; wid++) {
   weaponGroups[wreg.def.id] = wreg.build(WEAPON_KIT);
   addViewArms(weaponGroups[wreg.def.id], wreg.def.id);
 }
-for (wid in weaponGroups) {
-  weaponGroups[wid].scale.set(0.62, 0.62, 0.62);
-  weaponGroups[wid].visible = false;
-  camera.add(weaponGroups[wid]);
+// bıçağın iki görünüşü: weaponGroups.knife ekranda olandır (game/weapons/knife-looks.js değiştirir)
+var knifeViews = [weaponGroups.knife, WEAPON_DEFS.karambit.build(WEAPON_KIT)];
+addViewArms(knifeViews[1], 'karambit');
+// karambitte boştaki sol el de görünür; yerini her karede knife-motion.js verir
+knifeViews[1].userData.leftArm = addViewArm(knifeViews[1], { at: [0, 0, 0], f: [0, 0, -1], p: [0, -1, 0], pose: 'open' }, true, WEAPON_DEFS.karambit.hold.k, [-0.4, -0.4, 0.4]);
+function mountView(g) {
+  g.scale.set(0.62, 0.62, 0.62);
+  g.visible = false;
+  camera.add(g);
 }
+for (wid in weaponGroups) mountView(weaponGroups[wid]);
+mountView(knifeViews[1]);

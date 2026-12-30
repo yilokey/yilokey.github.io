@@ -177,6 +177,7 @@ function mpRemoteUpdate(av, p) {
   if (!av || !p) return;
   mpRemoteMove(av, p);
   av.zoom = p.zm | 0;                    // dürbünü: izleyen görür
+  setAvatarKnife(av, p.kn);
   av.netPrime = p.pn ? 1 : 0;            // pimi çekti, kolu gergin bekliyor
   av.hp = p.hp; av.armor = p.ar;
   var alive = av.state === 'alive';

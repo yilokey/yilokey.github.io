@@ -91,11 +91,15 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Açılış ekranı: en az kalma süresi (0,8 sn), yazıları | `game/ui/boot-screen.js` → `BOOT_MIN`, `BOOT_STEPS` (görünüş `css/loading.css`) |
 | Maç yükleme ekranı: süresi (3 sn), ipuçları | `game/ui/match-loading.js` → `LOAD_MIN`, `LOAD_TIPS` (görünüş `css/loading.css`) |
 | Süre dolunca verilen silahlar | `maps/` içindeki harita, `buy` satırı |
-| Menüdeki silah açıklaması ve çubukları | `game/ui/weapon-info.js` ve `index.html` (`wcard`) |
+| Silah menüsündeki resimler | `game/ui/weapon-info.js`, dosyaları `previews/weapons/` |
+| Envanter ekranı ve bıçak listesi | `game/ui/inventory.js`, bıçaklar `game/weapons/knife-looks.js` → `KNIFE_LOOKS`, görünüşü `css/inventory.css` |
+| Ayarlar ekranının bölümleri | `index.html` → `data-pane="settings"` içindeki `setpart` blokları (bölüm sırası `subbtn` düğmeleri), görünüşü `css/settings.css` |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
 | Ana menüde askerin durduğu yer | `maps/` içindeki harita, `menu: [x, z]` satırı (yoksa oyun açık bir yer seçer) |
 | İlk FPS sınırı (ekranın Hz değeri) | `game/ui/settings.js` → `fpsFromScreen`; seçilebilen değerler aynı dosyada `FPS_STEPS` |
 | Zıplarken silahın, kasaya çıkarken gözün yumuşaklığı | `game/weapons/view-clips.js` → `RUN_POSE_RATE`, `game/player/movement.js` → `STEP_EASE_RATE` |
+| Oyuncuların birbirine çarpması: hangi modda kim engel, ne kadar yaklaşılır | `game/player/bodies.js` → `bodySolid`, `BODY_GAP` |
+| Oynarken sohbet yazısının arkasındaki gölge | `css/hud.css` → `#chatlog:not(.open) .chatline` |
 | Dost ateşi kuralı | `game/match/score.js` → `canHurt`; konsol komutu `friendlyfire` |
 | Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js`; başta hangisinin açık olduğu `game/core/state.js` → `hudShow` |
 | OYNA ekranındaki maç ayarları | `index.html` (`setup`), çalışması `game/ui/rules.js`, görünüşü `css/lobby.css` |
@@ -120,16 +124,18 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Haritada kasa, duvar, doğuş yeri, bot yolu | `map-editor/index.html` ya da `maps/` içindeki harita |
 | Gökyüzü, sis, güneş rengi | `game/world/themes.js` |
 | İlk açılıştaki harita, bot sayısı, hedef, süre | `game/core/state.js` |
-| Tuşlar | Oyunda **KONTROLLER** bölümü. Varsayılanlar `game/input/bindings.js` → `BINDS`, tuşun yaptığı iş `game/input/actions.js`, ekranı `game/ui/controls.js` |
+| Tuşlar | Oyunda **Ayarlar → Kontroller**. Varsayılanlar `game/input/bindings.js` → `BINDS`, tuşun yaptığı iş `game/input/actions.js`, ekranı `game/ui/controls.js` |
 | Bomba sayısı | `nades` değerleri: `game/grenades/grenades.js` ve `game/player/spawn.js` (ikisi aynı olsun) |
 | Bombanın atılış hızı | `game/grenades/grenades.js` → `NADE_SPEED` |
+| El bombasının hasarı ve etki alanı | `game/grenades/he.js` → `HE_DMG`, `HE_FULL`, `HE_R` |
 | Bombanın sekmesi, patlama süresi | `game/grenades/flight.js` → `NADE_FUSE`, `stepNade` |
 | Bombayı tutuş, pim çekme, kol hareketi | `game/grenades/grenade-view.js` → `NADE_CLIPS` |
 | Bombaların modeli ve boyası | `game/grenades/nade-models.js`, `textures/nades.js` |
 | Kar yağışı (tane sayısı, hız) | `game/effects/snowfall.js`; hangi temada yağacağı `game/world/themes.js` → `snow: true` |
 | Ayak sesinin zemini (kar, tahta) | harita dosyasında `surface`, sesi `sounds/player.js` |
 | Patlama görüntüsü, sisin süresi | `game/effects/blast.js`, `game/grenades/smoke.js` → `SMOKE_TIME` |
-| Bıçağın elde duruşu, savurma ve saplama | `game/weapons/knife-motion.js` → `KNIFE_IDLE`, `KNIFE_CLIPS` |
+| Bıçağın elde duruşu, savurma, saplama ve çevirme | `game/weapons/knife-motion.js` → klasik `KNIFE_IDLE`, `KNIFE_CLIPS`; karambit `CLAW_IDLE`, `CLAW_CLIPS`, boştaki sol el `CLAW_LEFT` |
+| Bıçakların modeli | `weapons/knife.js`, `weapons/karambit.js` (hasar ve hız ikisi için de `knife.js` içindedir) |
 | Oda kurma penceresi ve çok oyunculu ekranı | `game/multiplayer/room-dialog.js` (pencere), `game/multiplayer/room-view.js` (açık oda), görünüş `css/room.css` |
 | Oda sahibi kopunca kaç saniye beklendiği (15 sn) | `game/multiplayer/state.js` → `MP_WAIT_S` (işleyişi `game/multiplayer/comeback.js`) |
 | Dönünce oyuncuları toplamak için en çok kaç saniye durulduğu (8 sn) | `game/multiplayer/state.js` → `MP_HOLD_S` |
@@ -169,10 +175,9 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
    `RIFLE_SLOTS`, tabancaysa `PISTOL_SLOTS` listesine 7 yaz. Maçtaki silah
    menüsü bu listelerden kendiliğinden oluşur.
 4. `game/weapons/handling.js`: `VALID_HELD_ITEMS` içine `yeni: 1` ekle.
-5. `game/ui/weapon-info.js`: dört listeye de `yeni` satırı ekle; resmi
+5. `game/ui/weapon-info.js`: `WEAPON_IMAGES` listesine `yeni` satırı ekle; resmi
    `previews/weapons/` klasörüne koy.
-6. `index.html` içinde bir `wcard` düğmesini kopyala, `data-w="7"` yap.
-7. İsteğe bağlı: öldürme akışındaki ikon `game/ui/feed-icons.js` (eklemezsen
+6. İsteğe bağlı: öldürme akışındaki ikon `game/ui/feed-icons.js` (eklemezsen
    silahın adı yazılır), ateş sesi `sounds/weapons.js`. Eklemezsen AK-47 gibi olur.
    Askerlerin elindeki model bu dosyadan kendiliğinden yapılır.
 
@@ -217,8 +222,15 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `izleme-oncesi` izlerken dürbün ve sabit bakıştan önceki,
   `isinma-oncesi` ısınma, yeni flaş ve sisten önceki,
   `ak-oncesi` yeni AK-47 modelinden önceki,
-  `deagle-oncesi` yeni Deagle ve AWP'nin camlı dürbününden önceki hâli.
-  `_yedek/ak-eski/` yalnız eski AK'nin, `_yedek/deagle-awp-eski/` eski Deagle ve AWP'nin dosyalarıdır.
+  `deagle-oncesi` yeni Deagle ve AWP'nin camlı dürbününden önceki,
+  `karambit-oncesi` karambit, envanter ve bölümlü ayarlar ekranından önceki,
+  `karambit-tutus-oncesi` karambitin yeni tutuşundan önceki,
+  `bicak-inceleme-oncesi` bıçağa bakarken bileğin düzeltilmesinden önceki hâli,
+  `block-oncesi` oyuncuların birbirinin içinden geçebildiği hâli.
+  `_yedek/ak-eski/` yalnız eski AK'nin, `_yedek/deagle-awp-eski/` eski Deagle ve AWP'nin,
+  `_yedek/tabanca-tutus-eski/` küçük kabzalı Deagle'ın ve eski tabanca tutuşlarının,
+  `_yedek/sohbet-eski/` oynarken koyu kutulu sohbetin, `_yedek/el-bombasi-eski/` zırhın yarıya
+  indirdiği el bombasının dosyalarıdır.
   Oyun bunları kullanmaz.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
@@ -239,8 +251,8 @@ Oyunu ilk kez açan oyuncudan önce **isim** istenir (2–16 karakter); isim
 girilmeden menüye geçilmez. İsim kaydedilir, sonraki açılışlarda sorulmaz.
 
 Açılışta maç otomatik başlamaz; önce ana menü gelir. Arkada seçili harita 3B
-döner, önünde takımının renginde bir asker durur; harita, takım veya incelenen
-silah değişince sahne de değişir. Bölümler soldadır:
+döner, önünde takımının renginde bir asker durur; harita, takım veya bıçak
+değişince sahne de değişir. Bölümler soldadır:
 
 - **OYNA:** Üstteki düğmelerden modu (**Ölüm Maçı**, **Casual** ya da **1v1**), kartlardan haritayı seç: Dust II Flat, Ayaz (karlı istasyon), Aim Redline (depo),
   AWP Lego 2, Köy, Kaldrix (tuğla fabrikası). 1v1 modunda yalnız 1v1 haritaları (Banana 1v1) çıkar.
@@ -248,31 +260,34 @@ silah değişince sahne de değişir. Bölümler soldadır:
   öldürme hedefi ve süre (∞ sınırsız), casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
   arasıdır; oyunu ilk kez açanda 0'dır. Toplam takım mevcudu 15'i geçemez; kendi takımında en fazla 14 bot
   olabilir (15. kişi sensin), karşı takımda 15 bot olabilir. 1v1'de bot sayısı görünmez.
-- **SİLAHLAR:** Yalnızca inceleme içindir. Silah maçta seçilir (aşağıda
-  "Silah menüsü").
+- **ENVANTER:** Maçta taşıyacağın bıçak: **Klasik Bıçak** (başta seçili) ya da **Karambit**. Yalnız görünüşü
+  değişir; hasar, hız ve menzil aynıdır. Seçim kaydedilir, maçın ortasında da değişir, öbür oyuncular da
+  seçtiğin bıçağı görür. Silahlar maçta seçilir (aşağıda "Silah menüsü").
 - **ÇOK OYUNCULU:** Oda açma ve odaya katılma (aşağıda "Çok Oyunculu").
-- **AYARLAR:** dil (Türkçe / English; ilk açılışta sistemin dili Türkçeyse Türkçe, değilse İngilizce gelir),
-  fare hassasiyeti, parlaklık, ses, görüş açısı (FOV, 60-95,
-  varsayılan 65°), nişan çizgisi (renk / boyut / kalınlık / boşluk / nokta / dinamik) ve
-  **Kar yağışı**: karlı haritalarda yağan karı kapatır.
-  **Sabit arka plan**: açınca menüde 3B sahne yerine haritanın resmi görünür,
-  zayıf bilgisayarı yormaz.
-- **GELİŞTİRİCİ:** sınırsız şarjör, ölümsüzlük ve geliştirici konsolu. İlk ikisi
-  varsayılan olarak **kapalıdır**; çok oyunculuda yalnızca **lobi sahibi**
-  açabilir.
+- **AYARLAR:** beş bölümdür, **Genel** açık gelir:
+  - **Geliştirici:** sınırsız şarjör, ölümsüzlük ve geliştirici konsolu. İlk ikisi varsayılan olarak
+    **kapalıdır**; çok oyunculuda yalnızca **lobi sahibi** açabilir.
+  - **Genel:** dil (Türkçe / English; ilk açılışta sistemin dili Türkçeyse Türkçe, değilse İngilizce gelir),
+    ses, mini harita ve oyun içi yazılar.
+  - **Görüntü:** parlaklık, görüş açısı (FOV, 60-95, varsayılan 65°), FPS sınırları, **Kar yağışı** (karlı
+    haritalarda yağan karı kapatır) ve **Sabit arka plan** (menüde 3B sahne yerine haritanın resmi görünür,
+    zayıf bilgisayarı yormaz).
+  - **Fare ve nişan:** fare hassasiyeti, ham fare girişi, nişan çizgisi (renk / boyut / kalınlık / boşluk /
+    nokta / harekette açılma).
+  - **Kontroller:** bütün tuşlar (aşağıda "Kontroller").
 - **Takım:** Sağ alttaki düğmelerden Mavi Takım (güney) veya Kırmızı Takım
   (kuzey).
 - **Profil:** Sol alttaki adına tıkla; adını buradan değiştirirsin. Ad; profil,
   skor tablosu, öldürme akışı ve çok oyunculu maçta görünür. Boş bırakılamaz;
   çok kısa yazarsan eski adın kalır.
 
-**FPS sınırı** (AYARLAR): oyun ve lobi için ayrı ayrı 30–400. Oyun ilk açıldığında
+**FPS sınırı** (Ayarlar → Görüntü): oyun ve lobi için ayrı ayrı 30–400. Oyun ilk açıldığında
 ikisi de ekranının Hz değerine ayarlanır (en az 60, en çok 400); sonra yalnız sen değiştirirsin.
 Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı artar
 ama ekran saniyede 144 kareden fazlasını gösteremez. Atış hızı ve zıplama her
 FPS'te aynıdır.
 
-**Oyun içi yazılar** (AYARLAR): başta yalnız FPS, ping ve bölge adı görünür. Takım adı, tuş
+**Oyun içi yazılar** (Ayarlar → Genel): başta yalnız FPS, ping ve bölge adı görünür. Takım adı, tuş
 yardımı, harita ve öldürme sayısı buradan açılır; **HEPSİNİ GİZLE** hepsini kapatır.
 Can, mermi, skor ve mini harita her zaman görünür. **MİNİ HARİTA** başta sabittir, okun döner; anahtarı açılırsa harita baktığın yöne döner.
 
@@ -286,7 +301,7 @@ Maç sürerken **LOBİYE DÖN**'e basınca ya da haritayı değiştirince oyun �
 
 ## Kontroller
 
-Bütün tuşlar ana menüdeki **KONTROLLER** bölümünden değişir (`Esc` hariç):
+Bütün tuşlar ana menüdeki **Ayarlar → Kontroller** bölümünden değişir (`Esc` hariç):
 
 - Tuşun üstüne tıkla, açılan pencerede yeni tuşa bas. Fare düğmeleri ve tekerlek
   de olur; her işe ikinci bir tuş verilebilir.
@@ -311,6 +326,7 @@ Varsayılan tuşlar:
 | `Q` | Son kullandığın iki silah arasında geç; öncekisi artık yoksa elindeki başka silaha geçer |
 | `E` | Yerdeki silahı al; casual'da basılı tutunca bomba kur / imha et. Ölüyken izlediğin botun kontrolünü al |
 | `3` | Bıçak |
+| `F` | Bıçak elindeyken bıçağı çevir: karambit parmakta döner, klasik bıçağın iki yüzü görünür |
 | `4` `5` `6` | Sis / Flaş / HE bombasını **ele al** (aynı tuş: bırak) |
 | `7` | C4 sendeyse **ele al**; bölgede `Sol tık` basılı tutunca kurar |
 | `Tab` (basılı) | Skor tablosunu göster |
@@ -365,7 +381,7 @@ Oyun sırasında `Space`/okların sayfa kaydırması, `Tab`, `Backspace`, `'` `/
 sayfası bunları gerçekten iptal edemez. Bu yüzden maç sürerken sayfadan
 ayrılmak istendiğinde tarayıcının **“sayfadan ayrılmak istiyor musunuz?”**
 onay penceresi devreye girer. Eğilirken yanlışlıkla oluyorsa **Eğil** tuşunu
-KONTROLLER bölümünden değiştir (örneğin `C`).
+Ayarlar → Kontroller bölümünden değiştir (örneğin `C`).
 
 ## Casual modu
 
@@ -436,7 +452,8 @@ Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha ç
 - **İade:** aynı turda aldığın şeyi, satın alma süresi bitmeden menüdeki **İADE** düğmesiyle (ya da
   sağ tıkla) geri verip parasının tamamını alırsın. Ateş ettiğin silah, attığın bomba ve hasar almış
   zırh iade edilmez.
-- Zırh gövdeyi korur. **Kask yoksa kafa korunmaz.**
+- Zırh gövdeyi korur. **Kask yoksa kafa korunmaz.** El bombasına karşı korumaz: dibindeki
+  bombadan 90 can gider, hasar uzaklaştıkça azalır ve 7,8 metrede biter.
 - Karşı takımın silahını satın alamazsın ama yerden alabilirsin.
 
 ## Takımlar, doğuş ve puan
@@ -468,6 +485,10 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   da `—` olarak görünür).
 - **Dost ateşi kapalıdır:** ne sen ne de botlar kendi takımına hasar verebilir.
   Botlar hedef seçerken de dost takımı hiç hedeflemez.
+- **Oyuncular iç içe giremez:** casual'da takım arkadaşı da rakip de engeldir, 1v1'de rakip engeldir.
+  Ölüm maçında yalnız rakip engeldir, takım arkadaşının içinden geçilir. Yandan sürtünen oyuncu
+  kayarak geçer, birinin başında durulabilir, ölüler engel olmaz. Casual'da yolunu kapatan takım
+  arkadaşı bot kenara çekilir. Gecikme yüzünden iç içe görünen iki oyuncu yavaşça ayrılır.
 - **Dost ateşi yalnız konsoldan açılır:** `friendlyfire 1` (kısası `ff 1`). Mermi, bıçak ve el
   bombası takım arkadaşına tam hasar verir, bot mermileri de öyle. Takım arkadaşını öldüren bir
   öldürme kaybeder, takım puanı değişmez. Çok oyunculuda oda sahibi açar, herkese duyurulur.
@@ -550,7 +571,8 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   **Sol tık 35 hasar ve hızlı**, **sağ tık 75 hasar ama 2 kat yavaş**. Hedefin
   arkasındaysan sol tık **50**, sağ tık **tek atış** yapar. Normal yürüyüşten
   **%20 hızlıdır**; tabanca taşırken **%10 hızlı**, tüfekte mevcut hızda
-  hareket edersin.
+  hareket edersin. Envanterden **karambit** seçilebilir: avuç yere bakar, işaret parmağı
+  halkada, pençe sağdadır; sol el açık durur; hasarı, hızı ve menzili klasik bıçakla aynıdır.
 - **Bombalar (`4` / `5` / `6`):** Tuşa basmak bombayı **atmaz, ele alır**.
   Fareye basınca pim çekilir, basılı tuttukça bomba elde bekler, **bırakınca
   atılır**: **sol tık uzağa**, **sağ tık alttan yakına**, ikisi birden orta
@@ -820,8 +842,8 @@ editörü eğik hattı düzenleyemediği için bu haritayı açmaz, dosyasından
 
 ## Geliştirici konsolu
 
-Ana menüde **GELİŞTİRİCİ → Geliştirici konsolu** anahtarını aç; oyun içinde `"`
-tuşuyla (1'in solundaki tuş, KONTROLLER'den değişir) konsol açılır, aynı tuş ya
+Ana menüde **Ayarlar → Geliştirici → Geliştirici konsolu** anahtarını aç; oyun içinde `"`
+tuşuyla (1'in solundaki tuş, Ayarlar → Kontroller'den değişir) konsol açılır, aynı tuş ya
 da `Esc` kapatır. Tek başına oynarken oyun durur; çok oyunculuda maç sürer,
 yalnız sen durursun.
 

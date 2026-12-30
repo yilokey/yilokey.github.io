@@ -185,6 +185,8 @@ function mpHostSyncGuestHp(rec, m) {
   if (casualOn() && !rec.joined) { m.hp = m.ar = 0; return; }          // sıradaki turu bekliyor
   var now = performance.now();
   if (rec.duelGraceUntil && now < rec.duelGraceUntil) return;
+  // tura yeni yerleşti: doğmadan önce yola çıkmış "canım 0" paketi onu öldürmesin. Gerçekten öldüyse sonraki paketler de söyler
+  if (casualOn() && m.hp <= 0 && !rec.dead && rec.hp > 0 && now - (rec.placedAt || 0) < 1500) { m.hp = rec.hp; m.ar = rec.ar; return; }
   if (typeof rec.hp !== 'number') {
     rec.hp = m.hp; rec.ar = typeof m.ar === 'number' ? m.ar : 0;
     rec.dead = m.hp <= 0; rec.deadAt = rec.dead ? now : 0; rec.hpAt = rec.back ? 0 : now;      // kopup dönen yeni doğmuş sayılmaz
@@ -301,12 +303,13 @@ function mpHostHandleMessage(rec, m) {
     rec.blind = !!m.fb;
     mpHostTrackBuying(rec, !!m.bz);
     mpHostSyncGuestHp(rec, m);
-    m.zm = rec.zm | 0;
+    m.zm = rec.zm | 0; m.kn = rec.kn | 0;
     if (rec.avatar) mpRemoteUpdate(rec.avatar, m);
     return;
   }
   if (m.t === 'in') { rec.inAt = performance.now(); return; }        // yüklemesi bitti: game/match/warmup.js
   if (m.t === 'zm') { rec.zm = Math.max(0, Math.min(2, m.z | 0)); return; }        // dürbününü açtı ya da kapattı
+  if (m.t === 'kn') { rec.kn = knifeClean(m.k); return; }        // envanterden bıçak seçti
   if (m.t === 'hs') {
     mpHeadshotCue(m.x, m.y, m.z);
     if (mpRole === 'host') mpBroadcast(m, rec.id);

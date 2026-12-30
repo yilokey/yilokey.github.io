@@ -99,6 +99,10 @@ function mpSendZoom() {                                 // konuk: yalnız deği�
   var z = mpZoom();
   if (mpHostConn && mpHostConn.zmSent !== z && mpConnSend(mpHostConn, { t: 'zm', z: z })) mpHostConn.zmSent = z;
 }
+// konuk: hangi bıçağı seçtiği, girince ve değişince (eski sürüm bu mesajı tanımaz, klasik bıçak görür)
+function mpSendKnife() {
+  if (mpHostConn && (mpHostConn.knSent | 0) !== knifeLook && mpConnSend(mpHostConn, { t: 'kn', k: knifeLook })) mpHostConn.knSent = knifeLook;
+}
 function mpPlayerState() {
   var at = meAt();                                      // ölünce izlerken: öldüğün yer
   var st = { x: at.x, y: at.y, z: at.z, ya: player.yaw, pi: player.pitch, c: player.crouch,
@@ -161,7 +165,7 @@ function mpNetTick(dt) {
   if (!startedOnce) return;
   if (mpRole === 'guest') mpPlayAcc = 0;
   if (!mpNetDue(dt)) return;
-  if (mpRole === 'guest') { mpSendZoom(); if (!watching) mpSendState(mpPlayerState()); return; }
+  if (mpRole === 'guest') { mpSendZoom(); mpSendKnife(); if (!watching) mpSendState(mpPlayerState()); return; }
   var bots = [];
   for (var wi = 0; wi < targets.length; wi++) {
     var wb = targets[wi];
@@ -175,7 +179,7 @@ function mpNetTick(dt) {
   }
   var self = mpPlayerState();
   self.id = mpSelfId; self.name = userName || txt('ANA MAKİNE'); self.team = player.team;
-  self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0; self.zm = mpZoom();
+  self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0; self.zm = mpZoom(); self.kn = knifeLook;
   var players = watching ? [] : [self];
   for (var id in mpGuests) {
     var g = mpGuests[id];
@@ -187,7 +191,7 @@ function mpNetTick(dt) {
     players.push({ id: id, name: g.name, team: g.team, at: gs.at || 0, x: gs.x, y: gs.y || 0, z: gs.z, ya: gs.ya || 0, pi: gs.pi || 0, c: gs.c || 0,
       hp: typeof g.hp === 'number' ? g.hp : gs.hp, ar: typeof g.ar === 'number' ? g.ar : gs.ar,
       w: resolveHeldItemId(gs.w !== undefined ? gs.w : defW), rl: gs.rl | 0, rt: +gs.rt || 0, pn: gs.pn ? 1 : 0,
-      k: g.kills || 0, d: g.deaths || 0, as: g.assists || 0, zm: g.dead ? 0 : g.zm | 0,
+      k: g.kills || 0, d: g.deaths || 0, as: g.assists || 0, zm: g.dead ? 0 : g.zm | 0, kn: g.kn | 0,
       dh: g.dead ? (g.deathHit || gs.dh || null) : null });
   }
   mpSendWorld(players, bots);                 // game/multiplayer/packets.js

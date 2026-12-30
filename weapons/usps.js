@@ -57,8 +57,8 @@
       pos: { x: 0.30, y: -0.23, z: -0.52 }, muzzle: { x: 0.16, y: -0.17, z: -0.62 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.80,
-      right: { at: [0, -0.078, 0.038], f: [-0.10, -0.20, -0.97], p: [-1, 0, 0.10], pose: 'grip' },
-      left: { at: [0.004, -0.092, 0.020], f: [0.34, -0.30, -0.90], p: [1, 0.05, 0.36], pose: 'support' }, mag: [0, -0.150, 0.045] },
+      right: { at: [-0.006, -0.074, 0.038], f: [0.46, -0.21, -0.86], p: [-0.88, 0, -0.47], pose: 'pistol' },
+      left: { at: [0.004, -0.082, 0.024], f: [-0.10, -0.46, -0.88], p: [1, 0.05, -0.10], pose: 'support' }, mag: [0, -0.150, 0.045] },
     // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
     reload: { t: { grab: 0.20, out: 0.34, fresh: 0.66, seat: 1.20, cock: 1.60, slam: 1.62 }, pull: [0, -0.150, 0.034], pullRx: 0, back: 0.32,
       mag: { at: [0.002, -0.150, 0.052], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' } },
