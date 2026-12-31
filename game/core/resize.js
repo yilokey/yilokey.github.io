@@ -17,6 +17,8 @@ applyLobbyUiScale();
 window.addEventListener('resize', function () {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  renderer.setPixelRatio(videoPixelRatio());        // tarayıcı yakınlaştırması ya da öbür ekran değiştirmiş olabilir
   renderer.setSize(window.innerWidth, window.innerHeight);
+  syncResNow();
   applyLobbyUiScale();
 });

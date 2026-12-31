@@ -51,6 +51,7 @@ function cycleScope() {
   if (act.kind) return;
   if (player.hp <= 0) return;
   if (!currentWeapon().zoom || reloading) return;
+  if (cockT >= 0) { cockScope = !cockScope; return; }      // önce silah kurulur, sonra açılır
   if (awpBoltT > 0) awpRescopePending = false; // kullanıcı müdahale etti
   scopeLevel = (scopeLevel + 1) % 3;
   applyScope();

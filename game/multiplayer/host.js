@@ -303,13 +303,14 @@ function mpHostHandleMessage(rec, m) {
     rec.blind = !!m.fb;
     mpHostTrackBuying(rec, !!m.bz);
     mpHostSyncGuestHp(rec, m);
-    m.zm = rec.zm | 0; m.kn = rec.kn | 0;
+    m.zm = rec.zm | 0; m.kn = rec.kn | 0; m.ag = rec.ag | 0;
     if (rec.avatar) mpRemoteUpdate(rec.avatar, m);
     return;
   }
   if (m.t === 'in') { rec.inAt = performance.now(); return; }        // yüklemesi bitti: game/match/warmup.js
   if (m.t === 'zm') { rec.zm = Math.max(0, Math.min(2, m.z | 0)); return; }        // dürbününü açtı ya da kapattı
   if (m.t === 'kn') { rec.kn = knifeClean(m.k); return; }        // envanterden bıçak seçti
+  if (m.t === 'ag') { rec.ag = agentClean('blue', m.a & 7) + agentClean('red', m.a >> 3 & 7) * 8; return; }        // ajan seçti
   if (m.t === 'hs') {
     mpHeadshotCue(m.x, m.y, m.z);
     if (mpRole === 'host') mpBroadcast(m, rec.id);

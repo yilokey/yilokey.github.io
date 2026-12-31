@@ -90,7 +90,8 @@
       left: { at: [0.004, -0.092, 0.030], f: [-0.10, -0.46, -0.88], p: [1, 0.05, -0.10], pose: 'support' }, mag: [0, -0.172, 0.056] },
     // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
     reload: { t: { grab: 0.22, out: 0.38, fresh: 0.72, seat: 1.32, cock: 1.74, slam: 1.76 }, pull: [0, -0.160, 0.032], pullRx: 0, back: 0.32,
-      mag: { at: [0.002, -0.172, 0.064], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' } },
+      mag: { at: [0.002, -0.172, 0.064], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' },
+      draw: { t: { go: 0.08, grab: 0.27, slam: 0.42, end: 0.70 }, at: [0, 0.070, 0.045], f: [0.84, 0.26, -0.48], p: [0.20, -0.96, 0.10], pose: 'can', elbow: [-0.46, 0.10, -0.08], pull: [0, 0, 0.052], arc: [-0.050, 0.030, 0.020] } },
     build: build
   };
 })();

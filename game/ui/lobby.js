@@ -128,6 +128,7 @@ function setTeam(team) {
   if (matchOn()) { chooseSide(team); return; }          // maç sürerken: game/match/sides.js
   matchTeam = team;
   player.team = team;
+  invShow.team = '';                                   // envanter açıksa seçtiğin takımın ajanı görünsün
   clampBotCounts();
   if (startedOnce) {
     spawnBotsForMatch();

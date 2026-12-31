@@ -1,6 +1,6 @@
 /* BASIC-STRIKE · Karakter: kumaş ve renkler
    Takımların üniforma renkleri, kamuflaj dokusu ve malzemeler. Renk değiştirmek için
-   SOLDIER_LOOK tablosuna bak. */
+   SOLDIER_LOOK tablosuna bak. Ajanların renkleri agents.js dosyasındadır. */
 'use strict';
 
 var SOLDIER_LOOK = {
@@ -100,15 +100,17 @@ function makeSoldierMats(look, skinning) {
   ];
 }
 var SOLDIER_MATS = {};
-(function () {
-  for (var team in SOLDIER_LOOK) {
-    var L = SOLDIER_LOOK[team];
+function lookMats(id) {                       // ajanın kumaşı ilk giyildiğinde boyanır
+  if (!SOLDIER_MATS[id]) {
+    var L = SOLDIER_LOOK[id];
     L.camoTex = camoTexture(L.camo);
-    SOLDIER_MATS[team] = { skin: makeSoldierMats(L, true), rigid: makeSoldierMats(L, false) };
+    SOLDIER_MATS[id] = { skin: makeSoldierMats(L, true), rigid: makeSoldierMats(L, false) };
   }
-})();
-function soldierMats(geo, team, kind) {       // modelin kullandığı malzemeler, modelin sırasıyla
-  var out = [], src = SOLDIER_MATS[team][kind];
+  return SOLDIER_MATS[id];
+}
+lookMats('blue'); lookMats('red');
+function soldierMats(geo, look, kind) {       // modelin kullandığı malzemeler, modelin sırasıyla
+  var out = [], src = lookMats(look)[kind];
   for (var i = 0; i < geo.userData.mats.length; i++) out.push(src[geo.userData.mats[i]]);
   return out;
 }

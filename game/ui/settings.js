@@ -66,6 +66,7 @@ if (stored.hudShow && typeof stored.hudShow === 'object')
 if (typeof stored.menuStill === 'boolean') menuStill = stored.menuStill;
 if (typeof stored.radarTurn === 'boolean' && stored.radarV === 2) radarTurn = stored.radarTurn;      // eski sürüm açık olarak kendi kaydediyordu
 if (typeof stored.snowFall === 'boolean') snowFall = stored.snowFall;
+loadAgents();
 loadKnifeLook(stored.knife);      // eski sürüm seçimi buraya yazıyordu
 if (typeof stored.devconsole === 'boolean') devConsoleEnabled = stored.devconsole;
 if (stored.difficulty === 'easy' || stored.difficulty === 'normal' || stored.difficulty === 'hard') botDifficulty = stored.difficulty;

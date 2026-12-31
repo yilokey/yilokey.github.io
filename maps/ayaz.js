@@ -1,13 +1,13 @@
 /* BASIC-STRIKE · Harita: Ayaz
-   Kar altındaki istasyon kasabası, 84 x 88 m, bomba imha. Kuzey -Z: kırmızı (savunan) kuzeyde, mavi (saldıran) güneyde doğar.
-                       KIRMIZI
+   Kar altındaki istasyon kasabası, 84 x 88 m, bomba imha. Kuzey -Z: mavi (savunan) kuzeyde, kırmızı (saldıran) güneyde doğar.
+                        MAVİ
             Depo Arkası   |    Ambar Arkası
           B DEPO ---- Bağlantı ---- A PERON
           |     |        |          |     |
         Tünel  Fırın   MEYDAN  Bekleme    Raylar
           |    Sokağı    |     Salonu     |
         Kömürlük --- Alt Sokak            Makas
-            Arka Sokak --- MAVİ --- İstasyon Caddesi
+            Arka Sokak -- KIRMIZI -- İstasyon Caddesi
    Çizimler: maps/parts/snow_parts.js. Zemin düzdür (botlar düz zemine göre yürür). */
 (function () {
   var M = window.BS_MAPS = window.BS_MAPS || {};
@@ -15,8 +15,8 @@
 
   function build(K) {
     var S = window.BS_MAP_PARTS.snow(K), room = K.addRoom, crate = K.addCrate, barrel = K.addBarrel;
-    // güney: mavi taraf
-    room(-10, 32, 20, 12, txt('Mavi Doğuş'));
+    // güney: kırmızı taraf
+    room(-10, 32, 20, 12, txt('Kırmızı Doğuş'));
     room(-34, 36, 24, 6, txt('Arka Sokak'));
     room(10, 36, 16, 6, txt('İstasyon Caddesi'));
     room(26, 24, 16, 18, txt('Makas'));
@@ -39,11 +39,11 @@
     // B bölgesi: depo ve tünel
     room(-38, -8, 6, 20, txt('Tünel'));
     room(-42, -30, 22, 22, txt('Depo'));
-    // kuzey: kırmızı taraf
+    // kuzey: mavi taraf
     room(-20, -20, 18, 6, txt('Bağlantı'));
     room(-8, -26, 28, 6, txt('Bağlantı'));
     room(-8, -34, 6, 14, txt('Bağlantı'));
-    room(-10, -44, 20, 10, txt('Kırmızı Doğuş'));
+    room(-10, -44, 20, 10, txt('Mavi Doğuş'));
     room(10, -42, 20, 6, txt('Ambar Arkası'));
     room(22, -36, 8, 4, txt('Ambar Arkası'));
     room(-30, -42, 20, 6, txt('Depo Arkası'));
@@ -97,10 +97,10 @@
     // bağlantı
     crate(-14.6, -19.7, 1.5, 1.5, 1.5); barrel(-13.6, -14.7); S.bus(10, -24.2, 'van'); crate(14.4, -25.7, 1.5, 1.5, 0.9); crate(-7.7, -15.7, 1.4, 1.4, 0.9); crate(2.3, -14, 1.4, 1.4, 0.9);
     // doğuşların çevresi
-    S.bus(-9.4, 32.6, 'bus'); S.mound(-17.4, 39.4, 3.2, 2.3, 1.2, 'snow'); crate(-24, 36.4, 1.5, 1.5, 0.9); crate(17, 36.05, 1.6, 1.4, 1.5); S.lamp(14, 41.4); S.lamp(-29, 41.4);
-    S.bus(2.4, -36.6, 'fire'); crate(17.4, -41.7, 1.5, 1.5, 0.9); crate(-20.6, -37.8, 1.5, 1.5, 0.9); S.mound(24.4, -41.6, 3.4, 2, 1.1, 'snow'); S.lamp(-14, -41.4); S.lamp(13, -36.6);
+    S.bus(-9.4, 32.6, 'fire'); S.mound(-17.4, 39.4, 3.2, 2.3, 1.2, 'snow'); crate(-24, 36.4, 1.5, 1.5, 0.9); crate(17, 36.05, 1.6, 1.4, 1.5); S.lamp(14, 41.4); S.lamp(-29, 41.4);
+    S.bus(2.4, -36.6, 'bus'); crate(17.4, -41.7, 1.5, 1.5, 0.9); crate(-20.6, -37.8, 1.5, 1.5, 0.9); S.mound(24.4, -41.6, 3.4, 2, 1.1, 'snow'); S.lamp(-14, -41.4); S.lamp(13, -36.6);
 
-    S.gate(0, 44, 's', 'blue'); S.gate(0, -44, 'n', 'red');
+    S.gate(0, 44, 's', 'red'); S.gate(0, -44, 'n', 'blue');
     S.site(A.x, A.z, A.w, A.d, 'A', '#c8432b'); S.site(B.x, B.z, B.w, B.d, 'B', '#7fd0cb');
   }
 
@@ -117,7 +117,7 @@
 
   function spawnList() {
     var blue = [], red = [], xs = [-7.4, -3.7, 0, 3.7, 7.4];
-    [38, 40.2, 42.4].forEach(function (z) { xs.forEach(function (x) { blue.push({ x: x, z: z, yaw: 0 }); red.push({ x: x, z: -z - 0.2, yaw: Math.PI }); }); });
+    [38, 40.2, 42.4].forEach(function (z) { xs.forEach(function (x) { red.push({ x: x, z: z, yaw: 0 }); blue.push({ x: x, z: -z - 0.2, yaw: Math.PI }); }); });
     return { blue: blue, red: red };
   }
 
@@ -150,8 +150,8 @@
   };
 
   function routes() {
-    var L = tactics.lanes, b = [L.rails.way, L.hall.way, L.clock.way, L.tunnel.way, L.bakery.way];
-    return { blue: b, red: [
+    var L = tactics.lanes, attack = [L.rails.way, L.hall.way, L.clock.way, L.tunnel.way, L.bakery.way];
+    return { red: attack, blue: [
       [[0, -38], [14, -39.6], [26, -38], [26, -31], [23, -17], [23.5, 2], [8.6, 3.2]],
       [[0, -38], [-5, -30], [5, -23], [18, -23], [31, -16], [36.7, -2], [36.7, 21], [33, 36]],
       [[0, -38], [-5, -30], [-5, -22], [5.4, -22], [5.4, -14], [3, -5.6], [-5, 13.5], [5, 20], [5, 30]],
@@ -162,12 +162,12 @@
 
   M.ayaz = {
     name: 'Ayaz', desc: txt('Karlı istasyon kasabası · iki bomba bölgesi · peron, depo ve meydan'), theme: 'snow', wallH: 5.6,
-    buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
+    buy: { blue: ['rifle2', 'pistol'], red: ['rifle', 'pistol'] },
     casual: { bomb: true, money: true }, sites: { A: A, B: B }, tactics: tactics,
     restricted: false, build: build, postBuild: postBuild, spawnsFn: spawnList,
     // ayak sesi: karda gıcırtı, içeride tahta
     surface: function (x, z) { if (x < -20 && z < -8 && z > -30) return 'wood'; if (x > 20 && x < 32 && z < -6) return 'stone'; if (x > 10 && x < 28 && z > -6 && z < 8) return 'stone'; if (x < -32 && z > -8 && z < 12) return 'stone'; return 'snow'; },
-    spawns: { blue: { x: 0, z: 40.2, yaw: 0, name: txt('Mavi Doğuş') }, red: { x: 0, z: -40.4, yaw: Math.PI, name: txt('Kırmızı Doğuş') } },
+    spawns: { blue: { x: 0, z: -40.4, yaw: Math.PI, name: txt('Mavi Doğuş') }, red: { x: 0, z: 40.2, yaw: 0, name: txt('Kırmızı Doğuş') } },
     miniLabels: [{ t: 'A', x: A.x + A.w / 2, z: A.z + A.d / 2 }, { t: 'B', x: B.x + B.w / 2, z: B.z + B.d / 2 }],
     routes: routes()
   };

@@ -140,7 +140,7 @@ function mpGhostApply(gh, b) {
     }
   }
   if (b.w && gh.curGunId !== b.w) setAvatarWeapon(gh, b.w, gh.state === 'alive');
-  var job = b.bz ? (gh.team === 'blue' ? 'plant' : 'defuse') : '';
+  var job = b.bz ? (gh.team === ATTACK ? 'plant' : 'defuse') : '';
   if ((gh.busy || '') !== job) { mpShowAct(gh, job); avatarWork(gh, job); }
   netSoldierReload(gh, b.rl, b.rt);
   if (b.sh !== gh.shotsSeen) {                 // atış sayısı arttı: ateş etti
@@ -178,6 +178,7 @@ function mpRemoteUpdate(av, p) {
   mpRemoteMove(av, p);
   av.zoom = p.zm | 0;                    // dürbünü: izleyen görür
   setAvatarKnife(av, p.kn);
+  setAvatarAgent(av, p.ag);
   av.netPrime = p.pn ? 1 : 0;            // pimi çekti, kolu gergin bekliyor
   av.hp = p.hp; av.armor = p.ar;
   var alive = av.state === 'alive';

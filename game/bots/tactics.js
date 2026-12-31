@@ -5,7 +5,7 @@
    Yürüyüş, görme ve çatışma: casual-bot.js */
 'use strict';
 
-/* tac.blue / tac.red: plan adı, site hedef bölge, phase stage (yerini al) ya da hit (gir), hitAt girişin zamanı,
+/* tac[ATTACK] / tac[DEFEND]: plan adı, site hedef bölge, phase stage (yerini al) ya da hit (gir), hitAt girişin zamanı,
    seen görülen düşmanlar, noise duyulanlar, deaths ölen arkadaşların yeri */
 var tac = null, tacMem = null, tacAt = 0;
 var TAC_SITES = ['A', 'B'];
@@ -43,7 +43,7 @@ function tacData() {
   return tacMap;
 }
 function tacLanes(team) { var L = tacData().lanes; return L[team] || L; }
-function siteLanes(site) { var L = tacLanes('blue'), out = []; for (var k in L) if (L[k].site === site) out.push(k); return out; }
+function siteLanes(site) { var L = tacLanes(ATTACK), out = []; for (var k in L) if (L[k].site === site) out.push(k); return out; }
 
 // ---------- tur başı ----------
 function tacChoose(team, list) {
@@ -60,13 +60,13 @@ function tacticsNewRound() {
     bots.forEach(function (t, i) { t.role = ''; t.lane = ''; t.post = null; t.task = null; t.taskKey = ''; t.staged = false; t.nextPlan = 0; t.slow = i * 0.35; t.brave = Math.random() < 0.25; });
     if (!bots.length) return;
     if (!bombOn()) planClear(team, bots);
-    else if (team === 'blue') planAttack(bots);
+    else if (team === ATTACK) planAttack(bots);
     else planDefend(bots);
   });
 }
 function planAttack(bots) {
-  var T = tac.blue, n = bots.length, poor = bots.filter(function (t) { return t.kit && t.kit.rifle < 0; }).length > n / 2;
-  var name = tacChoose('blue', [['rushA', poor ? 1.4 : 0.7], ['rushB', poor ? 1.6 : 0.9], ['splitA', 1.1], ['splitB', 1.0], ['fakeA', n > 1 ? 0.8 : 0], ['fakeB', n > 1 ? 0.8 : 0], ['roam', poor ? 0.5 : 1.3]]);
+  var T = tac[ATTACK], n = bots.length, poor = bots.filter(function (t) { return t.kit && t.kit.rifle < 0; }).length > n / 2;
+  var name = tacChoose(ATTACK, [['rushA', poor ? 1.4 : 0.7], ['rushB', poor ? 1.6 : 0.9], ['splitA', 1.1], ['splitB', 1.0], ['fakeA', n > 1 ? 0.8 : 0], ['fakeB', n > 1 ? 0.8 : 0], ['roam', poor ? 0.5 : 1.3]]);
   var kind = name.slice(0, -1), S = name === 'roam' ? '' : name.slice(-1), L = S ? siteLanes(S) : [], text;
   T.plan = name; T.site = S;
   // bombayı taşıyan bot planın asıl yönünde olsun, aldatmaya gitmesin
@@ -87,16 +87,16 @@ function planAttack(bots) {
     T.hitAt = 30 + Math.random() * 10;
     text = txtNet('{0} tarafında ses yapıp {1} bölgesine gireceğiz', T.fake, S);
   } else {
-    var all = Object.keys(tacLanes('blue'));
+    var all = Object.keys(tacLanes(ATTACK));
     tacShuffle(all);
     bots.forEach(function (t, i) { t.lane = all[i % all.length]; });
     T.hitAt = 32 + Math.random() * 18;
     text = txtNet('Yayılıp açık arıyoruz, sonra birlikte gireceğiz');
   }
-  tacSay('blue', bots[0], text);
+  tacSay(ATTACK, bots[0], text);
 }
 function planDefend(bots) {
-  var T = tac.red, n = bots.length, h = tacMem.hit, more = h.A === h.B ? tacAny(TAC_SITES) : h.A > h.B ? 'A' : 'B', less = tacOther(more), order;
+  var T = tac[DEFEND], n = bots.length, h = tacMem.hit, more = h.A === h.B ? tacAny(TAC_SITES) : h.A > h.B ? 'A' : 'B', less = tacOther(more), order;
   // rakip hep aynı yere geliyorsa oraya yığılır; bazen tersine kumar oynar
   if (Math.random() < 0.15) { order = [less, less, more, 'mid', less]; T.plan = 'stack'; }
   else if (Math.abs(h.A - h.B) >= 2) { order = [more, less, more, 'mid', more]; T.plan = 'stack'; }
@@ -108,7 +108,7 @@ function planDefend(bots) {
     t.post = { site: S, i: tacSpot(T, S), at: 0 };
     if (Math.random() < 0.24) t.role = 'peek';                 // erken çıkıp hatta bakar, sonra yerine döner
   });
-  if (n > 1) tacSay('red', bots[0], txtNet('Yerler: A {0}, B {1}{2}', c.A, c.B, c.mid ? txtNet(', orta {0}', c.mid) : ''));
+  if (n > 1) tacSay(DEFEND, bots[0], txtNet('Yerler: A {0}, B {1}{2}', c.A, c.B, c.mid ? txtNet(', orta {0}', c.mid) : ''));
 }
 // bölgedeki en az kullanılan savunma noktası
 function tacSpot(T, S) {
@@ -144,7 +144,7 @@ function tacticsRoundOver(win) {
     var P = tac[team].plan, M = tacMem[team];
     if (P && win) M[P] = Math.max(-3, Math.min(3, (M[P] || 0) + (win === team ? 1 : -1)));
   });
-  var S = bomb.site || (tac.blue.phase === 'hit' ? tac.blue.site : '');
+  var S = bomb.site || (tac[ATTACK].phase === 'hit' ? tac[ATTACK].site : '');
   if (S) { tacMem.hit.A *= 0.75; tacMem.hit.B *= 0.75; tacMem.hit[S]++; }
 }
 
@@ -194,7 +194,7 @@ function tacticsTick(nowS) {
   });
 }
 function tickAttack(nowS) {
-  var T = tac.blue, bots = tacBots('blue'), c = teamCounts(), u;
+  var T = tac[ATTACK], bots = tacBots(ATTACK), c = teamCounts(), u;
   T.fetch = null;
   if (bomb.st === 'ground') {
     bots.forEach(function (t) { if (!T.fetch || distTo(t, bomb.x, bomb.z) < distTo(T.fetch, bomb.x, bomb.z)) T.fetch = t; });
@@ -203,17 +203,17 @@ function tickAttack(nowS) {
   if (bomb.st !== 'carried') return;
   if (T.phase === 'stage') {
     var ready = bots.length && bots.every(function (t) { return t.staged; });
-    if (tacElapsed() > T.hitAt || round.left < 48 || c.blue.up >= c.red.up + 2 || (ready && T.plan.indexOf('split') === 0 && tacElapsed() > 14)) {
+    if (tacElapsed() > T.hitAt || round.left < 48 || c[ATTACK].up >= c[DEFEND].up + 2 || (ready && T.plan.indexOf('split') === 0 && tacElapsed() > 14)) {
       if (!T.site) {
         T.site = tacWeakSite(T, nowS);
-        tacSay('blue', bots[0], txtNet('{0} daha boş görünüyor, oraya', T.site));
+        tacSay(ATTACK, bots[0], txtNet('{0} daha boş görünüyor, oraya', T.site));
       }
       T.phase = 'hit'; T.hitOn = nowS;
     }
   } else if (!T.hitOn) T.hitOn = nowS;
   else if (nowS - T.hitOn > (T.plan.indexOf('rush') === 0 ? 52 : 38) && round.left > 40 && bots.length > 1 && !bots.some(function (t) { return distTo(t, siteMid(T.site).x, siteMid(T.site).z) < 20; })) {          // yolda takıldılar: öbür bölgeye dön
     T.site = tacOther(T.site); T.hitOn = nowS; T.thrown = {};
-    tacSay('blue', bots[0], txtNet('Olmadı, {0} bölgesine dönüyoruz', T.site));
+    tacSay(ATTACK, bots[0], txtNet('Olmadı, {0} bölgesine dönüyoruz', T.site));
   }
   // bombayı insan taşıyorsa ve bir bölgeye vardıysa botlar oraya gelir
   if (bomb.by.charAt(0) === 'p' && (u = unitAt(bomb.by))) TAC_SITES.forEach(function (S) {
@@ -230,18 +230,18 @@ function tacWeakSite(T, nowS) {
   return best;
 }
 function tickDefend(nowS) {
-  var T = tac.red, bots = tacBots('red');
+  var T = tac[DEFEND], bots = tacBots(DEFEND);
   if (bomb.st === 'planted') {
     // en yakın bot imha eder, kiti olan öne geçer; başında bir insan varsa botlar onu korur
     var best = null;
     function far(t) { return distTo(t, bomb.x, bomb.z) - (t.busy ? 9 : 0) - (t.cutter ? 6 : 0); }
-    if (!act.kind || player.team !== 'red') bots.forEach(function (t) { if (!best || far(t) < far(best)) best = t; });
+    if (!act.kind || player.team !== DEFEND) bots.forEach(function (t) { if (!best || far(t) < far(best)) best = t; });
     T.defuser = best;
     return;
   }
   var a = tacDanger(T, 'A', nowS), b = tacDanger(T, 'B', nowS), S = a > b ? 'A' : 'B', hi = Math.max(a, b), lo = Math.min(a, b);
   if (hi >= 1.5 && hi > lo + 0.6) {
-    if (T.alert !== S) { T.alert = S; T.alertAt = nowS; if (bots.length > 1) tacSay('red', tacNearest(bots, S), txtNet('{0} tarafına geliyorlar', S)); }
+    if (T.alert !== S) { T.alert = S; T.alertAt = nowS; if (bots.length > 1) tacSay(DEFEND, tacNearest(bots, S), txtNet('{0} tarafına geliyorlar', S)); }
     T.alertT = nowS;
   } else if (T.alert && nowS - T.alertT > 10) T.alert = '';
 }
@@ -253,8 +253,8 @@ function tacNearest(bots, S) {
 // köşe tutmaya vakti yok
 function tacHurry(t) {
   if (!bombOn()) return round.left < 25;
-  if (bomb.st === 'planted') return t.team === 'red' ? bomb.left < 25 : false;
-  return t.team === 'blue' && (round.left < 28 || (tac.blue.phase === 'hit' && tac.blue.plan.indexOf('rush') === 0));
+  if (bomb.st === 'planted') return t.team === DEFEND ? bomb.left < 25 : false;
+  return t.team === ATTACK && (round.left < 28 || (tac[ATTACK].phase === 'hit' && tac[ATTACK].plan.indexOf('rush') === 0));
 }
 
 // ---------- botun işi ----------
@@ -278,8 +278,8 @@ function tacStep(t, dt, nowS) {
   if (nowS >= t.nextPlan) {
     t.nextPlan = nowS + 0.3 + Math.random() * 0.2;
     if (!bombOn()) thinkClear(t, tac[t.team], nowS);
-    else if (t.team === 'blue') thinkAttack(t, tac.blue, nowS);
-    else thinkDefend(t, tac.red, nowS);
+    else if (t.team === ATTACK) thinkAttack(t, tac[ATTACK], nowS);
+    else thinkDefend(t, tac[DEFEND], nowS);
     if (t.busy || t.toss) return;
   }
   var k = t.task, g;
@@ -317,7 +317,7 @@ function tacFace(t, dt, nowS, moving) {
 
 // ---------- saldırı ----------
 function thinkAttack(t, T, nowS) {
-  var p = t.group.position, D = tacData(), mine = bomb.st === 'carried' && bomb.by === botKey(t), L = tacLanes('blue');
+  var p = t.group.position, D = tacData(), mine = bomb.st === 'carried' && bomb.by === botKey(t), L = tacLanes(ATTACK);
   if (bomb.st === 'planted') { thinkPost(t, T, nowS); return; }
   if (bomb.st === 'done') { t.task = null; t.taskKey = ''; return; }
   if (bomb.st === 'ground') {
@@ -381,14 +381,14 @@ function tacPostSpot(t, S) {
   T.used['p' + S + best] = t;
   return best;
 }
-function redDefusing() {
+function someoneDefusing() {
   if (act.kind === 'defuse') return true;
   for (var i = 0; i < targets.length; i++) if (targets[i].busy === 'defuse' && targets[i].state === 'alive') return true;
   return false;
 }
 function thinkPost(t, T, nowS) {
   var d = distTo(t, bomb.x, bomb.z), S = bomb.site;
-  if (redDefusing() && d < 40) { setTask(t, 'stop', { way: [[bomb.x, bomb.z]] }); return; }          // imha sesi: hemen bombaya
+  if (someoneDefusing() && d < 40) { setTask(t, 'stop', { way: [[bomb.x, bomb.z]] }); return; }          // imha sesi: hemen bombaya
   if (t.taskKey === 'stop') t.taskKey = '';
   if (bomb.left < 7 && d < BOMB_R + 3) { tacFlee(t); return; }
   if (t.taskKey === 'flee') return;
@@ -397,9 +397,9 @@ function thinkPost(t, T, nowS) {
 }
 // patlamadan önce uzaklaş
 function tacFlee(t) {
-  var L = tacLanes('blue'), pts = [], best = null, bs = 1e9;
+  var L = tacLanes(ATTACK), pts = [], best = null, bs = 1e9;
   for (var k in L) L[k].way.forEach(function (w) { pts.push(w); });
-  pts.push([teamSpawnDef('red').x, teamSpawnDef('red').z]);
+  pts.push([teamSpawnDef(DEFEND).x, teamSpawnDef(DEFEND).z]);
   pts.forEach(function (w) {
     var b = Math.sqrt((w[0] - bomb.x) * (w[0] - bomb.x) + (w[1] - bomb.z) * (w[1] - bomb.z)), d = distTo(t, w[0], w[1]);
     if (b > BOMB_R + 2 && d < bs) { bs = d; best = w; }
@@ -439,8 +439,8 @@ function thinkDefend(t, T, nowS) {
   if (!t.post) t.post = { site: S, i: tacSpot(T, S), at: 0 };
   // bölge basılıyor: yardıma koş. Öbür bölgede son kalan yerinde durur
   if (T.alert && T.alert !== S && nowS > T.alertAt + 0.4 + t.slow) {
-    var mates = tacBots('red').filter(function (b) { return b !== t && b.post && b.post.site === S; }).length;
-    if (S === 'mid' || mates || tacBots('red').length < 3) { t.post = { site: T.alert, i: tacSpot(T, T.alert), at: nowS }; S = T.alert; t.role = ''; }
+    var mates = tacBots(DEFEND).filter(function (b) { return b !== t && b.post && b.post.site === S; }).length;
+    if (S === 'mid' || mates || tacBots(DEFEND).length < 3) { t.post = { site: T.alert, i: tacSpot(T, T.alert), at: nowS }; S = T.alert; t.role = ''; }
   }
   // kalabalık geliyorsa bomba at
   if (t.kit && (t.kit.nades.he || t.kit.nades.flash) && (o = tacLastSeen(T, nowS, 2.5, t)) && distTo(t, o.x, o.z) > 8 && Math.random() < 0.25) {
@@ -459,7 +459,7 @@ function thinkDefend(t, T, nowS) {
   setTask(t, 'guard' + S + t.post.i, { hold: [g[0], g[1], g[2], g[3]] });
 }
 function thinkRetake(t, T, nowS) {
-  var S = bomb.site, d = distTo(t, bomb.x, bomb.z), R = tacData().retake[S], bots = tacBots('red'), i;
+  var S = bomb.site, d = distTo(t, bomb.x, bomb.z), R = tacData().retake[S], bots = tacBots(DEFEND), i;
   // yetişemeyecekse silahını kurtarır
   if (bomb.left < defuseTime(t.cutter) + d / BOT_RUN * 0.9 + 0.4 && !t.busy) {
     if (d < BOMB_R + 3) tacFlee(t); else setTask(t, 'save', { hold: [t.group.position.x, t.group.position.z, bomb.x, bomb.z] });
@@ -469,7 +469,7 @@ function thinkRetake(t, T, nowS) {
   // girişte toplan, sonra birlikte gir
   if (!T.push) {
     var near = bots.filter(function (b) { return distTo(b, bomb.x, bomb.z) < 24; }).length;
-    if (near >= Math.min(bots.length, 3) || bomb.left < 33 || bots.length < 2) { T.push = nowS; if (bots.length > 1) tacSay('red', t, txtNet('Giriyoruz, biri imha etsin')); }
+    if (near >= Math.min(bots.length, 3) || bomb.left < 33 || bots.length < 2) { T.push = nowS; if (bots.length > 1) tacSay(DEFEND, t, txtNet('Giriyoruz, biri imha etsin')); }
   }
   if (!T.push) {
     for (var best = R[0], bd = 1e9, n = 0; n < R.length; n++) { var q = distTo(t, R[n][0], R[n][1]); if (q < bd) { bd = q; best = R[n]; } }

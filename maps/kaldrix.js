@@ -83,7 +83,7 @@
   M.kaldrix = {
     name: 'Kaldrix',
     desc: txt('Tuğla fabrikası avlusu · kemerli köprü · iki merdiven · yakın mesafe'),
-    buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
+    buy: { blue: ['rifle2', 'pistol'], red: ['rifle', 'pistol'] },
     casual: { bomb: false, money: false },
     theme: 'kaldrix', wallH: 6.2,
     restricted: false, duel: false, street: false,

@@ -54,6 +54,7 @@ function specWeapon(dt) {
   var t = specEyes(), V = specView, id = !t ? '' : t.busy === 'plant' ? 'c4' : t.busy ? '' : t.curGunId, i, w, gw, boltQ, same;
   if (!id) { if (V.who) specHandsOff(); return; }
   same = V.who === t && V.gun === id;
+  var swapped = V.who === t;       // aynı askerin silahı değişti: o da kurar
   if (!same) {
     V.who = t; V.gun = id; V.recoil = t.recoil || 0; V.melee = t.meleeT || 0; V.thr = 0;
     gadgetSel = nades[id] !== undefined || id === 'c4' ? id : null;
@@ -61,8 +62,9 @@ function specWeapon(dt) {
     if (i >= 0) curW = i;
     resetNade();
     raiseT = 0; meleeSwingT = 0; slideT = gunKick = gunRise = gunRiseV = 0;
-    updateViewTeam(t.team);
+    updateViewTeam(t.look);
     applyScope();                    // nişangah da onun silahına göre
+    if (swapped) startCock(id, true); else killCock();
   }
   specScope(t, id, same);
   if (!paused && raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
@@ -79,6 +81,7 @@ function specWeapon(dt) {
   gunKick = Math.max(0, gunKick - dt * 7);
   stepRise(dt);
   if ((t.recoil || 0) > V.recoil + 0.05) {           // ateş etti
+    stopCock();
     gunKick = 1;
     if (w.cls === 'pistol') slideT = 1;
     gunRiseV += Math.E * (WEAPON_DEFS[w.id].hold.rise || 0);
@@ -88,6 +91,7 @@ function specWeapon(dt) {
   reloading = !!(t.rl && t.rl.K.id === reloadKit(w.id).id);
   if (reloading) { reloadAt = performance.now() / 1000 - t.rl.t; reloadEmpty = t.rl.empty; }
   boltQ = !reloading && t.boltQ >= 0 ? t.boltQ : -1;
+  stepCock(dt);
   drawGunView(dt, w, boltQ);
 }
 // pimi çeker, tutar, atar
@@ -121,6 +125,6 @@ function specViewStop() {
   setViewKnife(knifeLook);
   curW = bestGun(); raiseT = 1; meleeSwingT = 0; gunKick = slideT = gunRise = gunRiseV = 0;
   player.crouch = bobAmt = moveAmt = 0;
-  updateViewTeam(player.team);
+  updateViewTeam(myLook());
   applyScope();
 }

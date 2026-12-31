@@ -13,7 +13,7 @@ function isBehindTarget(t) {
 function fireShot(heavy) {
   var w = currentWeapon();
   if (player.hp <= 0 || gadgetSel || roundNoFire()) return;
-  if (reloading || raiseT < 0.9) return;
+  if (reloading || raiseT < 0.9 || cockT >= 0) return;      // önce silah kurulur: draw-cock.js
   if (w.id === 'sniper' && awpBoltT > 0) return;
   var wasScoped = scopeLevel;
   var nowS = performance.now() / 1000;

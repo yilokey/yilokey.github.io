@@ -97,7 +97,8 @@
     // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
     reload: { t: { grab: 0.30, out: 0.50, fresh: 0.92, seat: 1.62, cock: 2.02, slam: 2.64 }, pull: [0, -0.140, 0], pullRx: 0,
       mag: { at: [-0.004, -0.142, -0.080], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
-      bolt: { at: [0.099, 0.045, 0.095], f: [-0.42, 0.34, -0.84], p: [-0.70, 0.10, 0.70], pose: 'hook' } },
+      bolt: { at: [0.099, 0.045, 0.095], f: [-0.42, 0.34, -0.84], p: [-0.70, 0.10, 0.70], pose: 'hook' },
+      draw: { t: { go: 0.14, len: 0.82 } } },
     build: build
   };
 })();

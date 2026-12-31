@@ -54,7 +54,9 @@
     // şarjör
     var mag = wp(g, 0.048, 0.165, 0.082, 0, -0.125, -0.115, kMat);
     g.userData.mag = mag;
-    wp(g, 0.046, 0.018, 0.026, 0, 0.060, 0.095, mMat);       // kurma kolu
+    var handle = wp(g, 0.046, 0.018, 0.026, 0, 0.060, 0.095, mMat);       // kurma kolu: silah ele alınınca çekilir
+    handle.userData.baseZ = 0.095; handle.userData.travel = 0.075;
+    g.userData.handle = handle;
     // sürgü mandalı: silah boşken şarjörden sonra sol el buna vurur
     var bcatch = wp(g, 0.008, 0.034, 0.020, -0.044, 0.004, -0.052, mMat);
     wp(bcatch, 0.006, 0.016, 0.026, -0.002, 0.012, 0, mMat);
@@ -80,7 +82,8 @@
     // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
     reload: { t: { grab: 0.26, out: 0.44, fresh: 0.80, seat: 1.44, cock: 1.84, slam: 1.98 }, pull: [0, -0.180, 0], pullRx: 0,
       mag: { at: [-0.004, -0.165, -0.115], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
-      cock: { at: [-0.050, -0.004, 0.012], f: [0.16, 0.34, -0.93], p: [1, 0.02, 0.10], pose: 'open', a: [-0.085, -0.010, 0.020], b: [0, 0, 0] } },
+      cock: { at: [-0.050, -0.004, 0.012], f: [0.16, 0.34, -0.93], p: [1, 0.02, 0.10], pose: 'open', a: [-0.085, -0.010, 0.020], b: [0, 0, 0] },
+      draw: { t: { go: 0.10, grab: 0.30, slam: 0.47, end: 0.78 }, at: [0, 0.062, 0.100], f: [0.82, 0.34, -0.46], p: [0.05, -0.80, 0.60], pose: 'hook', pull: [0, 0, 0.075], elbow: [-0.46, 0.16, 0.04], arc: [-0.090, 0.030, 0.040] } },
     build: build
   };
 })();

@@ -76,7 +76,7 @@ function mpHostJoinRound(rec) {
   }
   rebuildHittables();
   mpHostShowRound(rec);
-  if (late && bomb.st === 'none') bombGive();            // mavi takım boştu, bomba kimsede değildi
+  if (late && bomb.st === 'none') bombGive();            // saldıran takım boştu, bomba kimsede değildi
 }
 // turu, bombayı, yerdeki silahları ve bot kontrolünü bu konuğa anlatır
 function mpHostShowRound(rec) {

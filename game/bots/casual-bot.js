@@ -198,7 +198,7 @@ function botShotSpread(t, tgt) {            // yürüyen bot da seken mermi atar
 }
 function botTrigger(t, tgt, nowS) {
   var D = botTuning(t), G = BOT_GUN[botWeaponId(t)] || BOT_GUN.rifle;
-  if (nowS < t.nextShot || nowS < t.reactAt || !botCanShoot(t) || botFriendAhead(t, tgt)) return;
+  if (nowS < t.nextShot || nowS < t.reactAt || nowS < (t.gunAt || 0) || !botCanShoot(t) || botFriendAhead(t, tgt)) return;
   if (botAwpMode(t)) {
     if (t.velX * t.velX + t.velZ * t.velZ > 1.2) return;                    // dürbünle ancak durunca sıkar
     t.nextShot = nowS + D.pause + Math.random() * D.pauseJitter;

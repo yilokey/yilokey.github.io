@@ -104,7 +104,10 @@ function drawFrame(dt) {
   updateSnowfall(dt);               // game/effects/snowfall.js
   updateMenuScene(dt);
   if (loadHoldsDraw() || (!loadOpen && menuCoversWorld())) return;
+  stepFeetShadows();               // game/effects/feet-shadow.js
+  shadowsBefore();                 // game/core/video.js
   if (warmPending && camera.visible) warmEffects();
   stepSmokeVeil();                 // game/grenades/smoke.js
   renderer.render(scene, camera);
+  shadowsAfter();
 }

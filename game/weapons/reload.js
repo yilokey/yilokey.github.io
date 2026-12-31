@@ -28,6 +28,7 @@ function reloadKit(id) {
     base: grip(D.hold.left, true), mag: grip(R.mag, true), right: grip(D.hold.right, false), cock: null, bolt: null };
   if (R.cock) { K.cock = grip(R.cock, true); K.cock.a = vec(R.cock.a); K.cock.b = vec(R.cock.b); K.cock.arc = vec(R.cock.arc); }
   if (R.bolt) K.bolt = grip(R.bolt, false);
+  if (R.draw) { K.draw = R.draw.at ? grip(R.draw, true) : {}; K.draw.T = R.draw.t; K.draw.pull = vec(R.draw.pull); K.draw.arc = vec(R.draw.arc); K.draw.elbow = vec(R.draw.elbow); }      // ele alınca kurma: draw-cock.js
   // sesler ve olaylar, sırasıyla
   K.steps = [[T.grab - 0.09, 'grip'], [T.grab, 'release'], [T.grab + 0.05, 'out'], [T.out, 'drop'], [T.fresh - 0.10, 'fresh'], [T.seat - 0.14, 'insert'], [T.seat, 'seat']];
   if (K.bolt) BOLT_SND.forEach(function (b) { K.steps.push([T.cock + b[0] * RELOAD_BOLT, b[1], 1]); });
@@ -48,7 +49,7 @@ function reloadSteps(K, empty, i, t, fn) {
 
 // ---------- O ANKİ DURUŞ (silahın kendi ölçüsünde) ----------
 function reloadPart() { return { p: new THREE.Vector3(), q: new THREE.Quaternion(), pose: '' }; }
-function newReloadPose() { return { magOn: true, mag: reloadPart(), left: reloadPart(), right: reloadPart(), pull: 0, lift: 0, back: 0, tilt: 0, cock: 0, jolt: 0 }; }
+function newReloadPose() { return { magOn: true, mag: reloadPart(), left: reloadPart(), right: reloadPart(), pull: 0, rack: 0, lift: 0, back: 0, tilt: 0, cock: 0, jolt: 0 }; }
 var _rlA = reloadPart(), _rlB = reloadPart(), _rlM = reloadPart(), _rlV = new THREE.Vector3(), _rlQ = new THREE.Quaternion();
 var _rlBeltQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.55, 0.25, 0.40));
 

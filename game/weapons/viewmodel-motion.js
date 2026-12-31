@@ -68,11 +68,12 @@ function updateWeapon(dt) {
   if (!reloading && !gadgetSel && player.hp > 0 && awpBoltT <= 0 &&
       ammo[curW] <= 0 && reserve[curW] > 0) startReload();
   var active = !paused && !menuOpen && !chatOpen && !buyOpen && !sideOpen && player.hp > 0;
-  if (active && (w.auto ? triggerHeld : triggerQueued)) {
+  if (active && (triggerQueued || w.auto && triggerHeld)) {
     fireShot(false);
   }
-  triggerQueued = active && triggerQueued && awpBoltT > 0 && awpBoltT < AWP_EARLY;
+  triggerQueued = active && triggerQueued && (awpBoltT > 0 && awpBoltT < AWP_EARLY || cockNearEnd());
   triggerHeavyQueued = false;
+  stepCock(dt);                            // game/weapons/draw-cock.js
   drawGunView(dt, w, boltQ);
 }
 // tüfek ve tabancanın ekrandaki yeri: tepme, sallanma, şarjör değiştirme
@@ -81,7 +82,7 @@ function drawGunView(dt, w, boltQ) {
   if (gw) {
     var nowS = performance.now() / 1000;
     var rv = reloadViewMove(w, boltQ);
-    var sprint = stepRunPose(dt, !scoped && !reloading);      // game/weapons/view-clips.js
+    var sprint = stepRunPose(dt, !scoped && !reloading && cockT < 0);      // game/weapons/view-clips.js
     var breath = Math.sin(nowS * 1.7) * 0.0016;
     var sw = scoped ? 0.3 : 1;
     swayX *= Math.max(0, 1 - dt * 5);

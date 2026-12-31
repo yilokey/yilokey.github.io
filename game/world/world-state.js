@@ -1,6 +1,6 @@
 /* BASIC-STRIKE · Harita motoru: durum
    Yüklü haritanın odaları, engelleri, rampaları ve ızgarası.
-   Koordinatlar metre. Kuzey = -Z, Güney = +Z. Mavi takım güneyde, kırmızı kuzeyde. */
+   Koordinatlar metre. Kuzey = -Z, Güney = +Z. Bomba haritalarında kırmızı (saldıran) güneyde, mavi kuzeyde doğar. */
 'use strict';
 
 var WALL_H = 4.6, WALL_T = 0.45, STEP = 0.55;

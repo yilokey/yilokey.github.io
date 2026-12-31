@@ -66,6 +66,7 @@ function switchWeapon(idx, instant, force) {
   triggerHeavyQueued = false;
   if (!instant) playEquip(WEAPONS[idx].id);
   finishCocking();                        // şarjörü takılıp kurulmadan bırakıldıysa şimdi kurulur
+  if (instant) killCock(); else startCock(WEAPONS[idx].id);
   updateHudAmmo();
   slotNote();
   if (instant && force) lastSlot = 0;      // yeni doğdun

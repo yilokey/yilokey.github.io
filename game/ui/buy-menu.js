@@ -6,7 +6,7 @@
 
 var BUY_TIME = 15;                                  // maça girişte seçim süresi (sn)
 var BUY_ITEMS = RIFLE_SLOTS.concat(PISTOL_SLOTS);   // 1, 2, 3… tuşlarının sırası
-var DEFAULT_BUY = { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] };
+var DEFAULT_BUY = { blue: ['rifle2', 'pistol'], red: ['rifle', 'pistol'] };
 var buyEndsAt = 0, buyPicked = {}, buyNoteUntil = 0, buyShownLeft = -1;
 
 var buyMenuEl = document.getElementById('buyMenu');

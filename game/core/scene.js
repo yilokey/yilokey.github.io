@@ -2,7 +2,7 @@
    Çizici (renderer), kamera, gökyüzü, güneş ışığı, gölge ve havadaki toz. */
 'use strict';
 
-var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+var renderer = new THREE.WebGLRenderer({ antialias: window.videoAa !== false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -44,6 +44,7 @@ sc.left = -110; sc.right = 110; sc.top = 110; sc.bottom = -110; sc.near = 20; sc
 sc.updateProjectionMatrix();
 sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.03;
+var shadowDirty = true;            // harita değişti: basit gölgede yeniden çizilsin (video.js)
 scene.add(sun);
 scene.add(sun.target);
 

@@ -59,11 +59,11 @@ function updateMatchHudVisibility() {
   matchbarEl.style.display = (startedOnce && !matchEnded && overlayMode !== 'lobby' && overlayMode !== 'end') ? 'flex' : 'none';
 }
 
-function updateViewTeam(team) {
-  setViewArmsTeam(team);
+function updateViewTeam(look) {
+  setViewArmsLook(look);
 }
 function updateTeamHud() {
-  updateViewTeam(player.team);
+  updateViewTeam(myLook());
   if (teamBadgeEl) {
     teamBadgeEl.textContent = watching ? txt('İZLEYİCİ') : player.team === 'blue' ? txt('MAVİ TAKIM') : txt('KIRMIZI TAKIM');
     teamBadgeEl.className = 'teambadge ' + (mySide() || 'spec');

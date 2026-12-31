@@ -20,7 +20,9 @@ function reloadViewMove(w, boltQ) {
   var V = RELOAD_VIEW[w.id] || RELOAD_VIEW.pistol, o = viewReload, m = viewReloadMove, i;
   if (!reloading) {
     var k = boltQ >= 0 ? 0.6 * smooth01(Math.min(1, boltQ / 0.22, (1 - boltQ) / 0.22)) : 0;
+    if (cockT >= 0) { cockMove(); k = Math.max(k, cockLean * (w.id === 'sniper' ? 0.6 : 1)); }      // game/weapons/draw-cock.js
     for (i = 0; i < 6; i++) m[i] = V.cock[i] * k;
+    if (cockT >= 0) { m[1] += cockJolt * 0.010; m[2] += cockJolt * 0.008; m[3] += cockJolt * 0.040; }
     return m;
   }
   reloadPose(reloadKit(w.id), reloadTime(), reloadEmpty, _rvBelt, o);
@@ -30,12 +32,15 @@ function reloadViewMove(w, boltQ) {
 }
 
 // el silaha göre p noktasında q yönünde; ön kol kameraya göre sabit duran dirseğe uzanır
-function placeViewArm(gw, w, arm, part) {
+// shift: dirseğin kayması (yazılmayabilir)
+function placeViewArm(gw, w, arm, part, shift) {
   var d = arm.userData;
   arm.position.copy(part.p);
   d.hand.quaternion.copy(part.q);
   setViewHandPose(d.hand, part.pose);
-  _rvEl.copy(d.elbow).multiplyScalar(gw.scale.x);
+  _rvEl.copy(d.elbow);
+  if (shift) _rvEl.add(shift);
+  _rvEl.multiplyScalar(gw.scale.x);
   _rvEl.x += w.pos.x; _rvEl.y += w.pos.y; _rvEl.z += w.pos.z;
   _rvEl.applyMatrix4(_rvInv).sub(part.p).normalize();
   d.sleeve.quaternion.setFromUnitVectors(_rvUp, _rvEl);
@@ -64,19 +69,22 @@ function updateReloadView(gw, w, boltQ) {
   if (reloading) {
     _rvBelt.copy(VIEW_BELT).applyMatrix4(_rvInv);
     reloadPose(K, t, reloadEmpty, _rvBelt, o);
+    o.rack = 0;
     placeViewArm(gw, w, U.leftArm, o.left);
   } else {
-    o.magOn = true; o.mag.p.set(0, 0, 0); o.mag.q.set(0, 0, 0, 1); o.pull = o.lift = o.back = 0;
-    restViewArm(U.leftArm);
+    o.magOn = true; o.mag.p.set(0, 0, 0); o.mag.q.set(0, 0, 0, 1); o.pull = o.lift = o.back = o.rack = 0;
+    if (cockT >= 0) cockPose(o);         // game/weapons/draw-cock.js
+    if (cockT >= 0 && !K.bolt) placeViewArm(gw, w, U.leftArm, o.left, cockElbow); else restViewArm(U.leftArm);
     if (K.bolt && boltQ >= 0) boltPose(K, boltQ, o);
   }
-  if (K.bolt && (boltQ >= 0 || (reloading && reloadEmpty && t >= K.T.cock))) placeViewArm(gw, w, U.rightArm, o.right);
+  if (K.bolt && (boltQ >= 0 || cockT >= 0 || (reloading && reloadEmpty && t >= K.T.cock))) placeViewArm(gw, w, U.rightArm, o.right);
   else restViewArm(U.rightArm);
   var mag = U.mag;
   mag.visible = o.magOn;
   mag.position.copy(mag.userData.base).add(o.mag.p);
   mag.quaternion.multiplyQuaternions(o.mag.q, mag.userData.baseQ);
-  if (U.charge) { U.charge.position.z = U.charge.userData.baseZ + o.pull * U.charge.userData.travel; }          // AK kurma kolu
+  if (U.charge) { U.charge.position.z = U.charge.userData.baseZ + Math.max(o.pull, o.rack) * U.charge.userData.travel; }          // AK kurma kolu
+  if (U.handle) U.handle.position.z = U.handle.userData.baseZ + o.rack * U.handle.userData.travel;                              // M4 kurma kolu
   if (U.catch) U.catch.position.x = U.catch.userData.baseX + o.pull * 0.005;                 // M4 sürgü mandalı
   if (U.bolt) {
     U.bolt.position.z = U.bolt.userData.baseZ + o.back * AWP_BOLT.back;
@@ -87,7 +95,7 @@ function updateReloadView(gw, w, boltQ) {
     var lock = reloading ? (reloadEmpty ? 1 - clamp01((t - K.T.slam) / 0.05) : 0) : !spec.on && ammo[curW] <= 0 ? 1 : 0;
     var kick = Math.sin(Math.PI * (1 - slideT));
     if (lock && slideT < 0.5) kick = 0;
-    U.slide.position.z = U.slide.userData.baseZ + Math.max(kick, lock && (slideT < 0.5 || reloading) ? lock : 0) * U.slide.userData.travel;
+    U.slide.position.z = U.slide.userData.baseZ + Math.max(kick, o.rack, lock && (slideT < 0.5 || reloading) ? lock : 0) * U.slide.userData.travel;
   }
 }
 

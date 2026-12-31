@@ -24,8 +24,8 @@ function warmEffects() {
     if (M.mag) { put(new THREE.Mesh(M.body.geo, M.body.mats)); put(new THREE.Mesh(M.mag.geo, M.mag.mats)); }
   });
   [['can', true], ['open', true], ['hook', true], ['hook', false], ['claw', false], ['twirl', false]].forEach(function (h) {      // şarjör değiştiren eller
-    var hg = handGeometry(viewArmsTeam, h[0], h[1]);
-    put(new THREE.Mesh(hg, soldierMats(hg, viewArmsTeam, 'rigid')));
+    var hg = handGeometry(viewArmsLook, h[0], h[1]);
+    put(new THREE.Mesh(hg, soldierMats(hg, viewArmsLook, 'rigid')));
   });
   [[smokeTex, false], [fireTex, false], [glowTex, true], [flashMat.map, true]].forEach(function (s) {
     put(new THREE.Sprite(new THREE.SpriteMaterial({ map: s[0], transparent: true, depthWrite: false, blending: s[1] ? THREE.AdditiveBlending : THREE.NormalBlending })));

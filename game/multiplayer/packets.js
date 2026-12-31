@@ -6,7 +6,7 @@
 'use strict';
 
 var NET_HZ = 60;                 // saniyede kaç konum paketi
-var NET_VER = 12;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
+var NET_VER = 13;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
 var NET_LINE = 90;               // konum kanalının numarası, iki tarafta aynı
 var NET_STEP_MS = 1500;          // mesaj sayısı bu kadar süre tutmazsa beklemeyi bırak
 var NET_ITEMS = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'glock', 'knife', 'smoke', 'flash', 'he', 'c4'];
@@ -111,7 +111,7 @@ function mpSendWorld(players, bots) {
     var p = players[i];
     live['p' + p.id] = 1;
     p.slot = mpSlotOf('p' + p.id);
-    info.p.push([p.slot, p.id, p.name, p.team, p.k, p.d, p.as, p.zm | 0, p.kn | 0]);          // zm: AWP dürbünü 0, 1, 2 · kn: bıçağının görünüşü
+    info.p.push([p.slot, p.id, p.name, p.team, p.k, p.d, p.as, p.zm | 0, p.kn | 0, p.ag | 0]);          // zm: AWP dürbünü 0, 1, 2 · kn: bıçağının görünüşü · ag: iki takım için seçtiği ajanlar
   }
   for (i = 0; i < bots.length; i++) {
     var b = bots[i];
@@ -202,7 +202,7 @@ function mpReadWorld(conn, ok, T, clk) {
     var age = getU8() / 2;
     e = getPlayer();
     if (!r) continue;
-    e.id = r[1]; e.name = r[2]; e.team = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6]; e.zm = r[7] | 0; e.kn = r[8] | 0;
+    e.id = r[1]; e.name = r[2]; e.team = r[3]; e.k = r[4]; e.d = r[5]; e.as = r[6]; e.zm = r[7] | 0; e.kn = r[8] | 0; e.ag = r[9] | 0;
     e.T = T - age; e.clk = clk;
     m.players.push(e);
   }

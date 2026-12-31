@@ -126,7 +126,7 @@ window.__dust2 = {
     return { on: casualOn(), n: round.n, phase: round.phase, left: +round.left.toFixed(2), win: round.win, why: round.why, half: round.half, goal: roundGoal, cash: cash, helmet: !!player.helmet,
       rifle: loadout.rifle, pistol: loadout.pistol, guns: guns.length, act: act.kind, spec: spec.on ? specText() : '', counts: teamCounts(),
       bomb: { st: bomb.st, by: bomb.by, site: bomb.site, left: +bomb.left.toFixed(2), x: +bomb.x.toFixed(2), z: +bomb.z.toFixed(2) },
-      plans: tac ? { blue: tac.blue.plan, red: tac.red.plan, site: tac.blue.site, phase: tac.blue.phase } : null };
+      plans: tac ? { blue: tac.blue.plan, red: tac.red.plan, site: tac[ATTACK].site, phase: tac[ATTACK].phase } : null };
   },
   shopBuy: shopBuy, dropHeld: dropHeld, useGun: useGun, bots: localBots,
   setMenuTab: setMenuTab, syncLobbyUI: syncLobbyUI, endMatch: endMatch, checkMatchEnd: checkMatchEnd,

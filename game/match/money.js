@@ -12,18 +12,18 @@ var CASH_KILL = 300, CASH_KILL_BY = { sniper: 100, knife: 1500 };      // öldü
 
 /* kind gun: silah (id silahın adı), gear: zırh, bomba ve kit · team: yalnız bu takım alır · max: en çok kaç tane taşınır · bomb: yalnız bomba imhalı haritada satılır */
 var SHOP = [
-  { id: 'rifle', kind: 'gun', price: 2700, team: 'blue' },
-  { id: 'rifle2', kind: 'gun', price: 3100, team: 'red' },
+  { id: 'rifle', kind: 'gun', price: 2700, team: ATTACK },
+  { id: 'rifle2', kind: 'gun', price: 3100, team: DEFEND },
   { id: 'sniper', kind: 'gun', price: 4750 },
-  { id: 'glock', kind: 'gun', price: 200, team: 'blue' },
-  { id: 'pistol', kind: 'gun', price: 200, team: 'red' },
+  { id: 'glock', kind: 'gun', price: 200, team: ATTACK },
+  { id: 'pistol', kind: 'gun', price: 200, team: DEFEND },
   { id: 'pistol2', kind: 'gun', price: 700 },
   { id: 'vest', kind: 'gear', price: 650, name: txt('Zırh'), note: txt('gövdeyi korur') },
   { id: 'helm', kind: 'gear', price: 1000, name: txt('Zırh + kask'), note: txt('gövdeyi ve kafayı korur') },
   { id: 'he', kind: 'gear', price: 300, max: 1, name: txt('El bombası'), note: txt('yakındakilere hasar verir') },
   { id: 'flash', kind: 'gear', price: 200, max: 2, name: txt('Flaş bombası'), note: txt('bakanı kör eder') },
   { id: 'smoke', kind: 'gear', price: 300, max: 1, name: txt('Sis bombası'), note: txt('görüşü kapatır') },
-  { id: 'kit', kind: 'gear', price: 400, team: 'red', bomb: true, name: txt('İmha kiti'), note: txt('bombayı 10 yerine 6 saniyede imha eder') }
+  { id: 'kit', kind: 'gear', price: 400, team: DEFEND, bomb: true, name: txt('İmha kiti'), note: txt('bombayı 10 yerine 6 saniyede imha eder') }
 ];
 var HELM_ONLY = 350;               // zırhı zaten dolu olana kask
 var shopOf = {};
@@ -32,8 +32,8 @@ SHOP.forEach(function (s) { shopOf[s.id] = s; });
 var cash = CASH_START;
 var mateCash = {};                 // konukta: takım arkadaşlarının parası, oda sahibinden gelir (skor tablosu)
 
-function teamPistol(team) { return WEAPON_ORDER.indexOf(team === 'red' ? 'pistol' : 'glock'); }
-function teamRifle(team) { return WEAPON_ORDER.indexOf(team === 'red' ? 'rifle2' : 'rifle'); }
+function teamPistol(team) { return WEAPON_ORDER.indexOf(team === DEFEND ? 'pistol' : 'glock'); }
+function teamRifle(team) { return WEAPON_ORDER.indexOf(team === DEFEND ? 'rifle2' : 'rifle'); }
 function shopSells(s, team) { return (!s.team || s.team === team) && (!s.bomb || bombOn()); }
 function cashText(n) { return '$' + n; }
 
@@ -73,7 +73,7 @@ function payRound(win, why) {
     }
     var n = Math.min(CASH_LOSS_MAX, CASH_LOSS + CASH_LOSS_STEP * round.loss[team]);
     round.loss[team] = Math.min(4, round.loss[team] + 1);
-    if (team === 'blue' && round.planted) n += CASH_PLANTED;
+    if (team === ATTACK && round.planted) n += CASH_PLANTED;
     payTeam(team, n, win ? txtNet('tur kaybedildi') : txtNet('tur berabere'));
   });
 }

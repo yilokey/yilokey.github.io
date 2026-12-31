@@ -4,29 +4,28 @@
 'use strict';
 
 var viewArmParts = [];            // takım değişince kıyafeti değişecek parçalar
-var viewArmsTeam = 'blue';
+var viewArmsLook = 'blue';          // ekrandaki kolların görünüşü: takım ya da ajan
 
 // bilekten dirseğe ön kol; boyu metredir, ekranda yalnız bileğe yakın kısmı görünür
-function buildSleeveGeometry(team) {
-  var L = SOLDIER_LOOK[team], S = new ShapeBuilder();
+function buildSleeveGeometry(id) {
+  var L = SOLDIER_LOOK[id], S = new ShapeBuilder();
   S.tube([
     { c: [0, 0.012, 0], r: [0.022, 0.024], ao: 0.5 }, { c: [0, 0.016, 0], r: [0.0385, 0.0410], ao: 0.85 }, { c: [0, 0.050, 0], r: [0.0425, 0.0450] },
     { c: [0, 0.058, 0], r: [0.041, 0.044], ao: 0.8 }, { c: [0, 0.120, 0], r: [0.047, 0.049] }, { c: [0, 0.200, 0], r: [0.054, 0.056] }, { c: [0, 0.300, 0], r: [0.058, 0.060] }, { c: [0, 0.460, 0], r: [0.062, 0.064] }, { c: [0, 0.640, 0], r: [0.066, 0.068] }
-  ], 0, L.cloth, { seg: 14, girth: 0.42 });
-  S.tube([{ c: [0, 0.066, 0], r: [0.0425, 0.0455], ao: 0.6 }, { c: [0, 0.067, 0], r: [0.0465, 0.0495] }, { c: [0, 0.086, 0], r: [0.0485, 0.0510] }, { c: [0, 0.087, 0], r: [0.0445, 0.0470], ao: 0.6 }], 1, L.bright, { seg: 14, girth: 0.4 });
+  ], L.sleeveMat || 0, L.sleeve === undefined ? L.cloth : L.sleeve, { seg: 14, girth: 0.42 });
+  S.tube([{ c: [0, 0.066, 0], r: [0.0425, 0.0455], ao: 0.6 }, { c: [0, 0.067, 0], r: [0.0465, 0.0495] }, { c: [0, 0.086, 0], r: [0.0485, 0.0510] }, { c: [0, 0.087, 0], r: [0.0445, 0.0470], ao: 0.6 }], 1, L.cuff || L.bright, { seg: 14, girth: 0.4 });
   return S.build(false);
 }
 var SLEEVE_GEO = {};
 function dressViewPart(m) {
-  var d = m.userData, g = d.sleeve ? (SLEEVE_GEO[viewArmsTeam] || (SLEEVE_GEO[viewArmsTeam] = buildSleeveGeometry(viewArmsTeam)))
-    : handGeometry(viewArmsTeam, d.pose, d.left);
+  var d = m.userData, g = d.sleeve ? (SLEEVE_GEO[viewArmsLook] || (SLEEVE_GEO[viewArmsLook] = buildSleeveGeometry(viewArmsLook)))
+    : handGeometry(viewArmsLook, d.pose, d.left);
   m.geometry = g;
-  m.material = soldierMats(g, viewArmsTeam, 'rigid');
+  m.material = soldierMats(g, viewArmsLook, 'rigid');
 }
-function setViewArmsTeam(team) {
-  team = team === 'red' ? 'red' : 'blue';
-  if (team === viewArmsTeam) return;
-  viewArmsTeam = team;
+function setViewArmsLook(look) {
+  if (look === viewArmsLook) return;
+  viewArmsLook = look;
   viewArmParts.forEach(dressViewPart);
 }
 // tutuşa göre el + ön kol. elbow: dirseğin silah uzayındaki yeri, k: silahın askerdeki ölçeği

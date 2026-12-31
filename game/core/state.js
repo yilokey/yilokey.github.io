@@ -18,6 +18,7 @@ var friendlyFire = false;   // dost ateşi: yalnız konsoldan açılır (friendl
 var godMode = false, infAmmo = false, brightness = 1;
 var chCfg = { color: '#4dff88', size: 7, thickness: 2, gap: 4, dot: 0, dynamic: 1 };
 var devConsoleEnabled = false, consoleOpen = false, consolePrevPaused = true;
+var ATTACK = 'red', DEFEND = 'blue';     // bomba haritalarında kim saldırır (bombayı kurar), kim savunur (imha eder)
 var matchTeam = 'blue', matchBots = { blue: 0, red: 0 }, selectedMapId = 'redline', lastFreeMap = 'redline';   // lastFreeMap: 1v1 modundan çıkınca dönülecek harita
 var botDifficulty = 'normal', killLimit = 30, timeLimit = 0;
 var matchMode = 'dm', roundGoal = 13;     // oyun modu: dm ölüm maçı, casual turlu maç (game/match/rounds.js); casual'da kaç tur kazanan maçı alır

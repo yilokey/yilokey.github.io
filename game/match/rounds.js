@@ -1,6 +1,6 @@
 /* BASIC-STRIKE · Casual: turlar
    Turlu takım maçı. Ölen tur bitene kadar doğmaz, turu kazanan takım bir puan alır, ilk yarıdan sonra taraflar değişir.
-   Mavi her zaman saldırır, kırmızı savunur. Haritada bomba ve para olup olmadığı harita dosyasındaki "casual" satırından
+   Kırmızı her zaman saldırır, mavi savunur (ATTACK, DEFEND: game/core/state.js). Haritada bomba ve para olup olmadığı harita dosyasındaki "casual" satırından
    gelir; o satırı olmayan harita (Banana 1v1) bu modda oynanmaz.
    Para: money.js · Bomba: bomb.js · Ölünce izleme: game/player/spectate.js · Botların kararları: game/bots/tactics.js */
 'use strict';
@@ -188,19 +188,19 @@ function casualJudge() {
     if (round.left <= 0) casualNext();
     return;
   }
-  var c = teamCounts(), blueUp = c.blue.up > 0, redUp = c.red.up > 0;
+  var c = teamCounts(), atkUp = c[ATTACK].up > 0, defUp = c[DEFEND].up > 0;
   if (!c.blue.all || !c.red.all) {                 // karşıda hiç kimse yok (0 bot, arkadaş bekleniyor): tur bitmez, süre başa döner
     if (round.left <= 0) round.left = ROUND_TIME;
     if (mpHostWaiting('blue') && !c.blue.all || mpHostWaiting('red') && !c.red.all || (round.nextTeam && !c[round.nextTeam].all)) { round.n--; casualStartRound(); return; }
-    if ((c.blue.all || c.red.all) && !blueUp && !redUp) casualWin(round.planted ? 'blue' : '', 'draw');      // yalnız sen vardın ve öldün: sıradaki tur
+    if ((c.blue.all || c.red.all) && !atkUp && !defUp) casualWin(round.planted ? ATTACK : '', 'draw');      // yalnız sen vardın ve öldün: sıradaki tur
     return;
   }
-  if (!redUp && blueUp) casualWin('blue', 'kill');
-  else if (round.planted) { if (!redUp) casualWin('blue', 'kill'); }          // mavi bitse de kırmızı bombayı imha etmek zorunda
-  else if (!blueUp && redUp) casualWin('red', 'kill');
-  else if (!blueUp && !redUp) casualWin(bombOn() ? 'red' : '', 'draw');
+  if (!defUp && atkUp) casualWin(ATTACK, 'kill');
+  else if (round.planted) { if (!defUp) casualWin(ATTACK, 'kill'); }          // saldıranlar bitse de savunan bombayı imha etmek zorunda
+  else if (!atkUp && defUp) casualWin(DEFEND, 'kill');
+  else if (!atkUp && !defUp) casualWin(bombOn() ? DEFEND : '', 'draw');
   else if (round.left <= 0) {
-    if (bombOn()) casualWin('red', 'time');
+    if (bombOn()) casualWin(DEFEND, 'time');
     else casualWin(c.blue.up === c.red.up ? '' : c.blue.up > c.red.up ? 'blue' : 'red', 'time');
   }
 }
@@ -231,7 +231,7 @@ function casualNext() {
 }
 
 // ---------- taraf değişimi ----------
-// oyuncular ve botlar renk değiştirir, puan kişilerle birlikte gider: mavi hep saldıran, kırmızı hep savunan taraftır
+// oyuncular ve botlar renk değiştirir, puan kişilerle birlikte gider: kırmızı hep saldıran, mavi hep savunan taraftır
 function casualSwapSides() {
   ctrlReleaseAll();
   var s = matchScore.blue, b = matchBots.blue;
@@ -273,7 +273,7 @@ function casualRoundIntro(fresh) {
 }
 function sideJob() {
   if (!bombOn()) return txt('Karşı takımın hepsini öldür');
-  return player.team === 'blue' ? txt('Bombayı A ya da B bölgesine kur') : txt('A ve B bölgelerini koru');
+  return player.team === ATTACK ? txt('Bombayı A ya da B bölgesine kur') : txt('A ve B bölgelerini koru');
 }
 function casualRoundOutro() {
   var mine = inTeam(round.win);

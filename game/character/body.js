@@ -169,20 +169,23 @@ function buildSoldierGeometry(team) {
   S.capsule([-0.092, 1.650, -0.010], [-0.066, 1.608, -0.080], 0.004, 0.004, SM, L.pad, BN.head, { seg: 5 });   // mikrofon kolu
   S.blob(-0.052, 1.602, -0.094, 0.026, 0.018, 0.018, 0.8, SM, 0x101010, BN.head, { su: 6, sv: 4 });
 
-  var g = S.build(true);
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.6);      // yere düşen gövde de görünür kalsın
-  g.boundingBox = new THREE.Box3(new THREE.Vector3(-2, -1, -2), new THREE.Vector3(2, 3, 2));
+  return S.build(true);
+}
+
+var SOLDIER_GEO = {};
+// look: 'blue', 'red' klasik asker ya da bir ajan (agents.js)
+function soldierGeometry(look) {
+  var g = SOLDIER_GEO[look];
+  if (!g) {
+    g = SOLDIER_GEO[look] = AGENTS[look] && look !== 'blue' && look !== 'red' ? buildAgentGeometry(look) : buildSoldierGeometry(look);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2.6);      // yere düşen gövde de görünür kalsın
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(-2, -1, -2), new THREE.Vector3(2, 3, 2));
+  }
   return g;
 }
 
-var SOLDIER_GEO = { blue: null, red: null };
-function soldierGeometry(team) {
-  if (!SOLDIER_GEO[team]) SOLDIER_GEO[team] = buildSoldierGeometry(team);
-  return SOLDIER_GEO[team];
-}
-
 // iskelet + gövde + isabet kutuları. t: bot ya da uzak oyuncu kaydı
-function buildSoldierBody(t, team) {
+function buildSoldierBody(t, look) {
   var bones = [], i, b;
   for (i = 0; i < SOLDIER_BONES.length; i++) {
     var d = SOLDIER_BONES[i], p = d[1] < 0 ? [0, 0, 0, 0, 0] : SOLDIER_BONES[d[1]];
@@ -191,7 +194,7 @@ function buildSoldierBody(t, team) {
     if (d[1] >= 0) bones[d[1]].add(b);
     bones.push(b);
   }
-  var geo = soldierGeometry(team), mesh = new THREE.SkinnedMesh(geo, soldierMats(geo, team, 'skin'));
+  var geo = soldierGeometry(look), mesh = new THREE.SkinnedMesh(geo, soldierMats(geo, look, 'skin'));
   mesh.userData.noHit = true;
   mesh.castShadow = true;
   mesh.add(bones[0]);

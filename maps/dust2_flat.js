@@ -167,18 +167,18 @@
 
   function dust2FlatSpawnList(K) {
     var addBarrel = K.addBarrel, addBlock = K.addBlock, addCrate = K.addCrate, addRoom = K.addRoom, groundDecal = K.groundDecal, groundTint = K.groundTint, labelTexture = K.labelTexture, letterTexture = K.letterTexture, part = K.part, worldMats = K.worldMats;
-    var bx = [-17, -11, -5], bz = [40, 42, 44, 46, 48];
-    var rx = [7, 9, 11], rz = [-35.5, -33, -30.5, -28, -25.5];
+    var bx = [-17, -11, -5], bz = [40, 42, 44, 46, 48];           // güney: kırmızı (saldıran)
+    var rx = [7, 9, 11], rz = [-35.5, -33, -30.5, -28, -25.5];      // kuzey: mavi (savunan)
     var blue = [], red = [], i, j;
     for (i = 0; i < bz.length; i++)
-      for (j = 0; j < bx.length; j++) blue.push({ x: bx[j], z: bz[i], yaw: 0 });
+      for (j = 0; j < bx.length; j++) red.push({ x: bx[j], z: bz[i], yaw: 0 });
     for (i = 0; i < rz.length; i++)
-      for (j = 0; j < rx.length; j++) red.push({ x: rx[j], z: rz[i], yaw: Math.PI });
+      for (j = 0; j < rx.length; j++) blue.push({ x: rx[j], z: rz[i], yaw: Math.PI });
     return { blue: blue, red: red };
   }
 
   /* Casual botlarının bildiği yerler (game/bots/tactics.js). [x, z] yer, [x, z, bakX, bakZ] yer ve baktığı nokta
-     lanes: mavinin yolları, stage o yolda beklenen sıra · guard: kırmızının savunma yerleri · peek: erken bakılan yerler
+     lanes: saldıranın (kırmızı) yolları, stage o yolda beklenen sıra · guard: savunanın (mavi) yerleri · peek: erken bakılan yerler
      plant: bombayı kurma noktaları · post: kurulduktan sonra tutulan yerler · nades: girişte atılan bombalar · retake: imhaya giderken toplanma */
   function dust2FlatTactics() {
     return {
@@ -209,22 +209,22 @@
 
   M.dust2_flat = {
       name: 'Dust II Flat', desc: txt('İki bomba bölgesi · Long, Mid ve Tünel hatları · düz zemin'), theme: 'sand',
-      buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
+      buy: { blue: ['rifle2', 'pistol'], red: ['rifle', 'pistol'] },
       casual: { bomb: true, money: true },                                 // turlu mod: bomba kur / imha et, silah parayla
       sites: { A: { x: 28, z: -39.5, w: 8, d: 8.5 }, B: { x: -34.5, z: -41.8, w: 7, d: 7 } },      // bombanın kurulabildiği yerler
       tactics: dust2FlatTactics(),
       restricted: false, build: buildDust2Flat, postBuild: dust2FlatPostBuild, spawnsFn: dust2FlatSpawnList,
-      spawns: { blue: { x: -11, z: 44, yaw: 0, name: 'T Spawn' }, red: { x: 8.5, z: -30, yaw: Math.PI, name: 'CT Spawn' } },
+      spawns: { blue: { x: 8.5, z: -30, yaw: Math.PI, name: 'CT Spawn' }, red: { x: -11, z: 44, yaw: 0, name: 'T Spawn' } },
       miniLabels: [{ t: 'A', x: 32, z: -35.2 }, { t: 'B', x: -31, z: -38.3 }],
       routes: {
-        blue: [
+        red: [
           [[-12, 44], [-6, 30], [-6, 20], [-2, 20], [12, 20], [21, 26], [21, 14], [30, 2], [40, -12], [36, -28], [32, -34]],
           [[-12, 44], [-6, 30], [-6, 20], [-2, 14], [5.5, 10], [5.5, -4], [8, -11], [14, -12], [14, -22], [14, -32], [24, -34], [32, -34]],
           [[-12, 44], [-20, 42], [-30, 40], [-40, 30], [-40, 22], [-36, 14], [-36, 4], [-36, -5], [-35, -11], [-35, -20], [-31, -30], [-31, -38], [-31, -42]],
           [[-12, 44], [-6, 30], [-6, 20], [-2, 12], [0, 0], [0, -12], [-8, -9], [-16, -9], [-22, -9], [-25, -6], [-35, -5], [-35, -11], [-35, -20], [-40, -30], [-31, -38]],
           [[-12, 44], [-6, 30], [-6, 20], [-2, 12], [0, 4], [0, -12], [-3.5, -18], [2, -20], [4, -28], [8, -34]]
         ],
-        red: [
+        blue: [
           [[8, -30], [14, -30], [15, -24], [22, -34], [32, -34]],
           [[8, -30], [0, -30], [0, -22], [-3.5, -17], [0, -4], [2, 14], [-6, 30], [-12, 44]],
           [[8, -30], [0, -30], [-10, -30], [-20, -30], [-24, -30], [-30, -38], [-31, -41]],

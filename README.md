@@ -53,6 +53,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Şarjör değiştirme süresi | `weapons/` içindeki silah: `reloadFast` (şarjörde mermi varken), `reloadTime` (silah boşken) |
 | Şarjör değiştirirken elin yeri ve adımların zamanı | `weapons/` içindeki silah, `reload` satırları (`t` zamanlar, `mag` şarjörü tutan el, `cock` / `bolt` silahı kuran el) |
 | Şarjör değiştirirken silahın elde duruşu | `game/weapons/reload-view.js` → `RELOAD_VIEW` |
+| Silahı ele alınca kurma | Kuralı ve sesi `game/weapons/draw-cock.js`; anları ve elin yeri silahın kendi dosyasında, `reload` içindeki `draw` satırı (satır silinirse o silah kurulmaz) |
 | Şarjör kuralları (mermi ne zaman dolar, yarıda kesilince ne olur) | `game/weapons/reload.js` |
 | Rakibin şarjör sesinin duyulduğu uzaklık (15 m) | `game/character/soldier-reload.js` → `RELOAD_HEAR` |
 | Yere düşen şarjörün kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
@@ -92,10 +93,12 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Maç yükleme ekranı: süresi (3 sn), ipuçları | `game/ui/match-loading.js` → `LOAD_MIN`, `LOAD_TIPS` (görünüş `css/loading.css`) |
 | Süre dolunca verilen silahlar | `maps/` içindeki harita, `buy` satırı |
 | Silah menüsündeki resimler | `game/ui/weapon-info.js`, dosyaları `previews/weapons/` |
-| Envanter ekranı ve bıçak listesi | `game/ui/inventory.js`, bıçaklar `game/weapons/knife-looks.js` → `KNIFE_LOOKS`, görünüşü `css/inventory.css` |
+| Envanter ekranı, ajan ve bıçak listesi | `game/ui/inventory.js`, ajanlar `game/character/agents.js` → `AGENT_IDS`, bıçaklar `game/weapons/knife-looks.js` → `KNIFE_LOOKS`, görünüşü `css/inventory.css` |
 | Ayarlar ekranının bölümleri | `index.html` → `data-pane="settings"` içindeki `setpart` blokları (bölüm sırası `subbtn` düğmeleri), görünüşü `css/settings.css` |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
 | Ana menüde askerin durduğu yer | `maps/` içindeki harita, `menu: [x, z]` satırı (yoksa oyun açık bir yer seçer) |
+| Grafik kalitesi: Düşük / Orta / Yüksek ne yapar, gölge ayrıntısı, en düşük çözünürlük | `game/core/video.js` → `VIDEO_SETS`, `SHADOW_SETS`, `SCALE_MIN` |
+| Tam ekranda tarayıcıya gitmeyen tuşlar | `game/core/fullscreen.js` → `FULL_KEYS` |
 | İlk FPS sınırı (ekranın Hz değeri) | `game/ui/settings.js` → `fpsFromScreen`; seçilebilen değerler aynı dosyada `FPS_STEPS` |
 | Zıplarken silahın, kasaya çıkarken gözün yumuşaklığı | `game/weapons/view-clips.js` → `RUN_POSE_RATE`, `game/player/movement.js` → `STEP_EASE_RATE` |
 | Oyuncuların birbirine çarpması: hangi modda kim engel, ne kadar yaklaşılır | `game/player/bodies.js` → `bodySolid`, `BODY_GAP` |
@@ -115,6 +118,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
 | Bot isimleri | `game/bots/bot-list.js` |
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
+| Ajanların modeli ve renkleri | `game/character/agents.js` (seçim ve kayıt: `agent-looks.js`) |
+| Hangi takım saldırır, hangisi savunur | `game/core/state.js` → `ATTACK`, `DEFEND`; doğuş yerleri harita dosyasındadır |
 | Vurulanın ne kadar savrulduğu (silaha göre), düşme hızı | `game/character/ragdoll.js` → `RAG_PUSH`, `RAG_GRAV` |
 | Elin silahı nereden tuttuğu | `weapons/` içindeki silah, `hold` satırları |
 | Silahın yuvarlak hatlı ve pahlı parçaları (AK-47, Deagle, AWP dürbünü) | `weapons/` içindeki silah, `loft`, `slabX`, `slabZ`, `turn` ve `lens` satırları (tanımları `game/weapons/materials.js`) |
@@ -155,7 +160,7 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
 1. `maps/kaldrix.js` dosyasını kopyala (ör. `maps/yeni.js`). En alttaki
    `M.kaldrix` adını `M.yeni` yap; `name`, `desc`, doğuşlar ve yolları düzenle.
    `buy` satırı, oyuncu silah seçmezse hangi takıma ne verileceğini söyler;
-   silersen mavi AK-47, kırmızı M4A4 alır (ikisi de USP-S ile).
+   silersen mavi M4A4, kırmızı AK-47 alır (ikisi de USP-S ile).
 2. `index.html` altındaki "Haritalar" grubuna `maps/yeni.js` satırını ekle.
 3. `index.html` içinde bir `mcard` düğmesini kopyala, `data-map="yeni"` yap.
 4. `previews/` klasörüne `yeni.jpg` (kart) ve `yeni_hero.jpg` (sabit arka plan ve maç
@@ -225,6 +230,7 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `deagle-oncesi` yeni Deagle ve AWP'nin camlı dürbününden önceki,
   `karambit-oncesi` karambit, envanter ve bölümlü ayarlar ekranından önceki,
   `karambit-tutus-oncesi` karambitin yeni tutuşundan önceki,
+  `ajan-oncesi` ajanlardan ve bomba rollerinin yer değiştirmesinden (kırmızı kurar, mavi imha eder) önceki,
   `bicak-inceleme-oncesi` bıçağa bakarken bileğin düzeltilmesinden önceki hâli,
   `block-oncesi` oyuncuların birbirinin içinden geçebildiği hâli.
   `_yedek/ak-eski/` yalnız eski AK'nin, `_yedek/deagle-awp-eski/` eski Deagle ve AWP'nin,
@@ -233,8 +239,12 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   indirdiği el bombasının, `_yedek/oldurme-listesi-eski/` bomba adını karşı dilde yazan öldürme
   listesinin, `_yedek/hayalet-oyuncu-eski/` canı 0,3 kalan oyuncunun karşıda ölü göründüğü hasar
   hesabının, `_yedek/sis-silah-eski/` tabanı kesik duran sisin ve ölenin iki silah düşürdüğü
-  hâlin dosyalarıdır.
+  hâlin, `_yedek/grafik-ayari-oncesi/` grafik kalitesi ve tam ekran ayarlarından önceki hâlin,
+  `_yedek/silah-cekme-eski/` silah ele alınınca kurma hareketi eklenmeden önceki,
+  `_yedek/kurma-bekleme-eski/` kurma bitmeden ateş edilebildiği hâlin dosyalarıdır.
   Oyun bunları kullanmaz.
+- Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
+  çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.
 - Silah menüsündeki resimler `previews/weapons/` içindeki PNG dosyalarıdır; modeli
   değiştirirsen resim kendiliğinden değişmez.
 
@@ -263,7 +273,11 @@ değişince sahne de değişir. Bölümler soldadır:
   öldürme hedefi ve süre (∞ sınırsız), casual'da maçı alan tur sayısı (8 / 13 / 20 / 30 / 50, başta 13). Bot sayısı 0–15
   arasıdır; oyunu ilk kez açanda 0'dır. Toplam takım mevcudu 15'i geçemez; kendi takımında en fazla 14 bot
   olabilir (15. kişi sensin), karşı takımda 15 bot olabilir. 1v1'de bot sayısı görünmez.
-- **ENVANTER:** Maçta taşıyacağın bıçak: **Klasik Bıçak** (başta seçili) ya da **Karambit**. Yalnız görünüşü
+- **ENVANTER:** Mavi ve kırmızı takım için **ayrı ayrı** ajanın: mavide Klasik, **Kalkan, Poyraz, Derin, Devre**;
+  kırmızıda Klasik, **Akrep, Kor, Zehir, Balyoz**. Hangi takımdaysan o takımın ajanı olursun; devre arasında taraf
+  değişince ajanın da değişir. Yalnız görünüştür: can, hız ve isabet yerleri aynıdır. Ekrandaki kolların ve çok
+  oyunculuda öbür oyuncuların gördüğü asker de değişir; botlar klasik askerdir. Tıkladığın ajan sağda durur.
+  Altında maçta taşıyacağın bıçak: **Klasik Bıçak** (başta seçili) ya da **Karambit**. Yalnız görünüşü
   değişir; hasar, hız ve menzil aynıdır. Seçim kaydedilir, maçın ortasında da değişir, öbür oyuncular da
   seçtiğin bıçağı görür. Silahlar maçta seçilir (aşağıda "Silah menüsü").
 - **ÇOK OYUNCULU:** Oda açma ve odaya katılma (aşağıda "Çok Oyunculu").
@@ -272,14 +286,15 @@ değişince sahne de değişir. Bölümler soldadır:
     **kapalıdır**; çok oyunculuda yalnızca **lobi sahibi** açabilir.
   - **Genel:** dil (Türkçe / English; ilk açılışta sistemin dili Türkçeyse Türkçe, değilse İngilizce gelir),
     ses, mini harita ve oyun içi yazılar.
-  - **Görüntü:** parlaklık, görüş açısı (FOV, 60-95, varsayılan 65°), FPS sınırları, **Kar yağışı** (karlı
+  - **Görüntü:** ekran (pencereli / tam ekran), parlaklık, görüş açısı (FOV, 60-95, varsayılan 65°), grafik
+    kalitesi (aşağıda), FPS sınırları, **Kar yağışı** (karlı
     haritalarda yağan karı kapatır) ve **Sabit arka plan** (menüde 3B sahne yerine haritanın resmi görünür,
     zayıf bilgisayarı yormaz).
   - **Fare ve nişan:** fare hassasiyeti, ham fare girişi, nişan çizgisi (renk / boyut / kalınlık / boşluk /
     nokta / harekette açılma).
   - **Kontroller:** bütün tuşlar (aşağıda "Kontroller").
-- **Takım:** Sağ alttaki düğmelerden Mavi Takım (güney) veya Kırmızı Takım
-  (kuzey).
+- **Takım:** Sağ alttaki düğmelerden Mavi Takım veya Kırmızı Takım
+  (bomba haritalarında kırmızı saldırır, mavi savunur).
 - **Profil:** Sol alttaki adına tıkla; adını buradan değiştirirsin. Ad; profil,
   skor tablosu, öldürme akışı ve çok oyunculu maçta görünür. Boş bırakılamaz;
   çok kısa yazarsan eski adın kalır.
@@ -289,6 +304,22 @@ ikisi de ekranının Hz değerine ayarlanır (en az 60, en çok 400); sonra yaln
 Ekranın 144 Hz ise en akıcı görüntü 144'te olur; üstünü seçersen sayı artar
 ama ekran saniyede 144 kareden fazlasını gösteremez. Atış hızı ve zıplama her
 FPS'te aynıdır.
+
+**Grafik kalitesi** (Ayarlar → Görüntü) yalnız kendi bilgisayarını etkiler, herkes **Yüksek** ile başlar:
+
+| Hazır ayar | Gölgeler | Kenar yumuşatma |
+| --- | --- | --- |
+| **Düşük** | Basit: haritanın gölgesi bir kez çizilir, askerlerin altında yuvarlak gölge olur | Kapalı |
+| **Orta** | Orta: gerçek gölge, daha az ayrıntı | Açık |
+| **Yüksek** | Yüksek: yumuşak ve ayrıntılı | Açık |
+
+Gölge ve kenar yumuşatma ayrı ayrı da seçilir. Kenar yumuşatma ancak sayfa yenilenince değişir.
+**Çözünürlük ölçeği** (%70–100) oyunu daha az noktayla çizer; yazılar, nişangah ve menü net kalır. Sis ve flaş
+her kalitede aynıdır. Tek fark: Basit gölgede köşeden uzanan asker gölgesi görünmez.
+
+**Tam ekran:** tarayıcı buna yalnız bir tıklamayla izin verir; ayar açıksa ilk tıklamada geçilir. Chrome ve Edge'de
+(site https ise) tam ekrandayken `Ctrl+W` sekmeyi kapatmaz, `Esc` menüyü açar; tam ekrandan çıkmak için `Esc` basılı
+tutulur. Öbür tarayıcılarda `Esc` tam ekrandan da çıkarır, oyuna dönünce yeniden geçilir.
 
 **Oyun içi yazılar** (Ayarlar → Genel): başta yalnız FPS, ping ve bölge adı görünür. Takım adı, tuş
 yardımı, harita ve öldürme sayısı buradan açılır; **HEPSİNİ GİZLE** hepsini kapatır.
@@ -419,13 +450,13 @@ Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha ç
 
 ### Bomba (Dust II Flat ve Ayaz)
 
-- **Mavi** saldırır, **kırmızı** savunur. Bomba her tur mavi takımdan birine verilir; sırtında
-  görünür, taşıyan ölünce düşer, üstünden geçen mavi oyuncu alır.
+- **Kırmızı** saldırır, **mavi** savunur. Bomba her tur kırmızı takımdan birine verilir; sırtında
+  görünür, taşıyan ölünce düşer, üstünden geçen kırmızı oyuncu alır.
 - `7` ile ele alınır, elindeyken sırtında görünmez. **A** ya da **B** bölgesinde `E` (bomba elindeyse `Sol tık` da olur)
   3 saniye basılı tutunca kurulur, 40 saniye sonra patlar.
-- Kırmızı, bombanın yanında `E` tuşunu 10 saniye, **imha kiti** varsa 6 saniye basılı tutarak imha eder. Kurarken ve imha
+- Mavi, bombanın yanında `E` tuşunu 10 saniye, **imha kiti** varsa 6 saniye basılı tutarak imha eder. Kurarken ve imha
   ederken eğilir, ateş edemezsin; tuşu bırakırsan iş baştan başlar.
-- Bomba kurulduysa mavilerin hepsi ölse de tur bitmez: kırmızı bombayı imha etmek zorundadır.
+- Bomba kurulduysa kırmızıların hepsi ölse de tur bitmez: mavi bombayı imha etmek zorundadır.
 - Patlama 22 metreye kadar yakar, duvar korumaz.
 
 ### Para
@@ -434,23 +465,23 @@ Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha ç
 - Turu kazanana $3250 (bombayla kazanana $3500), kaybedene $1400; üst üste kaybettikçe
   $3400'e kadar artar.
 - Öldürme $300 (AWP $100, bıçak $1500), bomba kurma ya da imha $300. Bombayı kurup kaybeden
-  mavi takım kişi başı $800 daha alır.
+  kırmızı takım kişi başı $800 daha alır.
 - Turu sağ bitirenin silahları, zırhı ve bombaları kalır, mermisi dolar (tabancasını
   attıysa, tüfeği olsa da, takımının tabancası verilir); ölen yalnız
   tabancayla başlar.
 
 | Alınan | Fiyat | Kim alabilir |
 | --- | --- | --- |
-| AK-47 | $2700 | mavi |
-| M4A4 | $3100 | kırmızı |
+| AK-47 | $2700 | kırmızı |
+| M4A4 | $3100 | mavi |
 | AWP | $4750 | herkes |
-| Glock-18 | $200 | mavi (tur başında bedava gelir) |
-| USP-S | $200 | kırmızı (tur başında bedava gelir) |
+| Glock-18 | $200 | kırmızı (tur başında bedava gelir) |
+| USP-S | $200 | mavi (tur başında bedava gelir) |
 | Deagle | $700 | herkes |
 | Zırh | $650 | herkes |
 | Zırh + kask | $1000 (zırhın doluysa kask $350) | herkes |
 | El bombası / flaş (en çok 2) / sis | $300 / $200 / $300 | herkes |
-| İmha kiti (bomba haritaları) | $400 | kırmızı |
+| İmha kiti (bomba haritaları) | $400 | mavi |
 
 - Satın alma kendi doğuş bölgende, tur başladıktan 20 saniye sonrasına kadar olur.
 - **İade:** aynı turda aldığın şeyi, satın alma süresi bitmeden menüdeki **İADE** düğmesiyle (ya da
@@ -511,7 +542,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Maça girince menü kendiliğinden açılır; **15 saniye** içinde bir tüfek ve bir
   tabanca seçersin (`1`–`6` tuşları ya da fare). Bu sırada hasar almazsın.
 - Süre dolarsa seçmediğin silahı oyun verir: **harita ve takıma göre**. Örneğin
-  Dust II'de ve Ayaz'da mavi AK-47, kırmızı M4A4; Köy'de M4A4 + Deagle; Banana 1v1'de iki
+  Dust II'de ve Ayaz'da mavi M4A4, kırmızı AK-47; Köy'de M4A4 + Deagle; Banana 1v1'de iki
   tarafa da AK-47 + Deagle.
 - Maç sırasında **kendi takımının doğuş bölgesinde** `B` ile menüyü açıp silahını
   değiştirirsin; aldığın silah dolu gelir. Silahlar ücretsizdir. Bölgeden
@@ -531,6 +562,13 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 Üzerinde bir tüfek ve bir tabanca taşırsın. Slotlar: `1` tüfek, `2` tabanca, `3` bıçak, `4` sis,
 `5` flaş, `6` HE. **Şarjör boşalınca yedek mermi varsa otomatik olarak
 şarjör değiştirilir**; AWP'de bu, sürgü hareketi bittikten sonra olur.
+
+### Silahı ele alma
+
+- Silah değiştirince ya da yerden tüfek alınca silah önce **kurulur**, kurma bitmeden ateş edilmez:
+  AK-47 0,80 sn, M4A4 0,78 sn, AWP 0,96 sn, tabancalar 0,70 sn. Botlar da bekler.
+- AWP'de kurarken basılan dürbün, kurma bitince açılır.
+- Doğduğunda silah kurulu gelir. Bıçak ve bombalarda kurma yoktur.
 
 ### Şarjör değiştirme
 
@@ -670,7 +708,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   - Her takım tur başında bir plan seçer: hızlı giriş, iki yoldan aynı anda giriş, bir
     bölgede ses yapıp ötekine girme (aldatma), yayılıp bekleme… Tutmayan plan bir dahaki
     sefere daha az seçilir. Planı takım sohbetine yazarlar.
-  - Mavi botlar bombayı taşır, kurar ve korur; düşen bombayı alır. Kırmızı botlar bölgeleri
+  - Kırmızı botlar bombayı taşır, kurar ve korur; düşen bombayı alır. Mavi botlar bölgeleri
     bölüşür, saldırılan yere yardıma koşar, bombayı imha eder.
   - Önünü görür, arkasını görmez. Silah ve koşma sesini duyar; `Shift` ile yürürsen duymaz.
     Gördüğünü takımıyla paylaşır.
@@ -789,7 +827,7 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 | Harita | Özellik |
 | --- | --- |
 | **Dust II Flat** | Radar düzeninin düz zeminli yeniden yapımı: Long A, Mid/Catwalk, A Short, tüneller, B kapıları ve Pit hattı. Mid, Long ve B girişlerinde aralık kapılar, çatılı ve lambalı tüneller, arabalar, kum torbaları, A/B tabelaları, boyalı bomba bölgeleri. Duvarlar ayrı ayrı binalardır; rengi nerede olduğunu söyler: A tarafı kiremit, B tarafı petrol mavisi, T tarafı aşı boyası, orta ve CT kireç rengi. |
-| **Ayaz** | Karlı bir istasyon kasabası (84 × 88 m), bomba imha. Mavi güneyde, kırmızı kuzeyde doğar; doğuşlar birbirini görmez. **A Peron**: açık, vagonlarla bölünmüş uzun görüş (güneyden Raylar, ortadan Bekleme Salonu, kuzeyden Bağlantı ve Ambar Arkası). **B Depo**: kapalı, yakın mesafe, direkler ve kazan (güneyden Tünel ve Fırın Sokağı, kuzeyden Bağlantı ve Depo Arkası). Ortada donmuş çeşmeli Meydan ve saat kulesi. Duvar nerede olduğunu söyler: kırmızı tuğla istasyon (A), tahta depo ve fırın (B), taş kömürlük, sıvalı evler orta. Mavinin bölgelere koşusu 16-17, kırmızının 8-9, A ile B arası 13 saniye. Kar yağar (ayarlardan kapanır), kaydırmaz; karda ve tahtada ayak sesi değişir, sis bombası karda seçilsin diye biraz gridir. |
+| **Ayaz** | Karlı bir istasyon kasabası (84 × 88 m), bomba imha. Kırmızı güneyde, mavi kuzeyde doğar; doğuşlar birbirini görmez. **A Peron**: açık, vagonlarla bölünmüş uzun görüş (güneyden Raylar, ortadan Bekleme Salonu, kuzeyden Bağlantı ve Ambar Arkası). **B Depo**: kapalı, yakın mesafe, direkler ve kazan (güneyden Tünel ve Fırın Sokağı, kuzeyden Bağlantı ve Depo Arkası). Ortada donmuş çeşmeli Meydan ve saat kulesi. Duvar nerede olduğunu söyler: kırmızı tuğla istasyon (A), tahta depo ve fırın (B), taş kömürlük, sıvalı evler orta. Kırmızının bölgelere koşusu 16-17, mavinin 8-9, A ile B arası 13 saniye. Kar yağar (ayarlardan kapanır), kaydırmaz; karda ve tahtada ayak sesi değişir, sis bombası karda seçilsin diye biraz gridir. |
 | **Aim Redline** | Depo salonu: alt yarısı yeşil boyalı beyaz tuğla duvarlar, çelik direkler, demir çerçeveli pencereler, çelik makaslı ve ışıklıklı sac tavan, asma lambalar. Mavi ve kırmızı kepenk takımların tarafını gösterir; siperler tahta kasa, konteyner ve varildir. |
 | **AWP Lego 2** | Lego kalesi arenası: altın üs, iki yönlü rampa, güvertede yürünebilir platform, tam ortada deliğin üzerinde dört kapılı kule, kemerli doğu-batı tüneli, rampaların korkulukları geçilmez, delikten güverteye çıkan ve dış cephelerdeki tırmanılabilir kırmızı merdivenler, mavi/kırmızı/yeşil baseplate doğuş alanları; **yalnızca AWP + Deagle** (bıçak ve bombalar dahil). |
 | **Köy** | Büyük köy TDM haritası (~160 × 192 m): iki doğuşu bağlayan ana cadde, doğu/batı bulvarları, çarşı sokakları, çeşmeli merkez alanı, değirmen ve çan avluları, ahır ve meyve bahçesi. Ege köyü görünümünde: kireç ve krem sıva, taş zemin kat, tahta kepenk, cumba, kiremit çatı, arnavut kaldırımı. Her cephe birkaç eve bölünür, komşu evler birbirine benzemez. Çeşme, kuyu, araba, saman yığını, tezgâh, çit, bahçe ve yapıların hepsi çarpışmalıdır. Doğuşlar çapraz yanlarda ~171 m arayla durur; ana caddenin merkezinde iki ev ve yüksek saman yığınları doğuşlar arasındaki düz görüş hattını keser. Arka sokaklarla kuşatma rotaları açılır. |

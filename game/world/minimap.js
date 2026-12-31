@@ -152,7 +152,7 @@ function radarSites() {
 }
 function radarBomb() {
   var on = bomb.st === 'planted', p, blink;
-  if (!on && !(bomb.st === 'ground' && (watching || player.team === 'blue'))) return;
+  if (!on && !(bomb.st === 'ground' && (watching || player.team === ATTACK))) return;
   p = radarClamp(radarPoint(bomb.x, bomb.z), 8);
   blink = on && bomb.beepAt - bomb.left < 0.2;
   if (blink) { mctx.strokeStyle = 'rgba(255,74,54,0.9)'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(p.x, p.y, 9, 0, 6.283); mctx.stroke(); }
@@ -160,7 +160,7 @@ function radarBomb() {
   mctx.beginPath(); mctx.rect(p.x - 4.5, p.y - 3.5, 9, 7); mctx.stroke(); mctx.fill();
 }
 function radarUnits(now) {
-  var i, t, g, p, s, key, showCarrier = bomb.st === 'carried' && (watching || player.team === 'blue'), left, me = specTarget();
+  var i, t, g, p, s, key, showCarrier = bomb.st === 'carried' && (watching || player.team === ATTACK), left, me = specTarget();
   for (i = radarDead.length - 1; i >= 0; i--) {
     s = radarDead[i]; left = 1 - (now - s.at) / 6000;
     if (left <= 0) { radarDead.splice(i, 1); continue; }

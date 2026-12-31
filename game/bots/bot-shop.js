@@ -10,6 +10,7 @@ function botGunIdx(t) { return t.kit ? (t.kit.rifle >= 0 ? t.kit.rifle : t.kit.p
 function botHoldGun(t) {
   var i = botGunIdx(t);
   t.gunId = i >= 0 ? WEAPONS[i].id : 'knife';
+  if (t.curGunId !== t.gunId) t.gunAt = performance.now() / 1000 + cockTime(t.gunId);      // oyuncu gibi: silahını kurmadan ateş edemez
   setAvatarWeapon(t, t.gunId, true);
 }
 // tur başı: paralı haritada yalnız tabanca, serbest haritada her şey tamam
@@ -42,9 +43,9 @@ function botBuyArmor(t) {
   if (botPay(t, shopOf.helm.price)) { t.armor = 100; t.helmet = true; }
   else if (botPay(t, shopOf.vest.price)) t.armor = 100;
 }
-function botBuyCutter(t, chance) { if (t.team === 'red' && bombOn() && !t.cutter && Math.random() < chance && botPay(t, shopOf.kit.price)) t.cutter = true; }
+function botBuyCutter(t, chance) { if (t.team === DEFEND && bombOn() && !t.cutter && Math.random() < chance && botPay(t, shopOf.kit.price)) t.cutter = true; }
 function botBuyNades(t, keep) {
-  var want = t.team === 'blue' ? ['flash', 'smoke', 'he', 'flash'] : ['smoke', 'he', 'flash'];
+  var want = t.team === ATTACK ? ['flash', 'smoke', 'he', 'flash'] : ['smoke', 'he', 'flash'];
   want.forEach(function (id) {
     if (t.kit.nades[id] < shopOf[id].max && t.cash - shopOf[id].price >= keep && Math.random() < 0.8) { t.cash -= shopOf[id].price; t.kit.nades[id]++; }
   });
@@ -54,7 +55,7 @@ function botsShop() {
   ['blue', 'red'].forEach(function (team) {
     var bots = localBots().filter(function (t) { return t.team === team; });
     if (!bots.length) return;
-    var gun = team === 'blue' ? 'rifle' : 'rifle2', price = shopOf[gun].price, first = round.n === 1 || round.n === roundGoal, ready = 0, awp = false;
+    var gun = team === ATTACK ? 'rifle' : 'rifle2', price = shopOf[gun].price, first = round.n === 1 || round.n === roundGoal, ready = 0, awp = false;
     bots.forEach(function (t) { if (t.kit.rifle >= 0 || t.cash >= price + 650) ready++; });
     // devre bitiyor ya da maç gidiyorsa para saklamanın anlamı yok
     var last = round.n === roundGoal - 1 || matchScore[otherTeam(team)] === roundGoal - 1, all = ready >= bots.length * 0.6;

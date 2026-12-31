@@ -11,13 +11,16 @@
 .setpart.on{display:block}
 .setpart .panel{margin-bottom:14px}
 /* tek ayar: solda adı, sağda kontrolü */
-.srow{display:grid;grid-template-columns:minmax(0,1fr) 270px 52px;align-items:center;gap:0 16px;min-height:46px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:var(--t2);color:#d6dbe0}
+.srow{display:grid;grid-template-columns:minmax(130px,1fr) minmax(80px,270px) 52px;align-items:center;gap:0 16px;min-height:46px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:var(--t2);color:#d6dbe0}
 .section-title+.srow,.chprev+.srow{border-top:0}
 .srow small{display:block;margin-top:2px;font-size:var(--t1);line-height:1.4;color:#97a1ab}
 .srow>b{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
 .srow>.seg,.srow>.switch,.srow>input[type=color]{grid-column:2/-1;justify-self:end}
+.srow>.seg{max-width:none}
 .srow>input[type=color]{width:52px;height:28px;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:4px;background:none;cursor:pointer}
 .srow>.numbox{width:100%;padding:4px 6px}
+.aawait{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 10px;font-size:var(--t1);color:#ffd08a}
+.aawait[hidden]{display:none}
 .devopen{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
 .devopen .hint{margin:0}
 .devopen .btn{flex:none}

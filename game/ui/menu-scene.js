@@ -102,8 +102,9 @@ function removeMenuSoldier() {
   disposeSoldier(menuSoldier);
   menuSoldier = null;
 }
-function menuSoldierWeapon() {
-  return selectedMenuTab === 'inventory' ? 'knife' : WEAPONS[effectiveRifle()].id;
+function menuSoldierWeapon(team) {
+  if (invShow.knife) return 'knife';
+  return WEAPONS[recommendedLoadout(team).rifle].id;      // o takımın bu haritadaki tüfeği
 }
 
 /* duruşlar: silah göğüs önünde çapraz (tüfek), iki elle aşağıda (tabanca).
@@ -189,11 +190,11 @@ function updateMenuScene(dt) {
     menuShadow.position.set(menuSpot.x, 0.075, menuSpot.z);
     scene.add(menuShadow);
   }
-  if (!menuSoldier || menuSoldier.team !== matchTeam) {
-    removeMenuSoldier();
-    menuSoldier = buildMenuSoldier(matchTeam);
-  }
-  var id = menuSoldierWeapon();
+  if (selectedMenuTab !== 'inventory') { invShow.team = ''; invShow.knife = false; }
+  var team = invShow.team || matchTeam, id = menuSoldierWeapon(team);       // envanterde öbür takımın ajanına da bakılır
+  if (!menuSoldier) menuSoldier = buildMenuSoldier(team);
+  setAvatarTeam(menuSoldier, team);
+  setAvatarAgent(menuSoldier, agentCode());
   setAvatarKnife(menuSoldier, knifeLook);
   if (menuSoldier.curGunId !== id) setAvatarWeapon(menuSoldier, id, true);
 
@@ -202,9 +203,9 @@ function updateMenuScene(dt) {
     : menuSpot.mid + Math.sin(menuPhase / Math.max(0.35, menuSpot.half)) * menuSpot.half;
   poseMenuSoldier(dt, performance.now() / 1000, ang);
 
-  // bölüm açıkken asker sağdaki boşluğa kayar; envanterde kamera yaklaşır ve bıçağı ortalar
+  // bölüm açıkken asker sağdaki boşluğa kayar; bıçak seçerken kamera yaklaşır ve bıçağı ortalar
   var ease = Math.min(1, dt * 5), w = window.innerWidth, h = window.innerHeight;
-  var gun = selectedMenuTab === 'inventory', awp = id === 'sniper';                    // AWP uzun: daha çok yer ister
+  var gun = invShow.knife, awp = id === 'sniper';                    // AWP uzun: daha çok yer ister
   var wantDist = gun ? 2.5 : MENU_DIST;
   var pxPerM = h / (2 * wantDist * Math.tan(MENU_FOV * Math.PI / 360));
   var wantX = w / 2 - menuFreeCenter() + (selectedMenuTab === 'play' ? 0 : (awp ? 0.3 : 0.2) * pxPerM), wantY = gun ? -h * 0.16 : 0;

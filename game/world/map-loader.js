@@ -152,6 +152,7 @@ function loadMap(id) {
   fitSunShadow();
   syncMapKit();
   buildWallsAndFloor();
+  shadowDirty = true;
   buildMinimap();
   rebuildMapSpawns();
   if (typeof respawn === 'function') respawn();

@@ -73,7 +73,7 @@
 
   M.redline = {
       name: 'Aim Redline', desc: txt('Depo salonu · kasa düelloları · hızlı tempo'), theme: 'warehouse',
-      buy: { blue: ['rifle', 'pistol'], red: ['rifle2', 'pistol'] },
+      buy: { blue: ['rifle2', 'pistol'], red: ['rifle', 'pistol'] },
       casual: { bomb: false, money: false, freeze: 3 },      // turlu mod: karşı takımı bitiren kazanır, silah serbest; tur başında 3 sn beklenir
       wallH: 7.5, restricted: false, build: buildRedline, postBuild: redlinePostBuild, spawnsFn: redlineSpawnList,
       spawns: { blue: { x: -10.4, z: 0, yaw: -Math.PI / 2, name: txt('Mavi Spawn') }, red: { x: 10.4, z: 0, yaw: Math.PI / 2, name: txt('Kırmızı Spawn') } },

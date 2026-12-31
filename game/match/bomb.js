@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Casual: bomba
-   Taşıma, düşürme, kurma, imha ve patlama. Bomba her tur mavi takımdan birine verilir.
+   Taşıma, düşürme, kurma, imha ve patlama. Bomba her tur saldıran takımdan (kırmızı) birine verilir.
    Bölgelerin yeri harita dosyasındaki "sites" satırındadır. Çok oyunculuda her şeye oda sahibi karar verir. */
 'use strict';
 
@@ -98,13 +98,13 @@ function bombEvent(ev) {
   var mine = bomb.by === myKey();
   if (ev === 'give' || ev === 'take') {
     if (mine) { showBuyNote(txt('Bomba sende · A ya da B bölgesinde {0} ile kur · {1} ile eline al', bindLabel('use'), bindLabel('bomb'))); playEquip('pistol'); }
-    else if (ev === 'take' && inTeam('blue')) showBuyNote(txt('Bombayı bir arkadaşın aldı'));
+    else if (ev === 'take' && inTeam(ATTACK)) showBuyNote(txt('Bombayı bir arkadaşın aldı'));
   } else if (ev === 'drop') {
-    if (inTeam('blue')) showBuyNote(txt('Bomba yere düştü'));
+    if (inTeam(ATTACK)) showBuyNote(txt('Bomba yere düştü'));
   } else if (ev === 'plant') {
     round.planted = true;
     playBombPlanted(nadeVolume(bomb.x, bomb.z, 60));
-    roundBanner(txt('BOMBA KURULDU'), watching ? txt('{0} BÖLGESİ', bomb.site) : txt('{0} bölgesi · {1}', bomb.site, (player.team === 'blue' ? txt('patlayana kadar koru') : txt('imha et'))), 'blue', 3.5);
+    roundBanner(txt('BOMBA KURULDU'), watching ? txt('{0} BÖLGESİ', bomb.site) : txt('{0} bölgesi · {1}', bomb.site, (player.team === ATTACK ? txt('patlayana kadar koru') : txt('imha et'))), ATTACK, 3.5);
   } else if (ev === 'defuse') playBombDefused(nadeVolume(bomb.x, bomb.z, 60));
   else if (ev === 'boom') bombBoom();
   casualHud();
@@ -114,9 +114,9 @@ function bombEvent(ev) {
 function bombGive() {
   if (!bombOn()) return;
   var keys2 = [];
-  if (inTeam('blue')) keys2.push(myKey());
-  for (var id in mpGuests) if (mpGuests[id].team === 'blue' && mpGuests[id].joined) keys2.push('p:' + id);
-  localBots().forEach(function (t) { if (t.team === 'blue') keys2.push(botKey(t)); });
+  if (inTeam(ATTACK)) keys2.push(myKey());
+  for (var id in mpGuests) if (mpGuests[id].team === ATTACK && mpGuests[id].joined) keys2.push('p:' + id);
+  localBots().forEach(function (t) { if (t.team === ATTACK) keys2.push(botKey(t)); });
   if (!keys2.length) return;
   bomb.st = 'carried'; bomb.by = keys2[Math.floor(Math.random() * keys2.length)]; bomb.from = '';
   bombTell('give');
@@ -155,7 +155,7 @@ function bombDefused(key) {
   bomb.st = 'done'; bomb.by = key;
   bombTell('defuse');
   payOne(payKeyOf(key), CASH_JOB, txtNet('bombayı imha ettin'));
-  casualWin('red', 'defuse');
+  casualWin(DEFEND, 'defuse');
   return true;
 }
 // para kime yazılır: bot kontrol eden oyuncunun kazandığı bota gider
@@ -168,21 +168,21 @@ function bombHost(dt) {
   var u, i, best = '', bd = BOMB_TOUCH;
   if (bomb.st === 'carried') {
     u = unitAt(bomb.by);
-    if (u && u.up && u.team === 'blue') { bomb.x = u.x; bomb.y = u.y; bomb.z = u.z; }
+    if (u && u.up && u.team === ATTACK) { bomb.x = u.x; bomb.y = u.y; bomb.z = u.z; }
     else bombFall(bomb.x, bomb.y + 0.9, bomb.z, (Math.random() - 0.5) * 2, 1, (Math.random() - 0.5) * 2);      // taşıyan öldü ya da ayrıldı
   } else if (bomb.st === 'ground' && round.phase !== 'over') {
     var cand = [myKey()].concat(Object.keys(mpGuests).map(function (id) { return 'p:' + id; }));
     localBots().forEach(function (t) { cand.push(botKey(t)); });
     for (i = 0; i < cand.length; i++) {
       u = unitAt(cand[i]);
-      if (!u || !u.up || u.team !== 'blue' || (cand[i] === bomb.from && bomb.at < 1.3)) continue;
+      if (!u || !u.up || u.team !== ATTACK || (cand[i] === bomb.from && bomb.at < 1.3)) continue;
       var d = Math.sqrt((u.x - bomb.x) * (u.x - bomb.x) + (u.z - bomb.z) * (u.z - bomb.z));
       if (d < bd && Math.abs(u.y - bomb.y) < 1.5) { bd = d; best = cand[i]; }
     }
     if (best) { bomb.st = 'carried'; bomb.by = best; bomb.fall = null; bombTell('take'); }
   } else if (bomb.st === 'planted' && bomb.left <= 0) {
     bomb.st = 'done';
-    if (round.phase === 'live') casualWin('blue', 'bomb');
+    if (round.phase === 'live') casualWin(ATTACK, 'bomb');
     bombTell('boom');
     bombHurtAll();
   }
@@ -195,21 +195,21 @@ function bombHurtAll() {
   function hitAt(x, y, z) { var h = blastHit(bomb.x, bomb.z, x, y, z); h.w = 'bomb'; h.dy = 0.7; return h; }
   localBots().forEach(function (t) {
     var g = t.group.position, d = dmgAt(g.x, g.y, g.z);
-    if (t.state === 'alive' && d > 1) damageTarget(t, d, false, false, 'blue', txtNet('BOMBA'), 'bomb', false, false, 'c4', hitAt(g.x, g.y, g.z));
+    if (t.state === 'alive' && d > 1) damageTarget(t, d, false, false, ATTACK, txtNet('BOMBA'), 'bomb', false, false, 'c4', hitAt(g.x, g.y, g.z));
   });
   for (var id in mpGuests) {
     var rec = mpGuests[id], L = rec.last;
     if (!L || !mpGuestUp(rec)) continue;
     var dg = dmgAt(L.x, L.y || 0, L.z);
-    if (dg > 1) mpSendAuthPd(rec, dg, false, 'bomb', txtNet('BOMBA'), 'blue', 'c4', false, false, false, hitAt(L.x, L.y || 0, L.z));
+    if (dg > 1) mpSendAuthPd(rec, dg, false, 'bomb', txtNet('BOMBA'), ATTACK, 'c4', false, false, false, hitAt(L.x, L.y || 0, L.z));
   }
   var dm = player.hp > 0 ? dmgAt(player.x, player.y, player.z) : 0;
   if (dm > 1) {
     player.lastHit = hitAt(player.x, player.y, player.z);
-    hurtPlayer(dm, false, 'bomb', null, txt('BOMBA'), 'blue');
+    hurtPlayer(dm, false, 'bomb', null, txt('BOMBA'), ATTACK);
     if (player.hp <= 0) {
-      addKillFeed(txt('BOMBA'), myName(), 'blue', player.team, false, true, 'bomb');
-      mpBroadcastKf(txtNet('BOMBA'), 'blue', myName(), player.team, false, null, mpSelfId, 'bomb');
+      addKillFeed(txt('BOMBA'), myName(), ATTACK, player.team, false, true, 'bomb');
+      mpBroadcastKf(txtNet('BOMBA'), ATTACK, myName(), player.team, false, null, mpSelfId, 'bomb');
     }
   }
 }
@@ -243,7 +243,7 @@ function bombBoom() {
 function bombUse() {
   if (!roundLive() || player.hp <= 0 || !player.grounded) return '';
   if (bombMine() && siteAt(player.x, player.z)) return 'plant';
-  if (bomb.st === 'planted' && player.team === 'red') {
+  if (bomb.st === 'planted' && player.team === DEFEND) {
     var dx = bomb.x - player.x, dz = bomb.z - player.z;
     if (dx * dx + dz * dz < BOMB_REACH * BOMB_REACH && Math.abs(bomb.y - player.y) < 1.4) return 'defuse';
   }
