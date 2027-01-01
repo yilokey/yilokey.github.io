@@ -202,9 +202,13 @@ function updateKnifeView(dt, gw) {
   updateKnifeTrail(dt, gw, !!cut && age >= cut[0] && age <= cut[1]);
   // bıçak duvara değdiği an: çizik, kıvılcım, ses
   if (meleeImpact && cut && age >= (cut[0] + cut[1]) / 2 - 0.02) {
-    addKnifeMark(meleeImpact.p, meleeImpact.n, meleeImpact.heavy);
-    spawnSparks(meleeImpact.p, meleeImpact.n, meleeImpact.heavy ? 9 : 6, 3.2, 0.32);
-    playKnifeWall(meleeImpact.heavy);
+    var wet = surfaceAt(meleeImpact.p, meleeImpact.n);
+    if (wet.hole === 'water') splashAt(meleeImpact.p.clone().addScaledVector(meleeImpact.n, wet.lift), 0.6);
+    else {
+      addKnifeMark(meleeImpact.p, meleeImpact.n, meleeImpact.heavy);
+      spawnSparks(meleeImpact.p, meleeImpact.n, meleeImpact.heavy ? 9 : 6, 3.2, 0.32);
+      playKnifeWall(meleeImpact.heavy);
+    }
     meleeImpact = null;
   }
 }

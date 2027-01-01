@@ -42,6 +42,7 @@ function gameStep(draw) {
   updateTargets(dt);
   mpNetTick(dt);
   updatePuffs(dt);
+  updateWater(dt);                  // game/effects/water.js
   updateBlood(dt);
   updateTracers(dt);
   updateFlash(dt);

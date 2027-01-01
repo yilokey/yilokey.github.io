@@ -21,7 +21,7 @@ function brushMaterials() {
     brick: lam({ map: texBrickRed }), white: lam({ map: texBrickWhite }), conc: lam({ map: texConcreteClean }), slab: lam({ map: texTileFloor }), floor: lam({ map: texWarehouseFloor }),
     tile: lam({ map: texRoofTile, side: THREE.DoubleSide }), stone: lam({ map: texAshlar }), setts: lam({ map: texCobble }), straw: lam({ map: texStraw }), sheet: lam({ map: texMetalCrate }), grass: lam({ map: texGrass }), snow: lam({ map: texSnow }),
     cloth: lam({ map: texGrain, side: THREE.DoubleSide }), leaf: lam({ map: texFoliage, side: THREE.DoubleSide, alphaTest: 0.45 }), bag: lam({ map: texSandbag }),
-    paint: lam(decal({ map: texGrain }, 2)), shade: shade, glow: new THREE.MeshBasicMaterial({ vertexColors: true }), hit: new THREE.MeshBasicMaterial()
+    water: waterMaterial(), paint: lam(decal({ map: texGrain }, 2)), shade: shade, glow: new THREE.MeshBasicMaterial({ vertexColors: true }), hit: new THREE.MeshBasicMaterial()
   };
   return brushMats;
 }
@@ -180,8 +180,13 @@ function makeBrush() {
         for (var t = 0, cx = p.x0 + 0.5, cz = p.z0 + 0.5; t < 14; t++) { var s0 = t * 0.4488, s1 = s0 + 0.4488; quad('d', 'shade', [[cx + Math.cos(s0) * 0.4, y, cz + Math.sin(s0) * 0.4], [cx + Math.cos(s1) * 0.4, y, cz + Math.sin(s1) * 0.4], [cx + Math.cos(s1) * 0.85, y, cz + Math.sin(s1) * 0.85], [cx + Math.cos(s0) * 0.85, y, cz + Math.sin(s0) * 0.85]], up, uv, cs); }
         return;
       }
+      if (p.spots) {                                  // yuvarlak cisimler: [x, z, yarıçap] listesi
+        p.spots.forEach(function (q) { for (var t = 0; t < 14; t++) { var s0 = t * 0.4488, s1 = s0 + 0.4488, r0 = q[2] * 0.8, r1 = q[2] + 0.38; quad('d', 'shade', [[q[0] + Math.cos(s0) * r0, y, q[1] + Math.sin(s0) * r0], [q[0] + Math.cos(s1) * r0, y, q[1] + Math.sin(s1) * r0], [q[0] + Math.cos(s1) * r1, y, q[1] + Math.sin(s1) * r1], [q[0] + Math.cos(s0) * r1, y, q[1] + Math.sin(s0) * r1]], up, uv, cs); } });
+        return;
+      }
       if (p.ob) { at(p.ob.x, p.ob.z, p.ob.rot, function () { rim(-p.ob.hx, p.ob.hx, -p.ob.hz, p.ob.hz, p.y1 - p.y0); }); return; }
       rim(p.x0, p.x1, p.z0, p.z1, p.y1 - p.y0);
+      if (p.under) { var i = 0.06; quad('d', 'shade', [[p.x0 + i, y, p.z0 + i], [p.x1 - i, y, p.z0 + i], [p.x1 - i, y, p.z1 - i], [p.x0 + i, y, p.z1 - i]], up, uv, [a, a, a, a]); }      // altı boş cisim (kağnı): gölge altında da sürer
     });
     function rim(a0, a1, b0, b1, h) {
       var o = Math.min(0.5, 0.2 + h * 0.22), i = Math.min(0.06, (a1 - a0) / 4, (b1 - b0) / 4), x0 = a0 + i, x1 = a1 - i, z0 = b0 + i, z1 = b1 - i, X0 = a0 - o, X1 = a1 + o, Z0 = b0 - o, Z1 = b1 + o;

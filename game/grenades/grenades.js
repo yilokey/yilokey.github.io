@@ -55,6 +55,7 @@ function clearEffects() {
   clearSmokes();
   clearBlasts();
   clearDroppedMags();
+  clearWater();
   flashBlind = 0; flashBlindT = 0;
   if (typeof flashOvEl !== 'undefined' && flashOvEl) flashOvEl.style.opacity = '0';
   for (var p = 0; p < PUFF_N; p++) { puffLife[p] = 0; puffPos[p * 3 + 1] = -50; }

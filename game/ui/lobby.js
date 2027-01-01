@@ -104,7 +104,7 @@ function syncLobbyUI() {
     markBomb(mapCards[m], !duelUI && matchMode === 'casual' && !!(casualMap(MAP_DEFS[mcId]) || {}).bomb);
     mapCards[m].style.display = !!MAP_DEFS[mcId].duel === duelUI ? '' : 'none';      // 1v1 modunda yalnız 1v1 haritaları, öbür modlarda kalanlar
   }
-  var mapName = currentMap ? currentMap.name : 'Dust II Flat';
+  var mapName = currentMap ? currentMap.name : 'Kervan';
   var mapDesc = currentMap ? currentMap.desc : '';
   if (mapNoteEl) mapNoteEl.textContent = mapDesc;
   if (mapBadgeEl) mapBadgeEl.textContent = duelUI ? txt('1v1 DÜELLO') : (mapRestricted() ? 'AWP + DEAGLE' : '');

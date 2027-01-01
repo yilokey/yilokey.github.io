@@ -114,8 +114,7 @@ function fireShot(heavy) {
       meleeImpact = { p: hit.point.clone(), n: nrm, heavy: !!heavy };
     } else {
       holeN = nrm;
-      addDecal(hit.point, nrm);
-      spawnPuff(hit.point, nrm);
+      bulletImpact(hit.point, nrm, w.id);
     }
   }
   if (!w.melee) spawnTracer(muzzleWorld, end);

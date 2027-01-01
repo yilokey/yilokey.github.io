@@ -51,7 +51,8 @@ function scorchTexture() {
 
 // mermi deliği: draw plasterHole, woodHole ya da metalHole. Her çağrı başka biçim verir
 function bulletHoleTexture(draw) {
-  var N = 128, o = canvas2d(N, N);
+  var N = 256, o = canvas2d(N, N);
+  o.g.scale(N / 128, N / 128);         // çizimler 128'lik ölçüyle yazılır
   draw(o.g);
   var t = new THREE.CanvasTexture(o.c);
   t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
@@ -66,12 +67,25 @@ function holeChip(x, px, py, r, n, rough, col) {
   }
   x.closePath(); x.fillStyle = col; x.fill();
 }
-// duvar: kopan sıvanın açık kenarı, üstünde gölgesi, ortada koyu delik
+// duvar: koyu delikten dışarı yayılan, uca doğru incelen çatlaklar; kimi kısa kimi uzun, uzunları çatallanır
 function plasterHole(x) {
-  holeChip(x, 63, 62, 50, 13, 0.20, '#a58d62');
-  holeChip(x, 65, 66, 43, 13, 0.20, '#eadbb8');
-  holeChip(x, 64, 64, 24, 10, 0.18, '#6b5636');
-  holeChip(x, 64, 64, 16, 10, 0.12, '#140e08');
+  x.strokeStyle = 'rgba(45,32,18,0.85)'; x.lineCap = 'round';
+  function crack(px, py, a, len, w, fork) {
+    for (var k = 0; k < 5; k++) {
+      x.lineWidth = w * (1 - k / 5.5);
+      x.beginPath(); x.moveTo(px, py);
+      a += rnd(-0.55, 0.55); px += Math.cos(a) * len / 5; py += Math.sin(a) * len / 5;
+      x.lineTo(px, py); x.stroke();
+      if (fork && k > 0 && k < 4 && Math.random() < 0.55) crack(px, py, a + (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 1), len * rnd(0.2, 0.4), w * 0.6, false);
+    }
+  }
+  var n = 6 + Math.floor(Math.random() * 4), turn = rnd(0, 6.28), i;
+  for (i = 0; i < n; i++) {
+    var long = Math.random() < 0.4;
+    crack(64, 64, turn + (i + rnd(-0.35, 0.35)) / n * Math.PI * 2, long ? rnd(50, 61) : rnd(25, 40), long ? 2.4 : 1.7, long);
+  }
+  holeChip(x, 64, 64, 20, 11, 0.18, '#7d6643');
+  holeChip(x, 64, 64, 13, 10, 0.15, '#120d08');
 }
 // tahta: damar boyunca yukarı aşağı kalkan açık renk kıymıklar, ortada dar delik
 function woodHole(x) {

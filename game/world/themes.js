@@ -3,8 +3,8 @@
 'use strict';
 
 var THEMES = {
-  sand: { skyTop: 0x4f83b4, skyMid: 0xc3d4dc, skyBot: 0xe9dcc0, fog: 0xe4d6b6, fogNear: 60, fogFar: 260,
-    sunColor: 0xffe2b0, sunInt: 1.12, hemiSky: 0xc3d3ea, hemiGround: 0x94774c, hemiInt: 0.66, dust: 0xe8dcbc, sun: [92, 100, 52],
+  sand: { skyTop: 0x4a80b2, skyMid: 0xd3d6cf, skyBot: 0xf0d8ac, fog: 0xead4a8, fogNear: 42, fogFar: 240,
+    sunColor: 0xffd898, sunInt: 1.22, hemiSky: 0xc0d0ea, hemiGround: 0x9a7848, hemiInt: 0.64, dust: 0xe8dcbc, sun: [92, 100, 52],
     miniBg: '#20242b', miniFloor: '#c8b083', miniProp: '#463f36' },
   concrete: { skyTop: 0x5b7c9c, skyMid: 0xaebfcc, skyBot: 0xc9c3b6, fog: 0xb9b6ae, fogNear: 50, fogFar: 200,
     sunColor: 0xfff2dd, sunInt: 1.0, hemiSky: 0xc7d6e2, hemiGround: 0x6f6d66, hemiInt: 0.8, dust: 0xd8d4c8,

@@ -220,7 +220,7 @@ function mpShowRemoteShot(m, avatar) {
   }
   var end = unpackVec(m.e), wall = unpackVec(m.n);
   spawnTracer(mz, end || mz.clone().addScaledVector(d2, 60));
-  if (end && wall) { addDecal(end, wall); spawnPuff(end, wall); }
+  if (end && wall) bulletImpact(end, wall, m.w);
   var pd2 = Math.sqrt(Math.pow(m.x - player.x, 2) + Math.pow(m.y - (player.y + 1.5), 2) + Math.pow(m.z - player.z, 2));
   var wid = m.w || 'rifle';
   playShot(wid, Math.max(isSilenced(wid) ? 0 : 0.05, Math.min(1, 1 - pd2 / shotRange(wid))), m.x, m.z);

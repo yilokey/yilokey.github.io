@@ -61,7 +61,7 @@
       props.push({ x0: x - 1.2, x1: x + 1.2, z0: z - 0.55, z1: z + 0.65, y0: 0, y1: 0.7 });
     }
 
-    function water(x, z, r, y) { var g = new THREE.CircleGeometry(r, 24); g.rotateX(-Math.PI / 2); g.translate(x, y, z); B.geo('d', 'flat', g, function (a, b, c) { var t = Math.min(1, Math.sqrt((a - x) * (a - x) + (c - z) * (c - z)) / r); return B.mix(0x6f9a9c, 0x38585c, t); }); }
+    function water(x, z, r, y) { var g = new THREE.CircleGeometry(r, 24); g.rotateX(-Math.PI / 2); g.translate(x, y, z); for (var i = 0, u = g.attributes.uv; i < u.count; i++) u.setXY(i, u.getX(i) * r, u.getY(i) * r); B.geo('d', 'water', g, function (a, b, c) { var t = Math.min(1, Math.sqrt((a - x) * (a - x) + (c - z) * (c - z)) / r); return B.mix(0x6f9a9c, 0x38585c, t); }); }
     // meydan çeşmesi
     function fountain(x, z) {
       var c = PAL.stone;

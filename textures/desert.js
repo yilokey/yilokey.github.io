@@ -273,3 +273,61 @@ function sitePaintTexture(ch, w, d, color) {
   for (i = 0; i < 46; i++) { x = R() * W; y = R() * H; g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2 + R() * 7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 300, y + (R() - 0.5) * 300); g.stroke(); }
   var tx = tex(o.c); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; return tx;
 }
+// Kervan'ın bomba bölgesi: çizgili geniş kenar, hafif renkli zemin, içi dolu yuvarlakta harf. marks: harflerin yeri [dx, dz, çap] metre, bölgenin ortasına göre
+function siteMarkTexture(ch, w, d, marks) {
+  var P = 1024 / w, W = 1024, H = Math.round(d * P), o = canvas2d(W, H), g = o.g, R = dsSeed(ch.charCodeAt(0) * 7), c = ch === 'B' ? '#0f7390' : '#c93a1d', e = '#f6ead0', b = 0.46 * P, l = 0.07 * P, i, x, y;
+  g.globalAlpha = 0.2; g.fillStyle = c; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+  g.save(); g.beginPath(); g.rect(0, 0, W, H); g.rect(W - b, b, -(W - 2 * b), H - 2 * b); g.clip();
+  g.fillStyle = c; g.fillRect(0, 0, W, H); g.fillStyle = e;
+  for (i = -H; i < W; i += 0.9 * P) { g.beginPath(); g.moveTo(i, H); g.lineTo(i + 0.36 * P, H); g.lineTo(i + 0.36 * P + H, 0); g.lineTo(i + H, 0); g.closePath(); g.fill(); }
+  g.restore();
+  g.strokeStyle = e; g.lineWidth = l; g.strokeRect(l / 2, l / 2, W - l, H - l); g.strokeRect(b, b, W - 2 * b, H - 2 * b);
+  marks.forEach(function (m) {
+    var cx = W / 2 + m[0] * P, cy = H / 2 + m[1] * P, r = m[2] * P / 2;
+    g.fillStyle = c; g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.fill();
+    g.strokeStyle = e; g.lineWidth = r * 0.09; g.beginPath(); g.arc(cx, cy, r * 0.88, 0, 6.283); g.stroke();
+    g.fillStyle = e; g.font = 'bold ' + Math.round(r * 1.42) + 'px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, cx, cy + r * 0.08);
+  });
+  g.globalCompositeOperation = 'destination-out';
+  for (i = 0; i < 3000; i++) { g.fillStyle = 'rgba(0,0,0,' + (0.1 + R() * 0.45).toFixed(2) + ')'; x = R() * W; y = R() * H; g.beginPath(); g.ellipse(x, y, 1 + R() * R() * 7, 1 + R() * R() * 5, R() * 3, 0, 6.283); g.fill(); }
+  for (i = 0; i < 20; i++) { x = R() * W; y = R() * H; g.strokeStyle = 'rgba(0,0,0,0.3)'; g.lineWidth = 2 + R() * 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 260, y + (R() - 0.5) * 260); g.stroke(); }
+  var tx = tex(o.c); tx.wrapS = tx.wrapT = THREE.ClampToEdgeWrapping; return tx;
+}
+// duvara asılan bölge bayrağı: açık yuvarlakta büyük harf, altı çatal kesim
+function bannerTexture(ch) {
+  var W = 256, H = 448, o = canvas2d(W, H), g = o.g, R = dsSeed(ch.charCodeAt(0) * 53), c = ch === 'B' ? '#17647c' : '#b5371f', e = '#f3e7cc', i, x;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(W / 2, H - 62); g.lineTo(0, H); g.closePath(); g.save(); g.clip();
+  g.fillStyle = c; g.fillRect(0, 0, W, H);
+  g.fillStyle = e; g.fillRect(14, 0, 7, H); g.fillRect(W - 21, 0, 7, H); g.fillRect(0, 22, W, 8); g.fillRect(0, 38, W, 4);
+  g.beginPath(); g.arc(W / 2, 166, 92, 0, 6.283); g.fill();
+  g.fillStyle = c; g.font = 'bold 160px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, W / 2, 176);
+  g.fillStyle = e; for (i = 0; i < 5; i++) { x = 48 + i * 40; g.beginPath(); g.moveTo(x, 286); g.lineTo(x + 15, 308); g.lineTo(x, 330); g.lineTo(x - 15, 308); g.closePath(); g.fill(); }
+  for (i = 0; i < 7; i++) { x = R() * W; var gr = g.createLinearGradient(x - 26, 0, x + 26, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, i % 2 ? 'rgba(20,10,5,0.20)' : 'rgba(255,245,220,0.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 26, 0, 52, H); }
+  dsGrain(g, W, H, 2600, 1.6, 'rgba(30,18,10,0.13)', 'rgba(255,246,226,0.10)', R);
+  g.restore();
+  var t = tex(o.c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+// duvar sarmaşığı: solda yalnız yaprak, sağda çiçekli öbek
+function vineTexture() {
+  var S = 512, o = canvas2d(S * 2, S), g = o.g, R = dsSeed(2024), k, i, j;
+  g.fillStyle = 'rgba(96,126,60,0.03)'; g.fillRect(0, 0, S * 2, S);      // yaprak kenarı uzaktan kararmasın
+  for (k = 0; k < 2; k++) {
+    for (i = 0; i < 300; i++) {
+      var a = R() * 6.283, d = Math.sqrt(R()) * 205 * (0.8 + 0.2 * Math.sin(a * 3 + k)), x = k * S + S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d, l = 17 + R() * 15, v = 0.45 + i / 300 * 0.55 + R() * 0.12;
+      g.save(); g.translate(x, y); g.rotate(R() * 6.283);
+      g.fillStyle = 'rgb(' + (118 * v | 0) + ',' + (152 * v | 0) + ',' + (74 * v | 0) + ')'; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(-l * 0.2, -l * 0.62, l, 0); g.quadraticCurveTo(-l * 0.2, l * 0.62, -l, 0); g.fill();
+      g.strokeStyle = 'rgba(210,222,160,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-l, 0); g.lineTo(l, 0); g.stroke(); g.restore();
+    }
+    if (k) for (i = 0; i < 62; i++) {
+      a = R() * 6.283; d = Math.sqrt(R()) * 195; x = S + S / 2 + Math.cos(a) * d; y = S / 2 + Math.sin(a) * d; v = 0.75 + R() * 0.35;
+      for (j = 0; j < 3; j++) { g.save(); g.translate(x, y); g.rotate(i + j * 2.09); g.fillStyle = 'rgb(' + Math.min(255, 222 * v | 0) + ',' + (72 * v + j * 8 | 0) + ',' + (128 * v | 0) + ')'; g.beginPath(); g.ellipse(10, 0, 12, 8, 0, 0, 6.283); g.fill(); g.restore(); }
+      g.fillStyle = '#f6e6a8'; g.beginPath(); g.arc(x, y, 3, 0, 6.283); g.fill();
+    }
+  }
+  var t = tex(o.c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+// lambanın çevresindeki yumuşak ışık
+function haloTexture() {
+  var o = canvas2d(64, 64), g = o.g, r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,0.9)'); r.addColorStop(0.18, 'rgba(255,255,255,0.42)'); r.addColorStop(0.5, 'rgba(255,255,255,0.10)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return tex(o.c);
+}

@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Dokular: kum ve kasa
-   Dust II duvarı, zemini, ahşap kasa ve variller. */
+   Çöl haritasının duvarı, zemini, ahşap kasa ve variller. */
 'use strict';
 
 function wallTexture() {

@@ -3,7 +3,7 @@
 
 // yüzeye göre delik: size izin boyu (metre), draw çizimi (textures/effects.js). Hangi yüzey olduğuna surfaces.js bakar
 var HOLES = {
-  plaster: { size: 0.2, draw: plasterHole },
+  plaster: { size: 0.29, draw: plasterHole },
   wood: { size: 0.17, draw: woodHole },
   metal: { size: 0.13, draw: metalHole }
 };
@@ -23,8 +23,16 @@ function keepDecal(m) {
   if (decals.length > DECAL_MAX) scene.remove(decals.shift());
 }
 
-function addDecal(point, normal) {
-  var on = surfaceAt(point, normal), H = HOLES[on.hole], m = new THREE.Mesh(H.geo, H.mats[Math.floor(Math.random() * HOLE_KINDS)]), s = rnd(0.85, 1.1);
+// merminin değdiği yer: suda fışkırma, başka her yerde iz ve toz. wid: silah
+function bulletImpact(point, normal, wid) {
+  var on = surfaceAt(point, normal);
+  if (on.hole === 'water') { splashAt(point.clone().addScaledVector(normal, on.lift), wid === 'sniper' ? 1.5 : 1); return; }
+  addDecal(point, normal, on);
+  spawnPuff(point, normal);
+}
+// on: surfaceAt sonucu
+function addDecal(point, normal, on) {
+  var H = HOLES[on.hole], m = new THREE.Mesh(H.geo, H.mats[Math.floor(Math.random() * HOLE_KINDS)]), s = rnd(0.85, 1.1);
   m.receiveShadow = true;
   m.scale.set(s, s, 1);
   m.userData.noHit = true;

@@ -114,7 +114,7 @@ var COMMANDS = [
   } },
   { name: 'money', alias: ['para'], group: txt('DENEME'), args: '<0-16000>', desc: txt('casual: parayı ayarla'), need: 1, host: true, match: true, now: function () { return cash; }, run: function (a) {
     var v = cmdParse(a[0]);
-    if (!moneyOn()) return cmdErr(txt('Para yalnız casual modunda, paralı haritalarda var (Dust II Flat, Köy).'));
+    if (!moneyOn()) return cmdErr(txt('Para yalnız casual modunda, paralı haritalarda var (Kervan, Ayaz, Köy).'));
     if (v === null) return cmdErr(txt('Kullanım: money 16000'));
     cash = Math.max(0, Math.min(CASH_MAX, Math.round(v)));
     dcLog(txt('Para: {0}', cashText(cash)), 'ok');

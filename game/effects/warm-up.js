@@ -30,6 +30,7 @@ function warmEffects() {
   [[smokeTex, false], [fireTex, false], [glowTex, true], [flashMat.map, true]].forEach(function (s) {
     put(new THREE.Sprite(new THREE.SpriteMaterial({ map: s[0], transparent: true, depthWrite: false, blending: s[1] ? THREE.AdditiveBlending : THREE.NormalBlending })));
   });
+  show(splashes[0].jet); show(splashes[0].ring); show(dropPts);      // suya sıkınca çıkan su
   put(new THREE.Mesh(knifeMarkGeo, decalMat));
   for (k in HOLES) HOLES[k].mats.forEach(function (m) { var h = new THREE.Mesh(HOLES[k].geo, m); h.receiveShadow = true; put(h); });
   put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));

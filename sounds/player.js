@@ -54,6 +54,16 @@ function playDink(head, vol) {
   if (head) playClack(300, 0.1 * vol, 0.05);
 }
 
+// suya giren mermi: tok "lup", ardından saçılan damlaların hışırtısı. v: düzey
+function playSplash(v) {
+  if (!actx || v <= 0.02) return;
+  var t0 = actx.currentTime, o = actx.createOscillator(), g = env(t0, 0.15 * v, 0.004, 0.11), f = 210 + Math.random() * 70;
+  o.type = 'sine'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * 2.3, t0 + 0.1);
+  o.connect(g); g.connect(sfxOut); o.start(t0); o.stop(t0 + 0.14);
+  playNoiseSweep(900, 2600, 0.13, 0.16 * v, 0.7);
+  playNoiseSweep(3400, 1500, 0.34, 0.07 * v, 0.6, 0.07);
+}
+
 // öldürme teyidi: ton yerine kısa tok darbe
 function playKill() {
   if (!actx) return;

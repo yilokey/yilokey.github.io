@@ -121,7 +121,7 @@
     return { blue: blue, red: red };
   }
 
-  // Casual botlarının bildiği yerler; alanların anlamı: maps/dust2_flat.js
+  // Casual botlarının bildiği yerler; alanların anlamı: maps/kervan.js
   var tactics = {
     lanes: {
       rails: { site: 'A', stage: 3, way: [[13, 39], [25, 39], [33, 36.5], [36.6, 29.5], [35, 24.4], [36.7, 9], [36.7, -2], [34, -9], [31.2, -16], [27.5, -23.5]] },

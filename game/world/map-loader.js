@@ -117,7 +117,7 @@ function clearWorld() {
     var o = worldRoot.children[i];
     worldRoot.remove(o);
     o.traverse(function (m) {
-      if (m.isMesh) {
+      if (m.isMesh || m.isPoints) {
         if (m.geometry) m.geometry.dispose();
         if (m.material && m.material.userData && m.material.userData.ownMap && m.material.map) m.material.map.dispose();
       }
@@ -137,9 +137,9 @@ function clearWorld() {
 }
 
 function loadMap(id) {
-  var def = MAP_DEFS[id] || MAP_DEFS.dust2_flat;
+  var def = MAP_DEFS[id] || MAP_DEFS.kervan;
   currentMap = def;
-  currentMapId = MAP_DEFS[id] ? id : 'dust2_flat';
+  currentMapId = MAP_DEFS[id] ? id : 'kervan';
   if (def.duel) { duelSwap = 0; duelRound = 1; duelRoundOver = false; duelEndT = duelHold = 0; }
   WALL_H = def.wallH || 4.6;
   clearWorld();

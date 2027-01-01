@@ -9,5 +9,5 @@ var GX = -60, GZ = -60, GW = 120, GD = 120;
 var wallMesh = null, floor = null;
 var worldRoot = new THREE.Group(); scene.add(worldRoot);
 var worldMats = {}, buildTheme = 'sand';
-var currentMap = null, currentMapId = 'dust2_flat';
+var currentMap = null, currentMapId = 'kervan';
 var mapSpawns = { blue: [], red: [] };

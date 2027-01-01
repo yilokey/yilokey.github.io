@@ -1,11 +1,12 @@
 /* BASIC-STRIKE · Yüzey türü
-   Merminin değdiği yerde görünen parça tahta mı, metal mi, duvar mı? Mermi izi buna göre seçilir (decals.js).
+   Merminin değdiği yerde görünen parça tahta mı, metal mi, duvar mı, su mu? Mermi izi buna göre seçilir (decals.js); suda iz olmaz, su fışkırır (water.js).
    Mermiyi görünmez sade kutular tuttuğu için görünen parçaya ayrıca bakılır. Harita açılırken bütün üçgenler 2 metrelik
    karelere dağıtılır; her mermi yalnız kendi karesine bakar, oyun yavaşlamaz. */
 'use strict';
 
 var SURF_CELL = 2, SURF_OUT = 0.14, SURF_IN = 0.16;      // kare boyu; yüzey, merminin durduğu yerin ne kadar önünde ve arkasında aranır (metre)
-var SURF_LIFT = 0.045;                                   // iz en çok bu kadar öne taşınır: önden geçen ince çubuğa değil arkasındaki yüzeye konur
+var SURF_WATER = 0.7;                                    // su daha derinde de aranır: kuyunun suyu taş ağzından aşağıdadır
+var SURF_LIFT = 0.045, SURF_WIDE = 0.05;                 // bundan çok öne çıkan parçaya iz ancak parça genişse konur (ortadan dört yana SURF_WIDE): ince çubukta havada kalmasın
 var surf = null;
 
 // malzeme ya kendi söyler (userData.hole) ya da dokusundan anlaşılır
@@ -53,21 +54,32 @@ function buildSurfaces() {
 }
 
 var _surfRay = new THREE.Ray(), _surfA = new THREE.Vector3(), _surfB = new THREE.Vector3(), _surfC = new THREE.Vector3(), _surfP = new THREE.Vector3();
-// point: merminin durduğu yer, normal: yüzeyin baktığı yön. lift: görünen yüzey o noktanın ne kadar önünde
-function surfaceAt(point, normal) {
-  var out = { hole: 'plaster', lift: 0 }, first = Infinity, best = Infinity;
-  if (!surf) return out;
-  var q = Math.floor((point.x - surf.x0) / SURF_CELL), j = Math.floor((point.z - surf.z0) / SURF_CELL);
-  if (q < 0 || j < 0 || q >= surf.W || j >= surf.D) return out;
+// en öndeki parça; öne çıkması most'u aşanlar atlanır. Yoksa null
+function surfaceFront(point, normal, most) {
+  var q = Math.floor((point.x - surf.x0) / SURF_CELL), j = Math.floor((point.z - surf.z0) / SURF_CELL), best = Infinity, hole = '';
+  if (q < 0 || j < 0 || q >= surf.W || j >= surf.D) return null;
   _surfRay.origin.copy(point).addScaledVector(normal, SURF_OUT); _surfRay.direction.copy(normal).negate();
   for (var s = surf.start[j * surf.W + q], end = surf.start[j * surf.W + q + 1]; s < end; s++) {
     var L = surf.list[surf.items[s * 2]], i = surf.items[s * 2 + 1];
     _surfA.fromArray(L.pos, (L.idx ? L.idx[i] : i) * 3); _surfB.fromArray(L.pos, (L.idx ? L.idx[i + 1] : i + 1) * 3); _surfC.fromArray(L.pos, (L.idx ? L.idx[i + 2] : i + 2) * 3);
     if (!_surfRay.intersectTriangle(_surfA, _surfB, _surfC, true, _surfP)) continue;
     var d = _surfP.distanceTo(_surfRay.origin);
-    if (d > SURF_OUT + SURF_IN) continue;
-    if (SURF_OUT - d <= SURF_LIFT) { if (d < best) { best = d; out.hole = L.hole; out.lift = SURF_OUT - d; } }
-    else if (best === Infinity && d < first) { first = d; out.hole = L.hole; }
+    if (d > SURF_OUT + (L.hole === 'water' ? SURF_WATER : SURF_IN) || d >= best || SURF_OUT - d > most) continue;
+    best = d; hole = L.hole;
   }
-  return out;
+  return best === Infinity ? null : { hole: hole, lift: SURF_OUT - best };
+}
+// point: merminin durduğu yer, normal: yüzeyin baktığı yön. lift: izin konacağı yüzey o noktanın ne kadar önünde
+function surfaceAt(point, normal) {
+  var none = { hole: 'plaster', lift: 0 }, f = surf && surfaceFront(point, normal, SURF_OUT);
+  if (!f) return none;
+  if (f.lift <= SURF_LIFT) return f;
+  var u = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), wide = true;
+  if (Math.abs(normal.y) > 0.9) u.set(1, 0, 0);
+  v.crossVectors(normal, u).normalize(); u.crossVectors(v, normal);
+  for (var i = 0; i < 4 && wide; i++) {
+    var g = surfaceFront(point.clone().addScaledVector(i < 2 ? u : v, i % 2 ? SURF_WIDE : -SURF_WIDE), normal, SURF_OUT);
+    wide = !!g && Math.abs(g.lift - f.lift) < 0.015;
+  }
+  return wide ? f : surfaceFront(point, normal, SURF_LIFT) || { hole: f.hole, lift: 0 };
 }

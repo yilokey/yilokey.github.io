@@ -259,5 +259,5 @@ function currentArea() {
   }
   if (best) return best.name;
   if (currentMap) return currentMap.name;
-  return 'Dust II Flat';
+  return 'Kervan';
 }

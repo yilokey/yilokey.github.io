@@ -202,7 +202,7 @@ window.__dust2 = {
     if (deathT > 0) { deathT -= dt; if (!duelMap() && deathT <= 0) { respawn(); if (deathEl) deathEl.style.display = 'none'; updateHudHealth(); } }
     duelTick(dt);
     updateWeapon(dt); updateTargets(dt); mpNetTick(dt);
-    updatePuffs(dt); updateBlood(dt); updateTracers(dt); updateFlash(dt); updateSmokes(dt);
+    updatePuffs(dt); updateWater(dt); updateBlood(dt); updateTracers(dt); updateFlash(dt); updateSmokes(dt);
     updateTeamScoreHud();
   },
   state: function () {

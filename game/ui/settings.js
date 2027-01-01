@@ -26,7 +26,8 @@ if (typeof stored.name === 'string' && (stored.nameSet || !/^OYUNCU\d\d$/.test(s
 if (typeof stored.avatar === 'string' && avatarById(stored.avatar)) avatarId = stored.avatar;
 if (typeof stored.brightness === 'number') brightness = Math.max(0.6, Math.min(1.8, stored.brightness));
 if (stored.map === 'lego2') stored.map = 'awp_lego_2';
-if (stored.map === 'dust2') stored.map = 'dust2_flat';
+if (stored.map === 'dust2' || stored.map === 'dust2_flat') stored.map = 'kervan';      // kaldırılan harita
+if (stored.mapFree === 'dust2_flat') stored.mapFree = 'kervan';
 if (stored.map && MAP_DEFS[stored.map]) selectedMapId = stored.map;
 if (stored.mapFree && MAP_DEFS[stored.mapFree] && !MAP_DEFS[stored.mapFree].duel) lastFreeMap = stored.mapFree;
 if (!MAP_DEFS[selectedMapId].duel) lastFreeMap = selectedMapId;

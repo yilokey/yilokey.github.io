@@ -1,7 +1,9 @@
 /* BASIC-STRIKE · Harita parçaları: Çöl kasabası
-   Kapı, tünel tavanı, araba, kum torbası, tabela, palmiye, uzak evler; trims() ise bütün duvarları bina cephesine çevirir ve zemini döşer.
-   Dust II Flat kullanır. Oyuncunun çarptığı parçalar K.props'a eklenir; süsler yalnız görünür.
-   Duvarların rengi odanın adından seçilir (aşağıda ZONES): A tarafı kiremit, B tarafı petrol mavisi, T tarafı aşı boyası, orta ve CT kireç rengi. */
+   Kapı, tavan, revak, sütun, havuz, rüzgâr kulesi, tezgâh, kağnı, kuyu, küp, halı, gölgelik, kum torbası, tabela, bölge bayrağı,
+   sarmaşık, ışık huzmesi, palmiye, uzak evler;
+   trims() ise bütün duvarları bina cephesine çevirir ve zemini döşer.
+   Kervan kullanır. Oyuncunun çarptığı parçalar K.props'a eklenir; süsler yalnız görünür.
+   Duvarların rengi zone() ile verilir (aşağıda ZONES): a kiremit, b petrol mavisi, t aşı boyası, m kireç, u çıplak taş. */
 (function () {
   var P = window.BS_MAP_PARTS = window.BS_MAP_PARTS || {};
 
@@ -13,27 +15,21 @@
     m: { wall: [0xe8dabc, 0xdccba9, 0xeadfc6], dado: 0x978a6c, accent: [0x7f8668, 0x8e7354], trim: 0xd3c29c },
     u: { wall: [0xc8b592, 0xbfab87, 0xcdbb9a], dado: 0, accent: [0x87694a, 0x87694a], trim: 0xb39f79 }
   };
-  function zoneOf(name) {
-    name = String(name || '');
-    if (/Outside Tunnel|^T |Suicide/.test(name)) return 't';
-    if (/Tunnel/.test(name)) return 'u';
-    if (/^A |Long|Pit|Goose/.test(name)) return 'a';
-    if (/^B |Window/.test(name)) return 'b';
-    return 'm';
-  }
-  // taş döşeli odalar; gerisi kum
-  function paved(name) { return /^CT|^Mid Doors|^Catwalk|^A Short|^A Plat|^B Site|^B Doors|^Window|Tunnel/.test(name) && !/Outside/.test(name); }
-
+  var frondDepth = null;
   P.dust = function (K) {
-    var walkable = K.walkable, bins = {}, lamps = [], roofs = [], masses = [], H = K.WALL_H, T = K.WALL_T, FW = 9.2, ARCH = 3.05;
+    var walkable = K.walkable, bins = {}, zones = [], lamps = [], roofs = [], masses = [], later = [], keep = [], air = [], banners = {}, H = K.WALL_H, T = K.WALL_T, FW = 9.2, ARCH = 3.05;
     function lam(o) { var m = new THREE.MeshLambertMaterial(o); m.vertexColors = true; m.shadowSide = THREE.DoubleSide; return m; }
     var M = {
       facade: lam({ map: K.texFacade }), blocks: lam({ map: K.texBlocks }), flat: lam({ map: K.texGrain }), steel: lam({ map: K.texGrain, userData: { hole: 'metal' } }), wood: lam({ map: K.texPlanks }), bag: lam({ map: K.texSandbag }),
       cloth: lam({ map: K.texGrain, side: THREE.DoubleSide }), leaf: lam({ map: K.texFrond, side: THREE.DoubleSide, alphaTest: 0.4 }),
       sand: lam({ map: K.texSandFloor }), pave: lam({ map: K.texPaving, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
       patch: lam({ map: K.texPatch, alphaTest: 0.5 }), dirt: lam({ map: K.texDirt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
+      water: K.waterMaterial(), vine: lam({ map: K.texVine, side: THREE.DoubleSide, alphaTest: 0.4 }), lily: lam({ map: K.texGrain, alphaTest: 0.01 }),      // alphaTest: mermi izi yaprağa değil suya bakar
+      beam: new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }),
       glow: new THREE.MeshBasicMaterial({ color: 0xffdf9e }), hit: new THREE.MeshBasicMaterial()
     };
+    M.beam.vertexColors = true;
+    // later: duvarlar belli olunca çizilenler · keep: duvarda pencere konmayacak yer [x, z, yarıçap] · air: tel gerilmeyecek yer [x, z, yarıçap]
 
     // ---------- renk, rastgelelik ----------
     var colors = {};
@@ -77,17 +73,17 @@
     function solid(x0, x1, z0, z1, y0, y1, roof) { K.props.push({ x0: x0, x1: x1, z0: z0, z1: z1, y0: y0, y1: y1, roof: !!roof }); }      // roof: mini haritada çizilmez
 
     // ---------- tünel ışığı: lambalar köşe rengine işlenir, ayrı ışık yoktur ----------
-    function roofed(x, z) { for (var i = 0; i < roofs.length; i++) { var r = roofs[i]; if (x > r[0] && x < r[1] && z > r[2] && z < r[3]) return true; } return false; }
+    function roofed(x, z) { for (var i = 0; i < roofs.length; i++) { var r = roofs[i]; if (x > r[0] && x < r[1] && z > r[2] && z < r[3]) return r[4]; } return 0; }      // tavanın yüksekliği, açıkta 0
     function lampLight(x, y, z) {
       var s = 0, i, l, d;
-      for (i = 0; i < lamps.length; i++) { l = lamps[i]; d = (x - l[0]) * (x - l[0]) + (z - l[1]) * (z - l[1]) + (y - 2.9) * (y - 2.9); if (d < 110) s += 1 / (1 + d / 6.5) - 0.056; }
+      for (i = 0; i < lamps.length; i++) { l = lamps[i]; d = (x - l[0]) * (x - l[0]) + (z - l[1]) * (z - l[1]) + (y - l[2]) * (y - l[2]); if (d < 110) s += 1 / (1 + d / 6.5) - 0.056; }
       s = Math.min(1.25, s);
       return [0.52 + s * 2.25, 0.53 + s * 1.62, 0.60 + s * 0.80];
     }
     function build(b, lit) {
       var i, v, n = b.pos.length / 3, w = b.n;
       if (lit && roofs.length) for (i = 0; i < n; i++) {
-        if (b.pos[i * 3 + 1] > 3.3 || !roofed(b.pos[i * 3] + b.nor[i * 3] * 0.35, b.pos[i * 3 + 2] + b.nor[i * 3 + 2] * 0.35)) continue;
+        if (b.pos[i * 3 + 1] > roofed(b.pos[i * 3] + b.nor[i * 3] * 0.35, b.pos[i * 3 + 2] + b.nor[i * 3 + 2] * 0.35) + 0.05) continue;
         v = lampLight(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]);
         b.col[i * w] *= v[0]; b.col[i * w + 1] *= v[1]; b.col[i * w + 2] *= v[2];
       }
@@ -97,26 +93,42 @@
       g.setIndex(n > 65000 ? new THREE.Uint32BufferAttribute(b.idx, 1) : new THREE.Uint16BufferAttribute(b.idx, 1));
       return g;
     }
+    // en yakın duvarın yüzündeki nokta; most metreden uzaksa null
+    function wallNear(x, z, most) {
+      var best = most, out = null, a, d;
+      for (a = 0; a < 48; a++) { var c = Math.cos(a * 0.1309), s = Math.sin(a * 0.1309); for (d = 0; d < best; d += 0.05) if (!walkable(Math.floor(x + c * d), Math.floor(z + s * d))) { best = d; out = [x + c * (d - T / 2 + 0.02), z + s * (d - T / 2 + 0.02)]; } }
+      return out;
+    }
+    // lambaların yumuşak ışığı: hepsi tek çizim
+    function halos() {
+      if (!lamps.length) return;
+      var g = new THREE.BufferGeometry(), p = []; lamps.forEach(function (l) { p.push(l[0], l[2] - 0.05, l[1]); }); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+      var m = new THREE.Points(g, new THREE.PointsMaterial({ map: K.texHalo, color: 0xffb765, size: 2.1, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.userData.noHit = true; m.renderOrder = 3; K.worldRoot.add(m);
+    }
     function finish() {
+      later.forEach(function (fn) { fn(); }); halos();
       for (var k in bins) {
         var b = bins[k]; if (!b.idx.length) continue;
-        var m = new THREE.Mesh(build(b, b.kind !== 'f' && b.mat !== 'glow' && b.mat !== 'hit'), M[b.mat]);
-        m.castShadow = b.kind === 's' || b.kind === 'u'; m.receiveShadow = b.kind !== 'f' && b.mat !== 'glow';
+        var m = new THREE.Mesh(build(b, b.kind !== 'f' && b.mat !== 'glow' && b.mat !== 'hit' && b.mat !== 'beam'), M[b.mat]);
+        m.castShadow = b.kind === 's' || b.kind === 'u'; m.receiveShadow = b.kind !== 'f' && b.mat !== 'glow' && b.mat !== 'beam';
         if (b.kind !== 's') m.userData.noHit = true;
         if (b.mat === 'hit') m.visible = false;
-        if (b.mat === 'pave') m.renderOrder = -3; if (b.mat === 'dirt') m.renderOrder = -2;
+        if (b.mat === 'leaf' && b.kind === 'u') m.customDepthMaterial = frondDepth || (frondDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: K.texFrond, alphaTest: 0.4, side: THREE.DoubleSide }));      // gölge de yaprak biçiminde
+        if (b.mat === 'pave') m.renderOrder = -3; if (b.mat === 'dirt') m.renderOrder = -2; if (b.mat === 'beam') m.renderOrder = 2;
         K.worldRoot.add(m);
       }
-      bins = {}; lamps = []; roofs = []; masses = [];
+      bins = {}; zones = []; lamps = []; roofs = []; masses = []; later = []; keep = []; air = [];
     }
 
     // ---------- odalar ----------
-    function roomAt(x, z) {
+    // dikdörtgenin içindeki duvarların rengi (ZONES anahtarı) ve zemini (paved: taş döşeli, yoksa kum); üst üste binerse küçük olan geçer
+    function zone(x, z, w, d, key, paved) { zones.push({ x: x, z: z, w: w, d: d, key: ZONES[key] ? key : 'm', paved: !!paved }); }
+    function zoneRect(x, z) {
       var best = null, a = Infinity, i, r;
-      for (i = 0; i < K.ROOMS.length; i++) { r = K.ROOMS[i]; if (x >= r.x && x < r.x + r.w && z >= r.z && z < r.z + r.d && r.w * r.d < a) { a = r.w * r.d; best = r; } }
+      for (i = 0; i < zones.length; i++) { r = zones[i]; if (x >= r.x && x < r.x + r.w && z >= r.z && z < r.z + r.d && r.w * r.d < a) { a = r.w * r.d; best = r; } }
       return best;
     }
-    function zoneAt(x, z) { var r = roomAt(x, z); return zoneOf(r && r.name); }
+    function zoneAt(x, z) { var r = zoneRect(x, z); return r ? r.key : 'm'; }
 
     // ---------- duvar dilinden ortak parçalar ----------
     function fv(y) { return y <= H ? y / H : 2 - y / H; }           // cephe dokusu saçaktan yukarı aynalanır, ek yeri belli olmaz
@@ -139,6 +151,7 @@
         if (X) { plaster('s', p, q, y0, y1, at - TH / 2, at + TH / 2, wall); solid(p, q, at - TH / 2, at + TH / 2, y0, y1, roof); }
         else { plaster('s', at - TH / 2, at + TH / 2, y0, y1, p, q, wall); solid(at - TH / 2, at + TH / 2, p, q, y0, y1, roof); }
       }
+      air.push(X ? [mid, at, (o2 - o1) / 2 + 1.6] : [at, mid, (o2 - o1) / 2 + 1.6]);
       function bar(kind, mat, p, q, y0, y1, half, c, uv) { if (X) box(kind, mat, q - p, y1 - y0, half * 2, (p + q) / 2, (y0 + y1) / 2, at, uv, c); else box(kind, mat, half * 2, y1 - y0, q - p, at, (y0 + y1) / 2, (p + q) / 2, uv, c); }
       function jamb(p, q, y0, y1) { if (X) hitBox(p, q, y0, y1, at - W2, at + W2); else hitBox(at - W2, at + W2, y0, y1, p, q); }
       slab(a, o1, 0, H); slab(o2, b, 0, H); slab(o1, o2, ARCH, H, true);
@@ -181,9 +194,9 @@
     }
 
     // tünel tavanı: tahta kaplama, kalın kirişler, duvarda taş konsollar, kafesli lambalar
-    function roof(x, z, w, d, L) {
-      var y = 3.25, t = 0.3, along = w >= d, n = Math.max(2, Math.floor((along ? w : d) / 2.7)), i, j, b = bin('d', 'wood'), nx = Math.ceil(w / 1.3), nz = Math.ceil(d / 1.3), dark = C(0xa08868);
-      roofs.push([x, x + w, z, z + d]);
+    function roof(x, z, w, d, L, y) {
+      y = y || 3.25; var t = 0.3, along = w >= d, n = Math.max(2, Math.floor((along ? w : d) / 2.7)), i, j, b = bin('d', 'wood'), nx = Math.ceil(w / 1.3), nz = Math.ceil(d / 1.3), dark = C(0xa08868);
+      roofs.push([x, x + w, z, z + d, y]);
       box('s', 'flat', w + 0.3, t, d + 0.3, x + w / 2, y + t / 2 + 0.01, z + d / 2, 0.5, 0xbfa781);
       for (i = 0; i < nx; i++) for (j = 0; j < nz; j++) {
         var x0 = x + i * w / nx, x1 = x + (i + 1) * w / nx, z0 = z + j * d / nz, z1 = z + (j + 1) * d / nz;
@@ -196,7 +209,7 @@
         [base + 0.36, base + len - 0.36].forEach(function (c) { if (walkable && K.GW && !walkable(Math.floor(along ? p : c), Math.floor(along ? c : p))) return; box('d', 'flat', along ? 0.34 : 0.3, 0.2, along ? 0.3 : 0.34, along ? p : c, y - 0.33, along ? c : p, 1, 0xb09a74); });
       }
       (L || []).forEach(function (l) {
-        lamps.push(l);
+        lamps.push([l[0], l[1], y - 0.35]);
         box('d', 'flat', 0.34, 0.06, 0.34, l[0], y - 0.27, l[1], 1, 0x3b3833); box('d', 'glow', 0.17, 0.2, 0.17, l[0], y - 0.40, l[1]);
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { box('d', 'flat', 0.022, 0.24, 0.022, l[0] + q[0] * 0.13, y - 0.41, l[1] + q[1] * 0.13, 1, 0x2d2a26); });
         box('d', 'flat', 0.3, 0.025, 0.3, l[0], y - 0.53, l[1], 1, 0x2d2a26);
@@ -261,7 +274,7 @@
     // duvardaki emaye tabela: harf ve yön oku. nx,nz duvarın baktığı yön; dir -1 sol, 1 sağ, 0 düz
     function sign(ch, x, y, z, nx, nz, dir, size) {
       var s = (size || 1.5) * 0.62, w = dir ? s * 2 : s, mat = new THREE.MeshLambertMaterial({ map: K.signTexture(ch, dir || 0) });
-      mat.userData.ownMap = true;
+      mat.userData.ownMap = true; keep.push([x, z, w / 2 + 0.75]); air.push([x, z, 2]);
       var m = new THREE.Mesh(new THREE.PlaneGeometry(w, s), mat);
       m.position.set(x + nx * 0.075, y, z + nz * 0.075); m.rotation.y = Math.atan2(nx, nz); m.receiveShadow = true; m.userData.noHit = true;
       box('d', 'flat', nx ? 0.06 : w + 0.05, s + 0.05, nx ? w + 0.05 : 0.06, x + nx * 0.035, y, z + nz * 0.035, 1, 0x4a3b2a);
@@ -275,9 +288,12 @@
       m.rotation.x = -Math.PI / 2; m.rotation.z = rot || 0; m.position.set(x, 0.021, z); m.receiveShadow = true; m.userData.noHit = true;
       K.worldRoot.add(m);
     }
-    // bomba bölgesi: yere sürülmüş, aşınmış boya; tam kurulabilen yer kadar
+    // bomba bölgesi: yere sürülmüş boya, tam kurulabilen yer kadar. Ortada siper varsa harf onun dört yanına yazılır
     function site(s, ch) {
-      var mat = new THREE.MeshLambertMaterial({ map: K.sitePaintTexture(ch, s.w, s.d), transparent: true, opacity: 0.86, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
+      var cx = s.x + s.w / 2, cz = s.z + s.d / 2, hx = 0, hz = 0, marks = [[0, 0, Math.min(3.4, Math.min(s.w, s.d) * 0.45)]];
+      K.props.forEach(function (p) { if (p.y0 < 0.5 && p.x0 < cx && p.x1 > cx && p.z0 < cz && p.z1 > cz) { hx = Math.max(hx, (p.x1 - p.x0) / 2); hz = Math.max(hz, (p.z1 - p.z0) / 2); } });
+      if (hx) { var ex = s.w / 2 - 0.5, ez = s.d / 2 - 0.5, px = (ex + hx) / 2, pz = (ez + hz) / 2, q = Math.min(ex - hx, ez - hz) - 0.25; marks = [[px, 0, q], [-px, 0, q], [0, pz, q], [0, -pz, q]]; }
+      var mat = new THREE.MeshLambertMaterial({ map: K.siteMarkTexture(ch, s.w, s.d, marks), transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
       mat.userData.ownMap = true;
       var m = new THREE.Mesh(new THREE.PlaneGeometry(s.w, s.d), mat);
       m.rotation.x = -Math.PI / 2; m.position.set(s.x + s.w / 2, 0.014, s.z + s.d / 2); m.receiveShadow = true; m.userData.noHit = true; m.renderOrder = -1;
@@ -484,7 +500,7 @@
     // zemin kat: ev, dükkân, kör kemer ya da çıplak duvar
     function groundFloor(l, noWindow) {
       var r = l.r, len = l.b - l.a, s = l.a + (l.c0 < 0 ? 0.7 : 0.35), t = l.b - (l.c1 < 0 ? 0.7 : 0.35), n = Math.floor((t - s) / 3.1), i, q = r(), kind = q < 0.44 ? 'home' : q < 0.60 && n >= 1 ? 'shop' : q < 0.74 ? 'arch' : 'bare', e = l.e, doorAt = Math.floor(r() * Math.max(1, n)), how = r() < 0.6 ? 'bars' : 'shut', w = (t - s) / Math.max(1, n);
-      function free(u) { var p = pt(e, u, 0.6, 0); return !noWindow(e.x + e.dx * u, e.z + e.dz * u) && !roofed(p[0], p[2]); }
+      function free(u) { var p = pt(e, u, 0.6, 0); return !noWindow(e.x + e.dx * u, e.z + e.dz * u) && !roofed(p[0], p[2]) && !keep.some(function (k) { return Math.hypot(e.x + e.dx * u - k[0], e.z + e.dz * u - k[1]) < k[2]; }); }
       if (l.roofed) return;
       for (i = 0; i < n; i++) {
         var u = s + (i + 0.5) * w; if (!free(u)) continue;
@@ -515,7 +531,7 @@
       for (j = z0; j < z1; j++) for (i = x0; i < x1; i++) {
         if (!near(i, j)) { for (x = i; x < x1 && !near(x, j); x++); put(i, j, x, j + 1, [0.95, 0.95, 0.95]); i = x - 1; continue; }
         put(i, j, i + 1, j + 1, [groundTone(i, j), groundTone(i + 1, j), groundTone(i + 1, j + 1), groundTone(i, j + 1)]);
-        if (walkable(i, j)) { var r = roomAt(i + 0.5, j + 0.5); if (r && paved(r.name)) isPaved[i + ',' + j] = 1; }
+        if (walkable(i, j)) { var r = zoneRect(i + 0.5, j + 0.5); if (r && r.paved) isPaved[i + ',' + j] = 1; }
       }
       var o = [0.98, 0.98, 0.98]; put(x0 - F, z0 - F, x1 + F, z0, o); put(x0 - F, z1, x1 + F, z1 + F, o); put(x0 - F, z0, x0, z1, o); put(x1, z0, x1 + F, z1, o);
       function alpha(x, z) {                        // kum, döşemenin kenarına ve duvar diplerine doluşur
@@ -580,17 +596,19 @@
       L.forEach(function (l) {
         if (l.roofed || l.b - l.a < 4 || made >= 13) return;
         var e = l.e, u = Math.floor((l.a + l.b) / 2), k, c; for (k = 0; k < 20 && walk(e, u, k); k++) { c = cell(e, u, k); if (roofed(c[0] + 0.5, c[1] + 0.5)) return; }
+        for (c = 0; c <= k; c += 0.5) { var at0 = pt(e, u + 0.5, c, 0); if (air.some(function (q) { return Math.hypot(at0[0] - q[0], at0[2] - q[1]) < q[2]; })) return; }      // kapının, tabelanın, gölgeliğin önünden tel geçmez
         if (k < 4 || k > 15 || hash(l.id + 3, 11) > 0.42) return;
         c = pt(e, u, k / 2, 0); if (mids.some(function (m) { return Math.abs(m[0] - c[0]) + Math.abs(m[2] - c[2]) < 10; })) return;
         mids.push(c); made++;
         var y = H - 0.14, sag = 0.18 + k * 0.035, A = pt(e, u + 0.5, T / 2, y), B = pt(e, u + 0.5 + (hash(l.id, 5) - 0.5), k - T / 2, y - 0.1), g, cloth = k < 11 && hash(l.id, 21) < 0.5;
         function at(t) { return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t - sag * 4 * t * (1 - t), A[2] + (B[2] - A[2]) * t]; }
-        for (g = 0; g < 9; g++) rod(at(g / 9), at((g + 1) / 9), cloth ? 0.009 : 0.014, 0x2f2a24, 'd');
+        for (g = 0; g < 9; g++) rod(at(g / 9), at((g + 1) / 9), cloth ? 0.016 : 0.014, cloth ? 0xb9a47c : 0x2f2a24, 'd');
+        [A, B].forEach(function (q) { box('d', 'flat', 0.13, 0.13, 0.13, q[0], q[1], q[2], 1, 0x4a4036); });
         if (!cloth) return;
-        var b = bin('u', 'cloth'), t = 0.2, tones = [0xd8cfba, 0xa65a42, 0x54787a, 0xc9a25e, 0xe0d9c8, 0x7b6a52];
+        var b = bin('u', 'cloth'), t = 0.2, tones = [0xe9e2d0, 0xd9d3c4, 0xc6d0d2, 0xe2d5b8, 0xbfc8bd, 0xd6c9b0];
         while (t < 0.8) {
           var w = 0.5 + hash(l.id, t * 40) * 0.45, h = 0.55 + hash(l.id + 9, t * 40) * 0.4, t2 = t + w / k, p = at(t), q = at(t2), cl = C(tones[Math.floor(hash(l.id + 2, t * 77) * 6)]);
-          quad(b, [[p[0] + e.dx * 0.05, p[1] - h, p[2] + e.dz * 0.05], [q[0] + e.dx * 0.05, q[1] - h * 0.96, q[2] + e.dz * 0.05], q, p], [e.dx, 0, e.dz], [[0, 0], [w, 0], [w, h], [0, h]], [mul(cl, 0.86), mul(cl, 0.86), cl, cl]); t = t2 + 0.18 / k;
+          quad(b, [[p[0] + e.dx * 0.05, p[1] - h, p[2] + e.dz * 0.05], [q[0] + e.dx * 0.05, q[1] - h * 0.96, q[2] + e.dz * 0.05], q, p], [e.dx, 0, e.dz], [[0, 0], [w, 0], [w, h], [0, h]], [mul(cl, 0.86), mul(cl, 0.86), cl, cl]); [p, q].forEach(function (v) { box('d', 'wood', 0.035, 0.1, 0.035, v[0], v[1], v[2], 1, 0x9a7a50); }); t = t2 + 0.18 / k;
         }
       });
     }
@@ -600,22 +618,25 @@
       // motorun düz duvarı ve zemini mermi hesabı için kalır, yerine bunlar görünür
       K.worldRoot.children.forEach(function (m) { if (m.isMesh && (m.material === K.worldMats.wall || m.material === K.worldMats.floor)) m.visible = false; });
       var L = makeLots();
+      K.brush().contact();
       ground(); L.forEach(function (l) { wallFace(l); crown(l); groundFloor(l, noWindow); patches(l); wallFoot(l); }); dirt(); lines(L);
     }
 
     function mass(A, B, top) { masses.push([Math.min(A[0], B[0]), Math.max(A[0], B[0]), Math.min(A[2], B[2]), Math.max(A[2], B[2]), top]); }
     function buried(x, z, h) { return walkable(Math.floor(x), Math.floor(z)) || masses.some(function (m) { return m[4] > h - 2.5 && x > m[0] - 0.5 && x < m[1] + 0.5 && z > m[2] - 0.5 && z < m[3] + 0.5; }); }
-    function palm(x, z, h, seed) {
-      if (buried(x, z, h)) {
+    // live: oyun alanının içinde, gövdesine çarpılır ve gölgesi düşer
+    function palm(x, z, h, seed, live) {
+      if (live) { hitBox(x - 0.17, x + 0.17, 0, h * 0.7, z - 0.17, z + 0.17); solid(x - 0.2, x + 0.2, z - 0.2, z + 0.2, 0, h * 0.7, true); }
+      else if (buried(x, z, h)) {
         for (var rr = 0.75, spot = null; rr < 7 && !spot; rr += 0.75) for (var an = 0; an < 16 && !spot; an++) { var px = x + Math.cos(an * 0.3927) * rr, pz = z + Math.sin(an * 0.3927) * rr; if (!buried(px, pz, h)) spot = [px, pz]; }
         if (!spot) return; x = spot[0]; z = spot[1];
       }
       var i, k, lean = (seed % 5 - 2) * 0.05, n = 9, tx = x + lean * 8.75, R = dice(seed * 7 + x), g;
-      for (i = 0; i < n; i++) { var t = i / n, r = 0.21 - t * 0.075; g = new THREE.CylinderGeometry(r * 1.16, r * 0.92, h / n + 0.03, 9, 1, true); g.translate(x + lean * 8.75 * t * t, h * (t + 0.5 / n), z); geo('f', 'flat', g, mul(0x9a7d57, i % 2 ? 0.86 : 1.02)); }
+      for (i = 0; i < n; i++) { var t = i / n, r = 0.21 - t * 0.075; g = new THREE.CylinderGeometry(r * 1.16, r * 0.92, h / n + 0.03, 9, 1, true); g.translate(x + lean * 8.75 * t * t, h * (t + 0.5 / n), z); geo(live ? 'u' : 'f', 'flat', g, mul(0x9a7d57, i % 2 ? 0.86 : 1.02)); }
       for (i = 0; i < 24; i++) {                    // dış halka sarkar, iç halka dik durur, en alttakiler kurudur
         var dry = i >= 18, up = dry ? -0.1 : i % 2 ? 0.95 : 0.42, len = (dry ? 1.7 : 2.5) + R() * 0.7, a = i * 2.399 + seed, v; g = new THREE.PlaneGeometry(len, 1, 7, 2); v = g.attributes.position;
         for (k = 0; k < v.count; k++) { var q = v.getX(k) / len + 0.5, w = v.getY(k); v.setXYZ(k, q * len * (dry ? 0.7 : 0.94), up * Math.sin(q * 2.2) * 1.35 - q * q * (dry ? 2.0 : 2.05 - up * 0.5) - Math.abs(w) * 0.42, w * 0.86); }
-        g.computeVertexNormals(); g.rotateY(a); g.translate(tx, h, z); geo('f', 'leaf', g, mul(dry ? 0xc9a56a : 0xc3cf8e, 0.82 + R() * 0.36));
+        g.computeVertexNormals(); g.rotateY(a); g.translate(tx, h, z); geo(live ? 'u' : 'f', 'leaf', g, mul(dry ? 0xc9a56a : 0xc3cf8e, 0.82 + R() * 0.36));
       }
     }
 
@@ -657,6 +678,223 @@
       g = new THREE.SphereGeometry(0.80, 16, 9, 0, Math.PI * 2, 0, Math.PI / 2); g.scale(1, 1.35, 1); g.translate(x, h + 0.12, z); geo('f', 'flat', g, 0x6c8a82);
       box('f', 'flat', 0.05, 0.8, 0.05, x, h + 1.5, z, 1, 0x8c7a4c);
     }
-    return { gate: gate, roof: roof, car: car, sandbags: sandbags, sign: sign, groundText: groundText, site: site, trims: trims, palm: palm, house: house, minaret: minaret, box: box, finish: finish };
+
+    // ================= kervan kasabasının parçaları =================
+    function scaled(g, u, v) { var a = g.attributes.uv, i; for (i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * u, a.getY(i) * v); return g; }
+    function tube(kind, mat, r0, r1, h, x, y, z, c, seg) { var g = scaled(new THREE.CylinderGeometry(r1, r0, h, seg || 12), 6.28 * r0, h); g.translate(x, y, z); geo(kind, mat, g, c); }
+    function turned(kind, mat, prof, seg, x, z, c) { var g = new THREE.LatheGeometry(prof.map(function (p) { return new THREE.Vector2(p[0], p[1]); }), seg); g.translate(x, 0, z); geo(kind, mat, g, c); }
+    function drum(r, y0, y1, x, z) { var g = new THREE.CylinderGeometry(r, r, y1 - y0, 8); g.translate(x, (y0 + y1) / 2, z); hit(g); }
+    var STONE = 0xd6c29a;
+    // yerdeki cismin dibi koyulaşır
+    function foot(c, h) { c = C(c); return function (x, y) { var k = 0.72 + 0.28 * Math.min(1, y / (h || 0.5)); return [c[0] * k, c[1] * k, c[2] * k]; }; }
+
+    // sütun: kare kaide, sekizgen gövde, başlık; r gövde yarıçapı
+    function column(x, z, top, r) {
+      r = r || 0.34; var k = 0.95 + hash(x, z) * 0.1, c = mul(STONE, k);
+      box('u', 'flat', r * 2.5, 0.28, r * 2.5, x, 0.14, z, 1, foot(mul(c, 0.94)));
+      tube('u', 'flat', r * 1.16, r * 1.02, 0.14, x, 0.35, z, mul(c, 0.96), 8);
+      for (var n = Math.max(2, Math.round((top - 1.1) / 0.75)), i = 0, h = (top - 0.94) / n; i < n; i++) tube('u', 'flat', r, r * 0.985, h - 0.014, x, 0.42 + h * (i + 0.5), z, mul(c, 0.94 + hash(x + i, z) * 0.1), 8);
+      tube('u', 'flat', r * 0.96, r * 1.34, 0.32, x, top - 0.36, z, mul(c, 1.02), 8);
+      box('u', 'flat', r * 2.8, 0.2, r * 2.8, x, top - 0.1, z, 1, c);
+      drum(r * 1.06, 0, top, x, z); solid(x - r * 1.05, x + r * 1.05, z - r * 1.05, z + r * 1.05, 0, top);
+    }
+    // revak: sütunların taşıdığı sivri kemerler. axis 'x' sıra x boyunca (z = at), 'z' ise z boyunca; n göz sayısı
+    function arcade(axis, at, a, b, n) {
+      var X = axis === 'x', s = (b - a) / n, SP = 2.25, TOP = 3.12, TH = 0.5, j = 0.36, i, Z = ZONES[zoneAt(X ? (a + b) / 2 : at, X ? at : (a + b) / 2)], wall = Z.wall[1];
+      for (i = 0; i < n; i++) {
+        var q = new THREE.Shape(), m = s / 2, g; q.moveTo(0, H); q.lineTo(0, SP); q.lineTo(j, SP); q.quadraticCurveTo(j + 0.12, TOP - 0.22, m, TOP); q.quadraticCurveTo(s - j - 0.12, TOP - 0.22, s - j, SP); q.lineTo(s, SP); q.lineTo(s, H); q.lineTo(0, H);
+        g = scaled(new THREE.ExtrudeGeometry(q, { depth: TH, bevelEnabled: false, curveSegments: 8 }), 1 / FW, 1 / H); g.translate(0, 0, -TH / 2);
+        var o = new THREE.Shape(), w = 0.17, t; o.moveTo(j, SP); o.quadraticCurveTo(j + 0.12, TOP - 0.22, m, TOP); o.quadraticCurveTo(s - j - 0.12, TOP - 0.22, s - j, SP); o.lineTo(s - j + w, SP); o.quadraticCurveTo(s - j + 0.02, TOP - 0.1, m, TOP + w * 1.25); o.quadraticCurveTo(j - 0.02, TOP - 0.1, j - w, SP); o.lineTo(j, SP);
+        t = new THREE.ExtrudeGeometry(o, { depth: TH + 0.1, bevelEnabled: false, curveSegments: 8 }); t.translate(0, 0, -TH / 2 - 0.05);
+        [g, t].forEach(function (v) { if (X) v.translate(a + i * s, 0, at); else { v.rotateY(-Math.PI / 2); v.translate(at, 0, a + i * s); } });
+        geo('u', 'facade', g, wall); geo('u', 'flat', t, mul(Z.trim, 0.97));
+        if (i) column(X ? a + i * s : at, X ? at : a + i * s, SP, 0.3);
+      }
+      if (X) { hitBox(a, b, TOP, H, at - TH / 2, at + TH / 2); solid(a, b, at - TH / 2, at + TH / 2, TOP, H, true); } else { hitBox(at - TH / 2, at + TH / 2, TOP, H, a, b); solid(at - TH / 2, at + TH / 2, a, b, TOP, H, true); }
+      box('d', 'flat', X ? b - a : TH + 0.2, 0.13, X ? TH + 0.2 : b - a, X ? (a + b) / 2 : at, H + 0.05, X ? at : (a + b) / 2, 1, Z.trim);
+      // duvara yaslanan uçlar
+      [a + 0.16, b - 0.16].forEach(function (p) { box('u', 'flat', X ? 0.32 : 0.56, SP, X ? 0.56 : 0.32, X ? p : at, SP / 2, X ? at : p, 1, foot(mul(STONE, 0.95))); });
+    }
+    // taş havuz; palms: ortadaki toprak adada [dx, dz, boy, şekil no]
+    function pool(x, z, w, d, palms) {
+      var R = 0.72, t = 0.42, cx = x + w / 2, cz = z + d / 2, i, b = bin('d', 'water'), deep = C(0x2f6d70), pale = C(0x6fa6a0), up = [0, 1, 0];
+      [[cx, z + t / 2, w, t], [cx, z + d - t / 2, w, t], [x + t / 2, cz, t, d - 2 * t], [x + w - t / 2, cz, t, d - 2 * t]].forEach(function (q) { box('u', 'blocks', q[2], R - 0.1, q[3], q[0], (R - 0.1) / 2, q[1], 1 / FW, foot(0xd9c7a2)); });
+      [[cx, z + t / 2, w + 0.12, t + 0.14, 0], [cx, z + d - t / 2, w + 0.12, t + 0.14, 0], [x + t / 2, cz, t + 0.14, d - 2 * t - 0.14, 1], [x + w - t / 2, cz, t + 0.14, d - 2 * t - 0.14, 1]].forEach(function (q) {
+        var len = q[4] ? q[3] : q[2], n = Math.max(1, Math.round(len / 0.9)), k, p; for (k = 0; k < n; k++) { p = -len / 2 + (k + 0.5) * len / n; box('u', 'flat', q[4] ? q[2] : len / n - 0.015, 0.11, q[4] ? len / n - 0.015 : q[3], q[0] + (q[4] ? 0 : p), R - 0.05, q[1] + (q[4] ? p : 0), 1, mul(STONE, 0.95 + hash(q[0] + p, q[1]) * 0.12)); }
+      });
+      // su: kenarda açık, ortada koyu
+      var x0 = x + t, x1 = x + w - t, z0 = z + t, z1 = z + d - t, y = R - 0.2, e = Math.min(0.8, (x1 - x0) / 3, (z1 - z0) / 3), I = [[x0 + e, z0 + e], [x1 - e, z0 + e], [x1 - e, z1 - e], [x0 + e, z1 - e]], O = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+      function wet(q, c) { quad(b, q.map(function (v) { return [v[0], y, v[1]]; }), up, q.map(function (v) { return [v[0] * 0.5, v[1] * 0.5]; }), c); }
+      wet(I, [deep, deep, deep, deep]); for (i = 0; i < 4; i++) wet([O[i], O[(i + 1) % 4], I[(i + 1) % 4], I[i]], [pale, pale, deep, deep]);
+      hitBox(x, x + w, 0, R - 0.08, z, z + d); solid(x, x + w, z, z + d, 0, R);
+      if (palms && palms.length) {
+        var s = Math.min(w, d) * 0.27, Q = dice(x * 7 + z); tube('u', 'blocks', s * 1.05, s, 1.0, cx, 0.5, cz, 0xcdb78e, 10); tube('d', 'sand', s * 0.9, s * 0.86, 0.06, cx, 1.02, cz, 0xb89a6c, 10);
+        drum(s, 0, 1, cx, cz); solid(cx - s * 0.9, cx + s * 0.9, cz - s * 0.9, cz + s * 0.9, 0, 1.02);
+        for (i = 0; i < 9; i++) { var an = Q() * 6.28; tuftAt(cx + Math.cos(an) * s * 0.75, 1.04, cz + Math.sin(an) * s * 0.75, Q); }
+        for (i = 0; i < 16; i++) {                  // nilüfer yaprakları ve çiçekleri
+          var lx = x0 + 0.45 + Q() * (x1 - x0 - 0.9), lz = z0 + 0.45 + Q() * (z1 - z0 - 0.9), lr = 0.13 + Q() * 0.13, g; if (Math.hypot(lx - cx, lz - cz) < s + 0.35) continue;
+          g = new THREE.CircleGeometry(lr, 12, Q() * 6, 5.7); g.rotateX(-Math.PI / 2); g.translate(lx, y + 0.012 + i * 0.0004, lz); geo('d', 'lily', g, mix(0x4f7a3e, 0x86a254, Q()));
+          if (Q() < 0.4) for (var f = 0; f < 6; f++) { g = new THREE.ConeGeometry(0.03, 0.12, 4); g.translate(0, 0.05, 0); g.rotateZ(-0.75); g.rotateY(f * 1.047); g.translate(lx, y + 0.02, lz); geo('d', 'lily', g, f % 2 ? 0xf1c9d4 : 0xfaf0ea); }
+        }
+        [[x0 + 0.3, z0 + 0.3], [x1 - 0.35, z1 - 0.3], [x1 - 0.3, z0 + 0.4]].forEach(function (p) { for (i = 0; i < 15; i++) reed(p[0] + (Q() - 0.5) * 0.6, y - 0.02, p[1] + (Q() - 0.5) * 0.6, Q); });
+        palms.forEach(function (p) { palm(cx + p[0], cz + p[1], p[2], p[3], true); });
+      }
+    }
+    function reed(x, y, z, r) {                     // su kıyısındaki saz
+      var b = bin('d', 'cloth'), a = r() * 6.283, h = 0.55 + r() * 0.65, l = 0.05 + r() * 0.18, c = Math.cos(a), s = Math.sin(a), w = 0.018, q = mix(0x57713a, 0x9aa75c, r());
+      quad(b, [[x - s * w, y, z + c * w], [x + s * w, y, z - c * w], [x + c * l + s * 0.004, y + h, z + s * l], [x + c * l - s * 0.004, y + h, z + s * l]], [0, 1, 0], [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], [mul(q, 0.55), mul(q, 0.55), q, q]);
+      if (r() < 0.22) { var g = new THREE.CylinderGeometry(0.022, 0.022, 0.16, 6); g.translate(x + c * l, y + h, z + s * l); geo('d', 'flat', g, 0x6b4a2c); }
+    }
+    function tuftAt(x, y, z, r) {
+      var b = bin('d', 'cloth'), i; for (i = 0; i < 9; i++) { var a = r() * 6.283, h = 0.2 + r() * 0.3, l = 0.06 + r() * 0.2, c = Math.cos(a), s = Math.sin(a), w = 0.016, q = mix(0x5f7a3c, 0x93a257, r());
+        quad(b, [[x - s * w, y, z + c * w], [x + s * w, y, z - c * w], [x + c * l + s * 0.003, y + h, z + s * l], [x + c * l - s * 0.003, y + h, z + s * l]], [0, 1, 0], [[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], [mul(q, 0.6), mul(q, 0.6), q, q]); }
+    }
+    // rüzgâr kulesi: çatının üstünde yükselen, tepesi yarıklı baca; x, z ortası
+    function tower(x, z, h) {
+      var s = 3.7, y1 = h - 3.4, c = C(0xddc59a), i, k;
+      function shell(w, y0, y2, col) { var g = scaled(new THREE.BoxGeometry(w, y2 - y0, w), w / FW, (y2 - y0) / H); g.translate(x, (y0 + y2) / 2, z); geo('u', 'facade', g, col, [3]); }
+      shell(s, H - 0.5, y1, c); shell(s + 0.16, y1, h, mul(c, 1.03));
+      [[H + 1.3, 0.1], [y1, 0.24], [h, 0.34]].forEach(function (q) { box('u', 'flat', s + q[1], 0.18, s + q[1], x, q[0], z, 1, 0xcdb284); });
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (n) {
+        for (i = 0; i < 5; i++) {
+          var p = (i - 2) * 0.66, o = s / 2 + 0.085, cx = x + n[0] * o + (n[0] ? 0 : p), cz = z + n[1] * o + (n[0] ? p : 0);
+          box('d', 'flat', n[0] ? 0.02 : 0.38, 2.3, n[0] ? 0.38 : 0.02, cx, h - 1.6, cz, 1, function (a, y) { return mul(0x3a2f22, 0.7 + (h - y) * 0.16); });
+          box('d', 'flat', n[0] ? 0.05 : 0.5, 0.1, n[0] ? 0.5 : 0.05, cx, h - 0.4, cz, 1, 0xd8c093);
+        }
+        // iskele kirişleri
+        for (k = 0; k < 2; k++) for (i = -1; i < 2; i += 2) { var q = s / 2 + 0.34; box('u', 'wood', n[0] ? 0.7 : 0.11, 0.11, n[0] ? 0.11 : 0.7, x + n[0] * q + (n[0] ? 0 : i * 1.1), H + 2.3 + k * 2, z + n[1] * q + (n[0] ? i * 1.1 : 0), 1, 0x7a5c3c); }
+        windowSlot(n, H + 3.4);
+      });
+      function windowSlot(n, y) { if (y > y1 - 1) return; var o = s / 2 + 0.015; box('d', 'flat', n[0] ? 0.03 : 0.42, 0.95, n[0] ? 0.42 : 0.03, x + n[0] * o, y, z + n[1] * o, 1, 0x2c241b); box('d', 'flat', n[0] ? 0.1 : 0.62, 0.1, n[0] ? 0.62 : 0.1, x + n[0] * o, y - 0.54, z + n[1] * o, 1, 0xcdb284); }
+    }
+    // pazar tezgâhı: çizgili tente, baharat çuvalları; x,z,w,d tezgâhın kutusu
+    function stall(x, z, w, d, tone) {
+      var along = w >= d, L = along ? w : d, W = along ? d : w, cx = x + w / 2, cz = z + d / 2, R = dice(x * 5 + z * 3), i, n, b = bin('u', 'cloth'), spice = [0xb5542c, 0xc9952f, 0x7d8a45, 0x8c4a3a, 0xd9c9a0, 0x6a4a35];
+      function put(kind, mat, l, h, t, p, y, q, c, uv) { box(kind, mat, along ? l : t, h, along ? t : l, cx + (along ? p : q), y, cz + (along ? q : p), uv, c); }
+      function at(p, y, q) { return [cx + (along ? p : q), y, cz + (along ? q : p)]; }
+      put('u', 'wood', L, 0.07, W, 0, 0.84, 0, 0x9c7a50, 1.4); put('u', 'wood', L - 0.08, 0.76, 0.05, 0, 0.42, W / 2 - 0.06, foot(0x86663f), 1.4); put('u', 'wood', L - 0.08, 0.76, 0.05, 0, 0.42, -W / 2 + 0.06, foot(0x86663f), 1.4);
+      [-1, 1].forEach(function (k) { put('u', 'wood', 0.05, 0.76, W - 0.1, k * (L / 2 - 0.06), 0.42, 0, foot(0x86663f), 1.4); [-1, 1].forEach(function (m) { put('u', 'wood', 0.08, 2.5 + (m > 0 ? 0 : 0.25), 0.08, k * (L / 2 - 0.05), 1.25 + (m > 0 ? 0 : 0.125), m * (W / 2 + 0.06), 0x77593a, 1.4); }); });
+      n = Math.round((L + 0.5) / 0.44);
+      for (i = 0; i < n; i++) {
+        var p0 = -(L + 0.5) / 2 + i * (L + 0.5) / n, p1 = p0 + (L + 0.5) / n, c = C(i % 2 ? 0xe0d4b8 : tone), o = W / 2 + 0.38, uv = [[0, 0], [0.4, 0], [0.4, 1], [0, 1]], nn = along ? [0, 0.97, 0.24] : [0.24, 0.97, 0];
+        quad(b, [at(p0, 2.42, o), at(p1, 2.42, o), at(p1, 2.84, -o), at(p0, 2.84, -o)], nn, uv, c);
+        quad(b, [at(p0, 2.22, o), at(p1, 2.22, o), at(p1, 2.42, o), at(p0, 2.42, o)], along ? [0, 0, 1] : [1, 0, 0], uv, mul(c, 0.9));
+      }
+      n = Math.floor(L / 0.62);
+      for (i = 0; i < n; i++) {
+        var p = -L / 2 + (i + 0.5) * L / n, q = (R() - 0.5) * 0.12, v = at(p, 0, q), sp = spice[Math.floor(R() * 6)];
+        turned('d', 'bag', [[0.2, 0.87], [0.26, 0.95], [0.25, 1.1], [0.22, 1.13]], 10, v[0], v[2], mul([2, 1.9, 1.75], 0.9)); var g = new THREE.ConeGeometry(0.23, 0.2, 10); g.translate(v[0], 1.2, v[2]); geo('d', 'flat', g, mul(sp, 0.9 + R() * 0.25));
+      }
+      hitBox(x, x + w, 0, 0.9, z, z + d); solid(x, x + w, z, z + d, 0, 0.95);
+    }
+    // kağnı: iki büyük tahta teker, üstünde çuval ve rulo halı; x,z,w,d taban kutusu, oku batıya bakar
+    function cart(x, z, w, d) {
+      var cx = x + w / 2, cz = z + d / 2, i, k, g, wd = 0x8a6a44, R = dice(x + z * 9), bx = x + w * 0.24, bw = w * 0.76, mx = bx + bw / 2;
+      box('u', 'wood', bw, 0.1, d - 0.5, mx, 0.78, cz, 1.3, wd);
+      [-1, 1].forEach(function (s) {
+        box('u', 'wood', bw, 0.34, 0.06, mx, 1.0, cz + s * (d / 2 - 0.27), 1.3, mul(wd, 0.94)); box('u', 'wood', w * 0.62, 0.09, 0.09, x + w * 0.31, 0.72, cz + s * (d / 2 - 0.42), 1.4, mul(wd, 0.8));
+        var zz = cz + s * (d / 2 - 0.09), r = 0.62; g = new THREE.TorusGeometry(r - 0.06, 0.065, 6, 22); g.translate(mx, r, zz); geo('u', 'wood', g, foot(mul(wd, 0.72)));
+        for (k = 0; k < 4; k++) { g = scaled(new THREE.BoxGeometry(0.07, r * 1.84, 0.05), 0.1, 1); g.rotateZ(k * 0.7854 + 0.2); g.translate(mx, r, zz); geo('u', 'wood', g, mul(wd, 0.82)); }
+        g = new THREE.CylinderGeometry(0.12, 0.12, 0.17, 10); g.rotateX(Math.PI / 2); g.translate(mx, r, zz); geo('d', 'flat', g, 0x5a4630); g = new THREE.CylinderGeometry(r, r, 0.12, 8); g.rotateX(Math.PI / 2); g.translate(mx, r, zz); hit(g);
+      });
+      box('u', 'wood', 0.1, 0.1, d - 0.2, mx, 0.62, cz, 1.4, mul(wd, 0.7)); box('u', 'wood', 0.08, 0.72, 0.08, x + w * 0.1, 0.36, cz, 1.4, foot(mul(wd, 0.8)));
+      var tones = [0xa65a42, 0x54787a, 0xc9a25e, 0x7b4a3a];
+      for (i = 0; i < 3; i++) { g = scaled(new THREE.CylinderGeometry(0.15, 0.15, bw * 0.92, 10), 1, 2); g.rotateZ(Math.PI / 2); g.translate(mx, 0.98 + (i === 2 ? 0.25 : 0), cz + (i === 2 ? -0.1 : i * 0.32 - 0.3)); geo('u', 'flat', g, tones[Math.floor(R() * 4)]); [-1, 1].forEach(function (e) { g = new THREE.CylinderGeometry(0.155, 0.155, 0.05, 10); g.rotateZ(Math.PI / 2); g.translate(mx + e * bw * 0.36, 0.98 + (i === 2 ? 0.25 : 0), cz + (i === 2 ? -0.1 : i * 0.32 - 0.3)); geo('d', 'flat', g, 0xe0d4b8); }); }
+      for (i = 0; i < 2; i++) { g = new THREE.SphereGeometry(0.3, 10, 7); g.scale(1, 0.72, 0.85); g.translate(bx + 0.4 + i * (bw - 0.9), 1.06 + i * 0.03, cz + d * 0.19); geo('u', 'bag', g, mul([2.1, 2, 1.85], 0.85 + R() * 0.2)); }
+      hitBox(bx, x + w, 0.7, 1.3, z + 0.2, z + d - 0.2); solid(bx, x + w, z, z + d, 0, 1.3); K.props[K.props.length - 1].under = true;
+    }
+    // kuyu: taş bilezik, çıkrık, kova; x, z ortası
+    function well(x, z, r) {
+      turned('u', 'blocks', [[r * 1.06, 0], [r, 0.1], [r * 0.97, 0.74], [r * 1.05, 0.76], [r * 1.05, 0.9], [r * 0.7, 0.9], [r * 0.7, 0.3]], 18, x, z, foot(0xe0d0ac));
+      tube('d', 'water', r * 0.7, r * 0.7, 0.02, x, 0.42, z, 0x2f5a5a, 18);
+      [-1, 1].forEach(function (k) { box('u', 'wood', 0.13, 2.3, 0.13, x + k * r * 0.98, 1.15, z, 1.4, foot(0x77593a)); hitBox(x + k * r * 0.98 - 0.07, x + k * r * 0.98 + 0.07, 0.9, 2.3, z - 0.07, z + 0.07); });
+      box('u', 'wood', r * 2.4, 0.13, 0.15, x, 2.34, z, 1.4, 0x6f5234); rod([x - r, 1.72, z], [x + r, 1.72, z], 0.06, 0x8a6a44, 'u'); rod([x, 1.72, z], [x, 1.12, z], 0.014, 0xbfa97c, 'd'); turned('d', 'flat', [[0.1, 0.92], [0.14, 1.14], [0.12, 1.14]], 10, x, z, 0x6a5138);
+      drum(r, 0, 0.9, x, z); solid(x - r * 0.93, x + r * 0.93, z - r * 0.93, z + r * 0.93, 0, 0.9); K.props[K.props.length - 1].spots = [[x, z, r]];
+    }
+    // toprak küpler: x,z,w,d alanını doldurur
+    function jars(x, z, w, d) {
+      var nx = Math.max(1, Math.round(w / 0.75)), nz = Math.max(1, Math.round(d / 0.75)), i, j, spots = [];
+      for (i = 0; i < nx; i++) for (j = 0; j < nz; j++) {
+        var px = x + (i + 0.5) * w / nx, pz = z + (j + 0.5) * d / nz, k = hash(px * 3, pz * 5), s = 0.86 + k * 0.26, c = mix(0xb06a43, 0xc79a6a, hash(pz, px)); spots.push([px, pz, 0.24]);
+        turned('u', 'flat', [[0.15, 0], [0.2, 0.05], [0.34, 0.38], [0.355, 0.56], [0.27, 0.8], [0.14, 0.92], [0.13, 0.99], [0.19, 1.05], [0.19, 1.08], [0.12, 1.08], [0.1, 0.9]].map(function (p) { return [p[0], p[1] * s]; }), 14, px, pz, foot(c, 0.6));
+        turned('d', 'flat', [[0.353, 0.5 * s], [0.362, 0.53 * s], [0.353, 0.56 * s]], 14, px, pz, mul(c, 0.66));
+      }
+      hitBox(x + 0.04, x + w - 0.04, 0, 0.9, z + 0.04, z + d - 0.04); solid(x, x + w, z, z + d, 0, 0.95); K.props[K.props.length - 1].spots = spots;
+    }
+    // duvarda asılı halı: x, z duvar çizgisinin üstünde, y ortası, nx,nz duvarın baktığı yön
+    function carpet(x, y, z, nx, nz, w, h, seed) {
+      var P = [[0x8c3b2e, 0xd9b36a, 0x2f4a54], [0x2f4f58, 0xd8c196, 0x9a4632], [0xa06a35, 0x4a2b26, 0xdccba4], [0x6d3630, 0xcfa760, 0x456a66]][seed % 4], b = bin('d', 'cloth'), i; keep.push([x, z, w / 2 + 0.7]); x += nx * T / 2; z += nz * T / 2;
+      box('d', 'flat', nx ? 0.027 : w, h, nx ? w : 0.027, x + nx * 0.0135, y, z + nz * 0.0135, 1, mul(P[2], 0.6)); [-1, 1].forEach(function (k) { box('d', 'flat', nx ? 0.07 : 0.045, 0.045, nx ? 0.045 : 0.07, x + nx * 0.035 + (nx ? 0 : k * w * 0.46), y + h / 2 + 0.1, z + nz * 0.035 + (nx ? k * w * 0.46 : 0), 1, 0x3a322a); });
+      function put(pts, c, o) { quad(b, pts.map(function (p) { return [x + nx * o + (nx ? 0 : p[0] * nz), y + p[1], z + nz * o + (nx ? -p[0] * nx : 0)]; }), [nx, 0, nz], pts.map(function (p) { return [p[0] * 2, p[1] * 2]; }), C(c)); }
+      function rect(a, c, o) { put([[-w / 2 + a, -h / 2 + a], [w / 2 - a, -h / 2 + a], [w / 2 - a, h / 2 - a], [-w / 2 + a, h / 2 - a]], c, o); }
+      rect(0, P[2], 0.03); rect(0.07, P[1], 0.034); rect(0.13, P[0], 0.038); rect(0.27, P[2], 0.042); rect(0.31, mul(P[0], 0.86), 0.046);
+      for (i = -1; i < 2; i++) [[0.3, P[1]], [0.2, P[2]], [0.09, P[1]]].forEach(function (q, k) { var a = q[0] * w * 0.72, e = q[0] * h * 0.46, cy = i * h * 0.24; put([[0, cy - e], [a, cy], [0, cy + e], [-a, cy]], q[1], 0.05 + k * 0.004); });
+      for (i = 0; i < 12; i++) { var p = -w / 2 + (i + 0.5) * w / 12; [-1, 1].forEach(function (k) { put([[p - 0.02, k * h / 2], [p + 0.02, k * h / 2], [p + 0.02, k * (h / 2 + 0.09)], [p - 0.02, k * (h / 2 + 0.09)]], 0xdccfae, 0.03); }); }
+      var t = [x + nx * 0.05, y + h / 2 + 0.1, z + nz * 0.05]; rod([t[0] - nz * w * 0.55, t[1], t[2] - nx * w * 0.55], [t[0] + nz * w * 0.55, t[1], t[2] + nx * w * 0.55], 0.022, 0x5a4630, 'd');
+    }
+    /* gölgelik bezi: her köşesi en yakın duvara halatla bağlanır, 4,5 m içinde duvar yoksa altına direk dikilir.
+       Duvardan yarım metre içeride bırak ki halatı görünsün. Gölge düşürür, mermiyi tutmaz */
+    function sail(x, z, w, d, y, tone) {
+      air.push([x + w / 2, z + d / 2, Math.hypot(w, d) / 2 + 0.8]);
+      later.push(function () { stretch(x, z, w, d, y, tone); });
+    }
+    function stretch(x, z, w, d, y, tone) {
+      var b = bin('u', 'cloth'), n = 6, i, j, c = C(tone), pale = mix(tone, 0xe6dcc4, 0.35);
+      function Y(u, v) { return y - 0.62 * (1 - Math.pow(2 * u - 1, 2)) * (0.55 + 0.45 * (1 - Math.pow(2 * v - 1, 2))) - 0.16 * v; }
+      for (i = 0; i < n; i++) for (j = 0; j < n; j++) {
+        var u0 = i / n, u1 = (i + 1) / n, v0 = j / n, v1 = (j + 1) / n, q = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], sl = (Y(u1, v0) - Y(u0, v0)) / (w / n), l = Math.sqrt(1 + sl * sl);
+        quad(b, q.map(function (p) { return [x + p[0] * w, Y(p[0], p[1]), z + p[1] * d]; }), [-sl / l, 1 / l, 0], q.map(function (p) { return [p[0] * w, p[1] * d]; }), (w > d ? i : j) % 2 ? c : pale);
+      }
+      [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (p) { var a = [x + p[0] * w, Y(p[0], p[1]), z + p[1] * d], q = wallNear(a[0], a[2], 4.5), e;
+        box('d', 'flat', 0.09, 0.05, 0.09, a[0], a[1], a[2], 1, 0x3f3830);
+        if (q) { e = [q[0], Math.min(H - 0.12, a[1] + 0.1 + Math.hypot(q[0] - a[0], q[1] - a[2]) * 0.14), q[1]]; rod(a, e, 0.02, 0xb9a47c, 'u'); box('d', 'flat', 0.14, 0.14, 0.14, e[0], e[1], e[2], 1, 0x3f3830); }
+        else { box('u', 'wood', 0.12, a[1] + 0.12, 0.12, a[0], (a[1] + 0.12) / 2, a[2], 1.4, foot(0x77593a)); hitBox(a[0] - 0.06, a[0] + 0.06, 0, a[1], a[2] - 0.06, a[2] + 0.06); solid(a[0] - 0.08, a[0] + 0.08, a[2] - 0.08, a[2] + 0.08, 0, a[1]); }
+      });
+    }
+    // bölge bayrağı: duvarda asılı, uzaktan okunan büyük harf. x, z duvar çizgisinin üstünde, y ortası
+    function banner(ch, x, y, z, nx, nz, w, h) {
+      keep.push([x, z, w / 2 + 0.85]); air.push([x, z, 2.2]);
+      later.push(function () {
+        var px = x + nx * T / 2, pz = z + nz * T / 2, dark = roofed(x + nx, z + nz), key = ch + (dark ? 1 : 0), m = banners[key], g, top = y + h / 2;
+        if (!m) { m = banners[key] = new THREE.MeshLambertMaterial({ map: K.bannerTexture(ch), alphaTest: 0.5, side: THREE.DoubleSide, emissive: dark ? 0x6a6258 : 0x2c2a26 }); m.emissiveMap = m.map; m.userData.ownMap = true; }
+        g = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); g.position.set(px + nx * 0.09, y, pz + nz * 0.09); g.rotation.y = Math.atan2(nx, nz); g.receiveShadow = true; g.userData.noHit = true; K.worldRoot.add(g);
+        rod([px + nx * 0.1 - nz * (w / 2 + 0.12), top, pz + nz * 0.1 - nx * (w / 2 + 0.12)], [px + nx * 0.1 + nz * (w / 2 + 0.12), top, pz + nz * 0.1 + nx * (w / 2 + 0.12)], 0.032, 0x6b4f33, 'u');
+        [-1, 1].forEach(function (k) { box('d', 'flat', nx ? 0.13 : 0.05, 0.05, nx ? 0.05 : 0.13, px + nx * 0.065 + (nx ? 0 : k * w * 0.42), top, pz + nz * 0.065 + (nx ? k * w * 0.42 : 0), 1, 0x3a322a); });
+      });
+    }
+    // duvara tırmanan çiçekli sarmaşık: x, z duvar çizgisinde ortası; w en, h boy; yerden başlar
+    function vine(x, z, nx, nz, w, h, seed) {
+      keep.push([x, z, w / 2 + 0.5]);
+      var R = dice((seed || 1) * 11 + x), b = bin('d', 'vine'), px = x + nx * T / 2, pz = z + nz * T / 2, n = Math.round(w * h * 3.6), i, k;
+      function at(u, y, o) { return [px + nx * o + nz * u, y, pz + nz * o + nx * u]; }
+      for (i = 0; i < 3; i++) {                     // gövdeler
+        var u0 = (i - 1) * w * 0.13, u1 = (i - 1) * w * 0.3 + (R() - 0.5) * 0.3, prev = at(u0, 0, 0.1);
+        for (k = 1; k <= 5; k++) { var t = k / 5, q = at(u0 + (u1 - u0) * t + Math.sin(t * 5 + i * 2) * 0.1, h * 0.85 * t, 0.06); rod(prev, q, 0.035 - t * 0.02, 0x6f5638, 'd'); prev = q; }
+      }
+      for (i = 0; i < n; i++) {                     // yukarıda geniş, aşağıda seyrek
+        var v = Math.pow((i + R()) / n, 0.72), y = 0.25 + v * (h - 0.25), half = w / 2 * (0.5 + 0.55 * v) * (0.72 + 0.28 * Math.sin(v * 9 + (seed || 1))), u = (R() * 2 - 1) * half, s = 0.3 + R() * 0.2, a = R() * 6.283, o = 0.05 + R() * 0.2, cell = R() < 0.5 ? 0.5 : 0, c = mul([1, 1, 1], 0.74 + v * 0.22 + R() * 0.16), cs = Math.cos(a) * s, sn = Math.sin(a) * s;
+        quad(b, [[-cs + sn, -sn - cs], [cs + sn, sn - cs], [cs - sn, sn + cs], [-cs - sn, -sn + cs]].map(function (p) { return at(u + p[0], Math.max(0.05, y + p[1]), Math.max(0.02, o - p[1] * 0.16)); }), [nx * 0.86, 0.5, nz * 0.86], [[cell, 0], [cell + 0.5, 0], [cell + 0.5, 1], [cell, 1]], c);
+      }
+    }
+    // tavandaki açıklıktan inen güneş huzmesi: x, z, w, d açıklık, y tavanın altı; güneşin yönünü izler
+    function beam(x, z, w, d, y) {
+      later.push(function () {
+        var s = K.sun.position.clone().sub(K.sun.target.position), kx = -s.x / s.y, kz = -s.z / s.y, b = bin('d', 'beam'), along, i, j, r;
+        function P(u, v, h) { var t = y - h; return [x + u * w + kx * t, h, z + v * d + kz * t]; }
+        function glow(e, h, k) { var f = Math.sin(Math.PI * Math.max(0, Math.min(1, e))) * (0.16 + 0.84 * h / y) * k; return [f, f * 0.84, f * 0.58]; }
+        for (along = 0; along < 2; along++) {
+          var n = Math.max(3, Math.round((along ? w : d) / 1.1));
+          for (i = 0; i < n; i++) {
+            var c = (i + 0.5) / n, k = 0.0028 * (0.45 + 0.55 * Math.sin(Math.PI * c)) * (0.7 + hash(i * 3 + x, along + z) * 0.6);
+            for (j = 0; j < 6; j++) for (r = 0; r < 3; r++) {
+              var e0 = j / 6, e1 = (j + 1) / 6, h0 = y * r / 3 + 0.02, h1 = y * (r + 1) / 3;
+              quad(b, along ? [P(c, e0, h0), P(c, e1, h0), P(c, e1, h1), P(c, e0, h1)] : [P(e0, c, h0), P(e1, c, h0), P(e1, c, h1), P(e0, c, h1)], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [glow(e0, h0, k), glow(e1, h0, k), glow(e1, h1, k), glow(e0, h1, k)]);
+            }
+          }
+        }
+      });
+    }
+
+    return { zone: zone, column: column, arcade: arcade, pool: pool, tower: tower, stall: stall, cart: cart, well: well, jars: jars, carpet: carpet, sail: sail, banner: banner, vine: vine, beam: beam, gate: gate, roof: roof, car: car, sandbags: sandbags, sign: sign, groundText: groundText, site: site, trims: trims, palm: palm, house: house, minaret: minaret, box: box, finish: finish };
   };
 })();
