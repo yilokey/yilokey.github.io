@@ -182,6 +182,7 @@ function mpNetTick(dt) {
   self.id = mpSelfId; self.name = userName || txt('LOBİ SAHİBİ'); self.team = player.team;
   self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0; self.zm = mpZoom(); self.kn = knifeLook; self.ag = agentCode();
   var players = watching ? [] : [self];
+  hitNoteMine(watching ? null : self, bots);            // hit-check.js
   for (var id in mpGuests) {
     var g = mpGuests[id];
     if (!g.team || !g.stAt) continue;                    // henüz oyuna girmemiş oyuncu haritada görünmez

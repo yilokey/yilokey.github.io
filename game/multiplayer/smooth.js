@@ -60,6 +60,7 @@ function netPlay(t, dt) {
     if (k.ex * k.ex + k.ez * k.ez > 1) k.ex = k.ey = k.ez = 0;
   }
   k.over = over;
+  k.seen = Math.min(P, b.T + NET_AHEAD);      // ekranda görünen an, oda sahibinin saatiyle: hit-check.js
   if (over) {
     var on = P - b.T < NET_AHEAD ? 1 / span : 0;
     k.px = x; k.py = y; k.pz = z;

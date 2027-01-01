@@ -91,6 +91,9 @@ var COMMANDS = [
       dcLog(txt('Maç süresi: {0}{1}', (timeLimit ? txt('{0} dk', timeLimit) : txt('sınırsız')), (round.on ? txt(' (ölüm maçında geçerli)') : '')), 'ok');
     } },
   cmdSwitch('friendlyfire', ['ff', 'mp_friendlyfire', 'dostatesi'], txt('dost ateşi'), function () { return friendlyFire; }, setFriendlyFire, txt('MAÇ')),
+  { name: 'hitcheck', alias: ['vurus'], group: txt('MAÇ'), args: '<off|log|on|report|reset>', desc: txt('konukların vuruşlarını denetle'), need: 1, host: true,
+    opts: function (i) { return i ? [] : [['off', txt('kapalı')], ['log', txt('yalnız kaydet')], ['on', txt('uymayanı sayma')], ['report', txt('sonuçları göster')], ['reset', txt('kaydı sil')]]; },
+    now: function () { return hitMode; }, run: cmdHitCheck },
   { name: 'start', alias: ['baslat'], group: txt('MAÇ'), desc: txt('maçı başlat'), run: function () {
     if (startedOnce) return cmdErr(txt('Maç zaten sürüyor. Baştan başlatmak için: restart'));
     dcClose(true); startMatch();
@@ -246,6 +249,20 @@ function cmdCrosshair(a) {
   else if (s) return cmdErr(txt('Özellikler: color, size, thickness, gap, dot, dynamic, reset'));
   applyCrosshair(); syncCrosshairUI(); persistSettings();
   dcLog(txt('Nişan çizgisi: {0}', cmdFind('crosshair').now()), 'ok');
+}
+// vuruş kontrolü: game/multiplayer/hit-check.js
+function cmdHitCheck(a) {
+  var v = a[0].toLowerCase(), L = hitLog, k;
+  if (v === 'reset') { hitLogReset(); dcLog(txt('Vuruş kaydı silindi.'), 'ok'); return; }
+  if (v !== 'report') {
+    if (!setHitMode(v)) return cmdErr(txt('Kullanım: hitcheck off, log, on, report ya da reset'));
+    dcLog(txt('Vuruş kontrolü: {0}', { off: txt('kapalı'), log: txt('yalnız kaydet'), on: txt('uymayanı sayma') }[v]), 'ok');
+    return;
+  }
+  dcLog(txt('Vuruş kontrolü: {0} · {1} vuruş, {2} uymayan', hitMode, L.n, L.bad), 'ok');
+  for (k in L.why) dcLog('  ' + HIT_WHY[k] + ': ' + L.why[k]);
+  for (k in L.who) dcLog(txt('  {0}: {1} vuruşun {2} tanesi uymadı', L.who[k].name, L.who[k].n, L.who[k].bad), 'dim');
+  if (L.n) dcLog(txt('Son vuruşların %99 kadarı gövdenin en çok {0} m dışında (hoş görülen {1} m)', hitOut99().toFixed(2), HIT_PAD), 'dim');
 }
 function cmdStats() {
   var alive = { blue: 0, red: 0 };

@@ -10,6 +10,21 @@ function isBehindTarget(t) {
   var fx = -Math.sin(t.group.rotation.y), fz = -Math.cos(t.group.rotation.y);
   return (dx * fx + dz * fz) / d < -0.3;
 }
+// vuruşun zırhsıza giden hasarı. part: 'head' | 'body' | 'leg'; oda sahibi de konuğun hasarını bununla hesaplar (hit-check.js)
+function shotDamage(w, part, heavy, behind) {
+  if (w.melee) return heavy ? (behind ? w.heavyBackstab : w.heavyDmg) : (behind ? w.backstabDmg : w.dmg);
+  if (w.id === 'sniper') return part === 'leg' ? (w.legDmg || 85) : w.dmg;      // AWP: gövde/kafa tek atış, bacak/ayak sabit 85
+  return w.dmg * BARE_MUL * (part === 'head' ? w.headMul : 1);      // zırhın payını splitHit düşer
+}
+// konuğun vuruşunu oda sahibi denetlesin: ne zaman, nereden ateş etti, hedefi hangi anda görüyordu (hit-check.js)
+function shotProof(msg, tgt, heavy, behind) {
+  msg.ts = shotAt; msg.e = packVec(camera.position);
+  if (tgt.net && tgt.net.seen) msg.vt = +tgt.net.seen.toFixed(1);
+  if (heavy) msg.hv = 1;
+  if (behind) msg.bk = 1;
+  return msg;
+}
+var shotAt = 0;                    // son atışın anı (ms)
 function fireShot(heavy) {
   var w = currentWeapon();
   if (player.hp <= 0 || gadgetSel || roundNoFire()) return;
@@ -25,6 +40,7 @@ function fireShot(heavy) {
     return;
   }
   if (!w.melee) heavy = false;
+  shotAt = +(nowS * 1000).toFixed(1);
   // otomatik silahta kare aralığından doğan gecikme sonraki mermiden düşülür: atış hızı FPS'e göre değişmez
   var late = nowS - nextShotTime, interval = 60 / (w.melee && heavy ? (w.heavyRpm || w.rpm * 0.5) : w.rpm);
   nextShotTime = (w.auto && late < 0.05 ? nextShotTime : nowS) + interval;
@@ -72,33 +88,21 @@ function fireShot(heavy) {
         var noScope = w.id === 'sniper' && !wasScoped;
         var throughSmoke = smokeBlocks(camera.position.x, camera.position.y, camera.position.z, hit.point.x, hit.point.y, hit.point.z);
         var hitPart = hit.object.userData.part;
-        var isHead = hitPart === 'head';
-        var dmg, headHit, bodyHit = makeHit(hit.point, dir, w.id, hitPart);
-        if (w.melee) {
-          var behind = isBehindTarget(tgt);
-          dmg = heavy ? (behind ? w.heavyBackstab : w.heavyDmg) : (behind ? w.backstabDmg : w.dmg);
-          headHit = false;
-        } else if (w.id === 'sniper') {
-          // AWP: gövde/kafa tek atış, bacak/ayak sabit 85
-          dmg = hitPart === 'leg' ? (w.legDmg || 85) : w.dmg;
-          headHit = isHead;
-        } else {
-          dmg = w.dmg * BARE_MUL * (isHead ? w.headMul : 1);      // zırhın payını splitHit düşer
-          headHit = isHead;
-        }
+        var bodyHit = makeHit(hit.point, dir, w.id, hitPart), behind = !!w.melee && isBehindTarget(tgt);
+        var dmg = shotDamage(w, hitPart, heavy, behind), headHit = hitPart === 'head' && !w.melee;
         if (tgt.isRemote) {
           if (mpRole === 'host') {
             mpSendAuthPd(mpGuests[tgt.netId], dmg, headHit, w.id, myName(), player.team, mpSelfId, noScope, throughSmoke, flashBlindT > 0, bodyHit);
             if (headHit) mpBroadcast({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z }, mpSelfId);
           } else {
-            mpSendHost({ t: 'pd', to: tgt.netId, dmg: dmg, head: headHit, w: w.id,
-              kn: myName(), kt: player.team, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) });
+            mpSendHost(shotProof({ t: 'pd', to: tgt.netId, dmg: dmg, head: headHit, w: w.id,
+              kn: myName(), kt: player.team, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) }, tgt, heavy, behind));
             if (headHit) mpSendHost({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z });
           }
           spawnBlood(hit.point, headHit, false);
           playDink(headHit);
         } else if (tgt.isGhost) {
-          mpSendHost({ t: 'bd', id: tgt.id, dmg: dmg, head: headHit, w: w.id, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) });
+          mpSendHost(shotProof({ t: 'bd', id: tgt.id, dmg: dmg, head: headHit, w: w.id, kid: mpSelfId, ns: noScope, sm: throughSmoke, bl: flashBlindT > 0 ? 1 : 0, h: packHit(bodyHit) }, tgt, heavy, behind));
           spawnBlood(hit.point, headHit, false);
           if (headHit) mpSendHost({ t: 'hs', x: hit.point.x, y: hit.point.y, z: hit.point.z });
           playDink(headHit);
@@ -122,7 +126,7 @@ function fireShot(heavy) {
       else mpSendHost(meMsg);
     } else {
       var pfMsg = { t: 'pf', frm: mpSelfId, x: muzzleWorld.x, y: muzzleWorld.y, z: muzzleWorld.z,
-        dx: dir.x, dy: dir.y, dz: dir.z, w: w.id, e: packVec(end) };       // e: merminin bittiği yer, n: duvarın yönü
+        dx: dir.x, dy: dir.y, dz: dir.z, w: w.id, e: packVec(end), ts: shotAt };       // e: merminin bittiği yer, n: duvarın yönü
       if (holeN) pfMsg.n = packVec(holeN);
       if (mpRole === 'host') mpBroadcast(pfMsg);
       else mpSendHost(pfMsg);

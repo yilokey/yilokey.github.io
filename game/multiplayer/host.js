@@ -286,11 +286,13 @@ function mpHostHandleMessage(rec, m) {
     if (typeof m.ts === 'number') rec.ping = Math.max(1, Math.round(performance.now() - m.ts));
     return;
   }
+  if (m.t === 'buy' || m.t === 'take') rec.hitShots = null;      // yeni silah dolu gelir: hit-check.js
   if (mpHostCasualMsg(rec, m)) return;           // casual-sync.js
   if (m.t === 'st') {
     if (rec.watch) return;              // yolda kalmış paket
     if (casualOn() && round.on && m.rp !== mpLife(rec.ctlSeq)) return;        // önceki turdan ya da bot devralmadan önceden kalan paket
     var first = !rec.stAt;
+    hitNoteGuest(rec, m);
     rec.stAt = performance.now();
     if (first && !rec.joined && casualOn() && round.on && round.phase === 'freeze') { mpHostJoinRound(rec); return; }      // tur başı beklemesine yetişti
     if (!m.ok) {                          // güvenli kanaldan bir mesaj yolda: şimdilik yalnız konum
@@ -331,6 +333,7 @@ function mpHostHandleMessage(rec, m) {
   }
   if (m.t === 'pf') {
     boughtUsed(rec.bought, m.w);
+    hitShot(rec, m);
     m.frm = rec.id;
     mpBroadcast(m, rec.id);
     mpShowRemoteShot(m, rec.avatar);
@@ -352,30 +355,35 @@ function mpHostHandleMessage(rec, m) {
       if (targets[i].id === m.id && !targets[i].isRemote && !targets[i].isGhost) { bt = targets[i]; break; }
     }
     if (!bt || bt.state !== 'alive' || !canHurt(rec.team, bt.team)) return;
-    damageTarget(bt, m.dmg, m.head, false, rec.team, recName(rec), m.w || 'rifle', !!m.ns, !!m.sm, 'p:' + rec.id, unpackHit(m.h));
+    var bj = hitJudge(rec, m, 'b:' + m.id);      // hit-check.js
+    if (!bj) return;
+    damageTarget(bt, bj.dmg, bj.head, false, rec.team, recName(rec), m.w || 'rifle', !!m.ns, !!m.sm, 'p:' + rec.id, unpackHit(m.h));
     var killed = bt.state !== 'alive';
-    mpSendTo(rec.id, { t: 'ba', id: m.id, killed: killed && bt.team !== rec.team ? 1 : 0, head: !!m.head });
-    if (killed) mpBroadcastKf(recName(rec), rec.team, bt.name, bt.team, m.head, rec.id, null, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+    mpSendTo(rec.id, { t: 'ba', id: m.id, killed: killed && bt.team !== rec.team ? 1 : 0, head: !!bj.head });
+    if (killed) mpBroadcastKf(recName(rec), rec.team, bt.name, bt.team, bj.head, rec.id, null, m.w || 'rifle', m.ns, m.sm, !!m.bl);
     return;
   }
   if (m.t === 'pd') {
     if (!startedOnce || mpLateHit(rec)) return;
     if (!m.to || m.to === mpSelfId) {
       if (!canHurt(rec.team, player.team)) return;
+      var pj = hitJudge(rec, m, 'me');
+      if (!pj) return;
       var was = player.hp > 0, ownHit = rec.team === player.team;
       player.lastHit = unpackHit(m.h);
-      hurtPlayer(m.dmg, m.head, m.w, recKey(rec), recName(rec), rec.team);
+      hurtPlayer(pj.dmg, pj.head, m.w, recKey(rec), recName(rec), rec.team);
       if (was && player.hp <= 0) {
         creditKill(recKey(rec), recName(rec), rec.team, ownHit ? -1 : 1, m.w);
         var kn = recName(rec);
-        addKillFeed(kn, myName(), rec.team, player.team, m.head, true, m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
+        addKillFeed(kn, myName(), rec.team, player.team, pj.head, true, m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
         if (!ownHit) addTeamScore(rec.team, 1);
-        mpBroadcastKf(kn, rec.team, myName(), player.team, m.head, rec.id, mpSelfId, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+        mpBroadcastKf(kn, rec.team, myName(), player.team, pj.head, rec.id, mpSelfId, m.w || 'rifle', m.ns, m.sm, !!m.bl);
       }
     } else {
       var tg = mpGuests[m.to];
-      if (tg && canHurt(rec.team, tg.team)) {
-        mpSendAuthPd(tg, m.dmg, m.head, m.w || 'rifle', recName(rec), rec.team, rec.id, !!m.ns, !!m.sm, !!m.bl, unpackHit(m.h));
+      var tj = tg && canHurt(rec.team, tg.team) && hitJudge(rec, m, 'p:' + m.to);
+      if (tj) {
+        mpSendAuthPd(tg, tj.dmg, tj.head, m.w || 'rifle', recName(rec), rec.team, rec.id, !!m.ns, !!m.sm, !!m.bl, unpackHit(m.h));
       }
     }
     return;

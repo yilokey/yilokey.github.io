@@ -199,7 +199,7 @@ function mpSaveRoom() {
   try {
     localStorage.setItem(MP_ROOM_KEY, JSON.stringify({
       at: Date.now(), code: mpRoomCode, name: mpRoomName, pass: mpRoomPass, banned: mpBanned, guests: guests,
-      map: selectedMapId, team: matchTeam, watch: watching, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, mode: matchMode, goal: roundGoal, casual: casualSave(), warm: warm.on ? warm.left : 0,
+      map: selectedMapId, team: matchTeam, watch: watching, bots: matchBots, diff: botDifficulty, kill: killLimit, time: timeLimit, balance: mpBalance, ff: friendlyFire, hit: hitMode, mode: matchMode, goal: roundGoal, casual: casualSave(), warm: warm.on ? warm.left : 0,
       started: startedOnce && !matchEnded, score: matchScore, clock: matchClock, left: matchTimeLeft, stats: stats,
       botStats: bots, botSeq: botIdSeq, me: me, live: Object.keys(mpGuests).filter(function (g) { return mpGuests[g].team; }),
       loadout: loadout, swap: duelSwap, round: duelRound
@@ -222,7 +222,7 @@ function mpResumeRoom() {
   if (s.goal) roundGoal = s.goal;
   selectMap(s.map);
   matchBots = { blue: s.bots.blue | 0, red: s.bots.red | 0 };
-  botDifficulty = s.diff; killLimit = s.kill; timeLimit = s.time; mpBalance = !!s.balance; friendlyFire = !!s.ff;
+  botDifficulty = s.diff; killLimit = s.kill; timeLimit = s.time; mpBalance = !!s.balance; friendlyFire = !!s.ff; setHitMode(s.hit);
   persistSettings();
   if (s.started) { watching = !!s.watch; warmSkip = !!s.casual; startMatch(); warmSkip = false; if (warm.on && s.warm) warm.left = s.warm; mpRestoreMatch(s); mpHoldBegin(s.live); }
   else { syncLobbyUI(); setMenuTab('mp'); }

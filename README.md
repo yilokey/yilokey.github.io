@@ -150,6 +150,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Dönünce oyuncuları toplamak için en çok kaç saniye durulduğu (8 sn) | `game/multiplayer/state.js` → `MP_HOLD_S` |
 | Saniyede kaç konum paketi gittiği (60) | `game/multiplayer/packets.js` → `NET_HZ` |
 | Rakiplerin ekranda akıcı yürümesi | `game/multiplayer/smooth.js` |
+| Vuruş kontrolü: ne kadar geriye bakılır, ne kadar sapma hoş görülür | `game/multiplayer/hit-check.js` → `HIT_BACK`, `HIT_PAD`, `HIT_EYE`, `HIT_RATE_MS`, `HIT_AMMO`; açma kapama: `hitcheck` komutu |
 | Yazı boyutları (bütün ekranlar bu yedisini kullanır) | `css/base.css` → `--t1` … `--t7` |
 | Yeşil, yalnız ana düğmede (OYNA, DEVAM ET) | `css/theme-cs2.css` → `--go`; düğme türleri `css/buttons.css` |
 | Renkler, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
@@ -248,7 +249,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/kurma-bekleme-eski/` kurma bitmeden ateş edilebildiği hâlin,
   `_yedek/bot-duyu-eski/` duvarın arkasını bilen eski botların,
   `_yedek/ana-menu-eski/` yeni logodan ve rakip yok uyarısından önceki ana menünün,
-  `_yedek/lobi-sohbeti-oncesi/` ana menüde sohbet yokken olan hâlin dosyalarıdır.
+  `_yedek/lobi-sohbeti-oncesi/` ana menüde sohbet yokken olan hâlin,
+  `_yedek/vurus-kontrol-oncesi/` vuruş kontrolünden önceki hâlin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
   çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.
@@ -825,6 +827,17 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
 - Odadaki herkeste **aynı oyun dosyaları** olmalıdır; farklı sürüm odaya alınmaz ve ekranda söylenir.
   Paket biçimini değiştirirsen `packets.js` → `NET_VER` sayısını artır.
 
+### Vuruş kontrolü
+
+- Herkese açık sunucular için. Normalde **kapalıdır**; arkadaş odalarında oynanış aynıdır.
+- Oda sahibi konsola yazar: `hitcheck log` yalnız kaydeder, `hitcheck on` uymayan vuruşu saymaz,
+  `hitcheck off` kapatır. `hitcheck report` kaç vuruşun neden uymadığını gösterir, `hitcheck reset` kaydı siler.
+- Konuk vurduğu kişiyi, ateş ettiği yeri ve hedefi hangi anda gördüğünü yollar. Oda sahibi o ana dönüp bakar: hedef orada
+  mıydı, arada duvar var mıydı, silah elinde miydi, atış hızı ve mermisi uygun muydu? `on` iken hasarı da kendisi hesaplar.
+- En çok 250 ms geriye bakılır; ping'i yaklaşık 200'ün üstünde olanın hareketli hedefe bazı vuruşları sayılmaz.
+- Yeni sunucuda önce `log` ile oynat. `report` dürüst oyuncularda uymayan vuruş göstermiyorsa `on` yap.
+- Yakalamadıkları: aimbot, duvar arkasını gösteren hile, ışınlanma ve hız hilesi, el bombası hasarı.
+
 ### Maç kuralları
 
 - Ana makine **yetkilidir:** harita, botlar, skor, lobi ayarları ve maç sonu ona
@@ -927,7 +940,7 @@ yalnız sen durursun.
 | Bölüm | Komutlar |
 | --- | --- |
 | Ayarlar | `sens` `fov` `brightness` `volume` `crosshair` `keys` |
-| Maç | `map` `team` `bots` `difficulty` `mode` `rounds` `killlimit` `timelimit` `friendlyfire` `start` `restart` `endmatch` `stats` |
+| Maç | `map` `team` `bots` `difficulty` `mode` `rounds` `killlimit` `timelimit` `friendlyfire` `hitcheck` `start` `restart` `endmatch` `stats` |
 | Deneme | `god` `infammo` `noclip` `give` `money` `heal` `respawn` `kill` `pos` `tp` `scope` `spawnprotect` |
 | Konsol | `help` `copy` `clear` `exit` |
 

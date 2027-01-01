@@ -88,6 +88,7 @@ window.__dust2 = {
       viewName: mpRoomNameView, viewLocked: mpRoomLockedView,
       code: mpRoomCode, view: mpRoomState() };
   },
+  hit: function () { return { mode: hitMode, log: hitLog, trails: hitTrails }; }, hitMode: setHitMode, hitReset: hitLogReset, hitExamine: hitExamine, hitJudge: hitJudge,
   mpHandleHello: mpHostHandleHello,
   mpGuestHandle: mpGuestHandleMessage,
   mpAsk: mpAskOpen,
