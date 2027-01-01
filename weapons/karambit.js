@@ -96,7 +96,7 @@
     root.traverse(function (o) { if (o.isMesh) o.userData.noHit = true; });
     root.userData.muzzle = tip;
     root.userData.trail = [mid, tip];
-    root.userData.spin = { part: knife, y: RING.y, z: RING.z };       // parmakta dönüşün ekseni
+    root.userData.spin = { part: knife, y: RING.y, z: RING.z, a: 0, open: 0 };       // parmakta dönüşün ekseni, açısı ve elin açıklığı
     return root;
   }
 

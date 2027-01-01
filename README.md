@@ -23,6 +23,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Klasör | İçinde ne var |
 | --- | --- |
 | `index.html` | Menü ve ekran öğeleri, en altta yüklenen dosyaların listesi |
+| `favicon.ico` | Tarayıcı sekmesindeki BS simgesi (`index.html` ile aynı yerde durmalı) |
 | `maps/` | Her harita ayrı dosya; `maps/parts/` ortak parçalar (ev, çeşme, rampa…; `snow_parts.js` Ayaz'ın vagonu, peronu, karlı çatıları, dağları; `dust_parts.js` Kervan'ın kapısı, revakı, havuzu, rüzgâr kulesi, tezgâhı, bölge bayrağı, sarmaşığı, güneş huzmesi, bina cepheleri, duvar renkleri en üstte `ZONES`; `facade_parts.js` köy evlerinin penceresi, kapısı, cumbası, çatısı ve renkleri `PAL`; `arena_parts.js` Kaldrix'in fabrikası; `depot_parts.js` Redline'ın deposu) |
 | `weapons/` | Her silah ayrı dosya: hasar, şarjör, geri tepme ve model |
 | `sounds/` | Sesler: silah, arayüz, oyuncu, bomba, tur (`synth.js` sesi hesaplar, `engine.js` çalar) |
@@ -153,7 +154,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Kervan'ın bomba bölgesi boyası ve bayrağı | `textures/desert.js` → `siteMarkTexture`, `bannerTexture`; yerleri `maps/kervan.js` → `D.site`, `D.banner` |
 | Merminin değdiği yerin tahta mı, metal mi, su mu sayıldığı | `game/effects/surfaces.js` → `surfaceOf`; harita parçasında boyalı metal `'steel'` ile çizilir |
 | Patlama görüntüsü, sisin süresi | `game/effects/blast.js`, `game/grenades/smoke.js` → `SMOKE_TIME` |
-| Bıçağın elde duruşu, savurma, saplama ve çevirme | `game/weapons/knife-motion.js` → klasik `KNIFE_IDLE`, `KNIFE_CLIPS`; karambit `CLAW_IDLE`, `CLAW_CLIPS`, boştaki sol el `CLAW_LEFT` |
+| Bıçağın elde duruşu, savurma, saplama ve çevirme | `game/weapons/knife-motion.js` → klasik `KNIFE_IDLE`, `KNIFE_CLIPS`; karambit `CLAW_IDLE`, `CLAW_CLIPS`, parmakta dönüşün süresi ve tur sayısı `CLAW_TWIRL`, boştaki sol el `CLAW_LEFT` |
 | Bıçakların modeli | `weapons/knife.js`, `weapons/karambit.js` (hasar ve hız ikisi için de `knife.js` içindedir) |
 | Oda kurma penceresi ve çok oyunculu ekranı | `game/multiplayer/room-dialog.js` (pencere), `game/multiplayer/room-view.js` (açık oda), görünüş `css/room.css` |
 | Oda sahibi kopunca kaç saniye beklendiği (15 sn) | `game/multiplayer/state.js` → `MP_WAIT_S` (işleyişi `game/multiplayer/comeback.js`) |
@@ -187,7 +188,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
    `def` içindeki `id` değerini `yeni` yap, `name` ve değerleri düzenle.
    `hold` satırları ellerin yerini söyler: `right` ve `left` içinde `at` tutulan
    nokta, `f` parmakların, `p` avucun baktığı yön; `butt` omza dayanan uç.
-   `pose` elin şekli (`game/character/hands.js`): `fore` el kundağı, `post` dik ön kabza.
+   `pose` elin şekli (`game/character/hands.js`): `rail` düz köşeli el kundağı,
+   `wood` yuvarlak el kundağı, `pump` pompa, `post` dik ön kabza.
    Asker ve senin ellerin aynı satırları kullanır. `reload` satırları da şarjör
    değiştirirken ellerin yerini ve zamanını söyler.
 2. `index.html` altındaki "Silahlar" grubuna `weapons/yeni.js` satırını ekle.

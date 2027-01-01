@@ -23,7 +23,9 @@ function warmEffects() {
     var M = heldModel(w.id);
     if (M.mag) { put(new THREE.Mesh(M.body.geo, M.body.mats)); put(new THREE.Mesh(M.mag.geo, M.mag.mats)); }
   });
-  [['can', true], ['open', true], ['hook', true], ['hook', false], ['claw', false], ['twirl', false]].forEach(function (h) {      // şarjör değiştiren eller
+  var hands = [['can', true], ['open', true], ['hook', true], ['hook', false]];      // şarjör değiştiren eller
+  for (k = 0; k <= CLAW_STEPS; k++) hands.push([clawPose(k), false]);                 // karambiti parmakta çeviren el
+  hands.forEach(function (h) {
     var hg = handGeometry(viewArmsLook, h[0], h[1]);
     put(new THREE.Mesh(hg, soldierMats(hg, viewArmsLook, 'rigid')));
   });

@@ -23,9 +23,15 @@ var HAND_POSES = {
   // tabanca kabzası: bilek kabzanın tam arkasında, avuç arkayı ve yanı kaplar
   pistol:  { curl: [[0.44, 0.66, 0.30], [0.98, 1.40, 0.85], [1.04, 1.42, 0.85], [1.10, 1.40, 0.85]],
     thumb: [[-0.80, -0.50, -0.34], [-0.30, -0.94, -0.02]], at: [-0.041, -0.078, 0.004] },
-  // el kundağı: alttan avuçlar, parmaklar yandan yukarı sarar
+  // kurulan bombanın iki yanı: avuç yandan kavrar
   fore:    { curl: [[0.62, 0.92, 0.48], [0.66, 0.95, 0.50], [0.70, 0.95, 0.50], [0.74, 0.95, 0.50]],
     thumb: [[-0.80, -0.22, -0.56], [-0.86, -0.48, 0.12]], at: [-0.046, -0.076, 0.000] },
+  // yuvarlak ahşap kundak (AK-47): avuç alttan oturur, parmaklar öbür yanı, başparmak bu yanı sarar
+  wood:    { curl: [[0.64, 0.77, 0.50], [1.12, 0.70, 0.50], [1.36, 0.49, 0.40], [1.54, 0.14, 0.30]],
+    thumb: [[-0.95, -0.28, -0.12], [-0.75, -0.54, -0.39]], at: [-0.042, -0.060, 0.000] },
+  // aynısı, düz köşeli kundakta (M4A4, AWP): parmaklar köşeden dönüp yan yüze yapışır
+  rail:    { curl: [[0.46, 1.12, 0.10], [1.06, 0.70, 0.10], [1.42, 0.14, 0.40], [1.54, 0.07, 0.10]],
+    thumb: [[-0.91, -0.36, -0.21], [-0.78, -0.42, -0.47]], at: [-0.042, -0.060, 0.000] },
   // pompa (Nova): avuç alttan tam oturur, dört parmak öbür yanı sarar, başparmak bu yandan üste dolanır; parmaklar üstteki namluya girmez
   pump:    { curl: [[0.62, 0.95, 0.66], [0.78, 1.45, 0.18], [1.02, 1.35, 0.06], [1.46, 0.50, 0.30]],
     thumb: [[-0.93, -0.34, -0.13], [-0.69, -0.66, -0.29]], at: [-0.042, -0.060, 0.000] },
@@ -38,9 +44,12 @@ var HAND_POSES = {
   // karambit: işaret parmağı halkadan geçer, öbürleri kabzayı sarar
   claw:    { curl: [[1.42, 0.92, 0.85], [1.14, 1.52, 0.95], [1.18, 1.52, 0.95], [1.22, 1.50, 0.95]],
     thumb: [[-0.80, -0.52, -0.30], [-0.40, -0.66, 0.63]], at: [-0.031, -0.082, 0.002] },
-  // karambit parmakta dönerken: yalnız işaret parmağı bükük, öbürleri açık
-  twirl:   { curl: [[1.42, 0.55, 0.45], [0.18, 0.30, 0.20], [0.20, 0.32, 0.22], [0.26, 0.36, 0.24]],
-    thumb: [[-0.10, -0.42, -0.90], [0.02, -0.80, -0.60]], at: [-0.031, -0.082, 0.002] },
+  // karambiti bırakırken ve yakalarken: parmaklar açılır, işaret parmağı halkayla ileri gider
+  letgo:   { curl: [[0.95, 0.60, 0.40], [0.52, 0.58, 0.36], [0.50, 0.62, 0.38], [0.52, 0.64, 0.40]],
+    thumb: [[-0.55, -0.60, -0.58], [-0.34, -0.88, -0.32]], at: [-0.031, -0.082, 0.002] },
+  // karambit parmakta dönerken: işaret parmağı ileri uzanır, öbürleri yumrukta toplanır; bıçak yumruğun önünde döner
+  twirl:   { curl: [[0.08, 0.38, 0.30], [1.42, 1.38, 0.80], [1.46, 1.40, 0.82], [1.48, 1.40, 0.85]],
+    thumb: [[-0.80, -0.50, -0.32], [-0.56, -0.62, 0.52]], at: [-0.031, -0.082, 0.002] },
   // bomba: avuç içinde silindir
   can:     { curl: [[0.70, 0.98, 0.55], [0.74, 1.00, 0.58], [0.78, 1.00, 0.58], [0.82, 1.00, 0.58]],
     thumb: [[-0.86, -0.34, -0.38], [-0.80, -0.60, 0.05]], at: [-0.054, -0.074, 0.000] },
@@ -60,6 +69,18 @@ var HAND_FINGERS = [        // [kökün y'si, z'si, boğum uzunlukları, kök ya
   [-0.091, 0.0105, [0.043, 0.027, 0.021], 0.0116, 0.0091],
   [-0.082, 0.0305, [0.034, 0.021, 0.018], 0.0105, 0.0084]
 ];
+
+/* karambitin ara duruşları (claw1, claw2...): parmaklar birden değil, açılıp kapanarak yer değiştirir.
+   0: claw, CLAW_OPEN: letgo, CLAW_STEPS: twirl */
+var CLAW_STEPS = 10, CLAW_OPEN = 4;
+function clawPose(i) { return i <= 0 ? 'claw' : i >= CLAW_STEPS ? 'twirl' : 'claw' + i; }
+(function () {
+  function mix(a, b, k) { return a.map(function (v, j) { return v.map ? mix(v, b[j], k) : v + (b[j] - v) * k; }); }
+  for (var i = 1; i < CLAW_STEPS; i++) {
+    var out = i > CLAW_OPEN, A = HAND_POSES[out ? 'letgo' : 'claw'], B = HAND_POSES[out ? 'twirl' : 'letgo'], k = out ? (i - CLAW_OPEN) / (CLAW_STEPS - CLAW_OPEN) : i / CLAW_OPEN;
+    HAND_POSES[clawPose(i)] = { curl: mix(A.curl, B.curl, k), thumb: mix(A.thumb, B.thumb, k), at: A.at };
+  }
+})();
 
 function buildHandGeometry(team, pose, left, scale) {
   var L = SOLDIER_LOOK[team], P = HAND_POSES[pose], S = new ShapeBuilder(), GE = 1, SM = 2, i, k;

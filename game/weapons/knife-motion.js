@@ -65,13 +65,12 @@ var CLAW_CLIPS = {
     { t: 0, p: [0.32, -0.60, -0.30], a: [0.60, -0.60, -0.50], u: [-0.40, 0.30, -0.86], el: [0.60, -0.90, 0.10] },
     clawIdleAt(1, 'o')
   ]),
-  // bakma tuşu: parmakta çevirir, durdurup gösterir; bilek bükülmez, el ön kolla birlikte döner
+  // bakma tuşu: bıçağı bırakıp ileri uzanan işaret parmağında çevirir, avucuna düşürüp gösterir
   show: viewClip([
     clawIdleAt(0),
-    { t: 0.12, p: [0.120, -0.105, -0.440], a: [-0.05, 0.34, -0.94], u: [-0.40, 0.86, 0.22], el: [0.44, -0.60, 0.00] },
-    { t: 0.30, p: [0.075, -0.090, -0.430], a: [-0.95, -0.10, -0.26], u: [-0.06, 0.97, -0.20], el: [0.40, -0.62, -0.02], k: 'o' },
-    { t: 1.55, p: [0.075, -0.085, -0.430], a: [-0.95, -0.06, -0.28], u: [-0.02, 0.97, -0.22], el: [0.40, -0.62, -0.02], k: 'l' },
-    { t: 1.76, p: [0.082, -0.092, -0.430], a: [-0.03, -0.25, -0.97], u: [-0.65, 0.74, -0.17], el: [0.40, -0.62, -0.02], k: 'i' },
+    { t: 0.24, p: [0.138, -0.112, -0.425], a: [0.94, -0.26, -0.22], u: [-0.20, 0.36, -0.91], el: [0.36, -0.58, 0.08], k: 'o' },
+    { t: 1.34, p: [0.132, -0.104, -0.430], a: [0.95, -0.22, -0.24], u: [-0.22, 0.38, -0.90], el: [0.36, -0.58, 0.08], k: 'l' },
+    { t: 1.52, p: [0.124, -0.128, -0.420], a: [0.93, 0.10, -0.35], u: [-0.34, 0.26, -0.90], el: [0.36, -0.58, 0.08], k: 'o' },
     { t: 1.96, p: [0.090, -0.098, -0.430], a: [0.67, 0.50, -0.55], u: [-0.74, 0.34, -0.59], el: [0.40, -0.62, -0.02], k: 'o' },
     { t: 2.38, p: [0.090, -0.094, -0.428], a: [0.67, 0.64, -0.39], u: [-0.68, 0.30, -0.67], el: [0.40, -0.62, -0.02] },
     clawIdleAt(2.75, 'o')
@@ -117,8 +116,9 @@ var CLAW_LEFT_CLIPS = {       // [saniye, yerinden kayma, içe dönme]
   slashB: clawLeft([[0], [0.150, [-0.060, -0.050, 0.05], -0.2], [0.265, [-0.070, -0.060, 0.05], -0.2], [0.450]]),
   stab: clawLeft([[0], [0.100, [-0.030, 0.020, -0.03]], [0.200, [-0.080, -0.060, 0.07], -0.3], [0.320, [-0.080, -0.060, 0.07], -0.3], [0.720]])
 };
-/* parmakta dönüş: from-to arası (sn) kaç tur; sonunda hep avuca oturur. open: parmakların açık kaldığı aralık */
-var CLAW_TWIRL = { show: { from: 0.24, to: 1.62, turns: 4, open: [0.20, 1.56] } };
+/* parmakta dönüş: from-to arası (sn) kaç tur; sonunda hep avuca oturur.
+   open: elin açılmaya başladığı, açıldığı, kapanmaya başladığı, kapandığı an. over: avuca düşerken fazladan dönüş (radyan) */
+var CLAW_TWIRL = { show: { from: 0.10, to: 1.42, turns: 3, over: 0.9, open: [0.06, 0.24, 1.34, 1.54] } };
 
 var KNIFE_SETS = [{ clips: KNIFE_CLIPS, cut: KNIFE_CUT }, { clips: CLAW_CLIPS, cut: KNIFE_CUT, twirl: CLAW_TWIRL, left: CLAW_LEFT_CLIPS }];      // sıra: KNIFE_LOOKS
 
@@ -146,19 +146,36 @@ function inspectKnife() {
   knifeShow = 'show'; knifeShowT = 0;
   blendPose(_knFrom, _knLast, _knLast, 0);
 }
-// karambit parmakta döner: bıçak halkanın ortasından geçen eksende, el ise parmakları açık
-function twirlKnife(gw, T, t, dt) {
-  var S = gw.userData.spin, arm = gw.userData.rightArm, hand = arm.userData.hand, open = !!T && t >= T.open[0] && t < T.open[1], pose = open ? 'twirl' : 'claw';
-  if (hand.userData.pose !== pose) { hand.userData.pose = pose; dressViewPart(hand); }
-  if (T && t < T.to) {
-    var was = S.a || 0;
-    S.a = -Math.PI * 2 * T.turns * (1 - smooth01(clamp01((t - T.from) / (T.to - T.from))));
-    if (t > T.from && Math.floor(was / (Math.PI * 2) + 0.5) !== Math.floor(S.a / (Math.PI * 2) + 0.5)) playSwing(false, 0.10);      // her turda hafif hava sesi
-  } else S.a = Math.atan2(Math.sin(S.a || 0), Math.cos(S.a || 0)) * Math.exp(-dt * 45);
-  S.out = (S.out || 0) + ((open ? 0.014 : 0) - (S.out || 0)) * Math.min(1, dt * 22);      // dönerken avuçtan biraz ayrılır
-  var c = Math.cos(S.a), s = Math.sin(S.a);
-  S.part.rotation.x = S.a;
-  S.part.position.set(S.out, S.y - (S.y * c - S.z * s), S.z - (S.y * s + S.z * c));
+/* karambit parmakta döner. Halka işaret parmağındadır: parmak uzandıkça bıçak da onunla ileri gider, ekseni hep parmak boyuncadır.
+   pose: bıçağın grubunun o karedeki duruşu; dönerken bilek küçük bir daire çizer */
+var _twD = new THREE.Vector3(), _twX = new THREE.Vector3(1, 0, 0), _twZ = new THREE.Vector3(0, 0, 1), _twQ = new THREE.Quaternion();
+function twirlAngle(T, t) {            // bileğin silkmesiyle birden hızlanır, sonra yavaş yavaş söner
+  var u = clamp01((t - T.from) / (T.to - T.from)), full = Math.PI * 2 * T.turns + T.over, a = full * (1 - Math.pow(1 - u, 1.35)) * smooth01(Math.min(1, u / 0.16 + 0.25));
+  a += 0.16 * Math.sin(a - 0.6) * smooth01(u * 5) * smooth01((1 - u) * 5);                // aşağı inerken hızlı, yukarı çıkarken yavaş
+  return a - T.over * smooth01(clamp01((t - T.open[2]) / (T.open[3] - T.open[2])));       // avuca düşünce geri yaslanır
+}
+function twirlKnife(gw, T, t, dt, pose) {
+  var S = gw.userData.spin, hand = gw.userData.rightArm.userData.hand, k = WEAPON_DEFS.karambit.hold.k, O = T && T.open, turn = Math.PI * 2;
+  if (T && t < O[3]) {
+    var was = Math.floor(S.a / turn + 0.5);
+    S.open = Math.min(clamp01((t - O[0]) / (O[1] - O[0])), clamp01((O[3] - t) / (O[3] - O[2])));
+    S.a = t > T.from ? twirlAngle(T, t) : 0;
+    if (Math.floor(S.a / turn + 0.5) > was) playSwing(false, 0.10);      // her turda hafif hava sesi
+  } else {                                                                // bitti ya da vuruşla kesildi: hemen avuca
+    S.open = Math.max(0, S.open - dt * 14);
+    S.a = Math.atan2(Math.sin(S.a), Math.cos(S.a)) * Math.exp(-dt * 45);
+  }
+  var step = Math.round(S.open * CLAW_STEPS), name = clawPose(step);
+  if (hand.userData.pose !== name) { hand.userData.pose = name; dressViewPart(hand); }
+  // halkanın ortası: işaret parmağının ilk boğumu üstünde (elin ölçüsü: game/character/hands.js)
+  var c0 = HAND_POSES.claw.curl[0][0], c = HAND_POSES[name].curl[0][0], o = step / CLAW_STEPS, d = 0.029 + 0.009 * o;
+  S.part.quaternion.setFromAxisAngle(_twZ, (c - Math.PI / 2) * (c0 - c) / (c0 - HAND_POSES.twirl.curl[0][0])).multiply(_twQ.setFromAxisAngle(_twX, S.a));
+  _twD.set(0, S.y, S.z).applyQuaternion(S.part.quaternion);
+  S.part.position.set((Math.sin(c) * d - Math.sin(c0) * 0.029) / k, S.y - (Math.cos(c) * d - Math.cos(c0) * 0.029) / k, S.z).sub(_twD);
+  if (!step) return;
+  _twD.set(0, 0, -1).applyQuaternion(S.part.quaternion).applyQuaternion(pose.q);          // bıçağın uzandığı yön
+  pose.p.addScaledVector(_twD, 0.008 * o);
+  pose.q.premultiply(_twQ.set(_twD.y * 0.022 * o, -_twD.x * 0.022 * o, 0, 1).normalize());
 }
 // boştaki sol el: bıçağın grubuna bağlıdır ama kameraya göre durur, bıçakla birlikte dönmez
 var _knLeft = viewPose(), _knInv = new THREE.Quaternion();
@@ -191,7 +208,7 @@ function updateKnifeView(dt, gw) {
     // koşarken bıçak biraz iner, ucu öne yatar
     _knPose.p.y -= d.run * 0.035; _knPose.p.x += d.run * 0.02;
   }
-  if (gw.userData.spin) twirlKnife(gw, knifeShow ? K.twirl[knifeShow] : null, knifeShowT, dt);
+  if (gw.userData.spin) twirlKnife(gw, knifeShow ? K.twirl[knifeShow] : null, knifeShowT, dt, _knPose);
   if (knifeShow && knifeShowT >= clipLength(K.clips[knifeShow])) knifeShow = '';
   blendPose(_knLast, _knPose, _knPose, 0);
   applyViewPose(gw, _knPose, d);
