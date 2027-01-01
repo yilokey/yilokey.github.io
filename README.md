@@ -51,12 +51,15 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | --- | --- |
 | Silah hasarı, atış hızı, şarjör, geri tepme | `weapons/` içindeki silah, en alttaki `def` (`dmg` zırhlıya giden hasar, `helmDmg` kasklı kafaya giden) |
 | Şarjör değiştirme süresi | `weapons/` içindeki silah: `reloadFast` (şarjörde mermi varken), `reloadTime` (silah boşken) |
+| Pompalı: misket sayısı, dağılması, pompa ve fişek süresi | `weapons/nova.js` → `def` içinde `pellets`, `cone`, `bolt`; `reload` içinde `shell` (`each` bir fişeğin süresi). Kuralları `game/weapons/shell-reload.js` |
+| Silahın hareket halinde sekmesi | `weapons/` içindeki silah, `def` satırında `moveSpread` (küçükse az seker); taşırken yürüme hızı `speedMul` |
 | Şarjör değiştirirken elin yeri ve adımların zamanı | `weapons/` içindeki silah, `reload` satırları (`t` zamanlar, `mag` şarjörü tutan el, `cock` / `bolt` silahı kuran el) |
 | Şarjör değiştirirken silahın elde duruşu | `game/weapons/reload-view.js` → `RELOAD_VIEW` |
 | Silahı ele alınca kurma | Kuralı ve sesi `game/weapons/draw-cock.js`; anları ve elin yeri silahın kendi dosyasında, `reload` içindeki `draw` satırı (satır silinirse o silah kurulmaz) |
 | Şarjör kuralları (mermi ne zaman dolar, yarıda kesilince ne olur) | `game/weapons/reload.js` |
 | Rakibin şarjör sesinin duyulduğu uzaklık (15 m) | `game/character/soldier-reload.js` → `RELOAD_HEAR` |
-| Yere düşen şarjörün kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
+| Yere düşen şarjörün ve boş fişeğin kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
+| Nova'nın boş fişeği: çıktığı yer ve fırlama hızı | `game/effects/dropped-mags.js` → `HULL_PORT`, `HULL_THROW`; pompanın neresinde çıktığı `game/weapons/shell-reload.js` → `PUMP_SND` içinde `eject` |
 | Silahın ateş, şarjör ve kurma sesi | `sounds/weapons.js` → `GUN_SND` (silah başına), `STAGE_SND` (şarjörün adımları), USP-S'in atışı `quietShot` |
 | Menü ve lobi sesleri | `sounds/ui.js` → `UI_SND`; hangi düğme hangisini çalar: `uiKind` |
 | Tur başı, tur sonu, bomba kuruldu sesleri | `sounds/round.js` |
@@ -114,13 +117,15 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Botların görüş açısı, tepki süresi, hangi sesi kaç metreden duyduğu | `game/bots/senses.js` → `BOT_FOV`, `BOT_REACT`, `BOT_STEP_HEAR`, `BOT_RELOAD_HEAR` |
 | Botların nişanı: dönüş hızı, nişanın oturma süresi, titremesi, yön değiştirene uyma gecikmesi | `game/bots/aim.js` → `BOT_AIM`; tepki süresi `game/bots/senses.js` → `BOT_REACT` |
 | Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
+| Fareyi çevirince silahın ne kadar geride kaldığı | `game/weapons/viewmodel-motion.js` → `SWAY_MAX`, `SWAY_RATE` |
 | Ateşten sonra nişanın geri inme hızı ve beklemesi | `game/weapons/recoil.js` → `RECOIL_BACK`, `RECOIL_WAIT` |
 | Dururken ilk merminin sapması | `game/weapons/handling.js` → `STILL_SPREAD` |
 | Silahın ateşten sonra dinlenme süresi | `game/weapons/recoil.js` → `HEAT_COOL` |
 | AWP'nin ateşten sonra kurulma süresi | `game/weapons/scope.js` → `AWP_BOLT_TIME`; `weapons/awp.js` içindeki `rpm` de buna uymalı (60 / süre) |
 | Deagle'ın elde şahlanması | `weapons/deagle.js` → `rise` (silah), `kickUp` (nişan) |
 | Ani dönme süzgecinin ayarı | `game/input/mouse.js` → `LOOK_JUMP`, `LOOK_FIT` |
-| Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM` |
+| Botun ne zaman şarjör değiştirdiği | `game/bots/ammo.js` → `BOT_TOPUP`, `BOT_CALM`; pompalıyı doldururken kaç fişekte bırakıp ateş ettiği `BOT_SHELLS` |
+| Botun hafif taramalı ve pompalıyı ne sıklıkta aldığı | `game/bots/bot-shop.js` → `cheap` (tüfeğe parası yetmeyen takım), `light` (serbest haritalar), `botLightGun` (pompalı payı) |
 | Bot isimleri | `game/bots/bot-list.js` |
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
 | Ajanların modeli ve renkleri | `game/character/agents.js` (seçim ve kayıt: `agent-looks.js`) |
@@ -182,14 +187,17 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
    `def` içindeki `id` değerini `yeni` yap, `name` ve değerleri düzenle.
    `hold` satırları ellerin yerini söyler: `right` ve `left` içinde `at` tutulan
    nokta, `f` parmakların, `p` avucun baktığı yön; `butt` omza dayanan uç.
+   `pose` elin şekli (`game/character/hands.js`): `fore` el kundağı, `post` dik ön kabza.
    Asker ve senin ellerin aynı satırları kullanır. `reload` satırları da şarjör
    değiştirirken ellerin yerini ve zamanını söyler.
 2. `index.html` altındaki "Silahlar" grubuna `weapons/yeni.js` satırını ekle.
 3. `game/weapons/arsenal.js`: `WEAPON_ORDER` listesinin **sonuna** `'yeni'`
-   ekle (araya ekleme, sıra numaraları kayar). Yeni numara 7 olur; tüfekse
-   `RIFLE_SLOTS`, tabancaysa `PISTOL_SLOTS` listesine 7 yaz. Maçtaki silah
+   ekle (araya ekleme, sıra numaraları kayar). Yeni numara 10 olur; uzun silahsa
+   `RIFLE_SLOTS`, tabancaysa `PISTOL_SLOTS` listesine 10 yaz. Maçtaki silah
    menüsü bu listelerden kendiliğinden oluşur.
 4. `game/weapons/handling.js`: `VALID_HELD_ITEMS` içine `yeni: 1` ekle.
+   Çok oyunculu için `game/multiplayer/packets.js` içindeki `NET_ITEMS` listesinin sonuna
+   da `'yeni'` ekle ve `NET_VER` sayısını bir artır.
 5. `game/ui/weapon-info.js`: `WEAPON_IMAGES` listesine `yeni` satırı ekle; resmi
    `previews/weapons/` klasörüne koy.
 6. İsteğe bağlı: öldürme akışındaki ikon `game/ui/feed-icons.js` (eklemezsen
@@ -244,7 +252,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `karambit-tutus-oncesi` karambitin yeni tutuşundan önceki,
   `ajan-oncesi` ajanlardan ve bomba rollerinin yer değiştirmesinden (kırmızı kurar, mavi imha eder) önceki,
   `bicak-inceleme-oncesi` bıçağa bakarken bileğin düzeltilmesinden önceki hâli,
-  `block-oncesi` oyuncuların birbirinin içinden geçebildiği hâli.
+  `block-oncesi` oyuncuların birbirinin içinden geçebildiği hâli,
+  `yeni-silahlar-oncesi` MP9, MAC-10 ve Nova eklenmeden önceki hâli.
   `_yedek/ak-eski/` yalnız eski AK'nin, `_yedek/deagle-awp-eski/` eski Deagle ve AWP'nin,
   `_yedek/tabanca-tutus-eski/` küçük kabzalı Deagle'ın ve eski tabanca tutuşlarının,
   `_yedek/sohbet-eski/` oynarken koyu kutulu sohbetin, `_yedek/el-bombasi-eski/` zırhın yarıya
@@ -262,6 +271,7 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/mermi-izi-eski/` duvarda düz kahverengi kare bırakan eski mermi izinin,
   `_yedek/mermi-izi-tek-eski/` tahtada ve metalde de duvar izi bırakan hâlin,
   `_yedek/mermi-izi-siva-eski/` duvar izi çatlaksız, sıvası kopmuş delik olan hâlin dosyalarıdır.
+  `_yedek/mac10-ses-eski/` MAC-10'un ilk ateş kaydıdır (Uzi serisi).
   Oyun bunları kullanmaz.
 - Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
   çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.
@@ -373,8 +383,8 @@ Varsayılan tuşlar:
 | `W A S D` | Yürü |
 | `W` / `S` (merdiven) | Tırman / in. Tuşu bırakınca tutunur, aşağı bakarak `W` indirir, `Space` merdivenden iter |
 | `Fare` | Etrafa bak (tıklayınca imleç kilitlenir) |
-| `Sol tık` | Ateş (AK-47/M4A4 tam otomatik; tabancalar ve AWP tek tek); bıçakta **savurma (35)**; bombada **uzağa at** |
-| `1` | Tüfek |
+| `Sol tık` | Ateş (AK-47, M4A4, MP9 ve MAC-10 tam otomatik; tabancalar, AWP ve Nova tek tek); bıçakta **savurma (35)**; bombada **uzağa at** |
+| `1` | Uzun silah (tüfek, hafif taramalı, pompalı) |
 | `2` | Tabanca |
 | `B` | Silah menüsü (yalnızca kendi doğuş bölgende; casual'da tur başında) |
 | `G` | Elindeki silahı yere bırak; C4 ya da bıçak elindeyken C4'ü bırak |
@@ -386,7 +396,7 @@ Varsayılan tuşlar:
 | `7` | C4 sendeyse **ele al**; bölgede `Sol tık` basılı tutunca kurar |
 | `Tab` (basılı) | Skor tablosunu göster |
 | `M` | **Taraf seç:** mavi, kırmızı ya da izleyici (`1` `2` `3` ya da fare; `M` / `Esc` kapatır) |
-| `R` | Şarjör değiştir (mermi bitmeden değiştirmek daha hızlıdır) |
+| `R` | Şarjör değiştir (mermi bitmeden değiştirmek daha hızlıdır); pompalıda fişek doldur, `Sol tık` yarıda keser |
 | `Ctrl` (basılı) | Eğil: alçal, yavaşla, isabeti artır. İzlerken: göz / dışarıdan görüntü |
 | `Sağ tık` | AWP dürbünü (**1x → 2x → çık**); bıçakta **saplama (75, 2 kat yavaş)**; bombada **yakına at** |
 | `Space` | Zıpla (basılı tutsan da her basışta bir kez) |
@@ -496,6 +506,9 @@ Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha ç
 | AK-47 | $2700 | kırmızı |
 | M4A4 | $3100 | mavi |
 | AWP | $4750 | herkes |
+| MP9 | $1250 | mavi |
+| MAC-10 | $1050 | kırmızı |
+| Nova (pompalı) | $1300 | herkes |
 | Glock-18 | $200 | kırmızı (tur başında bedava gelir) |
 | USP-S | $200 | mavi (tur başında bedava gelir) |
 | Deagle | $700 | herkes |
@@ -560,8 +573,8 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 
 ### Silah menüsü
 
-- Maça girince menü kendiliğinden açılır; **15 saniye** içinde bir tüfek ve bir
-  tabanca seçersin (`1`–`6` tuşları ya da fare). Bu sırada hasar almazsın.
+- Maça girince menü kendiliğinden açılır; **15 saniye** içinde bir uzun silah ve bir
+  tabanca seçersin (`1`–`9` tuşları ya da fare; paralı menüde `0`, `Q` ve `E` de kart seçer). Bu sırada hasar almazsın.
 - Süre dolarsa seçmediğin silahı oyun verir: **harita ve takıma göre**. Örneğin
   Kervan'da ve Ayaz'da mavi M4A4, kırmızı AK-47; Köy'de M4A4 + Deagle; Banana 1v1'de iki
   tarafa da AK-47 + Deagle.
@@ -580,14 +593,14 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Casual'da ölenin silahı da düşer ve tur bitene kadar kalır; ölüm maçında yerdeki silah 25
   saniye sonra kaybolur.
 
-Üzerinde bir tüfek ve bir tabanca taşırsın. Slotlar: `1` tüfek, `2` tabanca, `3` bıçak, `4` sis,
+Üzerinde bir uzun silah ve bir tabanca taşırsın. Slotlar: `1` uzun silah, `2` tabanca, `3` bıçak, `4` sis,
 `5` flaş, `6` HE. **Şarjör boşalınca yedek mermi varsa otomatik olarak
-şarjör değiştirilir**; AWP'de bu, sürgü hareketi bittikten sonra olur.
+şarjör değiştirilir**; AWP'de bu, sürgü hareketi bittikten, Nova'da pompa çekildikten sonra olur.
 
 ### Silahı ele alma
 
 - Silah değiştirince ya da yerden tüfek alınca silah önce **kurulur**, kurma bitmeden ateş edilmez:
-  AK-47 0,80 sn, M4A4 0,78 sn, AWP 0,96 sn, tabancalar 0,70 sn. Botlar da bekler.
+  AK-47 0,80 sn, M4A4 0,78 sn, AWP 0,96 sn, MP9 0,70 sn, MAC-10 ve Nova 0,72 sn, tabancalar 0,70 sn. Botlar da bekler.
 - AWP'de kurarken basılan dürbün, kurma bitince açılır.
 - Doğduğunda silah kurulu gelir. Bıçak ve bombalarda kurma yoktur.
 
@@ -601,10 +614,15 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 | AK-47 | 1,9 sn | 2,4 sn | Sol el sağdaki kurma kolunu çeker |
 | M4A4 | 2,1 sn | 2,6 sn | Sol el yandaki mandala vurur |
 | AWP | 2,4 sn | 3,0 sn | Sağ el sürgüyü çevirip çeker |
+| MP9 | 1,75 sn | 2,25 sn | Sol el arkadaki kolu çeker |
+| MAC-10 | 1,75 sn | 2,3 sn | Sol el üstteki topuzu çeker |
 | USP-S | 1,65 sn | 2,1 sn | Geride kalan sürgü öne kapanır |
 | Glock-18 | 1,55 sn | 2,0 sn | Geride kalan sürgü öne kapanır |
 | Deagle | 1,8 sn | 2,3 sn | Geride kalan sürgü öne kapanır |
 
+- **Nova'nın şarjörü yoktur, fişekler tek tek dolar:** her biri yarım saniye sürer ve yerine oturduğu an
+  sayılır. Tek fişek yaklaşık 1 sn, boş silahı 7 fişekle doldurup pompalamak 4,5 sn. Doldururken ateşe
+  basarsan işi yarıda keser ve ateş eder; silah boşalmışsa önce pompayı çeker.
 - Eski şarjör yere düşer, sol el yenisini takar. **Mermi, şarjör yerine oturunca dolar.**
 - Şarjör oturmadan silah değiştirirsen mermi dolmaz. Oturduktan sonra ama silah
   kurulmadan değiştirirsen mermi durur; silahı yeniden eline alınca kurarsın.
@@ -617,12 +635,19 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - **USP-S:** Susturuculu tabanca, 12 mermi. Sesi yalnızca yaklaşık 22 metreye kadar
   duyulur (öteki silahlar 55 m) ve namlu alevi çıkmaz.
 - **Glock-18:** Hafif tabanca, 20 mermi ve 80 yedek. Hasarı en düşük, ama
-  tabancaların en hızlısı ve hareket halinde en bağışlayıcı silah.
+  tabancaların en hızlısı ve hareket halinde en bağışlayıcısı.
 - **AWP:** Tek atışlık keskin nişancı; **gövde ve kafa tek atış**, **bacak ve
   ayak 85 hasar** (zırhı deler). Koşarken neredeyse hiç isabet etmez, dürbün
   döngüsü 1x → 2x → çık. Her atıştan sonra silah 1,2 saniyede kurulur, dürbün kendiliğinden
   açılır ve açıldığı an yeniden sıkabilirsin.
 - **M4A4:** Tam otomatik tüfek; AK-47'ye rakip, daha kontrollü geri tepme.
+- **MP9** (mavi) ve **MAC-10** (kırmızı): Hafif taramalı, 30 mermi ve 90 yedek. Zırhlı gövdeye **15**, kasklı
+  kafaya **40**, kasksız kafaya **80**. Tüfeklerden hızlı atar (dakikada 857 ve 800), az teper, koşarken az seker
+  ve taşıyanı **%10 hızlı** yürütür. MP9 biraz daha isabetli ve seri, MAC-10 daha ucuzdur.
+- **Nova:** İki takımın da alabildiği pompalı, 7 fişek ve 30 yedek. Bir fişek 8 misket atar, misket başına zırhlı
+  gövdeye **5**: hepsi değerse **40**. Sekiz misketin hepsi kafaya değerse kask olsa da öldürür; bu yaklaşık 3 metreye
+  kadar olur, uzaklaştıkça misketler dağılır. Her atıştan sonra pompa 0,8 saniyede çekilir, taşıyan %5 hızlı yürür.
+  Pompa geri gelince boş fişek sağdan fırlar, yere düşer ve 14 saniye kalır; botlarda ve öteki oyuncularda da görünür.
 - **Deagle:** Yarı otomatik ağır tabanca; kafaya tek atış potansiyeli,
   güçlü geri tepme: her atışta namlusu yukarı şahlanır.
 - **Gez ve arpacık:** AK-47'de halka korumalı arpacık ve U çentikli gez, M4A4'te
@@ -671,7 +696,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   haritalarda zırh satın alınır). Zırh gövde hasarının yarısını, kask varsa kafa
   hasarının dörtte birini emer.
 - **Hareket isabeti:** AWP koşarken neredeyse hiç isabet etmez; dürbünlüyken
-  durmak gerekir. Glock-18 hareket halinde en bağışlayıcı silahtır. `Shift` cezayı
+  durmak gerekir. Hareket halinde en az Nova, MP9 ve MAC-10 seker, tabancalarda Glock-18. `Shift` cezayı
   azaltır, `Ctrl` ile eğilmek hem saçılmayı hem geri tepmeyi düşürür.
 - **İlk mermi:** dururken atılan ilk mermi nişanın gösterdiği yere gider; seri ateşte
   mermiler saçılır, silah yarım saniye dinlenince yine isabetli olur. Yürüyünce, koşunca ve zıplayınca sapma büyür.
@@ -691,7 +716,15 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - **Çok oyunculuda** öteki oyuncuların mermi çizgisi çarptığı yerde biter, duvarda iz ve toz
   bırakır; botların çizgisi de herkeste görünür. AWP sıkan askerin (oyuncu ya da bot)
   her atıştan sonra sürgüyü çektiği görünür, 15 metreden yakındaysa duyulur.
-- Altı silahın ateş ve şarjör sesleriyle yere düşen kovanlar gerçek kayıttandır: `sounds/kayit-*.js`, her biri ayrı dosya
+- **MP9, MAC-10 ve Nova'nın ateşi, hafiflerin kurması ve şarjörü, Nova'nın pompası kayıttandır** (`sounds/kayit-mp9.js`, `kayit-mac10.js`, `kayit-nova.js`);
+  ele alma, Nova'ya fişek takma ve yere düşen fişek sesleri şimdilik hesaplanır (`sounds/weapons.js`). Kaydını koymak için
+  `sounds/kayit-glock.js` gibi bir `kayit-*.js` dosyası yapılır (16 bit, 44100 Hz, tek kanal) ve `index.html` içine
+  `sounds/weapons.js`'ten sonra eklenir; yalnız yazdığın adlar değişir. Kimlikler: `smg` MP9, `smg2` MAC-10, `shotgun` Nova.
+  - Ateş `at:smg`, `at:smg2`, `at:shotgun`; ele alma `eq:smg`, `eq:smg2`, `eq:shotgun`
+  - Hafiflerin şarjörü `out:smg`, `insert:smg`, `seat:smg`; kurması `bolt:smg`, `boltSlam:smg` (MAC-10 için `smg2`)
+  - Nova: fişeği alma `shellGrab:shotgun`, içeri itme `shellIn:shotgun`, pompa `pumpBack:shotgun` ve `pumpFwd:shotgun`, yere düşen fişek `hull`
+    (fişek yere değdiği an çalar, kaydın başında boşluk olmasın)
+- Öbür altı silahın ateş ve şarjör sesleriyle yere düşen kovanlar gerçek kayıttandır: `sounds/kayit-*.js`, her biri ayrı dosya
   (birini hesaplanan eski sesine döndürmek için `index.html` içinden o satırı sil). Kayıtların kendisi
   `sounds/kayitlar/` içinde durur, oyun onları okumaz. Öbür bütün sesler hesaplanır.
 - Silah, şarjör, arayüz ve tur sesleri oyun açılırken hazırlanır; birden çok çeşidi olan ses art arda
@@ -700,13 +733,16 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 
   | Kayıt | Kullanıldığı yer | Kaynak | Lisans |
   | --- | --- | --- | --- |
-  | `ak47.mp3` | AK-47; AWP, Deagle ve USP-S'in şarjörü | "AK47 SFX", Ken O'Brien, https://www.youtube.com/watch?v=Chc9JavHiCk | Creative Commons Atıf (CC BY) |
+  | `ak47.mp3` | AK-47; AWP, Deagle ve USP-S'in şarjörü; MP9 ve MAC-10'un kurması ve şarjörü | "AK47 SFX", Ken O'Brien, https://www.youtube.com/watch?v=Chc9JavHiCk | Creative Commons Atıf (CC BY) |
   | `m4a4.mp3` | M4A4 | "M4A1 Test (Riad's sounds version)", AlexBoi301, https://www.youtube.com/watch?v=dqdaoviXmj4 | Sayfada **Creative Commons lisansı görünmüyor**, ses de başkasına ait görünüyor ("Riad's sounds"). Paylaşmadan önce değiştir |
   | `awp.mp3` | AWP'nin ateşi ve sürgüsü | "Sniper Rifle M24 SFX", Ken O'Brien, https://www.youtube.com/watch?v=b7wuOX8-hT0 | Creative Commons Atıf (CC BY) |
   | `deagle.mp3` | Deagle'ın ateşi | "Desert Eagle Sound Effect No Copyright", BOT BUT OP (@menash_ff), https://www.youtube.com/watch?v=dG-_lCr3VX8 | Sayfada Creative Commons Atıf (CC BY) yazıyor, ama ses büyük ihtimalle **Free Fire oyunundan** alınmış. Paylaşmadan önce değiştir |
-  | `glock.mp3` | Glock-18; Deagle ve USP-S'in sürgüsü | "9mm Pistol - Sound Effect [FREE DOWNLOAD]", SOUND EFFECTS (@soundeffectsaudio), https://www.youtube.com/watch?v=Zfwr7h1PGwg | Creative Commons Atıf (CC BY) |
+  | `glock.mp3` | Glock-18; Deagle ve USP-S'in sürgüsü; MP9 ve MAC-10'un kurması ve şarjörü | "9mm Pistol - Sound Effect [FREE DOWNLOAD]", SOUND EFFECTS (@soundeffectsaudio), https://www.youtube.com/watch?v=Zfwr7h1PGwg | Creative Commons Atıf (CC BY) |
   | `kovan.mp3` | Yere düşen kovanlar | "Shell Casings Sound Effects", EffectsLibrary, https://www.youtube.com/watch?v=IAby0wxBq-g | Creative Commons Atıf (CC BY) |
   | `usps.mp3` | USP-S'in ateşi | "Pistol Silencer Shot Sound", Copyright Free Library, https://www.youtube.com/watch?v=hotx-DoW-ms | Sayfada Creative Commons Atıf (CC BY) yazıyor, ama **asıl sahibi belirsiz**: kanal sesleri başka yerlerden topladığını söylüyor. Paylaşmadan önce değiştir |
+  | `mp9.mp3` | MP9'un ateşi | "SMG Shot Sound", Copyright Free Library (@copyrightfree05), https://www.youtube.com/watch?v=1JqliuKPIFE | Sayfada Creative Commons Atıf (CC BY) yazıyor, ama **asıl sahibi belirsiz**: kanal sesleri başka yerlerden topladığını söylüyor. Paylaşmadan önce değiştir |
+  | `mac10.mp3` | MAC-10'un ateşi | "MP5 SMG Gun, Royalty Free Sound Effects", Sound Effects (@soundeffects6829), https://www.youtube.com/watch?v=mDaSxv5xf4k | Creative Commons Atıf (CC BY); sesi kendisinin kaydedip kaydetmediği yazmıyor |
+  | `nova.mp3` | Nova'nın ateşi ve pompası | "Shotgun Sound Effect", Free Sounds Library (@FreeSoundsLibrary), https://www.youtube.com/watch?v=Fp903e4_smM | Creative Commons Atıf (CC BY) |
 
 - Silah, şarjör ve bomba sesleri geldiği yönden duyulur; uzaktaki ve arkandaki boğuklaşır.
 
@@ -747,6 +783,8 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   alınca **geri çekilip** siper arar, koridor ve kapı gibi dar geçitlerde
   **köşe tutar**; yüksek zorlukta hedefe doğru yan adım atarak (strafe)
   ateş eder.
+- **Hafif taramalı ve pompalıyı da kullanırlar:** casual'da tüfeğe parası yetmeyen takım bazen bunları alır,
+  parası yetince ya da yerde tüfek bulunca tüfeğe geçer; serbest haritalarda beş bottan biri bunlarla doğar.
 - **Mermileri biter:** şarjör boşalınca, ya da ortalık sakinken yarıdan azı kaldıysa
   şarjör değiştirirler. Bu sırada ateş edemezler; Kolay dışındaki zorluklarda geri
   çekilirler. Yedek mermileri bitmez.

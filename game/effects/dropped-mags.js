@@ -1,8 +1,11 @@
-/* BASIC-STRIKE · Yere düşen şarjörler
-   Değiştirilen şarjör elden düşer, bir kez seker, yan yatar ve bir süre yerde kalır. */
+/* BASIC-STRIKE · Yere düşen şarjörler ve boş fişekler
+   Değiştirilen şarjör elden düşer, bir kez seker, yan yatar ve bir süre yerde kalır.
+   Pompalının boş fişeği de aynı yolla düşer: pompa geri gelince silahın sağından fırlar. */
 'use strict';
 
-var DROP_MAX = 24, DROP_LIFE = 14;         // aynı anda en çok kaç şarjör, yerde kalma süresi (sn)
+var DROP_MAX = 36, DROP_LIFE = 14;         // aynı anda en çok kaç şarjör ve fişek, yerde kalma süresi (sn)
+var HULL_PORT = [0.034, 0.024, -0.016];    // boş fişeğin Nova'da çıktığı yer (silahın kendi ölçüsünde)
+var HULL_THROW = [1.25, 1.7, 0.6];         // fırlama hızı: sağa, yukarı, öne (m/sn)
 var droppedMags = [];
 var _dmP = new THREE.Vector3(), _dmQ = new THREE.Quaternion(), _dmS = new THREE.Vector3(), _dmX = new THREE.Vector3(), _dmY = new THREE.Vector3(), _dmZ = new THREE.Vector3(), _dmM = new THREE.Matrix4();
 
@@ -31,6 +34,30 @@ function dropMag(id, src, scale, baseQ, vx, vy, vz) {
   scene.add(mesh);
   if (droppedMags.length >= DROP_MAX) scene.remove(droppedMags.shift().mesh);
   droppedMags.push({ id: id, mesh: mesh, half: M.half, t: 0, scale: scale, vx: vx, vy: vy, vz: vz, spin: (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3), hits: 0, lie: null });
+  return droppedMags[droppedMags.length - 1];
+}
+/* boş fişeği silahın sağından fırlatır. gun: silah, k: modelin gun içindeki ölçeği, scale: gerçek boya göre büyüklüğü,
+   vx, vz: silahı tutanın hızı */
+var _hullSrc = new THREE.Object3D();
+function ejectHull(id, gun, k, scale, vx, vz) {
+  function near(v) { return v * (0.72 + Math.random() * 0.56); }
+  gun.updateWorldMatrix(true, false);
+  gun.matrixWorld.decompose(_dmP, _dmQ, _dmS);
+  _hullSrc.quaternion.copy(_dmQ);
+  gun.localToWorld(_hullSrc.position.fromArray(HULL_PORT).multiplyScalar(k));
+  _hullSrc.updateMatrixWorld(true);
+  var v = new THREE.Vector3(near(HULL_THROW[0]), 0, -near(HULL_THROW[2])).applyQuaternion(_dmQ);
+  var d = dropMag(id, _hullSrc, scale, null, v.x + vx * 0.9, near(HULL_THROW[1]), v.z + vz * 0.9);
+  d.spin = (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 7);
+}
+function ejectViewHull(id) {
+  var gw = weaponGroups[id];
+  camera.updateMatrixWorld(true);
+  ejectHull(id, gw, 1, gw.scale.x / WEAPON_DEFS[id].hold.k, player.vx, player.vz);
+}
+function ejectSoldierHull(t) {
+  if (specEyes() === t) ejectViewHull(t.curGunId);              // gözünden izleniyor: ekrandaki silahtan çıkar
+  else if (soldierDist(t) < 45) ejectHull(t.curGunId, t.gunG, t.hold.k, 1, t.velX || 0, t.velZ || 0);
 }
 function clearDroppedMags() {
   for (var i = 0; i < droppedMags.length; i++) scene.remove(droppedMags[i].mesh);

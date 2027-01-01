@@ -4,23 +4,20 @@
 
 var swayX = 0, swayY = 0, slideT = 0;
 
-// birinci şahıs modeli duvara/kutuya girmesin: kameranın önünde kısa bir ışın
-var _viewRay = new THREE.Raycaster();
-var _viewFwd = new THREE.Vector3();
-
-function viewWallPush() {
-  camera.updateMatrixWorld(true);
-  camera.getWorldDirection(_viewFwd);
-  _viewRay.set(camera.position, _viewFwd);
-  _viewRay.far = 1.35;
-  var hh = _viewRay.intersectObjects(hittables, false);
-  for (var i = 0; i < hh.length; i++) {
-    var o = hh[i].object;
-    if (o && o.__tgt) continue;           // canlı/ölü gövde silahı geri itmesin
-    return Math.max(0, 1.35 - hh[i].distance);
-  }
-  return 0;
+/* Bakış dönünce silah azıcık geride kalır. Kayma dönüş hızına bağlıdır, yavaş nişan alırken silah yerinde durur.
+   Fare hareketi doğrudan eklenmez, yumuşatılır; yoksa silah ve kol ekranda sıçrar */
+var SWAY_MAX = 0.007;             // en hızlı dönüşte kayma (m); büyütürsen silah daha çok oynar
+var SWAY_SPEED = 6;               // bu dönüş hızında (radyan / sn) kayma en büyüğe yaklaşır
+var SWAY_RATE = 9;                // büyütürsen silah daha çabuk yetişir
+var swayInX = 0, swayInY = 0;     // son kareden beri bakışın dönüşü (radyan)
+function stepSway(dt) {
+  if (!(dt > 0)) return;
+  var k = 1 - Math.exp(-SWAY_RATE * dt);
+  swayX += (-SWAY_MAX * Math.tanh(swayInX / dt / SWAY_SPEED) - swayX) * k;
+  swayY += (SWAY_MAX * 0.8 * Math.tanh(swayInY / dt / SWAY_SPEED) - swayY) * k;
+  swayInX = swayInY = 0;
 }
+
 function updateWeapon(dt) {
   if (spec.on) { specWeapon(dt); return; }      // ölüyken izlenen arkadaşın silahı: game/player/spectate-view.js
   if (raiseT < 1) raiseT = Math.min(1, raiseT + dt / 0.28);
@@ -48,8 +45,8 @@ function updateWeapon(dt) {
   var boltQ = -1;                          // sürgü hareketinin neresinde (0..1), yoksa -1
   if (awpBoltT > 0) {
     if (!paused) awpBoltT = Math.max(0, awpBoltT - dt);
-    boltQ = 1 - awpBoltT / AWP_BOLT_TIME;
-    if (!paused) { boltSounds(awpBoltSnd, boltQ, function (kind) { playReloadStage(kind, w.id, 1); }); awpBoltSnd = boltQ; }
+    boltQ = 1 - awpBoltT / boltTime(w.id);
+    if (!paused) { boltSounds(awpBoltSnd, boltQ, function (kind) { if (kind === 'eject') ejectViewHull(w.id); else playReloadStage(kind, w.id, 1); }, w.id); awpBoltSnd = boltQ; }
     if (awpBoltT <= 0) {
       boltQ = -1;
       nextShotTime = 0;                    // silah kuruldu: beklemeden ateş edilebilir
@@ -62,6 +59,7 @@ function updateWeapon(dt) {
       awpRescopeLevel = 0;
       awpBoltSnd = 0;
       updateHudAmmo();
+      if (reloadWant) { reloadWant = false; startReload(); }
     }
   }
   stepReload();                            // game/weapons/reload.js
@@ -71,7 +69,7 @@ function updateWeapon(dt) {
   if (active && (triggerQueued || w.auto && triggerHeld)) {
     fireShot(false);
   }
-  triggerQueued = active && triggerQueued && (awpBoltT > 0 && awpBoltT < AWP_EARLY || cockNearEnd());
+  triggerQueued = active && triggerQueued && (awpBoltT > 0 && awpBoltT < AWP_EARLY || cockNearEnd() || shellCut && reloading);
   triggerHeavyQueued = false;
   stepCock(dt);                            // game/weapons/draw-cock.js
   drawGunView(dt, w, boltQ);
@@ -85,8 +83,7 @@ function drawGunView(dt, w, boltQ) {
     var sprint = stepRunPose(dt, !scoped && !reloading && cockT < 0);      // game/weapons/view-clips.js
     var breath = Math.sin(nowS * 1.7) * 0.0016;
     var sw = scoped ? 0.3 : 1;
-    swayX *= Math.max(0, 1 - dt * 5);
-    swayY *= Math.max(0, 1 - dt * 5);
+    stepSway(dt);
     var base = w.pos;
     gw.position.set(
       base.x + Math.sin(bobT * 0.5) * 0.01 * bobAmt + swayX * sw - sprint * 0.05 + rv[0],
@@ -96,19 +93,6 @@ function drawGunView(dt, w, boltQ) {
     gw.rotation.x = gunKick * 0.09 + gunRise + sprint * 0.1 + rv[3];
     gw.rotation.y = rv[4];
     gw.rotation.z = sprint * 0.09 + swayX * sw * 2.5 + rv[5];
-    // duvara/kutuya yaklaşınca silahı kameraya çek, namlu içeri girmesin
-    if (!scoped) {
-      var wPush = viewWallPush();
-      if (wPush > 0) {
-        // geri çekme sınırlı: silah asla kameranın gerisine/arkasına geçmesin
-        var maxBack = Math.max(0.10, -0.16 - base.z);
-        var wp2 = Math.max(0, Math.min(maxBack, wPush - 0.28));
-        gw.position.z += wp2;
-        gw.position.y += wp2 * 0.16;
-        gw.rotation.x -= wp2 * 0.55;
-        gw.rotation.z += wp2 * 0.22;
-      }
-    }
     if (gunRise && flashT > 0) {           // namlu alevi şahlanan namluyla birlikte kalkar
       gw.updateMatrix();
       flashGroup.position.copy(gw.userData.muzzle.position).applyMatrix4(gw.matrix);

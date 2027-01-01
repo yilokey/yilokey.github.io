@@ -5,12 +5,13 @@
 // silahın def satırındaki dmg zırhlıya giden hasardır; zırhı kalmayan bunun BARE_MUL katını yer
 var BARE_MUL = 1.5;
 /* Vuruşun candan ve zırhtan götürdüğü. dmg: zırhsıza giden hasar · byBot: bot mermisi (hasarı difficulty.js'den gelir)
-   Kask yoksa (helmet false) kafa korunmaz, AWP zırhı deler. Kasklı kafaya giden hasar silahın helmDmg değeridir. */
+   Kask yoksa (helmet false) kafa korunmaz, AWP zırhı deler. Kasklı kafaya giden hasar silahın helmDmg değeridir;
+   pompalıda bu değer tek misket içindir, dmg ise isabet eden misketlerin toplamıdır. */
 function splitHit(armor, helmet, dmg, head, weaponId, byBot) {
   if (!(armor > 0) || weaponId === 'sniper' || (head && helmet === false)) return { hp: dmg, armor: 0 };
   if (weaponId === 'he') return { hp: dmg, armor: Math.min(armor, dmg * 0.5) };      // el bombası zırhı deler ama aşındırır
   var soak = Math.min(armor, dmg * (head ? 0.25 : 0.5)), gun = !byBot && window.BS_WEAPONS[weaponId], def = gun && gun.def;
-  if (def && def.helmDmg) return { hp: head ? def.helmDmg : dmg / BARE_MUL, armor: soak };
+  if (def && def.helmDmg) return { hp: !head ? dmg / BARE_MUL : def.pellets ? def.helmDmg * dmg / (def.dmg * BARE_MUL * def.headMul) : def.helmDmg, armor: soak };
   return { hp: dmg - soak, armor: soak };        // bıçak, bot mermisi
 }
 /* Vuruştan sonra kalan can. Yarımdan az kalan can 0 sayılır: ağda ve ekranda can yuvarlanır; 0,3 canı kalan oyuncu

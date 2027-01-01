@@ -1,7 +1,7 @@
 /* BASIC-STRIKE · İz mermisi */
 'use strict';
 
-var tracerPool = [], TRACER_N = 10;
+var tracerPool = [], TRACER_N = 40;      // pompalı bir atışta 8 tane çizer
 for (var tkk = 0; tkk < TRACER_N; tkk++) {
   var tg = new THREE.BufferGeometry();
   tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));

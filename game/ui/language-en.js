@@ -351,6 +351,7 @@ var LANG_EN = {
   '{0} ADET': '{0} LEFT',
   '{0} · SOL UZAĞA / SAĞ YAKINA': '{0} · LEFT FAR / RIGHT NEAR',
   ' · SÜRGÜ': ' · BOLT',
+  ' · POMPA': ' · PUMP',
   '{0} öldürme · {1} kafa': '{0} kills · {1} headshots',
   'HEDEF {0}': 'GOAL {0}',
   'HEDEF SINIRSIZ': 'NO KILL LIMIT',
@@ -487,10 +488,12 @@ var LANG_EN = {
 
   // game/ui/weapon-menu.js
   '{0} · normal hız': '{0} · normal speed',
-  '{0} · +%10 hız': '{0} · +10% speed',
+  '{0} · +%{1} hız': '{0} · +{1}% speed',
   'Bu haritada yalnızca AWP ve Deagle kullanılır.': 'Only the AWP and Deagle are used on this map.',
   'Tüfek: {0} · normal hız': 'Rifle: {0} · normal speed',
-  'Tabanca: {0} · +%10 hız': 'Pistol: {0} · +10% speed',
+  'Silah: {0} · normal hız': 'Weapon: {0} · normal speed',
+  'Silah: {0} · +%{1} hız': 'Weapon: {0} · +{1}% speed',
+  'Tabanca: {0} · +%{1} hız': 'Pistol: {0} · +{1}% speed',
 
   // game/ui/buy-menu.js
   'yalnız bıçak': 'knife only',
@@ -502,6 +505,7 @@ var LANG_EN = {
   'Silah değiştirmek': 'To change weapons',
   '{0} için kendi doğuş bölgene dön': '{0}, go back to your own spawn area',
   '{0} hasar · {1} mermi': '{0} damage · {1} rounds',
+  '{0} × {1} hasar · {2} fişek': '{0} × {1} damage · {2} shells',
   'KAPALI': 'CLOSED',
   'Bu haritada kullanılmaz': 'Not used on this map',
   'SİLAHINI SEÇ': 'CHOOSE YOUR WEAPON',
@@ -945,7 +949,7 @@ var LANG_EN = {
   'sohbet · Esc menü': 'chat · Esc menu',
   'ENTER gönder · ESC iptal': 'ENTER to send · ESC to cancel',
   'DURUM': 'STATUS',
-  'TÜFEKLER': 'RIFLES',
+  'UZUN SİLAHLAR': 'PRIMARY',
   'TABANCALAR': 'PISTOLS',
   'EKİPMAN': 'EQUIPMENT',
   'TAMAM (': 'OK (',

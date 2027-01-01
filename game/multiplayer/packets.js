@@ -6,10 +6,10 @@
 'use strict';
 
 var NET_HZ = 60;                 // saniyede kaç konum paketi
-var NET_VER = 14;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
+var NET_VER = 15;                 // paket biçimi; değişirse artır: farklı sürümler aynı odaya giremez
 var NET_LINE = 90;               // konum kanalının numarası, iki tarafta aynı
 var NET_STEP_MS = 1500;          // mesaj sayısı bu kadar süre tutmazsa beklemeyi bırak
-var NET_ITEMS = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'glock', 'knife', 'smoke', 'flash', 'he', 'c4'];
+var NET_ITEMS = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'glock', 'knife', 'smoke', 'flash', 'he', 'c4', 'smg', 'smg2', 'shotgun'];
 var NET_PARTS = ['body', 'head', 'leg'];
 var NET_STATES = ['alive', 'falling', 'down', 'rising'];
 
@@ -70,7 +70,7 @@ function putPlayer(p) {
   putTurn(p.ya); putI16(p.pi * 10000);
   putU8(p.hp); putU8(p.ar); putU8(Math.max(0, NET_ITEMS.indexOf(p.w)));
   putU8((p.c > 0.5 ? 1 : 0) | (p.rl & 3) << 1 | (p.fb ? 8 : 0) | (p.bz ? 16 : 0) | (p.pn ? 32 : 0) | (p.dh ? 64 : 0) | (p.rp ? 128 : 0));      // rp: turun numarası tek mi (casual)
-  if (p.rl) putU8(p.rt * 50);
+  if (p.rl) { putU8(p.rt * 50); putU8(p.rn); }      // rn: pompalıya girecek fişek sayısı
   if (p.dh) putHit(p.dh);
 }
 function putBot(b) {
@@ -78,7 +78,7 @@ function putBot(b) {
   putU8(b.hp); putU8(b.ar); putU8(b.sh & 255);
   putU8(Math.max(0, NET_STATES.indexOf(b.st)) | (b.rl & 3) << 2 | (b.se ? 16 : 0) | (b.dh ? 32 : 0) | (b.bz ? 64 : 0) | (b.pn ? 128 : 0));      // bz: bomba kuruyor ya da imha ediyor
   putU8(Math.max(0, NET_ITEMS.indexOf(b.w)));
-  if (b.rl) putU8(b.rt * 50);
+  if (b.rl) { putU8(b.rt * 50); putU8(b.rn); }
   if (b.se) { putI16(b.se.x * 100); putI16(b.se.y * 100); putI16(b.se.z * 100); }
   if (b.dh) putHit(b.dh);
 }
@@ -158,7 +158,7 @@ function getPlayer() {
   var p = { x: getI16() / 100, y: getI16() / 100, z: getI16() / 100, ya: getTurn(), pi: getI16() / 10000,
     hp: getU8(), ar: getU8(), w: NET_ITEMS[getU8()] || 'rifle' }, f = getU8();
   p.c = f & 1; p.rl = f >> 1 & 3; p.fb = f >> 3 & 1; p.bz = f >> 4 & 1; p.pn = f >> 5 & 1; p.rp = f >> 7 & 1;
-  p.rt = p.rl ? getU8() / 50 : 0;
+  p.rt = p.rl ? getU8() / 50 : 0; p.rn = p.rl ? getU8() : 0;
   if (f & 64) p.dh = getHit();
   return p;
 }
@@ -166,7 +166,7 @@ function getBot() {
   var b = { x: getI16() / 100, z: getI16() / 100, ya: getTurn(), hp: getU8(), ar: getU8(), sh: getU8() }, f = getU8();
   b.st = NET_STATES[f & 3]; b.rl = f >> 2 & 3; b.bz = f >> 6 & 1; b.pn = f >> 7 & 1;
   b.w = NET_ITEMS[getU8()] || 'rifle';
-  b.rt = b.rl ? getU8() / 50 : 0;
+  b.rt = b.rl ? getU8() / 50 : 0; b.rn = b.rl ? getU8() : 0;
   if (f & 16) b.se = [getI16() / 100, getI16() / 100, getI16() / 100];
   if (f & 32) b.dh = getHit();
   return b;

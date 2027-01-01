@@ -165,7 +165,7 @@ function updateNadeView(dt) {
 function drawNadeView(dt) {
   var A = nadeAct, parts = gadgetGroup.userData.parts[gadgetSel];
   // --- sağ el ve bomba ---
-  var d = viewDrift(dt), back = Math.min(0.18, Math.max(0, viewWallPush() - 0.45) * 0.45), now = performance.now() / 1000;
+  var d = viewDrift(dt), now = performance.now() / 1000;
   A.low += ((A.mode === 'near' ? 1 : 0) - A.low) * Math.min(1, dt * 12);
   if (A.phase === 'throw') sampleClip(NADE_CLIPS[A.mode === 'near' ? 'near' : 'far'], A.t, _ndPose);
   else if (A.phase === 'idle') {
@@ -177,7 +177,7 @@ function drawNadeView(dt) {
     if (A.phase === 'hold') blendPose(_ndPose, _ndHold, _ndHold, 0);
     else blendPose(_ndPose, sampleClip(NADE_CLIPS.pull, A.t, _ndPose), _ndHold, smooth01((A.t - 0.17) / (NADE_PULL - 0.17)));
   }
-  applyViewPose(gadgetGroup, _ndPose, d, back);
+  applyViewPose(gadgetGroup, _ndPose, d);
   pointSleeve(gadgetGroup.userData.rightArm, _ndPose.el, d);
 
   // --- sol el: pime uzanır, çeker, halkayla birlikte iner ---
@@ -187,7 +187,7 @@ function drawNadeView(dt) {
   if (A.all <= 0.15) _ndRing.copy(camera.worldToLocal(gadgetGroup.localToWorld(_ndRing.copy(parts.ring))));       // halka eldeyken bombayı izle
   NADE_LEFT[1].p.copy(_ndRing).sub(_vcX.set(d.x, d.y, d.z)); NADE_LEFT[2].p.copy(NADE_LEFT[1].p);
   sampleClip(NADE_LEFT, A.all, _ndLeft);
-  applyViewPose(gadgetLeft, _ndLeft, d, 0);
+  applyViewPose(gadgetLeft, _ndLeft, d);
   pointSleeve(gadgetLeft.userData.arm, _ndLeft.el, d);
   gadgetLeft.userData.ring.visible = !parts.pin.visible;
 }

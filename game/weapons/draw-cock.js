@@ -43,11 +43,12 @@ function stepCock(dt) {
     if (cockScope && !inputBlocked()) cycleScope();
   }
 }
-// AK'nın çekilme sesi ayrıdır; öbürlerinde sürgü arkaya dayanınca aynı parça daha hafif ve ince öter
+// AK'nın ve hafif taramalıların çekilme sesi ayrıdır; öbürlerinde sürgü arkaya dayanınca aynı parça daha hafif ve ince öter
 function cockSound(part, id) {
+  if (reloadKit(id).pump) { playSnd((part === 'slam' ? 'pumpFwd:' : 'pumpBack:') + id, 0.8); return; }
   var slam = (currentWeapon().cls === 'pistol' ? 'slideSlam:' : 'boltSlam:') + id;
   if (part === 'slam') playSnd(slam, 0.8);
-  else if (id === 'rifle') playSnd('bolt:' + id, 0.8);
+  else if (SND['bolt:' + id]) playSnd('bolt:' + id, 0.8);
   else playSnd(slam, 0.4, { rate: 1.14, wait: 0.07 });
 }
 

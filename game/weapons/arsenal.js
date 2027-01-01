@@ -3,7 +3,7 @@
 'use strict';
 
 // silah tanımları weapons/ klasöründeki dosyalardan gelir (index.html'de bu dosyadan önce yüklenir)
-var WEAPON_ORDER = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'knife', 'glock'];
+var WEAPON_ORDER = ['rifle', 'pistol', 'sniper', 'rifle2', 'pistol2', 'knife', 'glock', 'smg', 'smg2', 'shotgun'];
 var WEAPON_DEFS = window.BS_WEAPONS || {};
 var WEAPONS = [];
 for (var wd = 0; wd < WEAPON_ORDER.length; wd++) {
@@ -16,7 +16,7 @@ var spawnClass = 'rifle';
 var loadout = { rifle: 0, pistol: 1 };   // elindeki tüfek ve tabanca, -1 yok. Her maçın başında haritaya göre verilir (game/ui/buy-menu.js)
 var freePick = { rifle: 0, pistol: 1 };  // menüden seçtiğin silahlar; yeniden doğunca bunlar gelir (paralı modda değil)
 
-var RIFLE_SLOTS = [0, 2, 3], PISTOL_SLOTS = [1, 6, 4];     // silah menüsündeki sıra
+var RIFLE_SLOTS = [0, 2, 3, 7, 8, 9], PISTOL_SLOTS = [1, 6, 4];     // silah menüsündeki sıra
 
 function mapRestricted() { return !!(currentMap && currentMap.restricted); }
 // yalnız AWP + Deagle haritasında diğer ateşli silahlar kapalı

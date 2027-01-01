@@ -52,8 +52,7 @@ function stepRunPose(dt, on) {
 var _drift = { x: 0, y: 0, z: 0, run: 0 };
 function viewDrift(dt) {
   var now = performance.now() / 1000;
-  swayX *= Math.max(0, 1 - dt * 5);
-  swayY *= Math.max(0, 1 - dt * 5);
+  stepSway(dt);
   _drift.run = stepRunPose(dt, true);
   _drift.x = Math.sin(bobT * 0.5) * 0.013 * bobAmt + swayX;
   _drift.y = Math.cos(bobT) * 0.012 * bobAmt + Math.sin(now * 1.7) * 0.0022 - player.crouch * 0.02 + swayY;
@@ -61,10 +60,10 @@ function viewDrift(dt) {
   return _drift;
 }
 var _vcE = new THREE.Euler(), _vcQ = new THREE.Quaternion();
-// duruşu ekrandaki nesneye uygular; back: duvara yaklaşınca geri çekilme
-function applyViewPose(g, pose, d, back) {
-  g.position.set(pose.p.x + d.x, pose.p.y + d.y + back * 0.12, pose.p.z + d.z + back);
-  _vcE.set(-swayY * 1.6 + d.run * 0.05 - back * 0.35, swayX * 2.2, swayX * 1.8 - d.run * 0.06);
+// duruşu ekrandaki nesneye uygular
+function applyViewPose(g, pose, d) {
+  g.position.set(pose.p.x + d.x, pose.p.y + d.y, pose.p.z + d.z);
+  _vcE.set(-swayY * 1.6 + d.run * 0.05, swayX * 2.2, swayX * 1.8 - d.run * 0.06);
   g.quaternion.copy(pose.q).premultiply(_vcQ.setFromEuler(_vcE));
   g.updateMatrixWorld(true);
 }

@@ -30,17 +30,19 @@ function heldModel(id) {
   var mz = root.userData.muzzle;
   if (src.parent) src.parent.remove(src);
   src.position.set(0, 0, 0); src.rotation.set(0, 0, 0); src.scale.set(nade ? 1 : hold.k * 0.84, hold.k, hold.k);      // askerde biraz daha ince durur
-  var mm = mergeModel(src), geo = mm.geo, mats = mm.mats, body = null, mag = null, mo = root.userData.mag;
+  var mm = mergeModel(src), geo = mm.geo, mats = mm.mats, body = null, mag = null, pump = null, mo = root.userData.mag, po = root.userData.pump;
+  function part(o) {
+    var v = o.getWorldPosition(new THREE.Vector3()), P = mergeModel(o);
+    P.geo.translate(-v.x, -v.y, -v.z); P.pivot = v; o.parent.remove(o);
+    return P;
+  }
   if (mo) {                                // şarjör değiştirirken kullanılan parçalar (soldier-reload.js, dropped-mags.js)
-    var pv = mo.getWorldPosition(new THREE.Vector3());
-    mag = mergeModel(mo);
-    mag.geo.translate(-pv.x, -pv.y, -pv.z);
-    mag.pivot = pv;
-    mo.parent.remove(mo);
+    mag = part(mo);
+    if (po) pump = part(po);               // pompalının pompası
     body = mergeModel(src);
   }
   var def = nade ? null : WEAPON_DEFS[id].def;
-  return HELD_MODELS[id] = { geo: geo, mats: mats, body: body, mag: mag, span: [geo.boundingBox.min.z, geo.boundingBox.max.z],
+  return HELD_MODELS[id] = { geo: geo, mats: mats, body: body, mag: mag, pump: pump, span: [geo.boundingBox.min.z, geo.boundingBox.max.z],
     muzzle: mz && mz.isObject3D ? mz.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0, -0.06),
     hold: { cls: c4 ? 'c4' : nade ? 'nade' : def.cls === 'rifle' ? 'long' : def.cls, k: hold.k, claw: !!hold.claw, butt: hold.butt, roll: id === 'rifle' ? 0.35 : 0, rise: hold.rise || 0,
       right: solveGrip(hold.right, false, hold.k), left: solveGrip(hold.left, true, hold.k) } };

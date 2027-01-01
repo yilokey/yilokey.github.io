@@ -565,7 +565,7 @@ function tacNade(t, T, S, nowS, noisy) {
 // görmeden ateş: ses yapmak için
 function botBlindShot(t, w, nowS) {
   if (nowS < t.nextShot || !sightClear(t.group.position.x, t.group.position.z, w[0], w[1])) return;
-  t.nextShot = nowS + 0.16;
+  t.nextShot = nowS + (botWeaponId(t) === 'shotgun' ? 0.95 : 0.16);
   botSpend(t);
   var mz = botMuzzle(t), dir = new THREE.Vector3(w[0] - mz.x + (Math.random() - 0.5) * 2, 0.4, w[1] - mz.z).normalize();
   raycaster.set(mz, dir); raycaster.far = 60;

@@ -20,8 +20,8 @@ function botPoorKit(t) {
     t.kit = botKit(-1, teamPistol(t.team));
     t.armor = 0; t.helmet = false;
   } else {
-    var awp = mapRestricted() || Math.random() < 0.14;
-    t.kit = botKit(awp ? 2 : teamRifle(t.team), mapRestricted() || Math.random() < 0.3 ? 4 : teamPistol(t.team));
+    var awp = mapRestricted() || Math.random() < 0.14, light = Math.random() < 0.2;
+    t.kit = botKit(awp ? 2 : light ? botLightGun(t) : teamRifle(t.team), mapRestricted() || Math.random() < 0.3 ? 4 : teamPistol(t.team));
     t.armor = 100; t.helmet = true;
   }
 }
@@ -37,6 +37,9 @@ function botRefill(t) {
   drawBotBar(t);
 }
 
+// takımının hafif taramalısı ya da pompalı
+function botLightGun(t) { return WEAPON_ORDER.indexOf(Math.random() < 0.3 ? 'shotgun' : t.team === ATTACK ? 'smg2' : 'smg'); }
+function botLight(t) { return t.kit.rifle >= 0 && !!WEAPONS[t.kit.rifle].light; }
 function botPay(t, n) { if (t.cash < n) return false; t.cash -= n; return true; }
 function botBuyArmor(t) {
   if (t.armor >= 100 && t.helmet) return;
@@ -57,7 +60,8 @@ function botsShop() {
     var bots = localBots().filter(function (t) { return t.team === team; });
     if (!bots.length) return;
     var gun = team === ATTACK ? 'rifle' : 'rifle2', price = shopOf[gun].price, first = round.n === 1 || round.n === roundGoal, ready = 0, awp = false;
-    bots.forEach(function (t) { if (t.kit.rifle >= 0 || t.cash >= price + 650) ready++; });
+    var cheap = Math.random() < 0.4;                   // tüfeğe para yetmiyorsa bu tur hep birlikte hafif silah mı, tasarruf mu
+    bots.forEach(function (t) { if ((t.kit.rifle >= 0 && !botLight(t)) || t.cash >= price + 650) ready++; });
     // devre bitiyor ya da maç gidiyorsa para saklamanın anlamı yok
     var last = round.n === roundGoal - 1 || matchScore[otherTeam(team)] === roundGoal - 1, all = ready >= bots.length * 0.6;
     bots.forEach(function (t) {
@@ -65,11 +69,16 @@ function botsShop() {
         if (Math.random() < 0.55) botBuyArmor(t); else { botBuyCutter(t, 0.4); botBuyNades(t, 0); }
         return;
       }
-      var has = t.kit.rifle >= 0;
-      if (!has && (all || last) && t.cash >= price + (all ? 650 : 0)) {
+      var has = t.kit.rifle >= 0, idx;
+      if ((!has || botLight(t)) && (all || last) && t.cash >= price + (all ? 650 : 0)) {
+        if (has) botTossGun(t, 'rifle');                 // hafif silahı bırakır, tüfeğe geçer
         if (!awp && t.cash >= shopOf.sniper.price + 1000 && Math.random() < 0.4) { awp = true; t.cash -= shopOf.sniper.price; t.kit.rifle = 2; }
         else { t.cash -= price; t.kit.rifle = WEAPON_ORDER.indexOf(gun); }
         has = true;
+      }
+      if (!has && (last || cheap)) {                     // hafif taramalı ya da pompalı; zırha da para kalsın
+        idx = botLightGun(t);
+        if (t.cash >= shopOf[WEAPONS[idx].id].price + (last ? 0 : 650)) { t.cash -= shopOf[WEAPONS[idx].id].price; t.kit.rifle = idx; has = true; }
       }
       if (has) {
         botBuyArmor(t);
@@ -108,12 +117,12 @@ function botDropOnDeath(t) {
   setAvatarGunVisible(t, false);
   t.kit = null;
 }
-// tabancayla kalan bot yakındaki tüfeği almak ister; alınacak silah varsa döner
+// tabancayla kalan bot yakındaki büyük silahı, hafif silahlı bot yakındaki tüfeği almak ister; alınacak silah varsa döner
 function botGunNear(t, range) {
-  if (!t.kit || t.kit.rifle >= 0 || mapRestricted()) return null;
+  if (!t.kit || (t.kit.rifle >= 0 && !botLight(t)) || mapRestricted()) return null;
   for (var i = 0, best = null, bd = range; i < guns.length; i++) {
     var g = guns[i], p = g.mesh.position;
-    if (!g.rest || p.y > 0.6 || WEAPONS[g.w].cls !== 'rifle') continue;
+    if (!g.rest || p.y > 0.6 || WEAPONS[g.w].cls !== 'rifle' || (t.kit.rifle >= 0 && WEAPONS[g.w].light)) continue;
     var d = distTo(t, p.x, p.z);
     if (d < bd) { bd = d; best = g; }
   }

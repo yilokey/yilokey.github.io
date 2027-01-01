@@ -25,8 +25,8 @@
     // namlu
     cylZ(g, 0.026, 0.024, 0.16, 0, 0.018, -0.26, mMat, 12);
     cylZ(g, 0.018, 0.018, 0.62, 0, 0.018, -0.56, bMat, 10);
-    cylZ(g, 0.024, 0.022, 0.055, 0, 0.018, -0.90, bMat, 10);
-    wp(g, 0.030, 0.024, 0.050, 0, 0.050, -0.76, mMat);       // namlu bandı
+    cylZ(g, 0.024, 0.022, 0.065, 0, 0.018, -0.895, bMat, 10);
+    wp(g, 0.030, 0.030, 0.050, 0, 0.047, -0.76, mMat);       // namlu bandı
     // ---------- dürbün: içi oyuk boru, iki ucunda bombeli cam (ekseni y 0.115) ----------
     var Y = 0.115, sc = K.scopeMat, turn = K.turn, lens = K.lens, slabX = K.slabX, cylX = K.cylX, i, s;
     // arkadan öne tek gövde: göz merceği, boru, objektif. İki uçta içeri dönen ağız camı çevreler
@@ -74,11 +74,12 @@
     var knob = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), bMat);
     knob.position.set(0.055, 0, 0.045); knob.userData.noHit = true; bolt.add(knob);
     g.userData.bolt = bolt;
-    // şarjör + tetik
-    var mag = wp(g, 0.052, 0.105, 0.085, 0, -0.095, -0.075, kMat);
+    // şarjör + tetik. Şarjörün üstü yuvadan geçip alıcının içine girer, arada boşluk kalmaz
+    wp(g, 0.060, 0.026, 0.095, 0, -0.036, -0.075, mMat);      // şarjör yuvası
+    var mag = wp(g, 0.052, 0.130, 0.085, 0, -0.0825, -0.075, kMat);
     g.userData.mag = mag;
-    wp(g, 0.020, 0.012, 0.100, 0, -0.060, 0.010, mMat);
-    wp(g, 0.010, 0.028, 0.012, 0, -0.045, 0.005, bMat);
+    K.slabX(g, [[-0.046, -0.030], [-0.046, -0.072], [-0.034, -0.086], [0.030, -0.086], [0.040, -0.078], [0.040, -0.030], [0.034, -0.030], [0.034, -0.074], [0.028, -0.0800], [-0.031, -0.0800], [-0.040, -0.069], [-0.040, -0.030]], 0.020, 0, mMat, 0.0015);      // tetik korkuluğu
+    K.slabX(g, [[-0.012, -0.030], [-0.013, -0.054], [-0.020, -0.068], [-0.016, -0.070], [-0.006, -0.058], [0.000, -0.030]], 0.010, 0, steelDarkMat, 0.0015);
     bolt.userData.live = mag.userData.live = true;               // bunlar hareket eder, ayrı kalır
     K.fuse(g);
     var mzS = new THREE.Object3D(); mzS.position.set(0, 0.018, -0.945); g.add(mzS); g.userData.muzzle = mzS;
@@ -92,7 +93,7 @@
       pos: { x: 0.34, y: -0.25, z: -0.66 }, muzzle: { x: 0.2, y: -0.16, z: -1.0 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.88, butt: [0, -0.02, 0.389],
-      right: { at: [0, -0.108, 0.058], f: [-0.20, -0.28, -0.94], p: [-1, 0, 0.18], pose: 'grip' },
+      right: { at: [0, -0.090, 0.060], f: [-0.20, -0.22, -0.95], p: [-1, 0, 0.18], pose: 'trigger' },
       left: { at: [0, -0.016, -0.250], f: [0.72, 0.10, -0.68], p: [-0.10, 1, 0.04], pose: 'fore' }, mag: [0, -0.130, -0.075] },
     // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
     reload: { t: { grab: 0.30, out: 0.50, fresh: 0.92, seat: 1.62, cock: 2.02, slam: 2.64 }, pull: [0, -0.140, 0], pullRx: 0,

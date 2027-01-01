@@ -13,6 +13,11 @@ function chooseSpawnClass(cls) {
   return true;
 }
 function weaponName(idx) { return idx < 0 ? 'yok' : WEAPONS[idx].name; }
+// hızlandıran silahta yüzdesi, öbürlerinde "normal hız"
+function speedText(idx, plain, fast) {
+  var k = idx < 0 ? 0 : Math.round(((WEAPONS[idx].speedMul || 1) - 1) * 100);
+  return k ? txt(fast, weaponName(idx), k) : txt(plain, weaponName(idx));
+}
 function syncSpawnPick() {
   var els = document.querySelectorAll('#spawnpick .spawnbtn');
   var lockedMap = mapRestricted();
@@ -21,15 +26,15 @@ function syncSpawnPick() {
     els[i].classList.toggle('sel', cls === spawnClass);
     var sm = els[i].querySelector('small');
     if (sm) sm.textContent = cls === 'rifle'
-      ? txt('{0} · normal hız', weaponName(effectiveRifle()))
-      : txt('{0} · +%10 hız', weaponName(effectivePistol()));
+      ? speedText(effectiveRifle(), '{0} · normal hız', '{0} · +%{1} hız')
+      : speedText(effectivePistol(), '{0} · normal hız', '{0} · +%{1} hız');
   }
   var note = document.getElementById('spawnnote');
   if (note) {
     note.textContent = lockedMap ? txt('Bu haritada yalnızca AWP ve Deagle kullanılır.')
       : (spawnClass === 'rifle'
-        ? txt('Tüfek: {0} · normal hız', weaponName(effectiveRifle()))
-        : txt('Tabanca: {0} · +%10 hız', weaponName(effectivePistol())));
+        ? speedText(effectiveRifle(), 'Tüfek: {0} · normal hız', 'Silah: {0} · +%{1} hız')
+        : speedText(effectivePistol(), 'Silah: {0} · normal hız', 'Tabanca: {0} · +%{1} hız'));
   }
 }
 

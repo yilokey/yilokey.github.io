@@ -57,5 +57,5 @@ function addViewArms(g, id) {
   var h = WEAPON_DEFS[id].hold, long = !!h.butt;
   g.userData.rightArm = addViewArm(g, h.right, false, h.k, long ? [0.27, -0.34, 0.74] : [0.24, -0.32, 0.62]);
   if (!h.left) return;                 // bıçak: ön kolu her karede knife-motion.js çevirir
-  g.userData.leftArm = addViewArm(g, h.left, true, h.k, long ? [-0.36, -0.58, 0.24] : [-0.30, -0.38, 0.52]);
+  g.userData.leftArm = addViewArm(g, h.left, true, h.k, h.left.elbow || (long ? [-0.36, -0.58, 0.24] : [-0.30, -0.38, 0.52]));
 }

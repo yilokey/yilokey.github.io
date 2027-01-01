@@ -39,11 +39,14 @@ function stepSnow(low, quiet) {
 }
 
 // mermi isabeti: et/ten sesi (gövde tok darbe, kafa ek çatlama) - ton yok
+var dinkAt = -1, dinkVol = 0, dinkHead = false, hurtAt = -1;      // pompalının misketleri aynı anda değer: tek ses çıkar
 function playDink(head, vol) {
   if (!actx) return;
   vol = vol === undefined ? 1 : Math.max(0, Math.min(1, vol));
   if (vol <= 0.02) return;
   var t0 = actx.currentTime;
+  if (t0 - dinkAt < 0.03 && vol <= dinkVol && (dinkHead || !head)) return;
+  dinkAt = t0; dinkVol = vol; dinkHead = !!head;
   var o = actx.createOscillator(); o.type = 'sine';
   o.frequency.setValueAtTime(head ? 165 : 120, t0);
   o.frequency.exponentialRampToValueAtTime(head ? 62 : 46, t0 + 0.13);
@@ -79,6 +82,8 @@ function playKill() {
 function playHurt() {
   if (!actx) return;
   var t0 = actx.currentTime;
+  if (t0 - hurtAt < 0.03) return;
+  hurtAt = t0;
   var src = actx.createBufferSource(); src.buffer = noiseBuffer(0.22);
   var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
   var g = env(t0, 0.3, 0.004, 0.18);

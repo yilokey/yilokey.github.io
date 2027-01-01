@@ -8,6 +8,8 @@ var BOT_RUN = 4.1, BOT_SNEAK = 2.3;          // koşma ve sessiz yürüme hızı
 var BOT_GUN = {
   rifle: { dmg: 1.45, gap: 0.10, burst: 0, far: 40 }, rifle2: { dmg: 1.35, gap: 0.09, burst: 1, far: 40 },
   glock: { dmg: 0.95, gap: 0.17, burst: 0, far: 17 }, pistol: { dmg: 1.2, gap: 0.19, burst: -1, far: 20 }, pistol2: { dmg: 2.3, gap: 0.42, burst: -2, far: 24 },
+  smg: { dmg: 0.92, gap: 0.07, burst: 2, far: 19 }, smg2: { dmg: 0.92, gap: 0.075, burst: 2, far: 18 },
+  shotgun: { dmg: 0.6, gap: 0.9, burst: -1, far: 9 },      // dmg tek misket içindir
   sniper: { dmg: 1, gap: 1, burst: 0, far: 70 }
 };
 // bot bota karşı: kolay botlar sana yumuşak davranır ama kendi aralarındaki çatışma uzayıp gitmesin

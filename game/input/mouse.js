@@ -197,9 +197,7 @@ function turnView(x, y) {
   recoilPulled(-x * s, -y * s);            // tepmeyi elle indirdiysen nişan bir daha inmesin
   player.yaw -= x * s;
   player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - y * s));
-  // silah sallanması (sway)
-  swayX = Math.max(-0.03, Math.min(0.03, swayX + x * 0.00045));
-  swayY = Math.max(-0.025, Math.min(0.025, swayY + y * 0.0004));
+  swayInX += x * s; swayInY += y * s;      // silah bakışın gerisinde hafifçe kalır: stepSway (game/weapons/viewmodel-motion.js)
 }
 document.addEventListener('mousemove', function (e) {
   if (dragging) dragMoved += Math.abs(e.movementX) + Math.abs(e.movementY);

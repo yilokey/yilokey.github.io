@@ -11,7 +11,7 @@ var RELOAD_BOLT = 0.9;             // boş AWP'ye şarjör takınca sürgünün 
 
 // AWP sürgüsünün sesleri: hareketin neresinde (0..1) hangisi çalar. boltPose ile aynı anlar
 var BOLT_SND = [[0.13, 'boltUp'], [0.23, 'boltBack'], [0.51, 'boltFwd'], [0.70, 'boltDown']];
-function boltSounds(a, b, fn) { for (var i = 0; i < BOLT_SND.length; i++) if (a <= BOLT_SND[i][0] && b > BOLT_SND[i][0]) fn(BOLT_SND[i][1]); }
+function boltSounds(a, b, fn, id) { var L = id && reloadKit(id) && reloadKit(id).pump ? PUMP_SND : BOLT_SND; for (var i = 0; i < L.length; i++) if (a <= L[i][0] && b > L[i][0]) fn(L[i][1]); }      // pompalı: shell-reload.js
 
 /* silahın şarjör çizelgesi. t (sn): grab sol el şarjörü tutar, out şarjör çıkar ve düşer, fresh yenisi kemerden alınır,
    seat yerine oturur, cock kurma başlar, slam sürgü yerine çarpar */
@@ -29,6 +29,7 @@ function reloadKit(id) {
   if (R.cock) { K.cock = grip(R.cock, true); K.cock.a = vec(R.cock.a); K.cock.b = vec(R.cock.b); K.cock.arc = vec(R.cock.arc); }
   if (R.bolt) K.bolt = grip(R.bolt, false);
   if (R.draw) { K.draw = R.draw.at ? grip(R.draw, true) : {}; K.draw.T = R.draw.t; K.draw.pull = vec(R.draw.pull); K.draw.arc = vec(R.draw.arc); K.draw.elbow = vec(R.draw.elbow); }      // ele alınca kurma: draw-cock.js
+  if (R.shell) { K.shell = R.shell; K.plans = []; K.pump = { travel: weaponGroups[id].userData.pump.userData.travel }; return RELOAD_KITS[id] = K; }      // pompalı: çizelgeyi shellPlan verir
   // sesler ve olaylar, sırasıyla
   K.steps = [[T.grab - 0.09, 'grip'], [T.grab, 'release'], [T.grab + 0.05, 'out'], [T.out, 'drop'], [T.fresh - 0.10, 'fresh'], [T.seat - 0.14, 'insert'], [T.seat, 'seat']];
   if (K.bolt) BOLT_SND.forEach(function (b) { K.steps.push([T.cock + b[0] * RELOAD_BOLT, b[1], 1]); });
@@ -74,8 +75,9 @@ function reloadMagBelt(out, K, belt) {
 }
 /* K: çizelge, t: geçen süre (sn), empty: silah boştu, belt: şarjörlüğün silaha göre yeri, o: newReloadPose() */
 function reloadPose(K, t, empty, belt, o) {
+  if (K.shell) return shellPose(K, t, empty, belt, o);      // game/weapons/shell-reload.js
   var T = K.T, u, up = T.seat - RELOAD_PUSH, len = reloadLength(K, empty), free = T.seat + 0.06, L = o.left;
-  o.magOn = true; o.pull = o.lift = o.back = 0;
+  o.magOn = true; o.pull = o.lift = o.back = o.rack = 0;
   o.mag.p.set(0, 0, 0); o.mag.q.set(0, 0, 0, 1);
   // --- şarjör ---
   if (t >= T.grab && t < T.out) { u = (t - T.grab) / (T.out - T.grab); reloadMagAt(o.mag, K, u * (0.35 + 0.65 * u)); }
@@ -138,7 +140,9 @@ function startReload() {
   if (player.hp <= 0 || act.kind) return;
   var w = currentWeapon();
   if (w.melee || reloading || ammo[curW] >= w.magSize || (reserve[curW] <= 0 && !infAmmo)) return;
+  if (w.pellets && awpBoltT > 0) { reloadWant = true; return; }      // önce pompa çekilir
   cancelSniperBolt();
+  reloadN = infAmmo ? w.magSize - ammo[curW] : Math.min(w.magSize - ammo[curW], reserve[curW]); shellCut = false;
   reloading = true; reloadEmpty = ammo[curW] <= 0 || !!uncocked[curW];
   reloadAt = performance.now() / 1000; reloadStep = 0;
   uncocked[curW] = false;
@@ -148,12 +152,13 @@ function startReload() {
 // silah değişti, bomba ele alındı: şarjör takılmışsa mermi kalır, kurma işi silah yeniden ele alınınca yapılır
 function cancelReload() {
   if (!reloading) return;
-  var K = reloadKit(currentWeapon().id);
+  var K = playerReloadKit();
   if (K && reloadEmpty && ammo[curW] > 0) uncocked[curW] = reloadTime() < K.T.slam;
   reloading = false;
 }
 function finishCocking() {
-  var K = reloadKit(currentWeapon().id);
+  reloadN = 0; shellCut = false;
+  var K = playerReloadKit();
   if (!uncocked[curW] || !K || ammo[curW] <= 0) return;
   uncocked[curW] = false;
   reloading = true; reloadEmpty = true;
@@ -168,13 +173,13 @@ function fillMagazine() {
 }
 function stepReload() {
   if (!reloading) return;
-  var K = reloadKit(currentWeapon().id), t = reloadTime();
+  var K = playerReloadKit(), t = reloadTime();
   reloadStep = reloadSteps(K, reloadEmpty, reloadStep, t, function (kind) {
-    if (kind === 'seat') fillMagazine();
+    if (kind === 'seat') fillMagazine(); else if (kind === 'shellIn') loadShell();
     if (paused) return;                       // menü açıkken ses çıkmaz, iş yine ilerler
     if (kind === 'drop') dropViewMag(K);
     else playReloadStage(kind, K.id, 1);
-    if (kind === 'out' || kind === 'seat') botHear(player.team, player.x, player.z, BOT_RELOAD_HEAR, 'reload', 'me');
+    if (kind === 'out' || kind === 'seat' || kind === 'shellIn') botHear(player.team, player.x, player.z, BOT_RELOAD_HEAR, 'reload', 'me');
   });
   if (t >= reloadLength(K, reloadEmpty)) { reloading = false; updateHudAmmo(); }
 }

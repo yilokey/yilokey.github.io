@@ -162,17 +162,17 @@ function twirlKnife(gw, T, t, dt) {
 }
 // boştaki sol el: bıçağın grubuna bağlıdır ama kameraya göre durur, bıçakla birlikte dönmez
 var _knLeft = viewPose(), _knInv = new THREE.Quaternion();
-function placeFreeHand(gw, clip, t, d, back) {
+function placeFreeHand(gw, clip, t, d) {
   var arm = gw.userData.leftArm;
   sampleClip(clip, t, _knLeft);
   _knInv.copy(gw.quaternion).invert();
-  arm.position.set(_knLeft.p.x + back * 0.45 + d.x * 0.8, _knLeft.p.y + d.y * 0.8 - d.run * 0.05, _knLeft.p.z + back).sub(gw.position).applyQuaternion(_knInv).divideScalar(gw.scale.x);
+  arm.position.set(_knLeft.p.x + d.x * 0.8, _knLeft.p.y + d.y * 0.8 - d.run * 0.05, _knLeft.p.z).sub(gw.position).applyQuaternion(_knInv).divideScalar(gw.scale.x);
   arm.quaternion.copy(_knInv).multiply(_knLeft.q);
   arm.updateMatrixWorld(true);
   pointSleeve(arm, _knLeft.el, d);
 }
 function updateKnifeView(dt, gw) {
-  var K = KNIFE_SETS[viewKnife], back = Math.min(0.20, Math.max(0, viewWallPush() - 0.45) * 0.5), d = viewDrift(dt), age = 0, move = 'draw', moveT = raiseT;
+  var K = KNIFE_SETS[viewKnife], d = viewDrift(dt), age = 0, move = 'draw', moveT = raiseT;
   if (raiseT < knifeRaise) knifeShow = '';      // yeni ele alındı: yarım kalan bakma sürmez
   knifeRaise = raiseT;
   if (meleeSwingT > 0) {
@@ -194,10 +194,9 @@ function updateKnifeView(dt, gw) {
   if (gw.userData.spin) twirlKnife(gw, knifeShow ? K.twirl[knifeShow] : null, knifeShowT, dt);
   if (knifeShow && knifeShowT >= clipLength(K.clips[knifeShow])) knifeShow = '';
   blendPose(_knLast, _knPose, _knPose, 0);
-  if (K.left) _knPose.p.x -= back * 0.45;      // duvar dibinde el geri gelince ekrandan taşmasın
-  applyViewPose(gw, _knPose, d, back);
+  applyViewPose(gw, _knPose, d);
   pointSleeve(gw.userData.rightArm, _knPose.el, d);
-  if (K.left) placeFreeHand(gw, K.left[move], moveT, d, back);
+  if (K.left) placeFreeHand(gw, K.left[move], moveT, d);
   var cut = meleeSwingT > 0 ? K.cut[meleeClip] : null;
   updateKnifeTrail(dt, gw, !!cut && age >= cut[0] && age <= cut[1]);
   // bıçak duvara değdiği an: çizik, kıvılcım, ses

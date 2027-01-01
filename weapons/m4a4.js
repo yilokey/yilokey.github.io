@@ -47,8 +47,8 @@
     wp(g, 0.062, 0.096, 0.022, 0, -0.010, 0.375, kMat);
     // kabza + tetik
     wpr(g, 0.048, 0.120, 0.058, 0, -0.108, 0.070, -0.30, 0, 0, bMat);
-    wp(g, 0.022, 0.010, 0.100, 0, -0.055, 0.005, mMat);
-    wp(g, 0.010, 0.026, 0.010, 0, -0.040, -0.005, bMat);
+    K.slabX(g, [[-0.072, -0.034], [-0.070, -0.072], [-0.058, -0.088], [0.030, -0.088], [0.046, -0.076], [0.050, -0.034], [0.044, -0.034], [0.041, -0.073], [0.028, -0.0820], [-0.055, -0.0820], [-0.0645, -0.069], [-0.066, -0.034]], 0.018, 0, mMat, 0.0015);      // tetik korkuluğu
+    K.slabX(g, [[-0.006, -0.034], [-0.007, -0.056], [-0.014, -0.070], [-0.010, -0.072], [0.000, -0.060], [0.006, -0.034]], 0.010, 0, K.steelDarkMat, 0.0015);
     wp(g, 0.012, 0.010, 0.030, 0.052, 0.045, -0.02, mMat);   // kovan deflektörü
     wp(g, 0.020, 0.030, 0.020, 0.045, 0.012, -0.01, mMat);   // forward assist
     // şarjör
@@ -77,7 +77,7 @@
       pos: { x: 0.33, y: -0.24, z: -0.6 }, muzzle: { x: 0.24, y: -0.16, z: -0.88 } },
     // tutuş: k askerdeki ölçek, butt omuza dayanan nokta, right / left ellerin yeri (game/character/hands.js)
     hold: { k: 0.86, butt: [0, -0.01, 0.386],
-      right: { at: [0, -0.102, 0.068], f: [-0.20, -0.30, -0.93], p: [-1, 0, 0.18], pose: 'grip' },
+      right: { at: [0, -0.090, 0.068], f: [-0.20, -0.22, -0.95], p: [-1, 0, 0.18], pose: 'trigger' },
       left: { at: [0, -0.008, -0.265], f: [0.72, 0.10, -0.68], p: [-0.10, 1, 0.04], pose: 'fore' }, mag: [0, -0.150, -0.115] },
     // şarjör değiştirme: süreler (sn) ve sol / sağ elin yeri (game/weapons/reload.js). reloadFast: mermi varken, reloadTime: silah boşken
     reload: { t: { grab: 0.26, out: 0.44, fresh: 0.80, seat: 1.44, cock: 1.84, slam: 1.98 }, pull: [0, -0.180, 0], pullRx: 0,

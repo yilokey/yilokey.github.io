@@ -132,6 +132,11 @@ function addBackTag(b, id) {
   b.appendChild(tag);
   return tag;
 }
+// kartların tuşu: 1…9, 0, sonra Q ve E (yürüme tuşu yapılmışsa o harf atlanır)
+function buyKeyOf(i) {
+  if (i < 10) return String((i + 1) % 10);
+  return ['Q', 'E'].filter(function (k) { return BUY_WALK.indexOf(bindOf['Key' + k]) < 0; })[i - 10] || '';
+}
 // o an görünen kartlar; 1, 2, 3… tuşları bu sıraya göredir. Paralı modda yalnız takımının alabildikleri
 function buyShown() {
   return buyCards.filter(function (c) { return moneyOn() ? shopSells(shopOf[c.id], player.team) : c.idx >= 0; });
@@ -139,9 +144,8 @@ function buyShown() {
 // menü açıkken basılan tuş: işlendiyse true. Kartlardaki rakamlar değişmez
 function buyMenuKey(code) {
   if (bindOf[code] === 'buy' || code === 'Escape' || code === 'Enter' || code === 'NumpadEnter') { closeBuyMenu(); return true; }
-  var n = parseInt((/^(?:Digit|Numpad)(\d)$/.exec(code) || [])[1], 10);
-  var c = buyShown()[(n || 10) - 1];                       // 0 tuşu onuncu kart
-  if (n >= 0 && c) { if (moneyOn()) buyFromShop(c.id); else buyWeapon(c.idx); return true; }
+  var k = (/^(?:Digit|Numpad|Key)(\w)$/.exec(code) || [])[1], c = k && buyShown().filter(function (x, i) { return buyKeyOf(i) === k; })[0];
+  if (c) { if (moneyOn()) buyFromShop(c.id); else buyWeapon(c.idx); return true; }
   return false;
 }
 
@@ -163,7 +167,7 @@ function buildBuyCards() {
     b.innerHTML = txt('<kbd></kbd><span class="buyimg"><img alt=""></span><span class="buytxt"><b></b><small></small></span><em></em>');
     b.querySelector('kbd').textContent = i + 1;
     b.querySelector('b').textContent = w.name;
-    b.querySelector('small').textContent = txt('{0} hasar · {1} mermi', w.dmg, w.magSize);
+    b.querySelector('small').textContent = w.pellets ? txt('{0} × {1} hasar · {2} fişek', w.pellets, w.dmg, w.magSize) : txt('{0} hasar · {1} mermi', w.dmg, w.magSize);
     var img = b.querySelector('img');
     if (WEAPON_IMAGES[w.id]) img.src = WEAPON_IMAGES[w.id]; else img.style.display = 'none';
     b.addEventListener('click', function () { initAudio(); buyWeapon(idx); });
@@ -186,7 +190,7 @@ function buildBuyCards() {
 function renderBuyMenu() {
   var shown = buyShown();
   buyCards.forEach(function (c) { c.el.style.display = shown.indexOf(c) < 0 ? 'none' : ''; c.el.classList.remove('canback'); });
-  shown.forEach(function (c, i) { c.el.querySelector('kbd').textContent = (i + 1) % 10; });
+  shown.forEach(function (c, i) { var k = c.el.querySelector('kbd'); k.textContent = buyKeyOf(i); k.style.visibility = buyKeyOf(i) ? '' : 'hidden'; });
   if (moneyOn()) { renderShop(shown); return; }
   for (var i = 0; i < buyCards.length; i++) {
     var c = buyCards[i], w = WEAPONS[c.idx];

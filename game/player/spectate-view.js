@@ -89,7 +89,7 @@ function specWeapon(dt) {
   }
   V.recoil = t.recoil || 0;
   reloading = !!(t.rl && t.rl.K.id === reloadKit(w.id).id);
-  if (reloading) { reloadAt = performance.now() / 1000 - t.rl.t; reloadEmpty = t.rl.empty; }
+  if (reloading) { reloadAt = performance.now() / 1000 - t.rl.t; reloadEmpty = t.rl.empty; reloadN = t.rl.K.n | 0; }
   boltQ = !reloading && t.boltQ >= 0 ? t.boltQ : -1;
   stepCock(dt);
   drawGunView(dt, w, boltQ);

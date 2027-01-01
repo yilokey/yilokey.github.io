@@ -12,8 +12,8 @@ puffPts.frustumCulled = false;
 scene.add(puffPts);
 var puffHead = 0;
 
-function spawnPuff(point, normal) {
-  for (var k = 0; k < 8; k++) {
+function spawnPuff(point, normal, n) {
+  for (var k = 0; k < (n || 8); k++) {
     var i3 = puffHead % PUFF_N; puffHead++;
     puffPos[i3 * 3] = point.x; puffPos[i3 * 3 + 1] = point.y; puffPos[i3 * 3 + 2] = point.z;
     var sp = 0.7 + Math.random() * 1.6;

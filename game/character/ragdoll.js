@@ -4,7 +4,7 @@
    elinden düşer. İtme gücünü değiştirmek için RAG_PUSH tablosuna bak. */
 'use strict';
 
-var RAG_PUSH = { rifle: 3.6, rifle2: 3.3, pistol: 2.5, glock: 2.4, pistol2: 5.0, sniper: 7.0, knife: 2.2, he: 3.4, bomb: 8.5 };   // vurulan noktanın hızı (m/s)
+var RAG_PUSH = { rifle: 3.6, rifle2: 3.3, pistol: 2.5, glock: 2.4, pistol2: 5.0, sniper: 7.0, smg: 2.4, smg2: 2.5, shotgun: 6.2, knife: 2.2, he: 3.4, bomb: 8.5 };   // vurulan noktanın hızı (m/s)
 var RAG_GRAV = 13, RAG_STEP = 1 / 90, RAG_ITER = 8, RAG_MAX_T = 3.4;
 
 // noktalar: 0-1 kalça, 2 bel, 3-4 omuz, 5 baş, 6-7 dirsek, 8-9 bilek, 10-11 diz, 12-13 ayak bileği, 14-15 burun

@@ -11,12 +11,24 @@ var HAND_POSES = {
   // kabza: işaret parmağı tetikte, diğer üçü kabzayı sarar
   grip:    { curl: [[0.42, 0.62, 0.30], [1.02, 1.42, 0.85], [1.08, 1.42, 0.85], [1.14, 1.40, 0.85]],
     thumb: [[-0.62, -0.52, -0.58], [-0.42, -0.88, -0.10]], at: [-0.036, -0.078, 0.004] },
+  // tetik eli (MP9, MAC-10, M4A4, Nova, AWP): işaret parmağı korkuluğun içinde bükülür, ucu tetikte biter; silahın öbür yanına taşmaz
+  trigger: { curl: [[-0.45, 1.35, 0.80], [1.02, 1.42, 0.85], [1.08, 1.42, 0.85], [1.20, 1.85, 2.20]],
+    thumb: [[-0.58, -0.62, -0.42], [-0.12, -0.98, -0.02]], at: [-0.036, -0.078, 0.004] },
+  // aynısı, tetiği kabzadan uzak olan silahta (AK-47): işaret parmağı daha düz
+  reach:   { curl: [[-0.20, 0.75, 0.70], [1.02, 1.42, 0.85], [1.08, 1.42, 0.85], [1.20, 1.85, 2.20]],
+    thumb: [[-0.58, -0.62, -0.42], [-0.12, -0.98, -0.02]], at: [-0.036, -0.078, 0.004] },
+  // dik ön kabza (MP9, MAC-10): dört parmak önden sarar, başparmak gövdenin altında kabzanın arkasından kapanır
+  post:    { curl: [[1.12, 1.40, 0.72], [1.14, 1.44, 0.72], [1.17, 1.44, 0.72], [1.20, 1.42, 0.72]],
+    thumb: [[-0.52, -0.82, -0.14], [-0.84, -0.50, 0.16]], root: [-0.004, -0.006, -0.016], at: [-0.037, -0.078, 0.002] },
   // tabanca kabzası: bilek kabzanın tam arkasında, avuç arkayı ve yanı kaplar
   pistol:  { curl: [[0.44, 0.66, 0.30], [0.98, 1.40, 0.85], [1.04, 1.42, 0.85], [1.10, 1.40, 0.85]],
     thumb: [[-0.80, -0.50, -0.34], [-0.30, -0.94, -0.02]], at: [-0.041, -0.078, 0.004] },
   // el kundağı: alttan avuçlar, parmaklar yandan yukarı sarar
   fore:    { curl: [[0.62, 0.92, 0.48], [0.66, 0.95, 0.50], [0.70, 0.95, 0.50], [0.74, 0.95, 0.50]],
     thumb: [[-0.80, -0.22, -0.56], [-0.86, -0.48, 0.12]], at: [-0.046, -0.076, 0.000] },
+  // pompa (Nova): avuç alttan tam oturur, dört parmak öbür yanı sarar, başparmak bu yandan üste dolanır; parmaklar üstteki namluya girmez
+  pump:    { curl: [[0.62, 0.95, 0.66], [0.78, 1.45, 0.18], [1.02, 1.35, 0.06], [1.46, 0.50, 0.30]],
+    thumb: [[-0.93, -0.34, -0.13], [-0.69, -0.66, -0.29]], at: [-0.042, -0.060, 0.000] },
   // tabancada destek eli: diğer elin parmaklarının üstünü sarar
   support: { curl: [[0.84, 1.10, 0.60], [0.86, 1.12, 0.62], [0.90, 1.12, 0.62], [0.96, 1.12, 0.62]],
     thumb: [[-0.34, -0.80, -0.48], [-0.06, -0.98, 0.10]], at: [-0.052, -0.064, 0.000] },
@@ -74,6 +86,7 @@ function buildHandGeometry(team, pose, left, scale) {
   }
   // başparmak
   var T = [-0.010, -0.030, -0.034], len = [0.040, 0.034], tr = 0.0136;
+  if (P.root) S.capsule(P.root, T, tr - 0.0012, tr - 0.0008, SM, L.glove, 0, { seg: 8 });      // başparmağın kökü bileğe kaynar
   for (k = 0; k < 2; k++) {
     var d = P.thumb[k], n = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     var E = [T[0] + d[0] / n * len[k], T[1] + d[1] / n * len[k], T[2] + d[2] / n * len[k]];
@@ -97,7 +110,8 @@ function handGeometry(team, pose, left) {
 
 /* tutuş: { at: tutulan yerin silah üzerindeki noktası, f: parmakların uzandığı yön,
    p: avuç içinin baktığı yön, pose: elin şekli }  ->  bileğin yeri ve dönüşü.
-   k: silahın askerdeki ölçeği; el gerçek boyda kaldığı için gerekli */
+   k: silahın askerdeki ölçeği; el gerçek boyda kaldığı için gerekli.
+   Sol elde elbow da yazılabilir: senin ekranında dirseğin yeri (game/weapons/arms.js) */
 var _hgX = new THREE.Vector3(), _hgY = new THREE.Vector3(), _hgZ = new THREE.Vector3(), _hgM = new THREE.Matrix4();
 function solveGrip(h, left, k) {
   if (!h) return null;

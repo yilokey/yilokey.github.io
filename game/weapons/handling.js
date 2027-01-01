@@ -20,7 +20,7 @@ function updateViewModelVisibility() {
   }
 }
 
-var VALID_HELD_ITEMS = { rifle: 1, pistol: 1, sniper: 1, rifle2: 1, pistol2: 1, glock: 1, knife: 1, smoke: 1, flash: 1, he: 1, c4: 1 };
+var VALID_HELD_ITEMS = { rifle: 1, pistol: 1, sniper: 1, rifle2: 1, pistol2: 1, glock: 1, smg: 1, smg2: 1, shotgun: 1, knife: 1, smoke: 1, flash: 1, he: 1, c4: 1 };
 
 function heldItemId() {
   if (gadgetSel && VALID_HELD_ITEMS[gadgetSel]) return gadgetSel;

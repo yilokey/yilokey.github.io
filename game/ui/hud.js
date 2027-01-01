@@ -34,7 +34,7 @@ function updateHudAmmo() {
     return;
   }
   ammoEl.textContent = ammo[curW] + ' / ' + (infAmmo ? '∞' : reserve[curW]);
-  if (wcur.id === 'sniper' && awpBoltT > 0) suf += txt(' · SÜRGÜ');
+  if (awpBoltT > 0) suf += wcur.pellets ? txt(' · POMPA') : txt(' · SÜRGÜ');
   wepEl.textContent = wcur.name + suf;
   updateHudNades();
 }

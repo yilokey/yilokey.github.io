@@ -26,12 +26,13 @@ function applyScope() {
 }
 function cancelSniperBolt() {
   awpBoltT = 0;
+  reloadWant = false;
   awpRescopePending = false;
   awpRescopeLevel = 0;
   awpBoltSnd = 0;
 }
 function beginSniperBolt(scopeBeforeShot) {
-  awpBoltT = AWP_BOLT_TIME;
+  awpBoltT = boltTime(currentWeapon().id);      // pompalıda pompanın süresi
   awpRescopeLevel = scopeBeforeShot || 0;
   awpRescopePending = scopeBeforeShot > 0;
   awpBoltSnd = 0;

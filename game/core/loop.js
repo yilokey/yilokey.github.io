@@ -109,6 +109,7 @@ function drawFrame(dt) {
   shadowsBefore();                 // game/core/video.js
   if (warmPending && camera.visible) warmEffects();
   stepSmokeVeil();                 // game/grenades/smoke.js
+  stepViewDepth();                 // game/weapons/viewmodels.js
   renderer.render(scene, camera);
   shadowsAfter();
 }

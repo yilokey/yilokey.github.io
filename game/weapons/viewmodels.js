@@ -30,3 +30,19 @@ function mountView(g) {
 }
 for (wid in weaponGroups) mountView(weaponGroups[wid]);
 mountView(knifeViews[1]);
+
+/* Eldeki silah ve kollar her zaman dünyanın önünde çizilir: duvar dibinde duvara gömülmez, geri çekilmesi de gerekmez.
+   Derinlikleri ekran derinliğinin en öndeki ince dilimine sıkıştırılır; kendi parçaları birbirini yine doğru örter. */
+var VIEW_DEPTH = 0.04;
+function viewDepthOn(r, s, cam) {
+  if (cam !== camera) return;
+  for (var o = this.parent; o; o = o.parent) if (o === camera) { r.getContext().depthRange(0, VIEW_DEPTH); return; }      // yere düşen şarjör gibi kameradan ayrılan parça olağan çizilir
+}
+function viewDepthOff(r) { r.getContext().depthRange(0, 1); }
+function viewDepthMark(o) {
+  if (o.isMesh && o.onBeforeRender !== viewDepthOn) { o.onBeforeRender = viewDepthOn; o.onAfterRender = viewDepthOff; }
+}
+// her çizimden önce (loop.js): sonradan takılan parçalar da işaretlenir
+function stepViewDepth() {
+  for (var i = 0; i < camera.children.length; i++) if (camera.children[i] !== smokeVeil) camera.children[i].traverseVisible(viewDepthMark);
+}

@@ -40,9 +40,14 @@ function hitNoteGuest(rec, m) {
   if (hitMode === 'off') return;
   hitNote('p:' + rec.id, m.at, m.x, m.y, m.z, m.c, m.ya);
   // mermisi yeniden dolmuş olabilir mi: yeni can, silah menüsü, doğuş bölgesi, takılan şarjör
-  var life = [rec.placedAt, rec.hpAt, rec.duelGraceUntil, rec.ctlSeq | 0].join(), K = m.rl && reloadKit(m.w);
+  var life = [rec.placedAt, rec.hpAt, rec.duelGraceUntil, rec.ctlSeq | 0].join(), K = m.rl && shellPlan(reloadKit(m.w), m.rn), got;
   if (life !== rec.hitLife || m.bz || (!casualOn() && hitAtSpawn(rec.team, m))) { rec.hitLife = life; rec.hitShots = {}; }
-  else if (K && rec.hitShots && m.rt >= K.T.seat) rec.hitShots[m.w] = 0;
+  else if (K && K.shell) {                     // pompalı: her oturan fişek bir atış geri verir
+    got = shellsIn(K, m.rt + 0.1);
+    if (rec.hitShots && got > (rec.shellGot || 0)) rec.hitShots[m.w] = Math.max(0, (rec.hitShots[m.w] || 0) - got + (rec.shellGot || 0));
+    rec.shellGot = got;
+  } else if (K && rec.hitShots && m.rt >= K.T.seat) rec.hitShots[m.w] = 0;
+  if (!m.rl) rec.shellGot = 0;
 }
 function hitAtSpawn(team, p) {
   var spots = mapSpawns[team] || [], R = buyRadius() + 1;
@@ -110,11 +115,13 @@ function hitExamine(rec, m, key) {
   var r = { why: '', out: 0, back: 0, dmg: 0, head: false }, h = unpackHit(m.h), e = unpackVec(m.e), W = WEAPON_DEFS[m.w] && WEAPON_DEFS[m.w].def;
   function no(why) { r.why = why; return r; }
   if (!h || !e || !W || typeof m.ts !== 'number' || !isFinite(m.ts) || NET_PARTS.indexOf(h.part) < 0) return no('eksik');
-  var again = m.ts === rec.hitTs;                                // bir mermi bir kişiyi vurur
+  var n = W.pellets ? Math.max(1, Math.min(W.pellets, m.k | 0)) : 1;        // pompalı: bu kişinin bu bölgesine değen misket
+  rec.hitPel = m.ts === rec.hitTs ? (rec.hitPel || 0) + n : n;
+  var again = rec.hitPel > (W.pellets || 1);                     // bir mermi bir kişiyi vurur, misketler toplamda sayısını aşamaz
   rec.hitTs = m.ts;
   hitShot(rec, m);
   r.head = h.part === 'head' && !W.melee;
-  r.dmg = shotDamage(W, h.part, !!m.hv, false);
+  r.dmg = shotDamage(W, h.part, !!m.hv, false) * n;
   if (!weaponAllowed(WEAPON_ORDER.indexOf(m.w)) || (m.w !== rec.pendingW && !(rec.last && rec.last.w === m.w))) return no('silah');
   if (again) return no('hiz');
   if (rec.shotBad) return no(rec.shotBad);

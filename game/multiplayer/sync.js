@@ -108,7 +108,7 @@ function mpPlayerState() {
   var at = meAt();                                      // ölünce izlerken: öldüğün yer
   var st = { x: at.x, y: at.y, z: at.z, ya: player.yaw, pi: player.pitch, c: player.crouch,
     hp: Math.round(player.hp), ar: Math.round(player.armor), w: heldItemId(),
-    rl: reloading ? (reloadEmpty ? 2 : 1) : 0, rt: reloading ? reloadTime() : 0,       // 1: yalnız şarjör, 2: silah boş; rt: geçen süre
+    rl: reloading ? (reloadEmpty ? 2 : 1) : 0, rt: reloading ? reloadTime() : 0, rn: reloading ? reloadN : 0,       // 1: yalnız şarjör, 2: silah boş; rt: geçen süre
     fb: flashBlindT > 0 ? 1 : 0, bz: buyShield() ? 1 : 0, pn: nadePrimed() ? 1 : 0, rp: mpLife(ctlSeq) };
   if (player.hp <= 0 && player.deathHit) st.dh = player.deathHit;       // ölüm vuruşu
   return st;
@@ -175,7 +175,7 @@ function mpNetTick(dt) {
       st: wb.state === 'gone' ? 'rising' : wb.state, w: wb.curGunId, bz: wb.busy ? 1 : 0, pn: wb.netPrime ? 1 : 0, hp: Math.round(wb.hp), ar: Math.round(wb.armor),
       k: wb.kills || 0, d: wb.deaths || 0, as: wb.assists || 0, zm: wb.zoom | 0,
       sh: wb.shots || 0, se: wb.flashT > 0 ? wb.shotEnd : null,             // kaçıncı atışı, merminin bittiği yer
-      rl: wb.rl ? (wb.rl.empty ? 2 : 1) : 0, rt: wb.rl ? wb.rl.t : 0,
+      rl: wb.rl ? (wb.rl.empty ? 2 : 1) : 0, rt: wb.rl ? wb.rl.t : 0, rn: wb.rl ? wb.rl.K.n | 0 : 0,
       dh: wb.state === 'falling' && wb.deathHit ? packHit(wb.deathHit) : null });
   }
   var self = mpPlayerState();
@@ -192,7 +192,7 @@ function mpNetTick(dt) {
       pi: 0, c: 0, hp: g.avatar ? Math.round(g.avatar.hp) : 100, ar: g.avatar ? Math.round(g.avatar.armor) : 100, w: defW };
     players.push({ id: id, name: g.name, team: g.team, at: gs.at || 0, x: gs.x, y: gs.y || 0, z: gs.z, ya: gs.ya || 0, pi: gs.pi || 0, c: gs.c || 0,
       hp: typeof g.hp === 'number' ? g.hp : gs.hp, ar: typeof g.ar === 'number' ? g.ar : gs.ar,
-      w: resolveHeldItemId(gs.w !== undefined ? gs.w : defW), rl: gs.rl | 0, rt: +gs.rt || 0, pn: gs.pn ? 1 : 0,
+      w: resolveHeldItemId(gs.w !== undefined ? gs.w : defW), rl: gs.rl | 0, rt: +gs.rt || 0, rn: gs.rn | 0, pn: gs.pn ? 1 : 0,
       k: g.kills || 0, d: g.deaths || 0, as: g.assists || 0, zm: g.dead ? 0 : g.zm | 0, kn: g.kn | 0, ag: g.ag | 0,
       dh: g.dead ? (g.deathHit || gs.dh || null) : null });
   }

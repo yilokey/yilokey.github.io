@@ -142,14 +142,14 @@ function mpGhostApply(gh, b) {
   if (b.w && gh.curGunId !== b.w) setAvatarWeapon(gh, b.w, gh.state === 'alive');
   var job = b.bz ? (gh.team === ATTACK ? 'plant' : 'defuse') : '';
   if ((gh.busy || '') !== job) { mpShowAct(gh, job); avatarWork(gh, job); }
-  netSoldierReload(gh, b.rl, b.rt);
+  netSoldierReload(gh, b.rl, b.rt, b.rn);
   if (b.sh !== gh.shotsSeen) {                 // atış sayısı arttı: ateş etti
     gh.shotsSeen = b.sh;
     gh.recoil = 1; gh.flashT = 0.06;
     var mzg = gunMuzzleWorld(gh);
     if (gh.flash) { gh.flash.position.copy(mzg); gh.flash.visible = true; }
     var gEnd = unpackVec(b.se);
-    if (gEnd) spawnTracer(mzg, gEnd);
+    if (gEnd) pelletTracers(mzg, gEnd, gh.curGunId);
     startSoldierBolt(gh);
     var pdg = Math.sqrt(Math.pow(mzg.x - player.x, 2) + Math.pow(mzg.z - player.z, 2));
     playShot(gh.curGunId, Math.max(isSilenced(gh.curGunId) ? 0 : 0.04, Math.min(1, 1 - pdg / shotRange(gh.curGunId))), mzg.x, mzg.z);
@@ -201,7 +201,7 @@ function mpRemoteUpdate(av, p) {
   if (p.w !== undefined && p.w !== null) {
     mpApplyRemoteWeapon(av, p.w, alive && !respawned && !!av.hasNetW);
   }
-  netSoldierReload(av, p.rl, p.rt);
+  netSoldierReload(av, p.rl, p.rt, p.rn);
   drawBotBar(av);
 }
 // ağda nokta ve yön: üç sayı
@@ -221,13 +221,18 @@ function mpShowRemoteShot(m, avatar) {
   var end = unpackVec(m.e), wall = unpackVec(m.n);
   spawnTracer(mz, end || mz.clone().addScaledVector(d2, 60));
   if (end && wall) bulletImpact(end, wall, m.w);
+  if (Array.isArray(m.ps)) m.ps.slice(0, 12).forEach(function (p) {      // pompalının öbür misketleri
+    var pe = Array.isArray(p) && unpackVec(p.slice(0, 3)), pn = pe && unpackVec(p.slice(3, 6));
+    if (pe) spawnTracer(mz, pe);
+    if (pn) bulletImpact(pe, pn, m.w);
+  });
   var pd2 = Math.sqrt(Math.pow(m.x - player.x, 2) + Math.pow(m.y - (player.y + 1.5), 2) + Math.pow(m.z - player.z, 2));
   var wid = m.w || 'rifle';
   playShot(wid, Math.max(isSilenced(wid) ? 0 : 0.05, Math.min(1, 1 - pd2 / shotRange(wid))), m.x, m.z);
   if (avatar) {
     avatar.recoil = 1; avatar.flashT = 0.06;
     if (avatar.flash && !isSilenced(wid)) { avatar.flash.position.copy(mz); avatar.flash.visible = true; }
-    startSoldierBolt(avatar);              // AWP: sürgüyü çeker
+    startSoldierBolt(avatar);              // AWP sürgüyü, pompalı pompayı çeker
   }
 }
 function mpShowRemoteMelee(m, avatar) {

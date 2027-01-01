@@ -26,6 +26,12 @@ var GUN_SND = {
     shot: { sec: 1.4, pk: 0.64, crack: [1.15, 2100, 0.032], blast: [1.6, 4900, 300, 0.22], thud: [150, 44, 0.23, 1.35], drive: 2.2, tail: [1.15, 0.22, 1400, 3], mech: 0.10 } },
   glock: { mag: POLY, slide: SLIDE, low: 210, heavy: 0.75,                   // Glock: kısa, çatlak
     shot: { sec: 0.8, pk: 0.46, crack: [0.85, 2800, 0.016], blast: [1.25, 4700, 760, 0.090], thud: [240, 96, 0.085, 0.7], drive: 1.5, tail: [0.6, 0.13, 2200, 2], mech: 0.17 } },
+  smg: { mag: POLY, slide: SLIDE, low: 215, heavy: 0.72,                     // MP9: ince, çabuk
+    shot: { sec: 0.75, pk: 0.43, crack: [0.85, 3200, 0.014], blast: [1.2, 5200, 820, 0.080], thud: [225, 92, 0.075, 0.65], drive: 1.5, tail: [0.6, 0.12, 2300, 2], mech: 0.20 } },
+  smg2: { mag: STEEL_THIN, slide: SLIDE_BIG, low: 190, heavy: 0.85,          // MAC-10: tok, takırtılı
+    shot: { sec: 0.8, pk: 0.45, crack: [0.90, 2500, 0.017], blast: [1.3, 4600, 680, 0.095], thud: [200, 80, 0.090, 0.8], drive: 1.65, tail: [0.7, 0.13, 1900, 2], mech: 0.25 } },
+  shotgun: { mag: POLY, slide: STEEL_BIG, low: 130, heavy: 1.15,             // Nova: geniş, göğse vuran
+    shot: { sec: 1.6, pk: 0.68, crack: [1.05, 1700, 0.034], blast: [1.8, 4300, 260, 0.24], thud: [140, 40, 0.25, 1.5], drive: 2.3, tail: [1.4, 0.24, 1300, 4], mech: 0 } },
   pistol: { mag: POLY, slide: SLIDE, low: 195, heavy: 0.8, quiet: true }     // USP-S: susturuculu, tarifi aşağıda
 };
 
@@ -113,13 +119,20 @@ var STAGE_SND = {
     s.hit(0.036, G.slide, 0.30, { pitch: 1.15, body: 0.2 });
     return 0.40 * G.heavy;
   },
+  // pompalı: kemerden fişek alınır
+  shellGrab: function (s, G) { s.cloth(0, 0.14, 0.36, 1400); s.hit(0.07, POLY, 0.22, { soft: 0.002, bodyF: 260, click: 0.3 }); return 0.09; },
+  // fişek boruya itilir, arkasından tırnak kapanır
+  shellIn: function (s, G) { s.hit(0, POLY, 0.45, { bodyF: 220, soft: 0.001 }); s.rub(0.008, 0.075, G.slide, 0.5, { peak: 0.8, up: 1.15 }); s.hit(0.086, LATCH, 0.55, { body: 0.5, bodyF: 190 }); s.ring(0.090, G.slide, 0.14, { pitch: 1.2 }); return 0.26; },
+  // pompa geri, ileri
+  pumpBack: function (s, G) { s.hit(0, LATCH, 0.28, { body: 0.4, bodyF: 210 }); s.rub(0.006, 0.090, G.slide, 0.8, { peak: 0.7, up: 1.2, grain: 0.6 }); s.hit(0.094, G.slide, 0.85, { bodyF: 160, pitch: 1.05 }); return 0.38; },
+  pumpFwd: function (s, G) { s.rub(0, 0.070, G.slide, 0.75, { peak: 0.8, up: 0.9, grain: 0.6 }); s.hit(0.072, G.slide, 1, { bodyF: 135, pitch: 0.95 }); s.hit(0.086, LATCH, 0.36, { body: 0.2 }); return 0.44; },
   // AWP: kol kalkar, geri, ileri, iner
   boltUp: function (s, G) { s.hit(0, LATCH, 0.35, { body: 0.6, bodyF: 210 }); s.rub(0.004, 0.05, G.slide, 0.4, { peak: 0.4 }); s.hit(0.05, G.slide, 0.40, { bodyF: 190, pitch: 1.2, len: 0.7 }); return 0.26; },
   boltBack: function (s, G) { s.rub(0, 0.19, G.slide, 0.85, { peak: 0.6, up: 1.22, grain: 0.6 }); s.hit(0.186, G.slide, 0.85, { bodyF: 150 }); s.ring(0.20, LATCH, 0.12, { pitch: 0.8 }); return 0.40; },
   boltFwd: function (s, G) { s.rub(0, 0.17, G.slide, 0.85, { peak: 0.7, up: 0.84, grain: 0.6 }); s.hit(0.105, LATCH, 0.20, { body: 0.3 }); s.hit(0.168, G.slide, 0.75, { bodyF: 140, pitch: 0.94 }); return 0.38; },
   boltDown: function (s, G) { s.rub(0, 0.045, G.slide, 0.4, { peak: 0.6, up: 0.9 }); s.hit(0.046, G.slide, 1, { bodyF: 125, pitch: 0.88, len: 0.8 }); s.hit(0.056, LATCH, 0.30, { body: 0 }); return 0.44; }
 };
-var STAGE_LEN = { fresh: 0.30, out: 0.30, boltBack: 0.42, boltFwd: 0.40, bolt: 0.36 };
+var STAGE_LEN = { fresh: 0.30, out: 0.30, boltBack: 0.42, boltFwd: 0.40, bolt: 0.36, pumpBack: 0.34, pumpFwd: 0.34 };
 
 function stageSound(kind, id, seed) {
   var s = new Snd(STAGE_LEN[kind] || 0.28, seed * 101 + id.length * 13 + kind.length * 5), pk = STAGE_SND[kind](s, GUN_SND[id]);
@@ -133,6 +146,9 @@ var EQUIP_SND = {
   sniper: function (s, G) { s.cloth(0, 0.24, 0.42, 950); s.hit(0.09, POLY, 0.65, { bodyF: 110, soft: 0.002 }); s.hit(0.235, G.slide, 0.75, { bodyF: 110 }); s.ring(0.262, LATCH, 0.12); return 0.30; },
   pistol2: function (s, G) { s.cloth(0, 0.11, 0.30, 1300); s.rub(0.05, 0.06, G.slide, 0.4); s.hit(0.115, G.slide, 0.85, { bodyF: 150 }); s.hit(0.135, LATCH, 0.24, { body: 0 }); return 0.27; },
   glock: function (s, G) { s.cloth(0, 0.10, 0.32, 1700); s.hit(0.055, POLY, 0.5, { bodyF: 210 }); s.hit(0.10, SLIDE, 0.5, { bodyF: 230, len: 0.7 }); return 0.18; },
+  smg: function (s, G) { s.cloth(0, 0.12, 0.32, 1600); s.hit(0.055, POLY, 0.5, { bodyF: 210 }); s.hit(0.120, SLIDE, 0.5, { bodyF: 200, len: 0.7 }); return 0.20; },
+  smg2: function (s, G) { s.cloth(0, 0.12, 0.32, 1400); s.hit(0.060, STEEL_THIN, 0.5, { bodyF: 180 }); s.hit(0.130, G.slide, 0.55, { bodyF: 170, len: 0.7 }); return 0.22; },
+  shotgun: function (s, G) { s.cloth(0, 0.18, 0.38, 1100); s.hit(0.075, POLY, 0.6, { bodyF: 130, soft: 0.002 }); s.hit(0.185, G.slide, 0.6, { bodyF: 130, len: 0.7 }); return 0.26; },
   pistol: function (s, G) { s.cloth(0, 0.11, 0.32, 1500); s.rub(0.04, 0.07, STEEL_THIN, 0.28, { up: 1.2 }); s.hit(0.12, POLY, 0.6, { bodyF: 190 }); s.hit(0.133, SLIDE, 0.25, { body: 0 }); return 0.18; },
   // bıçak: kınından sıyrılır, ucunda ince bir çınlama
   knife: function (s) { s.cloth(0, 0.08, 0.25, 1800); s.rub(0.03, 0.13, [[2350, 0.8, 0], [3890, 1, 0], [6120, 0.7, 0]], 0.6, { peak: 0.75, up: 1.3, grain: 0.35 }); s.ring(0.155, [[3120, 1, 0.20], [5480, 0.6, 0.15], [7900, 0.3, 0.10]], 0.055, { soft: 0.0003 }); return 0.17; },
@@ -166,6 +182,8 @@ var PART_SND = {
   magDropPoly: function (s) { s.hit(0, POLY, 1, { bodyF: 230 }); s.hit(0.078, POLY, 0.45, { pitch: 1.1 }); s.hit(0.125, POLY, 0.2, {}); return 0.17; },
   // boş kovan yerde seker
   shell: function (s) { shellBounce(s, 1, 0.125); return 0.115; },
+  // boş pompalı fişeği: plastik, tok sekişler
+  hull: function (s) { s.hit(0, POLY, 1, { bodyF: 420, len: 0.7 }); s.hit(0.150, POLY, 0.5, { pitch: 1.12, len: 0.6 }); s.hit(0.245, POLY, 0.24, { pitch: 1.06, len: 0.5 }); return 0.10; },
   // büyük AWP kovanı
   shellBig: function (s) { shellBounce(s, 0.66, 0.165); return 0.15; }
 };
@@ -175,9 +193,9 @@ var PART_SND = {
     sndAdd(name, n, function (seed) { var s = new Snd(sec, seed * 53 + name.length * 11), pk = make(s, GUN_SND[name.slice(3)]); return s.room(wet, 0.18).done(pk); });
   }
   Object.keys(GUN_SND).forEach(function (id) {
-    var G = GUN_SND[id], awp = id === 'sniper', bolt = id === 'rifle';
+    var G = GUN_SND[id], awp = id === 'sniper', bolt = id === 'rifle' || id === 'smg' || id === 'smg2';
     sndAdd('at:' + id, G.quiet ? 4 : awp ? 2 : 3, function (seed) { return G.quiet ? quietShot(seed) : shotSound(id, seed); });
-    ['grip', 'release', 'out', 'fresh', 'insert', 'seat'].concat(awp ? ['boltUp', 'boltBack', 'boltFwd', 'boltDown'] : bolt ? ['bolt', 'boltSlam'] : id === 'rifle2' ? ['boltSlam'] : ['slideSlam'])
+    (id === 'shotgun' ? ['shellGrab', 'shellIn', 'pumpBack', 'pumpFwd'] : ['grip', 'release', 'out', 'fresh', 'insert', 'seat']).concat(id === 'shotgun' ? [] : awp ? ['boltUp', 'boltBack', 'boltFwd', 'boltDown'] : bolt ? ['bolt', 'boltSlam'] : id === 'rifle2' ? ['boltSlam'] : ['slideSlam'])
       .forEach(function (k) { sndAdd(k + ':' + id, 2, function (seed) { return stageSound(k, id, seed); }); });
   });
   for (var e in EQUIP_SND) add('eq:' + e, 2, 0.42, EQUIP_SND[e], 0.12);
@@ -195,7 +213,7 @@ function playShot(id, v, x, z) {
     if (myShot) myShot.gain.gain.setTargetAtTime(0.22, actx.currentTime, 0.03);
     myShot = playSnd('at:' + id, 1);
     var now = actx.currentTime;
-    if (id !== 'sniper' && now - shellAt > 0.17) { shellAt = now; playSnd('shell', 1, { wait: 0.42 + Math.random() * 0.16, jitter: 0.05, rate: id === 'pistol2' ? 0.9 : id === 'glock' || id === 'pistol' ? 1.14 : 1 }); }
+    if (id !== 'sniper' && id !== 'shotgun' && now - shellAt > 0.17) { shellAt = now; playSnd('shell', 1, { wait: 0.42 + Math.random() * 0.16, jitter: 0.05, rate: id === 'pistol2' ? 0.9 : id === 'glock' || id === 'pistol' || id === 'smg' || id === 'smg2' ? 1.14 : 1 }); }
     return;
   }
   v = Math.min(1, v);
@@ -212,7 +230,7 @@ function playDry() { playSnd('dry', 1); }
 function playScope() { playSnd('scope', 1); }
 function playToss() { playSnd('toss', 1); }
 function playGunLand(v) { playSnd('land', v); }
-function playMagDrop(v, id) { playSnd(id === 'rifle' || id === 'sniper' || id === 'pistol2' ? 'magDrop' : 'magDropPoly', v); }
+function playMagDrop(v, id) { playSnd(id === 'shotgun' ? 'hull' : id === 'rifle' || id === 'sniper' || id === 'pistol2' || id === 'smg2' ? 'magDrop' : 'magDropPoly', v); }
 
 function playSwing(heavy, vol) {
   if (!actx) return;

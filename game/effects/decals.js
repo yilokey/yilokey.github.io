@@ -26,13 +26,13 @@ function keepDecal(m) {
 // merminin değdiği yer: suda fışkırma, başka her yerde iz ve toz. wid: silah
 function bulletImpact(point, normal, wid) {
   var on = surfaceAt(point, normal);
-  if (on.hole === 'water') { splashAt(point.clone().addScaledVector(normal, on.lift), wid === 'sniper' ? 1.5 : 1); return; }
-  addDecal(point, normal, on);
-  spawnPuff(point, normal);
+  if (on.hole === 'water') { splashAt(point.clone().addScaledVector(normal, on.lift), wid === 'sniper' ? 1.5 : wid === 'shotgun' ? 0.5 : 1); return; }
+  addDecal(point, normal, on, wid === 'shotgun' ? 0.55 : 1);      // misketin izi küçüktür
+  spawnPuff(point, normal, wid === 'shotgun' ? 3 : 8);
 }
 // on: surfaceAt sonucu
-function addDecal(point, normal, on) {
-  var H = HOLES[on.hole], m = new THREE.Mesh(H.geo, H.mats[Math.floor(Math.random() * HOLE_KINDS)]), s = rnd(0.85, 1.1);
+function addDecal(point, normal, on, k) {
+  var H = HOLES[on.hole], m = new THREE.Mesh(H.geo, H.mats[Math.floor(Math.random() * HOLE_KINDS)]), s = rnd(0.85, 1.1) * (k || 1);
   m.receiveShadow = true;
   m.scale.set(s, s, 1);
   m.userData.noHit = true;
