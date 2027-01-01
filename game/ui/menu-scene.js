@@ -7,6 +7,7 @@
 var MENU_DIST = 4.1;        // kameranın askere uzaklığı (m)
 var MENU_EYE = 1.0;         // kameranın yerden yüksekliği (m)
 var MENU_FOV = 40;
+var MENU_TALL = 1.87;       // askerin ekranda kapladığı boy (m)
 var MENU_TURN = 0.06;       // dönüş hızı (radyan / sn)
 var MENU_ANGLES = 24;       // yer aranırken denenen kamera yönü sayısı
 var MENU_SWING = 7;         // tam tur atılamayan yerde salınımın genişliği (yön sayısı)
@@ -14,7 +15,7 @@ var MENU_SWING = 7;         // tam tur atılamayan yerde salınımın genişliğ
 var menuSceneOn = false;
 var menuSoldier = null, menuSpot = null, menuSpotMap = null;
 var menuBodyOpen = null, menuDrawnMap = null;
-var menuPhase = 0, menuFade = 1, menuShiftX = 0, menuShiftY = 0, menuDist = MENU_DIST, menuGunTurn = 0;
+var menuPhase = 0, menuFade = 1, menuShiftX = 0, menuShiftY = 0, menuDist = MENU_DIST, menuFov = MENU_FOV, menuGunTurn = 0;
 var menuFadeEl = document.getElementById('menuFade');
 var menuStillEl = document.getElementById('menuStill');
 var menuCalm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -166,13 +167,23 @@ function leaveMenuScene() {
   if (!scoped) camera.fov = baseFov;
   camera.updateProjectionMatrix();
 }
+// askere kalan boşluğun sağ kenarı: odadayken bölümlerde lobi sohbetine kadar
+function menuFreeRight() {
+  var r = selectedMenuTab === 'play' ? null : lobbyChatEl.getBoundingClientRect();
+  return r && r.width ? r.left : window.innerWidth;
+}
 // askerin ekranda duracağı yatay yer: açık panelin sağında kalan boşluğun ortası
-function menuFreeCenter() {
-  var w = window.innerWidth, left = 0;
+function menuFreeCenter(right) {
+  var left = 0;
   var el = document.querySelector(selectedMenuTab === 'play' ? '.rail' : '.tabpane.active');
   if (el) left = el.getBoundingClientRect().right;
-  if (w - left < 220) left = 0;                      // dar ekran: boş yer yok, ortada dursun
-  return (left + w) / 2;
+  if (right - left < 220) left = 0;                  // dar ekran: boş yer yok, ortada dursun
+  return (left + right) / 2;
+}
+// OYNA'da asker haritaların arkasında kalmasın: ayaklarının basacağı ekran yüksekliği; gerekmiyorsa 0
+function menuFloorLine(h) {
+  var el = selectedMenuTab === 'play' && window.innerWidth > 820 ? document.querySelector('.maps') : null, r = el && el.getBoundingClientRect();
+  return r && r.height && r.top > h * 0.4 ? r.top - h * 0.012 : 0;
 }
 function updateMenuScene(dt) {
   if (menuVisible() !== menuBodyOpen) {
@@ -208,15 +219,23 @@ function updateMenuScene(dt) {
   var gun = invShow.knife, awp = id === 'sniper';                    // AWP uzun: daha çok yer ister
   var wantDist = gun ? 2.5 : MENU_DIST;
   var pxPerM = h / (2 * wantDist * Math.tan(MENU_FOV * Math.PI / 360));
-  var wantX = w / 2 - menuFreeCenter() + (selectedMenuTab === 'play' ? 0 : (awp ? 0.3 : 0.2) * pxPerM), wantY = gun ? -h * 0.16 : 0;
-  if (!menuShiftX) { menuShiftX = wantX; menuShiftY = wantY; menuDist = wantDist; }
+  var right = menuFreeRight(), mid = menuFreeCenter(right), side = Math.max(0, Math.min(awp ? 0.36 : 0.3, (right - mid) / pxPerM - 0.49));      // namluya yer açar, dirsek panelin arkasında kalmaz
+  var wantX = w / 2 - mid + (selectedMenuTab === 'play' ? 0 : side * pxPerM), wantY = gun ? -h * 0.16 : 0;
+  var floor = menuFloorLine(h), wantFov = MENU_FOV;
+  if (floor) {                                       // sığmıyorsa biraz küçülür, sonra yukarı kayar
+    var k = Math.max(0.7, Math.min(1, (floor - h * 0.05) / (MENU_TALL * pxPerM)));
+    wantFov = Math.atan(Math.tan(MENU_FOV * Math.PI / 360) / k) * 360 / Math.PI;
+    wantY = Math.max(0, h / 2 + (MENU_EYE + 0.035) * pxPerM * k - floor);
+  }
+  if (!menuShiftX) { menuShiftX = wantX; menuShiftY = wantY; menuDist = wantDist; menuFov = wantFov; }
+  menuFov += (wantFov - menuFov) * ease;
   menuShiftX += (wantX - menuShiftX) * ease;
   menuShiftY += (wantY - menuShiftY) * ease;
   menuDist += (wantDist - menuDist) * ease;
   camera.visible = false;                            // eldeki silah görünmesin
   camera.position.set(menuSpot.x + Math.sin(ang) * menuDist, MENU_EYE, menuSpot.z + Math.cos(ang) * menuDist);
   camera.rotation.set(0, ang, 0);
-  camera.fov = MENU_FOV;
+  camera.fov = menuFov;
   camera.setViewOffset(w, h, menuShiftX, menuShiftY, w, h);   // askeri eğmeden yana kaydırır
 
   if (menuFade > 0) menuFade = Math.max(0, menuFade - dt * 2.2);

@@ -2,7 +2,6 @@
    Kolay, Normal ve Zor botların hasarı, isabeti ve tepki süresi. Botları buradan ayarla. */
 'use strict';
 
-var BOT_RANGE = 42;
 var BOT_DIFF = {
   easy:   { dmgMin: 5,  dmgMax: 9,  spread: 0.024, think: 0.55, pause: 1.0, pauseJitter: 1.2, burst: 1 },
   normal: { dmgMin: 8,  dmgMax: 13, spread: 0.014, think: 0.34, pause: 0.55, pauseJitter: 0.9, burst: 3 },

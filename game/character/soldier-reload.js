@@ -62,6 +62,7 @@ function stepSoldierReload(t, dt) {
     if (kind === 'seat' && !t.isRemote && !t.isGhost) t.clip = botMagSize(t);
     if (kind === 'drop') { if (d < 45) dropSoldierMag(t); }
     else soldierSound(t, kind, R.K.id);
+    if (kind === 'out' || kind === 'seat') botHear(t.team, t.group.position.x, t.group.position.z, BOT_RELOAD_HEAR, 'reload', t.id);
   });
   if (R.t >= reloadLength(R.K, R.empty)) { endSoldierReload(t); t.rlDone = true; }
 }

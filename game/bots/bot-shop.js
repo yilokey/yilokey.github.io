@@ -29,7 +29,8 @@ function botPoorKit(t) {
 function botRefill(t) {
   if (!moneyOn()) { t.kit.nades = { smoke: 1, flash: 1, he: 1 }; t.armor = 100; t.helmet = true; }
   t.toss = null; t.busy = ''; t.busyT = 0; t.netPrime = 0; t.target = null; t.nav = null; t.cover = null;
-  t.lastSeenT = 0; t.heardT = 0; t.peekUntil = 0; t.reactAt = 0; t.shyT = 0; t.tossAt = 0; t.nextPlan = 0; t.taskKey = ''; t.task = null; t.protectUntil = 0;
+  botForget(t);
+  t.lastSeenT = 0; t.peekUntil = 0; t.shyT = 0; t.tossAt = 0; t.nextPlan = 0; t.taskKey = ''; t.task = null; t.protectUntil = 0;
   botHoldGun(t);
   botFillMag(t);
   setAvatarGunVisible(t, true);

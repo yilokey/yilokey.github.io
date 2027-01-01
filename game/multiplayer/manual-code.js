@@ -57,7 +57,7 @@ function mpJoinFromCode(raw) {
     done = true;
     var code = btoa(JSON.stringify({ sdp: mpPeer.localDescription }));
     mpManualCode = code;
-    mpSetStatus(txt('Cevap kodu hazır. Bu kodu ana makineye gönder; bağlantı kurulunca takım kartları açılacak.'));
+    mpSetStatus(txt('Cevap kodu hazır. Bu kodu lobi sahibine gönder; bağlantı kurulunca takım kartları açılacak.'));
   };
   mpPeer.onicecandidate = function (e) { if (!e.candidate) setTimeout(finish, 400); };
   mpPeer.onicegatheringstatechange = function () { if (mpPeer.iceGatheringState === 'complete') finish(); };

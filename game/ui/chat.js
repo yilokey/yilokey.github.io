@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Sohbet
-   Takım (U) ve herkes (Y) sohbeti. */
+   Maçta takım (U) ve herkes (Y) sohbeti. Ana menüdeki panel: lobby-chat.js */
 'use strict';
 
 function chatSanitize(t) {
@@ -71,8 +71,10 @@ function chatShowHistory() {
 }
 function chatPush(entry) {
   entry.text = txtOpen(entry.text);                 // öbür oyuncudan ya da bottan gelen hazır yazı: senin dilinde
+  entry.inMatch = startedOnce;
   chatHistory.push(entry);
   while (chatHistory.length > CHAT_HISTORY_MAX) chatHistory.shift();
+  lobbyChatAdd(entry);                               // ana menüdeki panel (lobby-chat.js)
   if (!chatLogEl) return;
   if (chatOpen) {
     var nearBottom = chatLogEl.scrollHeight - chatLogEl.scrollTop - chatLogEl.clientHeight < 30;
@@ -85,6 +87,12 @@ function chatPush(entry) {
     while (chatLogEl.children.length > CHAT_SHOW) chatLogEl.removeChild(chatLogEl.firstChild);
     chatFadeLine(line, CHAT_SHOW_MS);
   }
+}
+// yeni odaya girerken: önceki odanın ve maçın yazıları kalmasın
+function chatClear() {
+  chatHistory = [];
+  chatRestoreTransient();
+  lobbyChatReset();
 }
 function chatAddLine(name, team, text, mode, isYou) {
   chatPush({ name: name, team: team, text: text, mode: mode, isYou: !!isYou });
@@ -106,7 +114,7 @@ function chatSend(text, mode) {
   if (!msg) return false;
   mode = mode === 'all' ? 'all' : 'team';
   chatAddLine(userName || txt('SEN'), mySide(), msg, mode, true);
-  if (mpRole === 'host') mpChatRelay(mySide(), userName || txt('ANA MAKİNE'), mode, msg, null);
+  if (mpRole === 'host') mpChatRelay(mySide(), userName || txt('LOBİ SAHİBİ'), mode, msg, null);
   else if (mpRole === 'guest') mpSendHost({ t: 'ch', m: msg, md: mode });
   return true;
 }

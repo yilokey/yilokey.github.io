@@ -53,7 +53,7 @@ function mpGuestAttach(conn, again) {
   }, function () {
     if (closed) return;
     closed = true;
-    if (conn === mpHostConn) mpHostLost(txt('Ana makineyle bağlantı kapandı.'));
+    if (conn === mpHostConn) mpHostLost(txt('Lobi sahibiyle bağlantı kapandı.'));
   });
 }
 function mpShowTeamPick(show) {
@@ -68,7 +68,7 @@ function mpGuestChooseTeam(team) {
   var acts = mpTeamPickEl ? mpTeamPickEl.querySelectorAll('.mtp-team') : [];
   for (var i = 0; i < acts.length; i++) acts[i].classList.toggle('sel', acts[i].getAttribute('data-team') === team);
   for (var t = 0; t < teamBtns.length; t++) teamBtns[t].classList.toggle('sel', teamBtns[t].getAttribute('data-team') === team);
-  if (mpTeamPickStatusEl) mpTeamPickStatusEl.textContent = txt('Gönderildi. Ana makine onayı bekleniyor…');
+  if (mpTeamPickStatusEl) mpTeamPickStatusEl.textContent = txt('Gönderildi. Lobi sahibinin onayı bekleniyor…');
   if (mpRosterEl) {
     var rbs = mpRosterEl.querySelectorAll('.mpteamsw button');
     for (var j = 0; j < rbs.length; j++) {
@@ -81,7 +81,6 @@ function mpGuestChooseTeam(team) {
 }
 function mpGuestHandleMessage(m) {
   if (m.t === 'ch') {
-    if (!startedOnce) return;
     var gmsg = chatSanitize(txtOpen(m.m));
     if (!gmsg) return;
     var gmode = m.md === 'all' ? 'all' : 'team';
@@ -115,14 +114,14 @@ function mpGuestHandleMessage(m) {
       mpSetStatus(txt('{0} bağlandın. {1}', lbl, (mpStarted ? txt('Maç sürüyor, takımın atanıyor…') : txt('Kartlardan takımını seç.'))));
     } else {
       mpShowTeamPick(false);
-      mpSetStatus(txt('{0} bağlandın. {1}', lbl, (mpStarted ? txt('Maç sürüyor; doğrudan katılıyorsun…') : txt('Ana makine maçı başlatacak.'))));
+      mpSetStatus(txt('{0} bağlandın. {1}', lbl, (mpStarted ? txt('Maç sürüyor; doğrudan katılıyorsun…') : txt('Lobi sahibi maçı başlatacak.'))));
     }
     return;
   }
   if (m.t === 'auth') {
     mpKicked = true;
     mpCleanup();
-    mpSetStatus(m.m || txt('Lobi şifresi hatalı. Ana makineden doğru şifreyi al.'), true);
+    mpSetStatus(m.m || txt('Lobi şifresi hatalı. Lobi sahibinden doğru şifreyi al.'), true);
     return;
   }
   if (m.t === 'passreq') {
@@ -150,7 +149,7 @@ function mpGuestHandleMessage(m) {
   if (m.t === 'assigned') {
     mpSideAssigned(m);                       // game/match/sides.js
     if (m.watch) { mpSetStatus(txt('İzleyicisin. Oyunda {0} ile takım seçebilirsin.', bindLabel('side'))); return; }
-    mpSetStatus((txtOpen(m.note) || (txt('Takımın: {0}', mpTeamLabel(mpAssignedTeam)))) + (mpStarted ? '' : txt(' · Ana makine maçı başlatacak.')));
+    mpSetStatus((txtOpen(m.note) || (txt('Takımın: {0}', mpTeamLabel(mpAssignedTeam)))) + (mpStarted ? '' : txt(' · Lobi sahibi maçı başlatacak.')));
     return;
   }
   if (m.t === 'roster') {
@@ -178,7 +177,7 @@ function mpGuestHandleMessage(m) {
     mpAllowGuestStart = false;
     if (!entered || !startedOnce) {
       // Başlatma bir nedenle yarıda kaldıysa takılıp kalma; ana makineden tekrar iste
-      mpSetStatus(txt('Maça giriş tamamlanamadı, ana makineden tekrar isteniyor…'), true);
+      mpSetStatus(txt('Maça giriş tamamlanamadı, lobi sahibinden tekrar isteniyor…'), true);
       setTimeout(function () {
         if (mpRole === 'guest' && mpStarted && !startedOnce) mpSendHost({ t: 'play' });
       }, 1200);
@@ -285,15 +284,16 @@ function mpGuestHandleMessage(m) {
   if (m.t === 'lobby') {
     if (startedOnce) toLobby();
     mpStarted = false;
-    mpSetStatus(txt('Lobidesin. Ana makine maçı başlatacak.'));
+    mpApplyMpLocks();                      // düğme 'MAÇA KATIL'da kalmasın
+    mpSetStatus(txt('Lobidesin. Lobi sahibi maçı başlatacak.'));
     return;
   }
   if (m.t === 'end') {
     matchScore.blue = m.sc ? m.sc.blue : matchScore.blue;
     matchScore.red = m.sc ? m.sc.red : matchScore.red;
-    endMatch(txt('Ana makine bitirdi: {0}', (txtOpen(m.r) || txt('maç bitti'))));
-    mpSetStatus(txt('Maç bitti. Ana makine lobiye döndüğünde yeni maç başlatabilir.'));
+    endMatch(txt('Lobi sahibi bitirdi: {0}', (txtOpen(m.r) || txt('maç bitti'))));
+    mpSetStatus(txt('Maç bitti. Lobi sahibi lobiye döndüğünde yeni maç başlatabilir.'));
     return;
   }
-  if (m.t === 'bye') { mpOnDisconnect(txt('Ana makine lobiden ayrıldı.')); return; }
+  if (m.t === 'bye') { mpOnDisconnect(txt('Lobi sahibi lobiden ayrıldı.')); return; }
 }

@@ -1,52 +1,14 @@
 /* BASIC-STRIKE · Botlar: savaş
-   Hedef bulma, görüş hattı ve ateş. */
+   Ateş, isabet ve AWP dürbünü. Görme, duyma ve hedef seçme: senses.js */
 'use strict';
 
 // merminin çıktığı nokta (sabit, dengeli); görünen alev ve iz gunMuzzleWorld'den gelir
 function botMuzzle(t) {
   var ry = t.group.rotation.y, c = Math.cos(ry), s = Math.sin(ry);
   var lx = 0.06, lz = botAwpMode(t) ? -1.02 : -0.93;
-  return new THREE.Vector3(
-    t.group.position.x + lx * c + lz * s,
-    1.24,
-    t.group.position.z - lx * s + lz * c
-  );
-}
-function botLosClear(t, tx, ty, tz) {
-  var g = t.group.position;
-  var ax = g.x, ay = 1.2, az = g.z;
-  var dx = tx - ax, dy = ty - ay, dz = tz - az;
-  var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-  var steps = Math.max(2, Math.ceil(dist / 0.9));
-  if (mapLine && lineCrossed(ax, az, tx, tz)) return false;
-  for (var i = 1; i < steps; i++) {
-    var f = i / steps;
-    var x = ax + dx * f, y = ay + dy * f, z = az + dz * f;
-    if (y < WALL_H && !openAt(x, z)) return false;
-    for (var k = 0; k < props.length; k++) {
-      var p = props[k];
-      if (p.ob) { if (i === 1 && propCuts(p, ax, ay, az, tx, ty, tz)) return false; continue; }
-      if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && y > p.y0 && y < p.y1) return false;
-    }
-  }
-  return !smokeBlocks(ax, ay, az, tx, ty, tz);
-}
-function botFindTarget(t) {
-  var best = null, bestD = BOT_RANGE;
-  var g = t.group.position;
-  if (startedOnce && player.hp > 0 && player.team !== t.team) {
-    var pd = Math.sqrt(Math.pow(player.x - g.x, 2) + Math.pow(player.z - g.z, 2));
-    if (pd < bestD && botLosClear(t, player.x, 1.2, player.z)) { best = { kind: 'player', d: pd }; bestD = pd; }
-  }
-  for (var i = 0; i < targets.length; i++) {
-    var o = targets[i];
-    if (o === t || o.state !== 'alive' || o.team === t.team) continue;
-    var d2 = Math.sqrt(Math.pow(o.group.position.x - g.x, 2) + Math.pow(o.group.position.z - g.z, 2));
-    if (d2 < bestD && botLosClear(t, o.group.position.x, 1.2, o.group.position.z)) {
-      best = { kind: 'bot', bot: o, d: d2 }; bestD = d2;
-    }
-  }
-  return best;
+  var p = t.group.position, x = p.x + lx * c + lz * s, z = p.z - lx * s + lz * c, y = (p.y || 0) + BOT_EYE - 0.02 - (t.crouchAmt || 0) * 0.45;
+  if (!losClear(p.x, y, p.z, x, y, z)) { x = p.x; z = p.z; }      // duvara yapışıkken namlu öbür yana geçmesin
+  return new THREE.Vector3(x, y, z);
 }
 // AWP'li botun dürbünü (0 kapalı, 1 açık): hedefi varken durunca açar, koşarken, sürgü çekerken ve şarjör değiştirirken kapatır
 function botZoom(t, tgt, nowS) {
@@ -82,13 +44,13 @@ function botFriendAhead(t, tgt) {
 }
 // bot mermisi oyuncuya değdiyse hasarı işler, end'i merminin durduğu yere taşır ve true döner
 function botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end) {
-  var tAlong = new THREE.Vector3(player.x - mz.x, 1.2 - mz.y, player.z - mz.z).dot(dir);
+  var py = player.y || 0, tAlong = new THREE.Vector3(player.x - mz.x, py + 1.2 - mz.y, player.z - mz.z).dot(dir);
   if (tAlong <= 0 || tAlong >= wallDist) return false;
   var closest = mz.clone().addScaledVector(dir, tAlong);
   var hm = Math.sqrt(Math.pow(closest.x - player.x, 2) + Math.pow(closest.z - player.z, 2));
-  if (hm >= 0.45 || Math.abs(closest.y - 1.2) >= 0.95) return false;
-  var headHit = closest.y > 1.45, wasAlive = player.hp > 0, own = t.team === player.team;
-  player.lastHit = makeHit(closest, dir, wid, headHit ? 'head' : closest.y < 0.85 ? 'leg' : 'body');
+  if (hm >= 0.45 || Math.abs(closest.y - py - 1.2) >= 0.95) return false;
+  var headHit = closest.y - py > 1.5 - (player.crouch || 0) * 0.45, wasAlive = player.hp > 0, own = t.team === player.team;
+  player.lastHit = makeHit(closest, dir, wid, headHit ? 'head' : closest.y - py < 0.85 ? 'leg' : 'body');
   hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team, true);
   if (wasAlive && player.hp <= 0) {
     t.kills = (t.kills || 0) + (own ? -1 : 1);
@@ -104,22 +66,23 @@ function botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end) {
   return true;
 }
 function botShoot(t, tgt) {
-  if (!tgt) return;
+  if (!tgt || !tgt.see) return;      // yalnız gördüğüne sıkar
   var tgtTeam = tgt.kind === 'player' ? player.team : (tgt.bot ? tgt.bot.team : null);
   if (tgtTeam === t.team) return;   // takım arkadaşını hedef almaz
   botSpend(t);
+  t.shotAt = performance.now() / 1000;
   t.missN = (t.missN || 0) + 1;                // arka arkaya boşa giden mermi: casual botu yer değiştirir
   var mz = botMuzzle(t);
   var tx, ty, tz;
   if (tgt.kind === 'player') {
-    tx = player.x; ty = 1.25; tz = player.z;
+    tx = player.x + tgt.see.x; ty = (player.y || 0) + tgt.see.y; tz = player.z + tgt.see.z;
     // zor botlar koşan oyuncuyu önceden nişan alır
     if (botDifficulty === 'hard' && player.hp > 0 && player.grounded) {
       var dd0 = Math.sqrt((tx - mz.x) * (tx - mz.x) + (tz - mz.z) * (tz - mz.z));
       var lead = Math.min(0.6, dd0 / 280) * 0.85;
       tx += player.vx * lead; tz += player.vz * lead;
     }
-  } else { tx = tgt.bot.group.position.x; ty = 1.2; tz = tgt.bot.group.position.z; }
+  } else { var fp = tgt.bot.group.position; tx = fp.x + tgt.see.x; ty = (fp.y || 0) + tgt.see.y; tz = fp.z + tgt.see.z; }
   var dx = tx - mz.x, dy = ty - mz.y, dz = tz - mz.z;
   var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
   if (dist < 0.1) return;
@@ -166,5 +129,5 @@ function botShoot(t, tgt) {
   var pdist = Math.sqrt(Math.pow(player.x - mz.x, 2) + Math.pow(player.z - mz.z, 2));
   playShot(wid, Math.max(0.04, Math.min(1, 1 - pdist / 55)), mz.x, mz.z);
   botShotLook(t, end);
-  botHear(t.team, t.group.position.x, t.group.position.z, shotRange(wid), true);
+  botHear(t.team, t.group.position.x, t.group.position.z, shotRange(wid), 'shot', t.id);
 }

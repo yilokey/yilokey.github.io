@@ -60,8 +60,23 @@ function syncLobbyStage() {
   // sayılar burada yazılır: odaya biri girip çıkınca da bu fonksiyon çağrılır
   var duelUI = !!(currentMap && currentMap.duel);
   if (teamTotalsEl) teamTotalsEl.textContent = bTot + 'v' + rTot;
-  if (matchLineEl) matchLineEl.textContent = txt('{0} · {1} bot · {2}', (duelUI ? '1v1' : bTot + 'v' + rTot), (DIFF_TR[botDifficulty] || txt('Normal')), goalText());
+  // odada değilken karşı takım boşsa uyarır
+  var alone = !mpRole && !duelUI && !(matchTeam === 'blue' ? rTot : bTot);
+  if (matchLineEl) matchLineEl.textContent = alone ? txt('Rakip yok') + ' · ' + goalText() : txt('{0} · {1} bot · {2}', (duelUI ? '1v1' : bTot + 'v' + rTot), (DIFF_TR[botDifficulty] || txt('Normal')), goalText());
+  document.getElementById('aloneNote').classList.toggle('on', alone);
   renderCareerUI();
+}
+document.getElementById('addBots').addEventListener('click', function () {
+  initAudio();
+  setBotCounts(matchTeam, Math.max(4, matchBots[matchTeam]));
+  setBotCounts(otherTeam(matchTeam), 5);
+});
+// casual'da bombalı haritaların kartındaki işaret
+var BOMB_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12v9H2zM4 7v3h4V7zM10 7h2v2h-2zM10 10.5h2v2h-2zM4 11.5h4v1H4zM5 2h1.4v2.4H5zM9 1h1.4v3.4H9z" fill="currentColor" fill-rule="evenodd"/></svg>';
+function markBomb(card, on) {
+  var el = card.querySelector('.mbomb');
+  if (on && !el) { el = document.createElement('span'); el.className = 'mbomb'; el.innerHTML = BOMB_MARK; el.appendChild(document.createTextNode(txt('Bomba'))); card.appendChild(el); }
+  if (el) el.style.display = on ? '' : 'none';
 }
 function syncLobbyUI() {
   clampBotCounts();
@@ -86,6 +101,7 @@ function syncLobbyUI() {
   for (var m = 0; m < mapCards.length; m++) {
     var mcId = mapCards[m].getAttribute('data-map');
     mapCards[m].classList.toggle('sel', mcId === selectedMapId);
+    markBomb(mapCards[m], !duelUI && matchMode === 'casual' && !!(casualMap(MAP_DEFS[mcId]) || {}).bomb);
     mapCards[m].style.display = !!MAP_DEFS[mcId].duel === duelUI ? '' : 'none';      // 1v1 modunda yalnız 1v1 haritaları, öbür modlarda kalanlar
   }
   var mapName = currentMap ? currentMap.name : 'Dust II Flat';
@@ -115,6 +131,7 @@ function syncLobbyUI() {
   syncSpawnPick();
   syncProfileUI();
   syncLobbyStage();
+  mpSyncRoomView();
   updateTeamScoreHud();
 }
 
@@ -122,10 +139,12 @@ function setTeam(team) {
   if (team !== 'blue' && team !== 'red') return;
   if (mpRole === 'guest') {
     mpGuestChooseTeam(team);
-    mpSetStatus(txt('Takım değişikliği ana makineye gönderildi…'));
+    mpSetStatus(txt('Takım değişikliği lobi sahibine gönderildi…'));
     return;
   }
   if (matchOn()) { chooseSide(team); return; }          // maç sürerken: game/match/sides.js
+  var n = teamTotals();
+  if (team !== matchTeam && !startedOnce && !mpRole && n.blue === n.red) matchBots = { blue: matchBots.red, red: matchBots.blue };      // takımlar eşitti, eşit kalsın
   matchTeam = team;
   player.team = team;
   invShow.team = '';                                   // envanter açıksa seçtiğin takımın ajanı görünsün

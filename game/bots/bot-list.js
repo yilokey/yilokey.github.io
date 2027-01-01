@@ -52,7 +52,8 @@ function reviveBotAtSpawn(t, nowS) {
   t.target = null; t.burstLeft = 0; t.nextShot = nowS + 1.2;
   t.recoil = 0; t.flashT = 0; t.aimPitch = 0; t.stuckT = 0;
   t.lastSeenT = 0; t.retreatT = 0; t.stunT = 0; t.scanA = 0; t.moveSpread = 0; t.strafeT = 0;
-  t.roam = t.nav = null;
+  t.roam = t.nav = null; t.peekUntil = 0;
+  botForget(t);
   if (t.flash) t.flash.visible = false;
   t.dwell = 0.4 + Math.random() * t.dwellTime;
   drawBotBar(t);

@@ -17,22 +17,28 @@ function mpRulesLine(mapId) {
   if (def && def.duel) return txt('1v1 düello, 2 kişilik · {0}', goal);
   var bots = (currentMap && currentMap.duel && preDuelBots) || matchBots;
   var total = bots.blue + bots.red;
-  return (total ? txt('{0} bot ({1})', total, (DIFF_TR[botDifficulty] || txt('Normal'))) : 'botsuz') + ' · ' + goal;
+  return (total ? txt('{0} bot ({1})', total, (DIFF_TR[botDifficulty] || txt('Normal'))) : txt('botsuz')) + ' · ' + goal;
 }
 function mpSyncRoomView() {
   if (!mpPaneEl) return;
   mpPaneEl.setAttribute('data-room', mpRoomState());
+  document.getElementById('card').setAttribute('data-room', mpRoomState());      // css: odada değilken bu bölümde OYNA kutusu gizli
+  syncLobbyChat();
   var host = mpRole === 'host';
   mpBusyTextEl.textContent = mpRoomBusy === 'open' ? txt('Oda açılıyor…') : (mpRoomCode ? txt('{0} odasına bağlanılıyor…', mpRoomCode) : txt('Bağlanılıyor…'));
   mpRoomTitleEl.textContent = (host ? mpRoomName : mpRoomNameView) || (host ? txt('Odan açık') : txt('Odadasın'));
   mpCodeBoxEl.style.display = mpRoomCode ? '' : 'none';
   mpCodeBigEl.textContent = mpRoomCode;
-  var pass = host ? mpRoomPass : (mpRoomLockedView ? 'var' : '');
-  mpPassViewEl.textContent = pass || 'yok';
+  var pass = host ? mpRoomPass : (mpRoomLockedView ? txt('var') : '');
+  mpPassViewEl.textContent = pass || txt('yok');
   mpMapViewEl.textContent = MAP_DEFS[selectedMapId] ? MAP_DEFS[selectedMapId].name : '';
   mpRulesViewEl.textContent = mpRulesLine(selectedMapId);
+  document.getElementById('mpIdleMap').textContent = mpMapViewEl.textContent;
+  document.getElementById('mpIdleRules').textContent = mpRulesLine(selectedMapId);
+  var art = document.getElementById('mpIdleArt'), src = 'previews/' + selectedMapId + '.jpg';
+  if (art.getAttribute('src') !== src) art.setAttribute('src', src);
   var links = mpPaneEl.querySelectorAll('[data-goto]');
-  for (var i = 0; i < links.length; i++) links[i].style.display = host ? '' : 'none';
+  for (var i = 0; i < links.length; i++) links[i].style.display = mpRole === 'guest' ? 'none' : '';
   mpLeaveEl.textContent = host ? txt('ODAYI KAPAT') : txt('ODADAN AYRIL');
 }
 

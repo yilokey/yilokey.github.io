@@ -184,7 +184,7 @@ window.__dust2 = {
   chatSystem: chatAddSystem,
   setPaused: function (v) { paused = !!v; }, setSens: function (v) { sens = v; },
   spread: computeSpread,
-  botFire: function (i) { return botFindTarget(targets[i]); },
+  botFire: function (i) { return botLook(targets[i], performance.now() / 1000); },
   npcInfo: function () {
     return targets.map(function (t) {
       return { x: +t.group.position.x.toFixed(2), z: +t.group.position.z.toFixed(2), st: t.state, hp: Math.round(t.hp), armor: Math.round(t.armor), team: t.team, name: t.name,

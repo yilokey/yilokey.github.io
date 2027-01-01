@@ -29,13 +29,13 @@ function mpHostHandleHello(rec, m) {
     return;
   }
   if (mpBanned[cid]) {
-    mpConnSend(rec.conn, { t: 'ban', m: txtNet('Ana makine seni yasakladı.') });
+    mpConnSend(rec.conn, { t: 'ban', m: txtNet('Lobi sahibi seni yasakladı.') });
     mpSetStatus(txt('Yasaklı oyuncu reddedildi: {0}', mpNameSafe(m.name)), true);
     setTimeout(function () { mpConnClose(rec.conn); }, 120);
     return;
   }
   if (mpRoomPass && mpSanitizePass(m.pass) !== mpRoomPass) {
-    mpConnSend(rec.conn, { t: 'auth', m: txtNet('Lobi şifresi hatalı. Ana makineden doğru şifreyi al.') });
+    mpConnSend(rec.conn, { t: 'auth', m: txtNet('Lobi şifresi hatalı. Lobi sahibinden doğru şifreyi al.') });
     mpSetStatus(txt('Şifre hatalı, katılım reddedildi: {0}', mpNameSafe(m.name)), true);
     chatAddSystem(txt('Şifre hatalı giriş denemesi: {0}', mpNameSafe(m.name)));
     setTimeout(function () { mpConnClose(rec.conn); }, 140);
@@ -66,7 +66,7 @@ function mpHostHandleHello(rec, m) {
   if (known) rec.inAt = performance.now();
   if (known) { rec.team = known.team; rec.watch = !!known.watch; rec.was = known.was; rec.kills = known.kills; rec.deaths = known.deaths; rec.assists = known.assists; rec.mvp = known.mvp || 0; rec.k0 = known.k0 || 0; mpRecallRound(rec, known.c); }
   var joinedCfg = mpRulesPayload();
-  mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || txt('ANA MAKİNE'),
+  mpConnSend(rec.conn, { t: 'welcome', v: NET_VER, hostId: mpSelfId, hostName: userName || txt('LOBİ SAHİBİ'),
     room: mpRoomName, locked: !!mpRoomPass,
     cfg: joinedCfg, roster: mpRosterPayload(), balance: mpBalance, started: mpStarted,
     team: rec.team, watch: !!rec.watch });
@@ -136,7 +136,7 @@ function mpHostDropGuest(rec, reason, ban, silent) {
   if (rec.id && silent && (rec.team || rec.watch)) mpKnown[rec.id] = mpRemember(rec);
   if (rec.id) delete mpGuests[rec.id];
   if (!silent && rec.id) {
-    mpConnSend(rec.conn, { t: ban ? 'ban' : 'kick', m: reason || (ban ? txtNet('Ana makine seni yasakladı.') : txtNet('Ana makine seni lobiden attı.')) });
+    mpConnSend(rec.conn, { t: ban ? 'ban' : 'kick', m: reason || (ban ? txtNet('Lobi sahibi seni yasakladı.') : txtNet('Lobi sahibi seni lobiden attı.')) });
   }
   setTimeout(function () { mpConnClose(rec.conn); }, 90);
   if (rec.id) mpRemoveAvatar(rec.id);
@@ -156,7 +156,7 @@ function mpHostKick(cid, ban) {
   if (mpRole !== 'host') return;
   var rec = mpGuests[cid];
   if (!rec) return;
-  mpHostDropGuest(rec, ban ? txtNet('Ana makine seni bu lobiden yasakladı.') : txtNet('Ana makine seni lobiden attı.'), ban, false);
+  mpHostDropGuest(rec, ban ? txtNet('Lobi sahibi seni bu lobiden yasakladı.') : txtNet('Lobi sahibi seni lobiden attı.'), ban, false);
 }
 
 // konuk maça girişte yükleme ekranında ve silah seçerken korunur; süre dolunca (ya da bağlantı donarsa) koruma da biter
@@ -271,7 +271,6 @@ function mpSendAuthPd(rec, dmg, head, weaponId, killerName, killerTeam, kid, noS
 function mpLateHit(rec) { return !!rec.dead || rec.hp === 0 || (casualOn() && round.on && !rec.joined); }
 function mpHostHandleMessage(rec, m) {
   if (m.t === 'ch') {
-    if (!startedOnce) return;
     var cmsg = chatSanitize(m.m);
     if (!cmsg) return;
     var cmode = m.md === 'all' ? 'all' : 'team';
@@ -335,7 +334,7 @@ function mpHostHandleMessage(rec, m) {
     m.frm = rec.id;
     mpBroadcast(m, rec.id);
     mpShowRemoteShot(m, rec.avatar);
-    if (rec.team) botHear(rec.team, +m.x || 0, +m.z || 0, shotRange(m.w || 'rifle'), true);
+    if (rec.team) botHear(rec.team, +m.x || 0, +m.z || 0, shotRange(m.w || 'rifle'), 'shot', rec.avatar ? rec.avatar.id : rec.id);
     return;
   }
   if (m.t === 'gn') {

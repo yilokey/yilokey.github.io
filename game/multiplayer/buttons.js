@@ -31,7 +31,7 @@
         if (rec) mpHostAssignTeam(rec, team);
       } else if (mpRole === 'guest' && cid === mpSelfId) {
         mpGuestChooseTeam(team);
-        mpSetStatus(txt('Takım değişikliği ana makineye gönderildi…'));
+        mpSetStatus(txt('Takım değişikliği lobi sahibine gönderildi…'));
       }
       return;
     }

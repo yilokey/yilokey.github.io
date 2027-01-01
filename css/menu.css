@@ -21,15 +21,17 @@
   linear-gradient(0deg,rgba(6,8,11,.88) 0,rgba(6,8,11,.5) 130px,transparent 280px)}
 /* OYNA: harita ve ayarlar altta durduğu için alt karartma daha yüksek */
 #card[data-view=play] .bgshade{background:
+  radial-gradient(760px 260px at 420px 40px,rgba(6,8,11,.72),transparent),
   linear-gradient(90deg,rgba(6,8,11,.92) 0,rgba(6,8,11,.8) 200px,rgba(6,8,11,.4) 380px,transparent 760px),
   linear-gradient(0deg,rgba(6,8,11,.95) 0,rgba(6,8,11,.86) 150px,rgba(6,8,11,.45) 270px,transparent 420px)}
 .mode-pause .menu-bg .bgshade{background-color:rgba(6,8,11,.5)!important}
 #card[data-view=play] #matchLine{display:none}
 
 /* soldaki menü */
-.rail{position:absolute;z-index:3;left:0;top:0;bottom:0;width:224px;display:flex;flex-direction:column;padding:30px 0 20px 30px}
-.rail .logo{margin-bottom:34px;font-size:var(--t4);font-weight:800;letter-spacing:3px;line-height:1;color:#fff;white-space:nowrap}
-.rail .logo span{color:rgba(255,255,255,.45)}
+.rail{position:absolute;z-index:3;left:0;top:0;bottom:0;width:224px;display:flex;flex-direction:column;padding:24px 0 20px 30px}
+.logo{color:#fff}
+.logo svg{display:block;width:100%;height:auto}
+.rail .logo{width:182px;margin-bottom:28px}
 .navbtn{appearance:none;display:block;padding:11px 0;border:0;background:none;font-size:var(--t3);font-weight:700;letter-spacing:1.2px;text-align:left;color:#aeb7c0;cursor:pointer;transition:color .12s,transform .12s}
 .navbtn:hover{color:#fff}
 .navbtn.active{color:#fff;transform:translateX(14px)}
@@ -49,6 +51,8 @@
 .content{position:absolute;z-index:2;left:254px;right:0;top:0;bottom:0;pointer-events:none}
 .tabpane{display:none}
 .tabpane.active{display:block;pointer-events:auto;animation:panein .2s ease-out}
+/* kendi boyu olmalı: yoksa açılırken kayma sürdükçe içindekiler ekranın dışına sıçrar */
+.tabpane[data-pane=play]{position:absolute;inset:0}
 @keyframes panein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
 .tabpane:not([data-pane=play]){box-sizing:border-box;width:min(780px,calc(100% - 360px));height:100%;overflow-y:auto;padding:28px 28px 20px;background:rgba(9,12,16,.88)}
 .tabpane::-webkit-scrollbar{width:8px}
@@ -74,4 +78,11 @@ kbd{padding:1px 7px;border:1px solid #3d444b;border-bottom-width:2px;border-radi
 .playbox #play.wait,.playbox #play.wait:hover{background:#262b32;font-size:var(--t2);letter-spacing:.6px;color:#d6dbe0}
 .matchline{appearance:none;padding:2px 0;border:0;background:none;font-size:var(--t2);text-align:left;color:#d6dbe0;cursor:pointer;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .matchline:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+/* karşı takım boşken OYNA'nın üstündeki uyarı */
+.alone{display:none;gap:8px;padding:10px 12px;border-left:3px solid #f0b429;border-radius:0 4px 4px 0;background:rgba(9,12,16,.86);font-size:var(--t2);line-height:1.35;color:#eef1f4}
+#card[data-view=play] .alone.on{display:grid}
+.alone button{appearance:none;padding:8px 10px;border:1px solid rgba(255,255,255,.3);border-radius:4px;background:rgba(255,255,255,.1);font-size:var(--t2);font-weight:700;color:#fff;cursor:pointer;transition:background .12s,color .12s}
+.alone button:hover{background:#fff;color:#0b0e12}
+/* çok oyunculu bölümünde odaya girmeden tek kişilik maç başlatılmaz */
+.mode-lobby #card[data-view=mp]:not([data-room=room]) .playbox{display:none}
 .pauseinfo{font-size:var(--t2);font-weight:600;color:#fff}

@@ -179,7 +179,7 @@ function mpNetTick(dt) {
       dh: wb.state === 'falling' && wb.deathHit ? packHit(wb.deathHit) : null });
   }
   var self = mpPlayerState();
-  self.id = mpSelfId; self.name = userName || txt('ANA MAKİNE'); self.team = player.team;
+  self.id = mpSelfId; self.name = userName || txt('LOBİ SAHİBİ'); self.team = player.team;
   self.k = stats.kills; self.d = stats.deaths || 0; self.as = stats.assists || 0; self.zm = mpZoom(); self.kn = knifeLook; self.ag = agentCode();
   var players = watching ? [] : [self];
   for (var id in mpGuests) {

@@ -35,9 +35,10 @@ function syncInventory() {
   if (!knifeListEl.children.length) KNIFE_LOOKS.forEach(function (K, i) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'kcard';
-    b.innerHTML = '<span class="kimg"><img alt=""></span><span class="kfoot"><b></b><i></i></span>';
+    b.innerHTML = '<span class="kimg"><img alt=""></span><b></b><i></i>';
     b.querySelector('img').src = K.img;
     b.querySelector('b').textContent = K.name;
+    b.querySelector('i').textContent = txt('Seçili');
     b.addEventListener('click', function () { setKnifeLook(i); saveKnifeLook(); persistSettings(); invShow.knife = true; syncInventory(); });
     knifeListEl.appendChild(b);
   });
@@ -45,6 +46,5 @@ function syncInventory() {
     var c = knifeListEl.children[i], on = i === knifeLook;
     c.classList.toggle('sel', on);
     c.setAttribute('aria-pressed', on);
-    c.querySelector('i').textContent = on ? txt('Seçili') : txt('Seç');
   }
 }

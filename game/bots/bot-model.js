@@ -62,6 +62,7 @@ function makeNPC(path, speed, team) {
     target: null, nextThink: 0, burstLeft: 0, nextShot: 0, walkPhase: 0,
     protectUntil: 0, recoil: 0, flashT: 0, stuckT: 0, aimPitch: 0, seed: Math.random() * 10,
     crouchAmt: 0, clip: 0, rl: null, rlDone: false, boltQ: -1, magMesh: null, switchT: 1, meleeT: 0, meleeHeavy: false, throwT: 0,
+    notice: {}, mine: {}, ears: {}, heardT: -99, hurtT: -99, heardX: 0, heardZ: 0, heardV: 0, hearAt: 0, heardKind: '',       // game/bots/senses.js
     lastSeenX: 0, lastSeenZ: 0, lastSeenT: 0, retreatT: 0, stunT: 0, scanA: 0, moveSpread: 0, strafeT: 0,
     roam: null, nav: null, velX: 0, velZ: 0, lookX: 0, lookZ: 0, rag: null, deathHit: null };
   var g = t.group;

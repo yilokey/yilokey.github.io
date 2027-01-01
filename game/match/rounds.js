@@ -141,7 +141,7 @@ function casualPlaceBots(fresh, spot) {
     else if (t.kit.pistol < 0) t.kit.pistol = mapRestricted() ? 4 : teamPistol(t.team);      // sen kontrol ederken tabancasını atmışsın
     reviveBotAtSpawn(t, nowS);
     t.armor = armor;
-    t.target = null; t.cover = null; t.shyT = t.lostT = t.peekUntil = t.nextThink = 0; t.heardT = t.hurtT = -99;
+    t.target = null; t.cover = null; t.shyT = t.lostT = t.peekUntil = t.nextThink = 0;
     botRefill(t);
   });
 }

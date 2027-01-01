@@ -174,6 +174,7 @@ function stepReload() {
     if (paused) return;                       // menü açıkken ses çıkmaz, iş yine ilerler
     if (kind === 'drop') dropViewMag(K);
     else playReloadStage(kind, K.id, 1);
+    if (kind === 'out' || kind === 'seat') botHear(player.team, player.x, player.z, BOT_RELOAD_HEAR, 'reload', 'me');
   });
   if (t >= reloadLength(K, reloadEmpty)) { reloading = false; updateHudAmmo(); }
 }

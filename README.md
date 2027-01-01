@@ -37,7 +37,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | `game/match/` | Skor, maç sonu, asist, 1v1 turları; casual: turlar, para, bomba |
 | `game/multiplayer/` | Oda, bağlantı, eşzamanlama |
 | `game/ui/` | Menü, lobi, isim ekranı, silah menüsü, HUD, skor tablosu, ayarlar, sohbet |
-| `game/world/` | Harita motoru: çarpışma, tema, mini harita |
+| `game/world/` | Harita motoru: çarpışma, görüş hattı, tema, mini harita |
 | `game/effects/` | Kan, toz, mermi izi, namlu alevi, patlama |
 | `game/input/` | Klavye, fare ve tuş atamaları |
 | `game/dev/` | Geliştirici konsolu ve `window.__dust2` |
@@ -96,18 +96,22 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Envanter ekranı, ajan ve bıçak listesi | `game/ui/inventory.js`, ajanlar `game/character/agents.js` → `AGENT_IDS`, bıçaklar `game/weapons/knife-looks.js` → `KNIFE_LOOKS`, görünüşü `css/inventory.css` |
 | Ayarlar ekranının bölümleri | `index.html` → `data-pane="settings"` içindeki `setpart` blokları (bölüm sırası `subbtn` düğmeleri), görünüşü `css/settings.css` |
 | Ana menüdeki 3B sahne: kamera uzaklığı, dönüş hızı | `game/ui/menu-scene.js` → `MENU_DIST`, `MENU_TURN` |
+| Logo (açılış, isim ekranı ve menüde aynı çizim) | `index.html` → `logoArt` |
+| Menü yazılarının büyük ekranda büyümesi | `game/core/resize.js` |
 | Ana menüde askerin durduğu yer | `maps/` içindeki harita, `menu: [x, z]` satırı (yoksa oyun açık bir yer seçer) |
 | Grafik kalitesi: Düşük / Orta / Yüksek ne yapar, gölge ayrıntısı, en düşük çözünürlük | `game/core/video.js` → `VIDEO_SETS`, `SHADOW_SETS`, `SCALE_MIN` |
 | Tam ekranda tarayıcıya gitmeyen tuşlar | `game/core/fullscreen.js` → `FULL_KEYS` |
 | İlk FPS sınırı (ekranın Hz değeri) | `game/ui/settings.js` → `fpsFromScreen`; seçilebilen değerler aynı dosyada `FPS_STEPS` |
 | Zıplarken silahın, kasaya çıkarken gözün yumuşaklığı | `game/weapons/view-clips.js` → `RUN_POSE_RATE`, `game/player/movement.js` → `STEP_EASE_RATE` |
 | Oyuncuların birbirine çarpması: hangi modda kim engel, ne kadar yaklaşılır | `game/player/bodies.js` → `bodySolid`, `BODY_GAP` |
+| Ana menüdeki lobi sohbeti: maçtaki hangi yazıların lobide de görüneceği, panelin boyu | `game/ui/lobby-chat.js` → `lobbyChatWants`; görünüşü `css/lobby-chat.css` |
 | Oynarken sohbet yazısının arkasındaki gölge | `css/hud.css` → `#chatlog:not(.open) .chatline` |
 | Dost ateşi kuralı | `game/match/score.js` → `canHurt`; konsol komutu `friendlyfire` |
 | Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js`; başta hangisinin açık olduğu `game/core/state.js` → `hudShow` |
 | OYNA ekranındaki maç ayarları | `index.html` (`setup`), çalışması `game/ui/rules.js`, görünüşü `css/lobby.css` |
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
-| Bot hasarı, isabeti, tepki süresi | `game/bots/difficulty.js` |
+| Bot hasarı ve isabeti | `game/bots/difficulty.js` |
+| Botların görüş açısı, tepki süresi, hangi sesi kaç metreden duyduğu | `game/bots/senses.js` → `BOT_FOV`, `BOT_REACT`, `BOT_STEP_HEAR`, `BOT_RELOAD_HEAR` |
 | Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
 | Ateşten sonra nişanın geri inme hızı ve beklemesi | `game/weapons/recoil.js` → `RECOIL_BACK`, `RECOIL_WAIT` |
 | Dururken ilk merminin sapması | `game/weapons/handling.js` → `STILL_SPREAD` |
@@ -241,7 +245,10 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   hesabının, `_yedek/sis-silah-eski/` tabanı kesik duran sisin ve ölenin iki silah düşürdüğü
   hâlin, `_yedek/grafik-ayari-oncesi/` grafik kalitesi ve tam ekran ayarlarından önceki hâlin,
   `_yedek/silah-cekme-eski/` silah ele alınınca kurma hareketi eklenmeden önceki,
-  `_yedek/kurma-bekleme-eski/` kurma bitmeden ateş edilebildiği hâlin dosyalarıdır.
+  `_yedek/kurma-bekleme-eski/` kurma bitmeden ateş edilebildiği hâlin,
+  `_yedek/bot-duyu-eski/` duvarın arkasını bilen eski botların,
+  `_yedek/ana-menu-eski/` yeni logodan ve rakip yok uyarısından önceki ana menünün,
+  `_yedek/lobi-sohbeti-oncesi/` ana menüde sohbet yokken olan hâlin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
   çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.
@@ -327,7 +334,8 @@ Can, mermi, skor ve mini harita her zaman görünür. **MİNİ HARİTA** başta 
 
 Ayarlar anında uygulanır ve kaydedilir. Maçtayken de `Esc` ile aynı ekrana girilir.
 
-`OYNA` düğmesi maçı başlatır. Oyun sırasında `Esc` menüyü açar; oyun çok
+`OYNA` düğmesi maçı başlatır. Karşı takım boşsa üstünde uyarı çıkar, **5v5 bot ekle** iki takımı beşer kişiye
+tamamlar. Çok Oyunculu bölümünde odaya girmeden `OYNA` görünmez. Casual'da bombalı haritaların kartında **Bomba** yazar. Oyun sırasında `Esc` menüyü açar; oyun çok
 oyunculu olduğu için **durmaz**, botlar ve maç saati arka planda devam eder.
 Yeniden `Esc` ya da `DEVAM ET` ile menü kapanır, `LOBİYE DÖN` ile maç sıfırlanır.
 
@@ -704,14 +712,22 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Bütün haritayı gezerler: yolu **A\*** ile önceden hesaplar, kapılardan ve kasaların
   çevresinden dolanır, birbirlerinin içinden geçmezler. Görüş hattı, duvar, kasa ve sis
   kontrolüyle düşman ararlar.
+- **Yerini bilmezler, öğrenirler** (bütün modlarda): bot rakibi yalnız kendi görürse, sesini duyarsa ya da
+  arkadaşı haber verirse bilir.
+  - Karşısındakini hemen, göz ucundakini, uzaktakini ve kıpırdamayanı daha geç fark eder; arkasını görmez.
+    Görmediğine ateş etmez, köşeyi dönenin gerçek yerini izlemez.
+  - Silah sesini, koşmayı (13 m), şarjör değiştirmeyi (13 m) ve bomba başındaki tuş seslerini (16 m) duyar. Duvar sesi
+    kısar ve yeri yaklaşık anlaşılır. `Shift` ile yürürsen duymaz.
+  - Duvara değil, rakibin çıkabileceği köşeye bakar; yürürken yanından geçtiği aralıklara göz atar.
 - **Casual'da haritanın amacına göre oynarlar:**
   - Her takım tur başında bir plan seçer: hızlı giriş, iki yoldan aynı anda giriş, bir
     bölgede ses yapıp ötekine girme (aldatma), yayılıp bekleme… Tutmayan plan bir dahaki
     sefere daha az seçilir. Planı takım sohbetine yazarlar.
   - Kırmızı botlar bombayı taşır, kurar ve korur; düşen bombayı alır. Mavi botlar bölgeleri
     bölüşür, saldırılan yere yardıma koşar, bombayı imha eder.
-  - Önünü görür, arkasını görmez. Silah ve koşma sesini duyar; `Shift` ile yürürsen duymaz.
-    Gördüğünü takımıyla paylaşır.
+  - Gördüğünü takımıyla paylaşır: haber yarım ile bir saniye sonra, yaklaşık bir yer olarak ulaşır; söyleyemeden ölürse gitmez.
+  - Koşan birini duyunca durup köşeyi tutar, şarjör değiştirdiğini duyunca üstüne gidebilir, yakında rakip varken sessiz yürür.
+  - Uzun süredir bakılmayan yerleri arar, arkadaşının düştüğü yere gider. Kalabalık girişte biri öbür yolda pusuda bekleyebilir.
   - Siper alır, az kişi kalınca açıkta dövüşmez; girmeden önce sis ve flaş atar.
   - Parasına göre alışveriş yapar, para yetmiyorsa biriktirir, yerden silah alır.
 - **Ölüm maçında** düşman görünce baskı altında ateş eder, ağır hasar
@@ -772,6 +788,9 @@ Odaya 6 haneli kodla girilir; bunun için internet gerekir.
   takım mesajını yalnızca aynı takım görür, herkes mesajını tüm oyuncular görür.
   Yazarken oyun durmaz, hareket/ateş kilitlenir; mesajlar 8 saniye sonra
   sohbet geçmişinden silinir.
+- **Lobi sohbeti:** odadayken ana menüde, sağdaki takım düğmelerinin üstünde durur; maç başlamadan da yazışılır.
+  Kutudaki **HERKES** / **TAKIM** düğmesi mesajın kime gideceğini seçer. Envanterde ajan görünsün diye gizlenir.
+  Maçta herkese yazılanlar lobiye dönünce de durur; takım yazıları ve tur bilgileri lobiye taşınmaz. Yeni odaya girince liste temizlenir.
 - **Oda sahibi koparsa:** oyuncular hemen düşmez, ekranda geri sayım çıkar ve
   15 saniye beklenir. Beklerken herkes olduğu yerde durur: yürünmez, ateş edilmez,
   süre işlemez. Oda sahibi sekmeyi yanlışlıkla kapattıysa (Ctrl+W, F5)

@@ -5,7 +5,8 @@
 
 function updateTargets(dt) {
   var nowS = performance.now() / 1000;
-  if (!casualOn()) botPaths = 2;                 // bu karede en çok iki bot yol hesaplar
+  botPaths = 2; botLooks = 1;                    // bu karede en çok iki bot yol, biri köşe hesaplar
+  if (!paused && !loadOpen) botEars(nowS);       // game/bots/senses.js
   for (var i6 = 0; i6 < targets.length; i6++) {
     var t = targets[i6];
     if (t.bar && t.bar.sprite) {
@@ -34,21 +35,11 @@ function updateTargets(dt) {
         t.stunT -= dt;
         t.group.rotation.y += (Math.random() - 0.5) * 0.6 * Math.sqrt(dt);   // sersemlemiş: hafif yön savrulması
       }
-      if (t.nextThink <= nowS) {
-        t.nextThink = nowS + botTuning().think + Math.random() * 0.35;
-        t.target = botFindTarget(t);
-      }
-      tgt = t.target;
-      if (tgt && tgt.kind === 'bot' && tgt.bot.state !== 'alive') { tgt = null; t.target = null; }
-      if (tgt && tgt.kind === 'player' && player.hp <= 0) { tgt = null; t.target = null; }
+      tgt = botEyes(t, dt, nowS);
       if (t.retreatT > 0) t.retreatT -= dt;
       botAmmoTick(t, tgt, nowS);                   // game/bots/ammo.js
       if (tgt && t.stunT <= 0) {
-        var tx, tz;
-        if (tgt.kind === 'player') { tx = player.x; tz = player.z; }
-        else { tx = tgt.bot.group.position.x; tz = tgt.bot.group.position.z; }
-        // son görülen konumu hatırla (köşe tutma / baskı için)
-        t.lastSeenX = tx; t.lastSeenZ = tz; t.lastSeenT = nowS;
+        var tx = tgt.x, tz = tgt.z;              // gördüğü yer, gerçek yeri değil
         // canı azken ya da şarjör değiştirirken geri çekilir (kolay bot olduğu yerde değiştirir)
         var lowHp = t.hp < 38 || t.retreatT > 0 || (t.rl && botDifficulty !== 'easy');
         var wantYaw2 = Math.atan2(-(tx - t.group.position.x), -(tz - t.group.position.z));
@@ -104,7 +95,7 @@ function updateTargets(dt) {
             t.moveSpread = 0.025;
           }
         }
-        if (Math.abs(dy2) < 0.28 && botCanShoot(t) && !botFriendAhead(t, tgt)) {
+        if (tgt.see && nowS >= t.reactAt && Math.abs(dy2) < 0.28 && botCanShoot(t) && !botFriendAhead(t, tgt)) {
           if (botAwpMode()) {
             // AWP: sürgü ritmiyle tek isabetli atış, tarama yok
             if (nowS >= t.nextShot) {
@@ -142,51 +133,18 @@ function updateTargets(dt) {
             held = 1;
           }
         }
-        // --- köşe tutma / baskı: son görülen düşman konumu ---
-        if (!held && t.lastSeenT && nowS - t.lastSeenT < 5) {
-          var hx = t.lastSeenX, hz = t.lastSeenZ;
-          var dxh = hx - t.group.position.x, dzh = hz - t.group.position.z;
-          var dh = Math.sqrt(dxh * dxh + dzh * dzh);
-          var hard = botDifficulty === 'hard';
-          if (dh > 4 && botDifficulty !== 'easy') {
-            // baskı: son görülen noktaya temkinli ilerle (engelleri dolaş)
-            if (botMoveTo(t, hx, hz, t.speed * (hard ? 0.8 : 0.55) * dt, dt)) moving = true;
-            var wantYawH = Math.atan2(-dxh, -dzh);
-            var dyh = wantYawH - t.group.rotation.y;
-            while (dyh > Math.PI) dyh -= Math.PI * 2;
-            while (dyh < -Math.PI) dyh += Math.PI * 2;
-            t.group.rotation.y += dyh * Math.min(1, dt * 8);
-            if (hard && !botAwpMode() && botCanShoot(t) && nowS >= t.nextShot) {
-              // bastırma ateşi: ilerlerken geniş saçılmalı atış
-              t.nextShot = nowS + 0.7 + Math.random() * 0.8;
-              botSpend(t);
-              var mzs2 = botMuzzle(t);
-              var dirS = new THREE.Vector3(dxh, 0.15, dzh).normalize();
-              dirS.x += (Math.random() - 0.5) * 0.28; dirS.z += (Math.random() - 0.5) * 0.28;
-              var endS = mzs2.clone().addScaledVector(dirS, 60);
-              botShotLook(t, endS);
-              playShot('rifle', Math.max(0.04, Math.min(1, 1 - dh / 55)), mzs2.x, mzs2.z);
-            }
-          } else {
-            // köşe tutma: nişanı köşede tut, hafifçe tara
-            t.scanA = (t.scanA || 0) + dt * 0.35;
-            var wantYawH2 = Math.atan2(-dxh, -dzh) + Math.sin(t.scanA) * 0.22;
-            var dyh2 = wantYawH2 - t.group.rotation.y;
-            while (dyh2 > Math.PI) dyh2 -= Math.PI * 2;
-            while (dyh2 < -Math.PI) dyh2 += Math.PI * 2;
-            t.group.rotation.y += dyh2 * Math.min(1, dt * 3.2);
-            if (botCanShoot(t) && nowS >= t.nextShot && Math.random() < (botAwpMode() ? 0.22 : 0.58) * dt) {
-              // uyarı atışı: köşeye doğru tek el
-              t.nextShot = nowS + (botAwpMode() ? 3 : 2) + Math.random() * 3;
-              botSpend(t);
-              var mzs3 = botMuzzle(t);
-              var dirW = new THREE.Vector3(dxh, 0.2, dzh).normalize();
-              var endW = mzs3.clone().addScaledVector(dirW, 60);
-              botShotLook(t, endW);
-              playShot(botWeaponId(), Math.max(0.04, Math.min(1, 1 - dh / 55)), mzs3.x, mzs3.z);
-            }
-          }
+        // gözden kaybolanın çıkacağı köşeyi tutar ya da peşinden gider; ses duyunca o yana döner
+        if (!held && t.stunT <= 0 && t.lastSeenT && nowS - t.lastSeenT < 5) {
           held = 1;
+          if (nowS > t.peekUntil && botDifficulty !== 'easy' && distTo(t, t.lastSeenX, t.lastSeenZ) > 3) {
+            if (botGo(t, t.lastSeenX, t.lastSeenZ, ROAM_SPEED[botDifficulty] * 0.85, dt, nowS)) t.lastSeenT = 0;
+            if (!botWatch(t, t.lastSeenX, t.lastSeenZ, 7, dt, nowS)) botFaceWay(t, dt, nowS);
+          } else botWatch(t, t.lastSeenX, t.lastSeenZ, 6, dt, nowS);
+        }
+        if (!held && t.stunT <= 0 && nowS - t.heardT < 2 && nowS >= t.hearAt && distTo(t, t.heardX, t.heardZ) < (t.heardKind === 'shot' ? 30 : 15)) {
+          if (!t.roam || !t.roam.ear) t.roam = Math.random() < 0.6 ? { x: t.heardX, z: t.heardZ, pace: 0.95, end: nowS + 9, ear: true } : t.roam;
+          if (t.roam && t.roam.ear && botGo(t, t.roam.x, t.roam.z, ROAM_SPEED[botDifficulty], dt, nowS)) t.roam = null;
+          held = botWatch(t, t.heardX, t.heardZ, 6, dt, nowS);
         }
         if (!held && t.stunT <= 0) botRoam(t, dt, nowS);
       }
@@ -223,7 +181,7 @@ function botRoam(t, dt, nowS) {
   if (t.dwell > 0) { t.dwell -= dt; return; }
   if (!t.roam || nowS > t.roam.end) t.roam = roamSpot(t, nowS);
   if (botGo(t, t.roam.x, t.roam.z, ROAM_SPEED[botDifficulty] * t.roam.pace, dt, nowS)) { t.roam = null; t.dwell = 0.2 + Math.random() * t.dwellTime; return; }
-  if (t.nav && t.nav.path && t.dirX !== undefined) turnTo(t, t.group.position.x + t.dirX, t.group.position.z + t.dirZ, 8, dt);
+  if (t.nav && t.nav.path) botFaceWay(t, dt, nowS);
 }
 // arada bir rakibin doğduğu yerin çevresi, yoksa haritadaki yollardan rastgele bir durak
 function roamSpot(t, nowS) {
@@ -262,8 +220,7 @@ function animateTarget(t, dt, nowS, tgt) {
   // nişan yüksekliği: uzak oyuncuda onun baktığı açı, botta hedefe doğru
   var desiredPitch = t.netPitch || 0;
   if (tgt) {
-    var o = tgt.kind === 'player' ? player : tgt.bot.group.position;
-    desiredPitch = Math.atan2(-0.15, Math.max(0.8, Math.sqrt((o.x - g.x) * (o.x - g.x) + (o.z - g.z) * (o.z - g.z))));
+    desiredPitch = Math.atan2(-0.15, Math.max(0.8, tgt.d || 0.8));
   }
   t.aimPitch += (Math.max(-1.1, Math.min(1.1, desiredPitch)) - t.aimPitch) * Math.min(1, dt * 10);
   stepSoldierReload(t, dt);                        // game/character/soldier-reload.js

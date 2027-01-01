@@ -37,7 +37,7 @@ function startMatch() {
   if (mpRole === 'guest' && !mpAllowGuestStart) {
     if (!mpStarted) {
       mpSendHost({ t: 'play' });
-      mpSetStatus(txt('Ana makine maçı başlatınca otomatik olarak gireceksin.'), true);
+      mpSetStatus(txt('Lobi sahibi maçı başlatınca otomatik olarak gireceksin.'), true);
       return false;
     }
     mpSendHost({ t: 'play' });        // ana makineden taze başlatma durumu iste
@@ -88,6 +88,7 @@ function resumeGame() {
   if (matchEnded) return;
   dcClose(true);
   initAudio(); applySettings();
+  lobbyChatInputEl.blur();                // lobide yazarken maç başladıysa tuşlar oyuna geçsin
   overlayEl.style.display = 'none';
   overlayMode = 'playing';
   menuOpen = false;

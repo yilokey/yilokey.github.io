@@ -50,7 +50,7 @@ function mpLeave() {
 }
 function mpOnDisconnect(msg) {
   if (!mpRole) return;
-  if (mpRole === 'guest') chatAddSystem(txt('Ana makine oyundan ayrıldı'));
+  if (mpRole === 'guest') chatAddSystem(txt('Lobi sahibi oyundan ayrıldı'));
   var inMatch = startedOnce && (overlayMode === 'playing' || overlayMode === 'pause');
   mpCleanup();
   if (inMatch) toLobby();
@@ -81,6 +81,7 @@ function mpOpenRoom() {
 // backCode: oda sahibi geri döndü, aynı kodla açılacak (game/multiplayer/comeback.js)
 function mpOpenRoomStart(name, pass, backCode) {
   if (mpRole && !backCode) mpCleanup();
+  if (!backCode) chatClear();
   mpRoomName = mpSanitizeRoomName(name);
   mpRoomPass = mpSanitizePass(pass);
   mpRoomBusy = 'open';
@@ -146,6 +147,7 @@ function mpJoinRoom() {
   var raw = (mpRoomCodeEl ? mpRoomCodeEl.value : '').trim().toUpperCase().replace(/\s+/g, '');
   if (!raw) { mpSetStatus(txt('Önce oda kodunu yaz (örn. ABC123).'), true); return; }
   if (mpRole) mpCleanup();
+  chatClear();
   mpJoinPassVal = '';
   mpRoomCode = raw; mpRoomBusy = 'join';
   var tryNo = ++mpRoomTry;
@@ -175,7 +177,7 @@ function mpJoinRoom() {
       if (mpWait && e8 && e8.type === 'peer-unavailable') { mpWait.tryAt = performance.now() + 200; return; }
       if (!mpConnected && e8 && e8.type === 'peer-unavailable') {
         mpCleanup();
-        mpSetStatus(txt('Oda bulunamadı: "{0}". Kodu kontrol et; ana makine odayı açık tutmalı.', raw), true);
+        mpSetStatus(txt('Oda bulunamadı: "{0}". Kodu kontrol et; lobi sahibi odayı açık tutmalı.', raw), true);
       }
     });
     mpPeer.on('disconnected', function () {

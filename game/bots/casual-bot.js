@@ -1,11 +1,9 @@
-/* BASIC-STRIKE · Casual botu: göz, kulak, yürüyüş, çatışma
-   Bot önündekini görür (arkasını görmez), ateş ve koşma sesini duyar, siper alır, bomba atar.
+/* BASIC-STRIKE · Casual botu: yürüyüş ve çatışma
+   Siper alır, bomba atar, sese kulak verir. Ne gördüğü ve duyduğu: senses.js.
    Nereye gideceğine ve neyi koruyacağına tactics.js karar verir. Ölüm maçındaki botlar update.js'deki gibi oynar. */
 'use strict';
 
 var BOT_RUN = 4.1, BOT_SNEAK = 2.3;          // koşma ve sessiz yürüme hızı (m/s); oyuncu 4,7 koşar
-var BOT_FOV = 0.26;                          // görüş açısı: bakış yönüyle hedef arasındaki açının kosinüsü bundan büyükse görür
-var BOT_REACT = { easy: 0.75, normal: 0.45, hard: 0.25 };       // gördükten sonra ateş edene kadar (sn)
 // silaha göre hasar çarpanı, sıkma düzeni ve rahat vurduğu uzaklık
 var BOT_GUN = {
   rifle: { dmg: 1.45, gap: 0.10, burst: 0, far: 40 }, rifle2: { dmg: 1.35, gap: 0.09, burst: 1, far: 40 },
@@ -24,8 +22,6 @@ function turnTo(t, x, z, rate, dt) {
   return d;
 }
 function distTo(t, x, z) { var p = t.group.position; return Math.sqrt((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z)); }
-function foePos(tgt) { return tgt.kind === 'player' ? player : tgt.bot.group.position; }
-function foeAlive(tgt) { return tgt.kind === 'player' ? player.hp > 0 : tgt.bot.state === 'alive'; }
 
 // ---------- yürüyüş ----------
 // x,z'ye yürür; vardıysa true. Yol A* ile bulunur, arkadaşların içinden geçilmez, köşeye takılınca yol yenilenir
@@ -97,55 +93,6 @@ function botCover(t, ex, ez) {
   }
   return best;
 }
-// iki yer birbirini görüyor mu (ayakta, sis sayılmaz)
-function sightClear(ax, az, bx, bz) { return losClear(ax, 1.3, az, bx, 1.3, bz); }
-
-// ---------- görme ve duyma ----------
-function botSees(t, x, y, z) {
-  var g = t.group, dx = x - g.position.x, dz = z - g.position.z, d = Math.sqrt(dx * dx + dz * dz), wid = botWeaponId(t);
-  if (d > (wid === 'sniper' ? 80 : 55)) return false;
-  if (d > 2.2 && (-Math.sin(g.rotation.y) * dx - Math.cos(g.rotation.y) * dz) / d < BOT_FOV) return false;
-  return botLosClear(t, x, y + 1.25, z);
-}
-function botLook(t, nowS) {
-  var g = t.group.position, best = null, bd = 1e9, T = tac && tac[t.team], i, o, d;
-  function spot(key, kind, bot, x, z) {
-    if (T) T.seen[key] = { x: x, z: z, t: nowS };
-    d = Math.sqrt((x - g.x) * (x - g.x) + (z - g.z) * (z - g.z));
-    if (kind === 'player' ? player.protectUntil > nowS : bot.protectUntil > nowS) return;
-    if (d < bd) { bd = d; best = { kind: kind, bot: bot, d: d, key: key }; }
-  }
-  if (player.hp > 0 && player.team !== t.team && botSees(t, player.x, player.y, player.z)) spot(myKey(), 'player', null, player.x, player.z);
-  for (i = 0; i < targets.length; i++) {
-    o = targets[i];
-    if (o === t || o.state !== 'alive' || o.team === t.team) continue;
-    if (botSees(t, o.group.position.x, o.group.position.y, o.group.position.z)) spot(specKeyOf(o), 'bot', o, o.group.position.x, o.group.position.z);
-  }
-  return best;
-}
-// team takımından biri burada ses çıkardı: karşı takımın yakındaki botları duyar
-function botHear(team, x, z, range, sure) {
-  if (!casualOn() || mpRole === 'guest' || !tac) return;
-  var nowS = performance.now() / 1000;
-  localBots().forEach(function (t) {
-    if (t.team === team || t.state !== 'alive') return;
-    var d = distTo(t, x, z);
-    if (d > range) return;
-    var off = Math.min(4, d * 0.12);                 // uzaktaki sesin yeri tam bilinmez
-    t.heardX = x + (Math.random() - 0.5) * off; t.heardZ = z + (Math.random() - 0.5) * off; t.heardT = nowS;
-    if (sure) tacNoise(t.team, t.heardX, t.heardZ, nowS);
-  });
-}
-var stepNoiseAt = 0;
-function botFootsteps(nowS) {
-  if (nowS < stepNoiseAt) return;
-  stepNoiseAt = nowS + 0.4;
-  if (player.hp > 0 && player.grounded && moveAmt > 0.75 && !held('walk')) botHear(player.team, player.x, player.z, 13);
-  for (var i = 0; i < targets.length; i++) {
-    var t = targets[i];
-    if (t.state === 'alive' && t.velX * t.velX + t.velZ * t.velZ > 9) botHear(t.team, t.group.position.x, t.group.position.z, 12);
-  }
-}
 
 // ---------- bomba atma ----------
 // from'dan to'ya düşecek atışı dener: gerçek uçuşu önden hesaplar
@@ -198,7 +145,7 @@ function botShotSpread(t, tgt) {            // yürüyen bot da seken mermi atar
 }
 function botTrigger(t, tgt, nowS) {
   var D = botTuning(t), G = BOT_GUN[botWeaponId(t)] || BOT_GUN.rifle;
-  if (nowS < t.nextShot || nowS < t.reactAt || nowS < (t.gunAt || 0) || !botCanShoot(t) || botFriendAhead(t, tgt)) return;
+  if (!tgt.see || nowS < t.nextShot || nowS < t.reactAt || nowS < (t.gunAt || 0) || !botCanShoot(t) || botFriendAhead(t, tgt)) return;
   if (botAwpMode(t)) {
     if (t.velX * t.velX + t.velZ * t.velZ > 1.2) return;                    // dürbünle ancak durunca sıkar
     t.nextShot = nowS + D.pause + Math.random() * D.pauseJitter;
@@ -213,11 +160,8 @@ function botTrigger(t, tgt, nowS) {
   botShoot(t, tgt);
 }
 function botFight(t, tgt, dt, nowS) {
-  var o = foePos(tgt), p = t.group.position, T = tac[t.team];
-  tgt.d = distTo(t, o.x, o.z);
-  t.lastSeenX = o.x; t.lastSeenZ = o.z; t.lastSeenT = nowS;
-  T.seen[tgt.key] = { x: o.x, z: o.z, t: nowS };
-  var off = turnTo(t, o.x, o.z, 8, dt);
+  var o = tgt, off = turnTo(t, o.x, o.z, 8, dt);
+  tacReport(t, tgt.key, o.x, o.z, nowS);
   var weak = (t.rl || t.hp < 32) && !t.brave, G = BOT_GUN[botWeaponId(t)] || BOT_GUN.rifle;
   // şarjör değiştirirken, canı azken ve AWP'yle sıkınca siper alır
   if (!weak && botHolds(t) && !t.brave && nowS - (t.fightT || 0) > 1.1 && nowS > (t.countAt || 0)) { t.countAt = nowS + 1.6; if (botOutnumbered(t, nowS)) t.shyT = 0.9; }
@@ -239,7 +183,7 @@ function botHolds(t) { return !!(t.task && t.task.hold && t.task.at); }
 // tek başına, karşısında en az iki kişi fazla: açıkta dövüşmez, siperden oyalar
 function botOutnumbered(t, nowS) {
   var T = tac[t.team], foes = 0, mates = 1, k;
-  for (k in T.seen) if (nowS - T.seen[k].t < 1.2 && distTo(t, T.seen[k].x, T.seen[k].z) < 40) foes++;
+  for (k in T.seen) if (nowS - T.seen[k].t < 2.5 && distTo(t, T.seen[k].x, T.seen[k].z) < 40) foes++;
   if (foes < 3) return false;
   localBots().forEach(function (b) { if (b !== t && b.team === t.team && b.state === 'alive' && distTo(b, t.group.position.x, t.group.position.z) < 16) mates++; });
   if (player.hp > 0 && player.team === t.team && distTo(t, player.x, player.z) < 16) mates++;
@@ -276,33 +220,16 @@ function casualBot(t, dt, nowS) {
     return null;
   }
   if (roundFrozen()) { botIdle(t); turnTo(t, t.group.position.x - Math.sin(t.spawnYaw || 0), t.group.position.z - Math.cos(t.spawnYaw || 0), 3, dt); return null; }
-  if (nowS >= t.nextThink) {
-    t.nextThink = nowS + 0.11 + Math.random() * 0.08;
-    var was = t.target, now = botLook(t, nowS);
-    if (now && (!was || was.key !== now.key)) {
-      if (was && foeAlive(was) && botSees(t, foePos(was).x, foePos(was).y, foePos(was).z)) { now = was; }     // hedefi durup dururken değiştirmez
-      else {
-        var ready = Math.abs(yawOff(t, foePos(now).x, foePos(now).z)) < 0.25 ? 0.55 : 1;                       // zaten oraya bakıyorsa, hele yerinde bekliyorsa daha hızlı
-        t.reactAt = nowS + (BOT_REACT[botDifficulty] || 0.45) * ready * (botHolds(t) ? 0.6 : t.velX * t.velX + t.velZ * t.velZ > 6 ? 1.3 : 1) * (0.8 + Math.random() * 0.5);        // koşarken yakalanan geç toparlar
-        t.fightT = nowS;
-        t.burstLeft = 0;
-      }
-    }
-    if (!now && was) { t.lostT = nowS; t.peekUntil = nowS + 0.9 + Math.random() * 1.8; }
-    t.target = now;
-  }
-  var tgt = t.target;
-  if (tgt && !foeAlive(tgt)) tgt = t.target = null;
+  var tgt = botEyes(t, dt, nowS);                       // game/bots/senses.js
   botAmmoTick(t, tgt, nowS);
   if (t.toss) { botTossStep(t, dt); return null; }
   if (t.busy) { if (botJob(t, tgt, dt, nowS)) return null; }
-  if (tgt) tgt.d = distTo(t, foePos(tgt).x, foePos(tgt).z);
   if (tgt && !botOnJob(t, tgt, nowS)) { botFight(t, tgt, dt, nowS); return tgt; }
   if (round.phase === 'over' && bomb.st !== 'planted') { botIdle(t); return null; }
   t.moveSpread = 0;
   // gözden kaybolan düşmanın çıkacağı köşeyi biraz tutar, bazen oraya bomba atar
   if (nowS < (t.peekUntil || 0) && !tacHurry(t)) {
-    turnTo(t, t.lastSeenX, t.lastSeenZ, 7, dt);
+    botWatch(t, t.lastSeenX, t.lastSeenZ, 7, dt, nowS);
     if (t.kit && nowS - t.lostT < 0.6 && Math.random() < dt * 0.7) botThrow(t, t.kit.nades.he ? 'he' : 'flash', t.lastSeenX, t.lastSeenZ, nowS);
     if (t.rl && t.cover) botGo(t, t.cover.x, t.cover.z, BOT_RUN, dt, nowS);
     return null;

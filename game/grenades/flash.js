@@ -8,23 +8,6 @@ var FLASH_BOT = 3.8, FLASH_BOT_COS = 0.55;      // botta körlük süresi ve gö
 var FLASH_RANGE = 156;             // en uzak etki (m)
 var flashBlind = 0, flashBlindT = 0, _flV = new THREE.Vector3();
 
-function losClear(ax, ay, az, bx, by, bz) {
-  var dx = bx - ax, dy = by - ay, dz = bz - az;
-  var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-  var steps = Math.max(2, Math.ceil(dist / 0.6));
-  if (mapLine && lineCrossed(ax, az, bx, bz)) return false;
-  for (var i = 1; i < steps; i++) {
-    var f = i / steps;
-    var x = ax + dx * f, y = ay + dy * f, z = az + dz * f;
-    if (y < WALL_H && !openAt(x, z)) return false;
-    for (var k = 0; k < props.length; k++) {
-      var p = props[k];
-      if (p.ob) { if (i === 1 && propCuts(p, ax, ay, az, bx, by, bz)) return false; continue; }
-      if (x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && y > p.y0 && y < p.y1) return false;
-    }
-  }
-  return true;
-}
 // nokta ekranda mı; dürbün açıkken de dürbünsüz görüş açısına bakılır
 function flashSeen(x, y, z) {
   camera.updateMatrixWorld();

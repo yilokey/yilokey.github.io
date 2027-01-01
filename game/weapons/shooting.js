@@ -36,7 +36,7 @@ function fireShot(heavy) {
     boughtUsed(bought, w.id);                // ateş edilen silah iade edilmez
     updateHudAmmo();
     playShot(w.id);
-    botHear(player.team, player.x, player.z, shotRange(w.id), true);
+    botHear(player.team, player.x, player.z, shotRange(w.id), 'shot', 'me');
   }
   kickView(w, interval);                   // game/weapons/recoil.js; bu mermi tepmeden önceki nişana gider
   gunKick = 1;

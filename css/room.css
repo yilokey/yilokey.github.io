@@ -13,6 +13,16 @@
 .roomcard .btn{margin-top:auto;width:100%;padding:14px 10px;font-size:var(--t2)}
 .roomcard .mpcodein{margin:0 0 10px;padding:10px 8px;font-size:var(--t4)}
 
+/* odada değilken: bölüm içeriği kadar yer kaplar, altında kurulacak maç */
+#mpPane[data-room=idle]{height:auto;max-height:100%;border-radius:0 0 6px 0}
+.roommap{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+#mpPane[data-room]:not([data-room=idle]) .roommap{display:none}
+.roommap img{flex:none;width:118px;aspect-ratio:16/10;object-fit:cover;border-radius:3px}
+.roommap div{flex:1;min-width:0;display:grid;gap:3px}
+.roommap small{font-size:var(--t1);color:#aeb7c0}
+.roommap b{font-size:var(--t4);font-weight:700;line-height:1.15;color:#fff}
+.roommap span{font-size:var(--t2);color:#d6dbe0}
+
 /* bağlanırken */
 .roombusy{grid-column:1/-1;display:flex;align-items:center;gap:14px;font-size:var(--t3);color:#fff}
 .roombusy b{flex:1;font-weight:600}

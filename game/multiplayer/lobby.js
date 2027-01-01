@@ -16,7 +16,7 @@ function mpStartPayload() {
 function mpRosterPayload() {
   var players = [];
   if (mpRole === 'host') {
-    players.push({ id: mpSelfId, name: userName || txt('ANA MAKİNE'), team: watching ? null : matchTeam, watch: watching, host: true, av: currentAvatarId() });
+    players.push({ id: mpSelfId, name: userName || txt('LOBİ SAHİBİ'), team: watching ? null : matchTeam, watch: watching, host: true, av: currentAvatarId() });
     for (var id in mpGuests) {
       var g = mpGuests[id];
       players.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, watch: !!g.watch, host: false, av: g.avatarId || '' });
@@ -31,7 +31,7 @@ function mpRenderRoster() {
   if (!mpRosterEl) return;
   var list = [];
   if (mpRole === 'host') {
-    list.push({ id: mpSelfId, name: userName || txt('ANA MAKİNE'), team: watching ? null : matchTeam, watch: watching, host: true, av: currentAvatarId() });
+    list.push({ id: mpSelfId, name: userName || txt('LOBİ SAHİBİ'), team: watching ? null : matchTeam, watch: watching, host: true, av: currentAvatarId() });
     for (var id in mpGuests) {
       var g = mpGuests[id];
       list.push({ id: id, name: g.name || txt('OYUNCU'), team: g.team || null, watch: !!g.watch, host: false, av: g.avatarId || '' });
@@ -62,7 +62,7 @@ function mpRenderRoster() {
     nm.textContent = p.name || txt('OYUNCU');
     row.appendChild(nm);
     if (p.host) {
-      var tag = document.createElement('span'); tag.className = 'mptag'; tag.textContent = txt('ANA MAKİNE'); row.appendChild(tag);
+      var tag = document.createElement('span'); tag.className = 'mptag'; tag.textContent = txt('LOBİ SAHİBİ'); row.appendChild(tag);
     }
     if (p.watch) {
       var wt = document.createElement('span'); wt.className = 'mptag'; wt.textContent = txt('İZLEYİCİ'); row.appendChild(wt);
@@ -162,7 +162,7 @@ function mpApplyMpLocks() {
   var nodes = document.querySelectorAll('[data-hostonly]');
   for (var i = 0; i < nodes.length; i++) {
     nodes[i].classList.toggle('hostonly-lock', guest);
-    nodes[i].title = guest ? txt('Lobi ayarlarını yalnızca ana makine değiştirebilir') : '';
+    nodes[i].title = guest ? txt('Lobi ayarlarını yalnızca lobi sahibi değiştirebilir') : '';
   }
   if (mpBalanceEl) {
     mpBalanceEl.checked = mpBalance;
@@ -179,7 +179,7 @@ function mpApplyMpLocks() {
     play.disabled = false;
     play.classList.toggle('wait', guest && !mpStarted && !startedOnce);        // beklerken yeşil değil
     if (guest) {
-      play.textContent = (mpStarted || startedOnce) ? txt('MAÇA KATIL') : txt('ANA MAKİNE BEKLENİYOR');
+      play.textContent = (mpStarted || startedOnce) ? txt('MAÇA KATIL') : txt('LOBİ SAHİBİ BEKLENİYOR');
     } else {
       play.textContent = txt('MAÇI BAŞLAT');
     }
@@ -190,7 +190,7 @@ function mpApplyMpLocks() {
     var godLab = godEl.closest ? godEl.closest('label') : null;
     if (godLab) {
       godLab.classList.toggle('hostonly-lock', guest);
-      godLab.title = guest ? txt('Bu ayarı yalnızca ana makine açabilir') : '';
+      godLab.title = guest ? txt('Bu ayarı yalnızca lobi sahibi açabilir') : '';
     }
     if (guest) { godMode = false; noclip = false; godEl.checked = false; }
   }
@@ -199,7 +199,7 @@ function mpApplyMpLocks() {
     var infLab = infEl.closest ? infEl.closest('label') : null;
     if (infLab) {
       infLab.classList.toggle('hostonly-lock', guest);
-      infLab.title = guest ? txt('Bu ayarı yalnızca ana makine açabilir') : '';
+      infLab.title = guest ? txt('Bu ayarı yalnızca lobi sahibi açabilir') : '';
     }
     if (guest) { infAmmo = false; infEl.checked = false; }
   }

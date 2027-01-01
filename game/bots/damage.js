@@ -17,10 +17,10 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
   var cut = splitHit(t.armor, t.helmet, dmg, head, weaponId, byBot);
   t.armor -= cut.armor;
   t.hp = hpLeft(t.hp, cut.hp);
-  if (byPlayer && !own && t.hp > 0) {           // vurulan bot atışın geldiği yeri hatırlar
-    t.lastSeenX = player.x; t.lastSeenZ = player.z; t.lastSeenT = nowS;
-    if (t.hp < 40) t.retreatT = Math.max(t.retreatT || 0, 2.5);
-    t.heardX = player.x; t.heardZ = player.z; t.heardT = nowS;
+  if (!own && t.hp > 0) {                       // vurulan bot atışın geldiği yönü anlar: game/bots/senses.js
+    var from = byPlayer ? player : attackerPos(t, attackerName, attackerTeam);
+    if (from) botHurtFrom(t, from.x, from.z, nowS);
+    if (byPlayer && t.hp < 40) t.retreatT = Math.max(t.retreatT || 0, 2.5);
   }
   t.hurtT = nowS;
   if (t.hp <= 0) {
@@ -70,12 +70,13 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
   }
   drawBotBar(t);
 }
+function attackerPos(t, name, team) {
+  for (var i = 0; i < targets.length; i++) if (targets[i] !== t && targets[i].name === name && targets[i].team === team) return targets[i].group.position;
+  return null;
+}
 // vuruş noktası bilinmiyorsa: saldıranın durduğu yerden gövdenin ortasına (ya da başa)
 function attackerHit(t, byPlayer, name, team, weaponId, head) {
-  var g = t.group.position, a = byPlayer ? player : null;
-  for (var i = 0; !a && i < targets.length; i++) {
-    if (targets[i] !== t && targets[i].name === name && targets[i].team === team) a = targets[i].group.position;
-  }
+  var g = t.group.position, a = byPlayer ? player : attackerPos(t, name, team);
   if (!a) return null;
   return makeHit({ x: g.x, y: g.y + (head ? 1.62 : 1.25), z: g.z }, { x: g.x - a.x, y: 0, z: g.z - a.z }, weaponId, head ? 'head' : 'body');
 }
