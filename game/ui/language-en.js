@@ -598,6 +598,8 @@ var LANG_EN = {
   ', botlar yeniden doğdu.': ', bots respawned.',
   'takım değiştir': 'change team',
   'Kullanım: team blue ya da team red': 'Usage: team blue or team red',
+  'Orası kalabalık, {0} bölgesine gidiyoruz': 'Too many there, we are going {0}',
+  '{0} kalabalık, geri çekiliyorum': 'Too many at {0}, I am falling back',
   'İstek oda sahibine gönderildi.': 'Request sent to the room owner.',
   'Takım sonraki turda: {0}': 'Team next round: {0}',
   'Takım: {0}': 'Team: {0}',

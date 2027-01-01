@@ -13,7 +13,7 @@ var TAC_SITES = ['A', 'B'];
 
 function tacZero() {
   return { plan: '', site: '', fake: '', phase: 'stage', hitAt: 0, hitOn: 0, seen: {}, noise: [], deaths: [], used: {}, thrown: {}, fetch: null, defuser: null, alert: '', alertAt: 0, alertT: 0,
-    calls: [], callAt: {}, spotAt: {}, goal: {}, born: performance.now() / 1000 };
+    thrownAt: -9, calls: [], callAt: {}, spotAt: {}, goal: {}, born: performance.now() / 1000 };
 }
 function tacticsReset() {
   tac = { blue: tacZero(), red: tacZero() };
@@ -246,13 +246,13 @@ function tacScan(t, nowS) {
 }
 /* aranacak yer: uzun süredir kimsenin bakmadığı, yakın, arkadaşın gitmediği. Son görülen rakibin ve duyulan sesin çevresi öne geçer */
 function tacSearch(t, T, nowS) {
-  var S = tacSpots(), best = null, bs = -1e9, hint = [], k, i;
+  var S = tacSpots(), best = null, bs = -1e9, hint = [], k, i, c = teamCounts(), few = c[t.team].up > 1 && c[t.team].up < c[otherTeam(t.team)].up;
   for (k in T.seen) if (nowS - T.seen[k].t < 20) hint.push(T.seen[k]);
   T.noise.concat(T.deaths).forEach(function (o) { if (nowS - o.t < 12) hint.push(o); });
   for (i = 0; i < S.length; i++) {
     var s = S[i], d = distTo(t, s.x, s.z), v = Math.min(45, nowS - (T.spotAt[i] || T.born)) - d * 0.55 + Math.random() * 5;
     if (d < 5) continue;
-    for (k in T.goal) if (k !== String(t.id) && Math.abs(T.goal[k].x - s.x) + Math.abs(T.goal[k].z - s.z) < 11) v -= 14;
+    for (k in T.goal) if (k !== String(t.id) && Math.abs(T.goal[k].x - s.x) + Math.abs(T.goal[k].z - s.z) < 11) v += few ? 9 : -14;      // az kaldılarsa dağılmaz, birlikte ararlar
     hint.forEach(function (o) { var q = Math.abs(o.x - s.x) + Math.abs(o.z - s.z), a = nowS - o.t; if (q < 6 + a * 2.5) v += 16 - a * 0.6; });
     if (v > bs) { bs = v; best = s; }
   }
@@ -288,6 +288,9 @@ function tickAttack(nowS) {
       if (!T.site) {
         T.site = tacWeakSite(T, nowS);
         tacSay(ATTACK, bots[0], txtNet('{0} daha boş görünüyor, oraya', T.site));
+      } else if (round.left > 50 && tacDanger(T, T.site, nowS) > tacDanger(T, tacOther(T.site), nowS) + 1.9) {      // orada kalabalıklar: planı değiştir
+        T.site = tacOther(T.site); T.thrown = {};
+        tacSay(ATTACK, bots[0], txtNet('Orası kalabalık, {0} bölgesine gidiyoruz', T.site));
       }
       T.phase = 'hit'; T.hitOn = nowS;
     }
@@ -434,7 +437,8 @@ function botPace(t, k, nowS) {
   if (nowS < t.sneakEnd) return BOT_SNEAK;
   if (nowS > t.sneakNext) {
     var o = tacLastSeen(tac[t.team], nowS, 4, t);
-    if ((o && distTo(t, o.x, o.z) < 16) || (nowS - t.heardT < 3 && distTo(t, t.heardX, t.heardZ) < 16)) { t.sneakEnd = nowS + 2.5 + Math.random() * 2; t.sneakNext = t.sneakEnd + 6; return BOT_SNEAK; }
+    var lone = tacBots(t.team).length < 2 && !(player.hp > 0 && player.team === t.team);      // tek kalan daha dikkatli
+    if ((o && distTo(t, o.x, o.z) < (lone ? 28 : 16)) || (nowS - t.heardT < 3 && distTo(t, t.heardX, t.heardZ) < 16)) { t.sneakEnd = nowS + 2.5 + Math.random() * 2; t.sneakNext = t.sneakEnd + (lone ? 1.5 : 6); return BOT_SNEAK; }
   }
   return BOT_RUN;
 }
@@ -458,6 +462,7 @@ function thinkAttack(t, T, nowS) {
       return;
     }
   }
+  if (!mine && tacTrade(t, T, nowS)) return;
   if (!t.lane || !L[t.lane]) t.lane = tacAny(Object.keys(L));
   var lane = L[t.lane];
   if (T.phase === 'stage' || (t.role === 'fake' && nowS - T.hitOn < 5) || (t.role === 'lurk' && nowS - (T.hitOn || nowS) < (T.plan.indexOf('rush') === 0 ? 20 : 9))) {
@@ -487,7 +492,22 @@ function thinkAttack(t, T, nowS) {
   }
   if (t.taskKey.indexOf('in' + T.site) === 0) return;
   var from = tacNear(t, lane.way);
-  setTask(t, 'hit' + t.lane, { way: lane.way.slice(from), wait: nowS + (mine ? 1.6 : 0) + t.slow });
+  setTask(t, 'hit' + t.lane, { way: lane.way.slice(from), wait: Math.max(nowS, T.thrownAt + 1.5) + (mine ? 1.6 : 0) + t.slow });      // giriş bombası patlamadan girilmez
+}
+// yanındaki arkadaşı az önce düştü: onu vuranı toparlanmadan yakalamaya gider. Her ölüm için bir kez
+function tacTrade(t, T, nowS) {
+  var d = t.trade;
+  if (!d || nowS - d.t > 5 || t.hp < 35) {
+    t.trade = d = null;
+    if (t.hp < 35 || t.rl) return false;
+    T.deaths.forEach(function (o) { if (nowS - o.t > 0.5 && nowS - o.t < 3 && t.tradeOld !== o && distTo(t, o.x, o.z) < 15) d = o; });
+    if (!d) return false;
+    t.trade = t.tradeOld = d;
+  }
+  setTask(t, 'trade' + d.t, { way: [[d.x, d.z]] });
+  if (t.task.i < t.task.way.length) return true;
+  t.trade = null;
+  return false;
 }
 // yolun bota en yakın durağı
 function tacNear(t, way, from) {
@@ -538,7 +558,7 @@ function tacNade(t, T, S, nowS, noisy) {
     if (T.thrown[S + i]) continue;
     var n = list[i], type = n[0], d = distTo(t, n[1], n[2]);
     if (!t.kit.nades[type] || d < 7 || d > 27) continue;
-    if (botThrow(t, type, n[1], n[2], nowS)) { T.thrown[S + i] = true; return; }
+    if (botThrow(t, type, n[1], n[2], nowS)) { T.thrown[S + i] = true; if (S === T.site) T.thrownAt = nowS; return; }
   }
   if (noisy && t.kit.nades.he && botThrow(t, 'he', siteMid(S).x, siteMid(S).z, nowS)) return;
 }
@@ -566,6 +586,18 @@ function thinkDefend(t, T, nowS) {
     var mates = tacBots(DEFEND).filter(function (b) { return b !== t && b.post && b.post.site === S; }).length;
     if (S === 'mid' || mates || tacBots(DEFEND).length < 3) { t.post = { site: T.alert, i: tacSpot(T, T.alert), at: nowS }; S = T.alert; t.role = ''; }
   }
+  // bölgede tek başına kaldı, kalabalık geliyor: ölmek yerine geri çekilir, arkadaşlarını bekler
+  if (S !== 'mid' && nowS > (t.fallEnd || 0) + 12 && tacBots(DEFEND).length > 1 && botOutnumbered(t, nowS)) {
+    t.fallEnd = nowS + 7;
+    tacSay(DEFEND, t, txtNet('{0} kalabalık, geri çekiliyorum', S));
+  }
+  if (nowS < (t.fallEnd || 0) && S !== 'mid') {
+    for (var b = D.retake[S][0], n = 1; n < D.retake[S].length; n++) if (distTo(t, D.retake[S][n][0], D.retake[S][n][1]) < distTo(t, b[0], b[1])) b = D.retake[S][n];
+    setTask(t, 'fall' + S, { hold: [b[0], b[1], siteMid(S).x, siteMid(S).z] });
+    if (!tacBots(DEFEND).some(function (f) { return f !== t && distTo(f, t.group.position.x, t.group.position.z) < 12; })) return;
+    t.fallEnd = nowS;                                    // yardım geldi: birlikte dönerler
+  }
+  if (tacTrade(t, T, nowS)) return;
   // kalabalık geliyorsa bomba at
   if (t.kit && (t.kit.nades.he || t.kit.nades.flash) && (o = tacLastSeen(T, nowS, 2.5, t)) && distTo(t, o.x, o.z) > 8 && Math.random() < 0.25) {
     if (botThrow(t, t.kit.nades.he ? 'he' : 'flash', o.x, o.z, nowS)) return;
@@ -575,9 +607,11 @@ function thinkDefend(t, T, nowS) {
     else { var k = tacAny(D.peek[S]); setTask(t, 'peek', { hold: [k[0], k[1], k[2], k[3]] }); return; }
   }
   // hep aynı köşede durmaz: arada bölge içinde yer değiştirir
-  if (t.task && t.task.at && nowS - t.task.at > 17 + t.seed * 2 && !T.alert) {
-    T.used[S + t.post.i] = Math.max(0, (T.used[S + t.post.i] || 1) - 1);
+  var seen = t.task && t.task.at && t.lostT > t.task.at && nowS - t.lostT > 1.2;      // çatıştığı yeri biliyorlar: orada kalmaz
+  if (t.task && t.task.at && (seen || (nowS - t.task.at > 17 + t.seed * 2 && !T.alert))) {
+    var old = S + t.post.i;
     t.post.i = tacSpot(T, S); t.taskKey = '';
+    T.used[old] = Math.max(0, (T.used[old] || 1) - 1);
   }
   var g = D.guard[S][t.post.i % D.guard[S].length];
   setTask(t, 'guard' + S + t.post.i, { hold: [g[0], g[1], g[2], g[3]] });

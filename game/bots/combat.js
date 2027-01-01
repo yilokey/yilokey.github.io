@@ -48,8 +48,9 @@ function botHitsPlayer(t, mz, dir, wallDist, dmg, wid, end) {
   if (tAlong <= 0 || tAlong >= wallDist) return false;
   var closest = mz.clone().addScaledVector(dir, tAlong);
   var hm = Math.sqrt(Math.pow(closest.x - player.x, 2) + Math.pow(closest.z - player.z, 2));
-  if (hm >= 0.45 || Math.abs(closest.y - py - 1.2) >= 0.95) return false;
-  var headHit = closest.y - py > 1.5 - (player.crouch || 0) * 0.45, wasAlive = player.hp > 0, own = t.team === player.team;
+  var hy = closest.y - py, low = (player.crouch || 0) * 0.45, headHit = hy > 1.5 - low;
+  if (hm >= (headHit ? 0.2 : 0.34) || hy < 0.05 || hy > 1.84 - low) return false;            // gövden kadar yer: eğilince küçülür
+  var wasAlive = player.hp > 0, own = t.team === player.team;
   player.lastHit = makeHit(closest, dir, wid, headHit ? 'head' : closest.y - py < 0.85 ? 'leg' : 'body');
   hurtPlayer(dmg * (headHit ? 2.5 : 1), headHit, wid, 'b:' + t.name + '|' + t.team, t.name, t.team, true);
   if (wasAlive && player.hp <= 0) {
@@ -75,15 +76,14 @@ function botShoot(t, tgt) {
   var mz = botMuzzle(t);
   var tx, ty, tz;
   if (tgt.kind === 'player') {
-    tx = player.x + tgt.see.x; ty = (player.y || 0) + tgt.see.y; tz = player.z + tgt.see.z;
-    // zor botlar koşan oyuncuyu önceden nişan alır
-    if (botDifficulty === 'hard' && player.hp > 0 && player.grounded) {
-      var dd0 = Math.sqrt((tx - mz.x) * (tx - mz.x) + (tz - mz.z) * (tz - mz.z));
-      var lead = Math.min(0.6, dd0 / 280) * 0.85;
-      tx += player.vx * lead; tz += player.vz * lead;
-    }
-  } else { var fp = tgt.bot.group.position; tx = fp.x + tgt.see.x; ty = (fp.y || 0) + tgt.see.y; tz = fp.z + tgt.see.z; }
-  var dx = tx - mz.x, dy = ty - mz.y, dz = tz - mz.z;
+    ty = (player.y || 0) + tgt.see.y;
+  } else ty = (tgt.bot.group.position.y || 0) + tgt.see.y;
+  // nişan aldığı yere sıkar, rakibin gerçek yerine değil (aim.js)
+  if (!t.aim || t.aim.key !== tgt.key) botAimNew(t, tgt);
+  var err = botAimErr(t, performance.now() / 1000);
+  tx = t.aim.x + tgt.see.x; tz = t.aim.z + tgt.see.z;
+  var flat = Math.sqrt((tx - mz.x) * (tx - mz.x) + (tz - mz.z) * (tz - mz.z)), ya = Math.atan2(-(tx - mz.x), -(tz - mz.z)) + err.yaw;
+  var dx = -Math.sin(ya) * flat, dy = ty - mz.y + err.pitch * flat, dz = -Math.cos(ya) * flat;
   var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
   if (dist < 0.1) return;
   var dir = new THREE.Vector3(dx / dist, dy / dist, dz / dist);
@@ -94,6 +94,7 @@ function botShoot(t, tgt) {
   dir.y += (Math.random() - 0.5) * 2 * sp;
   dir.z += (Math.random() - 0.5) * 2 * sp;
   dir.normalize();
+  botAimKick(t);
   raycaster.set(mz, dir);
   raycaster.far = 90;
   var hits = raycaster.intersectObjects(hittables, false);

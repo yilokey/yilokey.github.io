@@ -112,6 +112,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
 | Bot hasarı ve isabeti | `game/bots/difficulty.js` |
 | Botların görüş açısı, tepki süresi, hangi sesi kaç metreden duyduğu | `game/bots/senses.js` → `BOT_FOV`, `BOT_REACT`, `BOT_STEP_HEAR`, `BOT_RELOAD_HEAR` |
+| Botların nişanı: dönüş hızı, nişanın oturma süresi, titremesi, yön değiştirene uyma gecikmesi | `game/bots/aim.js` → `BOT_AIM`; tepki süresi `game/bots/senses.js` → `BOT_REACT` |
 | Fare hassasiyetinin en azı ve en çoğu | `game/core/state.js` → `SENS_MIN`, `SENS_MAX` |
 | Ateşten sonra nişanın geri inme hızı ve beklemesi | `game/weapons/recoil.js` → `RECOIL_BACK`, `RECOIL_WAIT` |
 | Dururken ilk merminin sapması | `game/weapons/handling.js` → `STILL_SPREAD` |
@@ -251,6 +252,7 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/ana-menu-eski/` yeni logodan ve rakip yok uyarısından önceki ana menünün,
   `_yedek/lobi-sohbeti-oncesi/` ana menüde sohbet yokken olan hâlin,
   `_yedek/vurus-kontrol-oncesi/` vuruş kontrolünden önceki hâlin dosyalarıdır.
+  `_yedek/bot-nisan-eski/` nişanı hedefe yapışan eski botların dosyalarıdır.
   Oyun bunları kullanmaz.
 - Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
   çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.

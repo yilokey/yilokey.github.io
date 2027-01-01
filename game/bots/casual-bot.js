@@ -18,7 +18,8 @@ function turnTo(t, x, z, rate, dt) {
   var g = t.group, d = Math.atan2(-(x - g.position.x), -(z - g.position.z)) - g.rotation.y;
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
-  g.rotation.y += d * Math.min(1, dt * rate);
+  var m = botAimK().turn * 1.3 * dt;                 // bir anda arkasına dönemez (aim.js)
+  g.rotation.y += Math.max(-m, Math.min(m, d * Math.min(1, dt * rate)));
   return d;
 }
 function distTo(t, x, z) { var p = t.group.position; return Math.sqrt((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z)); }
@@ -160,7 +161,7 @@ function botTrigger(t, tgt, nowS) {
   botShoot(t, tgt);
 }
 function botFight(t, tgt, dt, nowS) {
-  var o = tgt, off = turnTo(t, o.x, o.z, 8, dt);
+  var o = tgt, off = botAimStep(t, tgt, dt, nowS);
   tacReport(t, tgt.key, o.x, o.z, nowS);
   var weak = (t.rl || t.hp < 32) && !t.brave, G = BOT_GUN[botWeaponId(t)] || BOT_GUN.rifle;
   // şarjör değiştirirken, canı azken ve AWP'yle sıkınca siper alır
@@ -177,7 +178,7 @@ function botFight(t, tgt, dt, nowS) {
     if (tgt.d > G.far * 1.1 && botMayChase(t)) botGo(t, o.x, o.z, BOT_RUN * 0.8, dt, nowS);        // tabancayla uzaktan uğraşmaz, yaklaşır
     else if (!botAwpMode(t) && botDifficulty !== 'easy' && !(botHolds(t) && nowS - (t.hurtT || -99) > 0.7)) botStrafe(t, dt, nowS, 2.3);      // yerini tutan, vurulana kadar kıpırdamadan sıkar
   }
-  if (Math.abs(off) < 0.3) botTrigger(t, tgt, nowS);
+  if (botOnAim(t, tgt, off)) botTrigger(t, tgt, nowS);
 }
 function botHolds(t) { return !!(t.task && t.task.hold && t.task.at); }
 // tek başına, karşısında en az iki kişi fazla: açıkta dövüşmez, siperden oyalar

@@ -42,11 +42,7 @@ function updateTargets(dt) {
         var tx = tgt.x, tz = tgt.z;              // gördüğü yer, gerçek yeri değil
         // canı azken ya da şarjör değiştirirken geri çekilir (kolay bot olduğu yerde değiştirir)
         var lowHp = t.hp < 38 || t.retreatT > 0 || (t.rl && botDifficulty !== 'easy');
-        var wantYaw2 = Math.atan2(-(tx - t.group.position.x), -(tz - t.group.position.z));
-        var dy2 = wantYaw2 - t.group.rotation.y;
-        while (dy2 > Math.PI) dy2 -= Math.PI * 2;
-        while (dy2 < -Math.PI) dy2 += Math.PI * 2;
-        t.group.rotation.y += dy2 * Math.min(1, dt * (lowHp ? 6 : 7));
+        var dy2 = botAimStep(t, tgt, dt, nowS);        // game/bots/aim.js
         if (lowHp) {
           // --- geri çekilme: hedeften uzaklaşırken, mermisi varsa ateş etmeye devam ---
           var ax2 = t.group.position.x - tx, az2 = t.group.position.z - tz;
@@ -95,7 +91,7 @@ function updateTargets(dt) {
             t.moveSpread = 0.025;
           }
         }
-        if (tgt.see && nowS >= t.reactAt && Math.abs(dy2) < 0.28 && botCanShoot(t) && !botFriendAhead(t, tgt)) {
+        if (tgt.see && nowS >= t.reactAt && botOnAim(t, tgt, dy2) && botCanShoot(t) && !botFriendAhead(t, tgt)) {
           if (botAwpMode()) {
             // AWP: sürgü ritmiyle tek isabetli atış, tarama yok
             if (nowS >= t.nextShot) {

@@ -7,14 +7,14 @@
 var BOT_EYE = 1.4;                           // gözünün yüksekliği (m)
 var BOT_FOV = 0.26, BOT_CLEAR = 0.85;        // bakış yönüyle arasındaki açının kosinüsü: birincinin altını hiç görmez, ikincinin üstünü hemen fark eder
 var BOT_SIGHT = 55, BOT_SIGHT_AWP = 80;      // gördüğü uzaklık (m)
-var BOT_REACT = { easy: 0.75, normal: 0.45, hard: 0.25 };       // fark ettikten sonra ateş edene kadar (sn)
+var BOT_REACT = { easy: 0.85, normal: 0.55, hard: 0.34 };       // fark ettikten sonra ateş edene kadar (sn)
 var BOT_NOTICE = { easy: 1.5, normal: 1, hard: 0.7 };           // göz ucuyla fark etme süresinin çarpanı
 var BOT_KEEP = 0.4;                          // köşeyi dönen rakibi gözünde canlandırdığı süre (sn); bu sırada ateş etmez
 var BOT_STEP_HEAR = 13, BOT_RELOAD_HEAR = 13, BOT_JOB_HEAR = 16;       // koşma, şarjör ve bomba başındaki seslerin duyulduğu uzaklık (m)
 var botLooks = 0;                            // bu karede daha kaç köşe hesaplanabilir
 
 function botForget(t) {
-  t.notice = {}; t.mine = {}; t.ears = {}; t.entry = t.glance = null;
+  t.notice = {}; t.mine = {}; t.ears = {}; t.entry = t.glance = t.aim = null;
   t.heardT = t.hurtT = -99; t.heardX = t.heardZ = t.heardV = t.hearAt = 0; t.heardKind = '';
   t.ambushT = t.rushT = t.listenNext = t.sneakEnd = t.sneakNext = t.glanceAt = t.lookAt = t.reactAt = 0;
 }
@@ -47,10 +47,11 @@ function botNotice(t, key, kind, bot, dt, nowS) {
   if (d < (botWeaponId(t) === 'sniper' ? BOT_SIGHT_AWP : BOT_SIGHT) && c > BOT_FOV) see = botSeesBody(t, o, foeCrouch(tgt));
   if (!see) { N.v = Math.max(0, N.v - dt * 1.5); return null; }
   var vx = bot ? bot.velX || 0 : player.vx, vz = bot ? bot.velZ || 0 : player.vz, loud = bot ? bot.flashT > 0 : gunKick > 0.4;
-  var need = 0.06 + 0.5 * (1 - clamp01((c - BOT_FOV) / (BOT_CLEAR - BOT_FOV))) + Math.max(0, d - 25) * 0.008;
+  var need = 0.1 + 0.5 * (1 - clamp01((c - BOT_FOV) / (BOT_CLEAR - BOT_FOV))) + Math.max(0, d - 25) * 0.008;
   if (vx * vx + vz * vz < 0.5) need *= 1.5;
+  if (see.x || see.y > 1.4 - foeCrouch(tgt) * 0.45) need *= 1.6;          // yalnız omzu ya da başı görünüyor
   if (loud) need *= 0.35;                                                 // namlu alevi göze çarpar
-  if (nowS - N.t < 3 || nowS - t.hurtT < 1.5 || (nowS - t.heardT < 2.5 && Math.abs(t.heardX - o.x) + Math.abs(t.heardZ - o.z) < 8)) need *= 0.5;      // zaten bekliyordu
+  if (nowS - N.t < 3 || nowS - t.hurtT < 1.5 || (nowS - t.heardT < 2.5 && Math.abs(t.heardX - o.x) + Math.abs(t.heardZ - o.z) < 8)) need *= 0.7;      // zaten bekliyordu
   N.v += dt / (need * (BOT_NOTICE[botDifficulty] || 1));
   if (N.v < 1) return null;
   N.v = 1; N.t = nowS;
@@ -73,16 +74,18 @@ function botLook(t, nowS) {
   return best;
 }
 /* her karede: hedefini seçer ve gözüyle izler. tgt.see doluysa şu an görüyor ve ateş edebilir; boşsa rakip köşeyi döndü,
-   tgt.x ve tgt.z onu son gördüğü yerden kısa süre ilerletir. Dönen: hedef ya da null */
+   tgt.x ve tgt.z onu son gördüğü yerden çok az ilerletip durur. Dönen: hedef ya da null */
 function botEyes(t, dt, nowS) {
   var was = t.target, now, o;
   if (was && !foeAlive(was)) was = t.target = null;
   if (was) {
     o = foePos(was);
     was.see = botSeesBody(t, o, foeCrouch(was));
-    if (was.see) { was.x = o.x; was.z = o.z; was.vx = was.bot ? was.bot.velX || 0 : player.vx; was.vz = was.bot ? was.bot.velZ || 0 : player.vz; was.seenT = nowS; }
+    if (was.see) {
+      if (nowS - was.seenT > 0.12) { t.reactAt = Math.max(t.reactAt, nowS + (BOT_REACT[botDifficulty] || 0.55) * (0.4 + Math.random() * 0.3)); botAimShake(t); }      // köşeden yeniden çıktı: bir daha tepki verir
+      was.x = o.x; was.z = o.z; was.vx = was.bot ? was.bot.velX || 0 : player.vx; was.vz = was.bot ? was.bot.velZ || 0 : player.vz; was.seenT = nowS; }
     else {
-      was.x += was.vx * dt; was.z += was.vz * dt;
+      if (nowS - was.seenT < 0.15) { was.x += was.vx * dt; was.z += was.vz * dt; }      // sonra duvarın arkasından izlemez, köşede bekler
       if (nowS - was.seenT > BOT_KEEP) { t.lostT = nowS; t.peekUntil = nowS + 0.9 + Math.random() * 1.8; was = t.target = null; }
     }
     if (was) { was.d = distTo(t, was.x, was.z); t.lastSeenX = was.x; t.lastSeenZ = was.z; t.lastSeenT = nowS; }
@@ -93,10 +96,11 @@ function botEyes(t, dt, nowS) {
     if (casualOn()) tacScan(t, nowS);
     // hedefi durup dururken değiştirmez: görünmüyorsa ya da çok daha yakında biri çıktıysa değişir
     if (now && (!was || (was.key !== now.key && (!was.see || now.d < was.d * 0.45)))) {
-      var ready = Math.abs(yawOff(t, now.x, now.z)) < 0.25 ? 0.55 : 1;                                     // zaten oraya bakıyorsa, hele yerinde bekliyorsa daha hızlı
-      t.reactAt = nowS + (BOT_REACT[botDifficulty] || 0.45) * ready * (botHolds(t) ? 0.6 : t.velX * t.velX + t.velZ * t.velZ > 6 ? 1.3 : 1) * (0.8 + Math.random() * 0.5);      // koşarken yakalanan geç toparlar
+      var ready = Math.abs(yawOff(t, now.x, now.z)) < 0.25 ? 0.8 : 1;                                     // zaten oraya bakıyorsa, hele yerinde bekliyorsa daha hızlı
+      t.reactAt = nowS + (BOT_REACT[botDifficulty] || 0.55) * ready * (botHolds(t) ? 0.85 : t.velX * t.velX + t.velZ * t.velZ > 6 ? 1.3 : 1) * (0.85 + Math.random() * 0.45);      // koşarken yakalanan geç toparlar
       t.fightT = nowS; t.burstLeft = 0;
       t.target = now;
+      botAimNew(t, now);
     }
   }
   return t.target;
@@ -182,7 +186,7 @@ function botEntry(t, x, z, nowS) {
 function botWatch(t, x, z, rate, dt, nowS) {
   var e = botEntry(t, x, z, nowS), p = t.group.position;
   if (!e) return false;
-  var a = Math.atan2(-(e.x - p.x), -(e.z - p.z)) + Math.sin(nowS * 0.9 + t.seed * 7) * 0.05;
+  var a = Math.atan2(-(e.x - p.x), -(e.z - p.z)) + Math.sin(nowS * 0.9 + t.seed * 7) * (botDifficulty === 'hard' ? 0.05 : 0.1);
   turnTo(t, p.x - Math.sin(a) * 5, p.z - Math.cos(a) * 5, rate, dt);
   return true;
 }
