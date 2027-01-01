@@ -157,5 +157,6 @@ function loadMap(id) {
   rebuildMapSpawns();
   if (typeof respawn === 'function') respawn();
   rebuildHittables();
+  if (typeof buildSurfaces === 'function') buildSurfaces();      // mermi izinin yüzey türü: game/effects/surfaces.js
   if (typeof updateMapHud === 'function') updateMapHud();
 }

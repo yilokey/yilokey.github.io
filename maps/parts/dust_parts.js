@@ -28,7 +28,7 @@
     var walkable = K.walkable, bins = {}, lamps = [], roofs = [], masses = [], H = K.WALL_H, T = K.WALL_T, FW = 9.2, ARCH = 3.05;
     function lam(o) { var m = new THREE.MeshLambertMaterial(o); m.vertexColors = true; m.shadowSide = THREE.DoubleSide; return m; }
     var M = {
-      facade: lam({ map: K.texFacade }), blocks: lam({ map: K.texBlocks }), flat: lam({ map: K.texGrain }), wood: lam({ map: K.texPlanks }), bag: lam({ map: K.texSandbag }),
+      facade: lam({ map: K.texFacade }), blocks: lam({ map: K.texBlocks }), flat: lam({ map: K.texGrain }), steel: lam({ map: K.texGrain, userData: { hole: 'metal' } }), wood: lam({ map: K.texPlanks }), bag: lam({ map: K.texSandbag }),
       cloth: lam({ map: K.texGrain, side: THREE.DoubleSide }), leaf: lam({ map: K.texFrond, side: THREE.DoubleSide, alphaTest: 0.4 }),
       sand: lam({ map: K.texSandFloor }), pave: lam({ map: K.texPaving, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
       patch: lam({ map: K.texPatch, alphaTest: 0.5 }), dirt: lam({ map: K.texDirt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }),
@@ -206,7 +206,7 @@
     // araba: x,z,w,d taban kutusu (w uzunluk), önü batıya bakar. Kaput siper olur, kabin daha yüksek
     function car(x, z, w, d, color) {
       var cz = z + d / 2, f = w / 4.2, R = 0.43, xf = w * 0.2, xr = w * 0.8, dusty = function (px, y) { return mix(color, 0xc9ae80, Math.max(0.10, Math.min(0.72, 0.86 - y))); };
-      function ext(s, depth, bevel, c) { var g = new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 10 }); g.translate(x, 0, cz - depth / 2 + bevel); geo('u', 'flat', g, c); g = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: false, curveSegments: 2 }); g.translate(x, 0, cz - depth / 2); hit(g); }
+      function ext(s, depth, bevel, c) { var g = new THREE.ExtrudeGeometry(s, { depth: depth - bevel * 2, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 10 }); g.translate(x, 0, cz - depth / 2 + bevel); geo('u', 'steel', g, c); g = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: false, curveSegments: 2 }); g.translate(x, 0, cz - depth / 2); hit(g); }
       var s = new THREE.Shape();
       s.moveTo(0.05, 0.30); s.lineTo(0, 0.44); s.lineTo(0.02, 0.70); s.quadraticCurveTo(0.05, 0.82, 0.22, 0.85); s.lineTo(w * 0.29, 0.94); s.lineTo(w * 0.80, 0.97); s.lineTo(w - 0.14, 0.92); s.quadraticCurveTo(w, 0.90, w, 0.72); s.lineTo(w - 0.02, 0.42); s.lineTo(w - 0.08, 0.32);
       s.lineTo(xr + R, 0.32); s.absarc(xr, 0.34, R, 0, Math.PI, false); s.lineTo(xf + R, 0.30); s.absarc(xf, 0.34, R, 0, Math.PI, false); s.lineTo(0.05, 0.30);
@@ -214,30 +214,30 @@
       s = new THREE.Shape(); s.moveTo(w * 0.285, 0.93); s.lineTo(w * 0.40, 1.44); s.quadraticCurveTo(w * 0.42, 1.52, w * 0.47, 1.53); s.lineTo(w * 0.70, 1.52); s.quadraticCurveTo(w * 0.74, 1.51, w * 0.76, 1.44); s.lineTo(w * 0.83, 0.95); s.lineTo(w * 0.285, 0.93);
       ext(s, d * 0.86, 0.06, function (px, y) { return mix(color, 0xc9ae80, y > 1.5 ? 0.34 : 0.12); });
       // camlar: kabinin yüzeyinden bir parmak dışarıda
-      var b = bin('d', 'flat'), hz = d * 0.43 + 0.004, g0 = C(0x1f2a2e), g1 = C(0x55656a), zero = [[0, 0], [1, 0], [1, 1], [0, 1]];
+      var b = bin('d', 'steel'), hz = d * 0.43 + 0.004, g0 = C(0x1f2a2e), g1 = C(0x55656a), zero = [[0, 0], [1, 0], [1, 1], [0, 1]];
       [1, -1].forEach(function (k) {
         [[0.345, 0.525, 0.43, 0.525], [0.555, 0.775, 0.555, 0.735]].forEach(function (q) { quad(b, [[x + w * q[0], 1.0, cz + k * hz], [x + w * q[1], 1.0, cz + k * hz], [x + w * q[3], 1.42, cz + k * hz], [x + w * q[2], 1.42, cz + k * hz]], [0, 0, k], zero, [g0, g0, g1, g1]); });
-        [0.335, 0.54, 0.775].forEach(function (q) { box('d', 'flat', 0.014, 0.44, 0.012, x + w * q, 0.71, cz + k * (d / 2 + 0.001), 1, mul(color, 0.35)); });
-        box('d', 'flat', w * 0.60, 0.03, 0.03, x + w * 0.5, 0.80, cz + k * (d / 2 + 0.008), 1, 0x9c9a92);
-        [0.49, 0.72].forEach(function (q) { box('d', 'flat', 0.15, 0.03, 0.035, x + w * q, 0.88, cz + k * (d / 2 + 0.012), 1, 0xb9b6ac); });
-        box('d', 'flat', 0.10, 0.11, 0.17, x + w * 0.335, 1.03, cz + k * (d * 0.43 + 0.12), 1, 0x2a2a2a);
+        [0.335, 0.54, 0.775].forEach(function (q) { box('d', 'steel', 0.014, 0.44, 0.012, x + w * q, 0.71, cz + k * (d / 2 + 0.001), 1, mul(color, 0.35)); });
+        box('d', 'steel', w * 0.60, 0.03, 0.03, x + w * 0.5, 0.80, cz + k * (d / 2 + 0.008), 1, 0x9c9a92);
+        [0.49, 0.72].forEach(function (q) { box('d', 'steel', 0.15, 0.03, 0.035, x + w * q, 0.88, cz + k * (d / 2 + 0.012), 1, 0xb9b6ac); });
+        box('d', 'steel', 0.10, 0.11, 0.17, x + w * 0.335, 1.03, cz + k * (d * 0.43 + 0.12), 1, 0x2a2a2a);
         [xf, xr].forEach(function (p) {
-          var y = 0.34, zc = cz + k * (d / 2 - 0.13), g = new THREE.CylinderGeometry(0.34, 0.34, 0.21, 20); h = new THREE.CylinderGeometry(0.34, 0.34, 0.21, 8); h.rotateX(Math.PI / 2); h.translate(x + p, y, zc); hit(h); g.rotateX(Math.PI / 2); g.translate(x + p, y, zc); geo('u', 'flat', g, function (a, h) { return mix(0x24211e, 0x7c6a4e, h < 0.1 ? 0.6 : 0.16); });
-          g = new THREE.CylinderGeometry(0.205, 0.205, 0.22, 16); g.rotateX(Math.PI / 2); g.translate(x + p, y, zc + k * 0.004); geo('d', 'flat', g, 0x8e8a80);
-          g = new THREE.CylinderGeometry(0.075, 0.09, 0.25, 12); g.rotateX(Math.PI / 2); g.translate(x + p, y, zc + k * 0.008); geo('d', 'flat', g, 0x57534c);
-          for (var i = 0; i < 6; i++) box('d', 'flat', 0.035, 0.035, 0.225, x + p + Math.cos(i * 1.047) * 0.145, y + Math.sin(i * 1.047) * 0.145, zc + k * 0.006, 1, 0x3b3935);
+          var y = 0.34, zc = cz + k * (d / 2 - 0.13), g = new THREE.CylinderGeometry(0.34, 0.34, 0.21, 20); h = new THREE.CylinderGeometry(0.34, 0.34, 0.21, 8); h.rotateX(Math.PI / 2); h.translate(x + p, y, zc); hit(h); g.rotateX(Math.PI / 2); g.translate(x + p, y, zc); geo('u', 'steel', g, function (a, h) { return mix(0x24211e, 0x7c6a4e, h < 0.1 ? 0.6 : 0.16); });
+          g = new THREE.CylinderGeometry(0.205, 0.205, 0.22, 16); g.rotateX(Math.PI / 2); g.translate(x + p, y, zc + k * 0.004); geo('d', 'steel', g, 0x8e8a80);
+          g = new THREE.CylinderGeometry(0.075, 0.09, 0.25, 12); g.rotateX(Math.PI / 2); g.translate(x + p, y, zc + k * 0.008); geo('d', 'steel', g, 0x57534c);
+          for (var i = 0; i < 6; i++) box('d', 'steel', 0.035, 0.035, 0.225, x + p + Math.cos(i * 1.047) * 0.145, y + Math.sin(i * 1.047) * 0.145, zc + k * 0.006, 1, 0x3b3935);
         });
-        var h = new THREE.CylinderGeometry(0.105, 0.105, 0.05, 14); h.rotateZ(Math.PI / 2); h.translate(x + 0.005, 0.63, cz + k * d * 0.34); geo('d', 'flat', h, 0xe6e2d2);
-        box('d', 'flat', 0.04, 0.13, 0.24, x + w - 0.012, 0.70, cz + k * d * 0.37, 1, 0x8c2a20);
+        var h = new THREE.CylinderGeometry(0.105, 0.105, 0.05, 14); h.rotateZ(Math.PI / 2); h.translate(x + 0.005, 0.63, cz + k * d * 0.34); geo('d', 'steel', h, 0xe6e2d2);
+        box('d', 'steel', 0.04, 0.13, 0.24, x + w - 0.012, 0.70, cz + k * d * 0.37, 1, 0x8c2a20);
       });
       [[0.292, 0.398, 1], [0.826, 0.762, -1]].forEach(function (q) {     // ön ve arka cam
         var k = q[2], x0 = x + w * q[0] - k * 0.012, x1 = x + w * q[1] - k * 0.012, zz = d * 0.355;
         quad(b, [[x0 + (x1 - x0) * 0.12, 1.0, cz - zz], [x0 + (x1 - x0) * 0.12, 1.0, cz + zz], [x1, 1.43, cz + zz * 0.94], [x1, 1.43, cz - zz * 0.94]], [-k * 0.77, 0.63, 0], zero, [g0, g0, g1, g1]);
       });
-      box('d', 'flat', 0.03, 0.15, d * 0.46, x + 0.004, 0.62, cz, 1, 0x35332f);
-      for (var i = 0; i < 4; i++) box('d', 'flat', 0.035, 0.014, d * 0.45, x + 0.001, 0.57 + i * 0.035, cz, 1, 0xa7a49a);
-      [[0.0, 1], [w, -1]].forEach(function (q) { box('d', 'flat', 0.12, 0.13, d * 0.97, x + q[0], 0.41, cz, 1, 0x9a978d); box('d', 'flat', 0.02, 0.11, 0.42, x + q[0] - q[1] * 0.066, 0.42, cz, 1, 0xd9d2bd); });
-      box('d', 'flat', w * 0.9, 0.12, d * 0.8, x + w / 2, 0.29, cz, 1, 0x1c1a18);
+      box('d', 'steel', 0.03, 0.15, d * 0.46, x + 0.004, 0.62, cz, 1, 0x35332f);
+      for (var i = 0; i < 4; i++) box('d', 'steel', 0.035, 0.014, d * 0.45, x + 0.001, 0.57 + i * 0.035, cz, 1, 0xa7a49a);
+      [[0.0, 1], [w, -1]].forEach(function (q) { box('d', 'steel', 0.12, 0.13, d * 0.97, x + q[0], 0.41, cz, 1, 0x9a978d); box('d', 'steel', 0.02, 0.11, 0.42, x + q[0] - q[1] * 0.066, 0.42, cz, 1, 0xd9d2bd); });
+      box('d', 'steel', w * 0.9, 0.12, d * 0.8, x + w / 2, 0.29, cz, 1, 0x1c1a18);
       solid(x, x + w, z, z + d, 0, 0.97); solid(x + w * 0.29, x + w * 0.81, z + 0.1, z + d - 0.1, 0.97, 1.55);
     }
 
@@ -354,9 +354,9 @@
     // dükkân kepengi: oluklu sac, üstünde sarma kutusu
     function rollerOn(f, u, w, Z, tone) {
       var h = 2.35, n = 15, i, tr = mul(Z.trim, 0.94);
-      for (i = 0; i < n; i++) on(f, 'flat', u, w, (i + 0.5) * h / n, h / n - 0.012, 0.035 + (i % 2) * 0.014, 0.002, mul(tone, i ? 0.95 + (i % 3) * 0.04 : 0.7));
+      for (i = 0; i < n; i++) on(f, 'steel', u, w, (i + 0.5) * h / n, h / n - 0.012, 0.035 + (i % 2) * 0.014, 0.002, mul(tone, i ? 0.95 + (i % 3) * 0.04 : 0.7));
       plate(f, u, w, h / 2, h, 0.003, 0x2a251f, 0x2a251f);
-      on(f, 'flat', u, w + 0.22, h + 0.15, 0.3, 0.15, 0, mul(tone, 0.82));
+      on(f, 'steel', u, w + 0.22, h + 0.15, 0.3, 0.15, 0, mul(tone, 0.82));
       [-1, 1].forEach(function (k) { on(f, 'flat', u + k * (w / 2 + 0.07), 0.14, h / 2, h, 0.09, 0, tr); });
     }
     // çizgili tente
@@ -386,9 +386,9 @@
       on(f, 'flat', u, w + 0.4, 0.33, 0.1, 0.12, 0, mul(Z.trim, 0.92));
     }
     function pipeOn(f, u, y0, y1, c) {
-      var g = new THREE.CylinderGeometry(0.045, 0.045, y1 - y0, 7, 1, true); stick(f, 'flat', g, u, (y0 + y1) / 2, 0.075, c);
-      for (var y = y0 + 0.4; y < y1; y += 1.35) on(f, 'flat', u, 0.15, y, 0.045, 0.125, 0, mul(c, 0.75));
-      on(f, 'flat', u, 0.10, y0 + 0.02, 0.10, 0.17, 0.02, mul(c, 0.9));
+      var g = new THREE.CylinderGeometry(0.045, 0.045, y1 - y0, 7, 1, true); stick(f, 'steel', g, u, (y0 + y1) / 2, 0.075, c);
+      for (var y = y0 + 0.4; y < y1; y += 1.35) on(f, 'steel', u, 0.15, y, 0.045, 0.125, 0, mul(c, 0.75));
+      on(f, 'steel', u, 0.10, y0 + 0.02, 0.10, 0.17, 0.02, mul(c, 0.9));
     }
 
     // kenarları 7-14 metrelik binalara böler
@@ -497,7 +497,7 @@
         else if (hash(l.id, i * 3) < 0.4) { plate(l, u, 0.5, 3.35, 0.3, 0.012, 0x2c2620, 0x15120f); for (var k = 0; k < 4; k++) on(l, 'flat', u, 0.56, 3.24 + k * 0.075, 0.025, 0.045, 0, mul(l.Z.trim, 0.85)); }
       }
       if (len > 5 && free(l.b - 0.5) && r() < 0.42) pipeOn(l, l.b - 0.42 - (l.c1 < 0 ? 0.5 : 0), 0.12, H + (l.up ? l.up : 0) - 0.1, r() < 0.5 ? 0x8a7a62 : 0x7a4d34);
-      if (n && len > 6 && r() < 0.3 && free(s + 0.25)) { on(l, 'flat', s + 0.12, 0.42, 1.55, 0.56, 0.14, 0, 0x8e9184); on(l, 'flat', s + 0.12, 0.36, 1.55, 0.02, 0.15, 0, 0x4d4f47); on(l, 'flat', s + 0.12, 0.04, 3.1, 2.55, 0.035, 0, 0x5a554b); }
+      if (n && len > 6 && r() < 0.3 && free(s + 0.25)) { on(l, 'steel', s + 0.12, 0.42, 1.55, 0.56, 0.14, 0, 0x8e9184); on(l, 'steel', s + 0.12, 0.36, 1.55, 0.02, 0.15, 0, 0x4d4f47); on(l, 'steel', s + 0.12, 0.04, 3.1, 2.55, 0.035, 0, 0x5a554b); }
     }
 
     // zemin rengi: duvar dibi koyu, aralarda yumuşak lekeler

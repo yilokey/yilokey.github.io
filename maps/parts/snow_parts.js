@@ -27,7 +27,7 @@
       B.quad(k, 'snow', [[x0, y, z0], [x0, y, z1], [a, y + t, f], [a, y + t, e]], [-0.8, 0.6, 0], null, s); B.quad(k, 'snow', [[x1, y, z0], [x1, y, z1], [c, y + t, f], [c, y + t, e]], [0.8, 0.6, 0], null, s);
     }
     function icicle(x, y, z, l) { B.cyl('d', 'flat', 0.003, 0.03, l, x, y - l / 2, z, 0xd3e4ef, 4, true); }
-    function wheel(x, y, z, r, w, c) { var g = new THREE.CylinderGeometry(r, r, w, 14); g.rotateZ(Math.PI / 2); g.translate(x, y, z); B.geo('d', 'flat', g, c || IRON); }
+    function wheel(x, y, z, r, w, c) { var g = new THREE.CylinderGeometry(r, r, w, 14); g.rotateZ(Math.PI / 2); g.translate(x, y, z); B.geo('d', 'steel', g, c || IRON); }
     function roofAt(x, z) { for (var i = 0; i < st.roofs.length; i++) { var r = st.roofs[i]; if (x > r.x && x < r.x + r.w && z > r.z && z < r.z + r.d) return r; } return null; }
     function zoneAt(x, z) { for (var i = st.zones.length - 1; i >= 0; i--) { var r = st.zones[i]; if (x > r.x && x < r.x + r.w && z > r.z && z < r.z + r.d) return r; } return { wall: 'town', floor: 'snow' }; }
 
@@ -50,34 +50,34 @@
 
     // ---------- demiryolu (kuzey-güney) ----------
     function track(x, z, len) {
-      var i, n = Math.round(len / 0.75); [-0.72, 0.72].forEach(function (q) { B.box('d', 'flat', 0.07, 0.1, len, x + q, 0.05, z + len / 2, 0x7a7470); });
+      var i, n = Math.round(len / 0.75); [-0.72, 0.72].forEach(function (q) { B.box('d', 'steel', 0.07, 0.1, len, x + q, 0.05, z + len / 2, 0x7a7470); });
       for (i = 0; i < n; i++) { var h = B.hash(x + i, z); B.box('d', 'wood', 2.3, 0.05, 0.2, x, 0.012 + h * 0.012, z + (i + 0.5) * len / n, B.mix(0x6d5846, SHADE, h * 0.55)); }
     }
     // x orta, z kuzey ucu. kind: box kapalı vagon, tank tanker, flat tomruk yüklü
     function wagon(x, z, len, kind, color) {
       var w = 2.7, hw = w / 2, z1 = z + len, cz = z + len / 2, i, n, h = kind === 'flat' ? 2.0 : 3.55, c = color || 0x77806f;
-      B.box('u', 'flat', 2.3, 0.34, len - 0.2, x, 0.72, cz, IRON); B.box('d', 'flat', 2.5, 0.1, len, x, 0.92, cz, B.mul(IRON, 1.3));
-      [z + 1.1, z + 2.5, z1 - 2.5, z1 - 1.1].forEach(function (q) { [-0.78, 0.78].forEach(function (p) { wheel(x + p, 0.46, q, 0.42, 0.12); wheel(x + p * 1.1, 0.46, q, 0.14, 0.1, 0x6b6f72); }); B.box('d', 'flat', 1.5, 0.1, 0.1, x, 0.46, q, IRON); });
-      [z, z1].forEach(function (q, k) { [-0.8, 0.8].forEach(function (p) { B.box('d', 'flat', 0.3, 0.3, 0.16, x + p, 0.8, q + (k ? 0.06 : -0.06), 0x55595c); }); B.box('d', 'flat', 0.14, 0.14, 0.3, x, 0.76, q + (k ? 0.1 : -0.1), IRON); });
+      B.box('u', 'steel', 2.3, 0.34, len - 0.2, x, 0.72, cz, IRON); B.box('d', 'steel', 2.5, 0.1, len, x, 0.92, cz, B.mul(IRON, 1.3));
+      [z + 1.1, z + 2.5, z1 - 2.5, z1 - 1.1].forEach(function (q) { [-0.78, 0.78].forEach(function (p) { wheel(x + p, 0.46, q, 0.42, 0.12); wheel(x + p * 1.1, 0.46, q, 0.14, 0.1, 0x6b6f72); }); B.box('d', 'steel', 1.5, 0.1, 0.1, x, 0.46, q, IRON); });
+      [z, z1].forEach(function (q, k) { [-0.8, 0.8].forEach(function (p) { B.box('d', 'steel', 0.3, 0.3, 0.16, x + p, 0.8, q + (k ? 0.06 : -0.06), 0x55595c); }); B.box('d', 'steel', 0.14, 0.14, 0.3, x, 0.76, q + (k ? 0.1 : -0.1), IRON); });
       pillow(x - hw * 0.9, x + hw * 0.9, z + 0.2, z1 - 0.2, 0, 0.3);
       if (kind === 'tank') {
         var g = new THREE.CylinderGeometry(1.14, 1.14, len - 0.7, 22); g.rotateX(Math.PI / 2); g.translate(x, 2.16, cz); B.geo('u', 'sheet', g, c);
         [z + 0.35, z1 - 0.35].forEach(function (q, k) { var s = new THREE.SphereGeometry(1.14, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2); s.scale(1, 0.22, 1); s.rotateX(k ? Math.PI / 2 : -Math.PI / 2); s.translate(x, 2.16, q); B.geo('u', 'sheet', s, B.mul(c, 0.92)); });
-        n = Math.round(len / 1.8); for (i = 1; i < n; i++) { g = new THREE.CylinderGeometry(1.17, 1.17, 0.08, 22, 1, true); g.rotateX(Math.PI / 2); g.translate(x, 2.16, z + i * len / n); B.geo('d', 'flat', g, B.mul(c, 0.7)); }
+        n = Math.round(len / 1.8); for (i = 1; i < n; i++) { g = new THREE.CylinderGeometry(1.17, 1.17, 0.08, 22, 1, true); g.rotateX(Math.PI / 2); g.translate(x, 2.16, z + i * len / n); B.geo('d', 'steel', g, B.mul(c, 0.7)); }
         g = new THREE.CylinderGeometry(1.2, 1.2, len - 0.7, 12, 1, true, -0.85, 1.7); g.rotateX(-Math.PI / 2); g.rotateZ(Math.PI); g.scale(1, 1, 1); g.computeBoundingBox(); if (g.boundingBox.max.y < 1) g.rotateZ(Math.PI); g.translate(x, 2.18, cz); B.geo('d', 'snow', g, SNOW);
         B.cyl('u', 'sheet', 0.42, 0.42, 0.4, x, 3.4, cz, c, 14); pillow(x - 0.36, x + 0.36, cz - 0.36, cz + 0.36, 3.6, 0.1);
-        [-0.95, 0.95].forEach(function (p) { for (i = 0; i < 4; i++) B.box('d', 'flat', 0.16, 0.6, 0.2, x + p * 0.75, 1.15, z + 0.9 + i * (len - 1.8) / 3, IRON); });
-        [-1, 1].forEach(function (s) { [-0.2, 0.2].forEach(function (q) { B.box('d', 'flat', 0.04, 2.3, 0.04, x + s * 1.24, 2.1, cz + q, IRON); }); for (i = 0; i < 7; i++) B.box('d', 'flat', 0.04, 0.04, 0.4, x + s * 1.24, 1.1 + i * 0.32, cz, IRON); });
+        [-0.95, 0.95].forEach(function (p) { for (i = 0; i < 4; i++) B.box('d', 'steel', 0.16, 0.6, 0.2, x + p * 0.75, 1.15, z + 0.9 + i * (len - 1.8) / 3, IRON); });
+        [-1, 1].forEach(function (s) { [-0.2, 0.2].forEach(function (q) { B.box('d', 'steel', 0.04, 2.3, 0.04, x + s * 1.24, 2.1, cz + q, IRON); }); for (i = 0; i < 7; i++) B.box('d', 'steel', 0.04, 0.04, 0.4, x + s * 1.24, 1.1 + i * 0.32, cz, IRON); });
       } else if (kind === 'flat') {
         B.box('u', 'wood', w, 0.12, len, x, 1.02, cz, 0x7d6650); var rows = [5, 4, 3], y = 1.08;
         rows.forEach(function (m, r) { for (i = 0; i < m; i++) { var R = 0.235, lg = new THREE.CylinderGeometry(R * (0.92 + B.hash(i, r) * 0.1), R, len - 0.5 - B.hash(r, i) * 0.4, 9), px = x + (i - (m - 1) / 2) * 0.49, py = y + R + r * 0.41; lg.rotateX(Math.PI / 2); lg.translate(px, py, cz); (function (px, py, L) { B.geo('u', 'wood', lg, function (a, b, q) { return Math.abs(q - cz) > L ? 0xb78f60 : b > py + 0.14 ? SNOW : 0x6d5644; }); })(px, py, len / 2 - 0.5); } });
-        for (i = 0; i < 4; i++) [-1, 1].forEach(function (s) { B.box('d', 'flat', 0.09, 1.25, 0.09, x + s * (hw - 0.06), 1.6, z + 0.7 + i * (len - 1.4) / 3, IRON); });
+        for (i = 0; i < 4; i++) [-1, 1].forEach(function (s) { B.box('d', 'steel', 0.09, 1.25, 0.09, x + s * (hw - 0.06), 1.6, z + 0.7 + i * (len - 1.4) / 3, IRON); });
       } else {
         B.box('u', 'wood', w, 2.45, len, x, 2.2, cz, c); n = Math.round(len / 1.25);
-        for (i = 0; i <= n; i++) [-1, 1].forEach(function (s) { B.box('d', 'flat', 0.07, 2.45, 0.1, x + s * (hw + 0.02), 2.2, z + Math.max(0.06, Math.min(len - 0.06, i * len / n)), B.mul(c, 0.55)); });
-        [-1, 1].forEach(function (s) { [1.02, 3.38].forEach(function (y) { B.box('d', 'flat', 0.08, 0.12, len, x + s * (hw + 0.02), y, cz, B.mul(c, 0.55)); }); B.box('d', 'wood', 0.09, 2.15, 2.1, x + s * (hw + 0.05), 2.15, cz, B.mul(c, 0.82)); B.box('d', 'flat', 0.1, 0.07, 4.2, x + s * (hw + 0.08), 3.27, cz, IRON); B.box('d', 'flat', 0.06, 0.4, 0.06, x + s * (hw + 0.13), 1.9, cz + 0.8, 0x9a9c98); });
-        [z, z1].forEach(function (q, k) { [-0.9, 0, 0.9].forEach(function (p) { B.box('d', 'flat', 0.1, 2.45, 0.07, x + p, 2.2, q + (k ? 0.02 : -0.02), B.mul(c, 0.55)); }); });
-        B.box('u', 'flat', w + 0.16, 0.1, len + 0.14, x, 3.46, cz, B.mul(c, 0.5)); pillow(x - hw - 0.08, x + hw + 0.08, z - 0.07, z1 + 0.07, 3.5, 0.26, 'u');
+        for (i = 0; i <= n; i++) [-1, 1].forEach(function (s) { B.box('d', 'steel', 0.07, 2.45, 0.1, x + s * (hw + 0.02), 2.2, z + Math.max(0.06, Math.min(len - 0.06, i * len / n)), B.mul(c, 0.55)); });
+        [-1, 1].forEach(function (s) { [1.02, 3.38].forEach(function (y) { B.box('d', 'steel', 0.08, 0.12, len, x + s * (hw + 0.02), y, cz, B.mul(c, 0.55)); }); B.box('d', 'wood', 0.09, 2.15, 2.1, x + s * (hw + 0.05), 2.15, cz, B.mul(c, 0.82)); B.box('d', 'steel', 0.1, 0.07, 4.2, x + s * (hw + 0.08), 3.27, cz, IRON); B.box('d', 'steel', 0.06, 0.4, 0.06, x + s * (hw + 0.13), 1.9, cz + 0.8, 0x9a9c98); });
+        [z, z1].forEach(function (q, k) { [-0.9, 0, 0.9].forEach(function (p) { B.box('d', 'steel', 0.1, 2.45, 0.07, x + p, 2.2, q + (k ? 0.02 : -0.02), B.mul(c, 0.55)); }); });
+        B.box('u', 'steel', w + 0.16, 0.1, len + 0.14, x, 3.46, cz, B.mul(c, 0.5)); pillow(x - hw - 0.08, x + hw + 0.08, z - 0.07, z1 + 0.07, 3.5, 0.26, 'u');
         for (i = 0; i < len * 2; i++) if (B.hash(i, x + z) < 0.4) icicle(x + (i % 2 ? 1 : -1) * (hw + 0.07), 3.44, z + (i + 0.5) / 2, 0.12 + B.hash(z, i) * 0.26);
       }
       block(x - hw, x + hw, z, z1, h);
@@ -91,9 +91,9 @@
       [z + 0.05, z + d - 0.05].forEach(function (q) { B.box('d', 'wood', w, 0.32, 0.08, cx, y + 0.02, q, PINE); });
       for (i = 0; i <= n; i++) {
         var pz = z + 0.6 + i * (d - 1.2) / n; B.box('u', 'wood', 0.24, y, 0.24, cx, y / 2, pz, PINE); B.box('d', 'stone', 0.4, 0.36, 0.4, cx, 0.18, pz, STONE); B.box('d', 'wood', w - 0.2, 0.16, 0.14, cx, y - 0.06, pz, 0x6d5644);
-        [-1, 1].forEach(function (s) { B.rod('d', 'flat', [cx + s * 0.1, y - 0.95, pz], [cx + s * Math.min(1.3, w / 2 - 0.2), y - 0.12, pz], 0.05, PINE, 5); });
+        [-1, 1].forEach(function (s) { B.rod('d', 'steel', [cx + s * 0.1, y - 0.95, pz], [cx + s * Math.min(1.3, w / 2 - 0.2), y - 0.12, pz], 0.05, PINE, 5); });
         block(cx - 0.16, cx + 0.16, pz - 0.16, pz + 0.16, y);
-        if (i < n) { var lz = pz + (d - 1.2) / n / 2; B.box('d', 'flat', 0.3, 0.05, 0.3, cx, y - 0.1, lz, IRON); B.box('d', 'glow', 0.17, 0.2, 0.17, cx, y - 0.22, lz, WARM); }
+        if (i < n) { var lz = pz + (d - 1.2) / n / 2; B.box('d', 'steel', 0.3, 0.05, 0.3, cx, y - 0.1, lz, IRON); B.box('d', 'glow', 0.17, 0.2, 0.17, cx, y - 0.22, lz, WARM); }
       }
     }
 
@@ -101,18 +101,18 @@
     function bus(x, z, kind) {
       var len = kind === 'van' ? 4.6 : 6.8, w = 2.2, h = kind === 'van' ? 2.05 : 2.55, c = kind === 'fire' ? TEAM.red : kind === 'bus' ? TEAM.blue : 0x7b8579, cz = z + w / 2, x1 = x + len, i, cab = kind === 'fire' ? 2.2 : 0, s, lo = B.mul(c, 0.55);
       s = new THREE.Shape(); s.moveTo(x, 0.42); s.lineTo(x1 - 0.05, 0.42); s.lineTo(x1, 0.6); s.lineTo(x1, 1.25); s.lineTo(x1 - 0.28, h - 0.12); s.lineTo(x1 - 0.42, h); s.lineTo(x + 0.12, h); s.lineTo(x, h - 0.12); s.lineTo(x, 0.42);
-      B.extrude('u', 'flat', s, w, function (px, y) { return y < 0.62 ? lo : c; }, function (g) { g.translate(0, 0, z); });
+      B.extrude('u', 'steel', s, w, function (px, y) { return y < 0.62 ? lo : c; }, function (g) { g.translate(0, 0, z); });
       [z - 0.012, z + w + 0.012].forEach(function (q, k) {
         var dir = k ? 1 : -1, a = kind === 'fire' ? x1 - cab : x + 0.25, b = x1 - 0.55, m = kind === 'fire' ? 1 : kind === 'van' ? 2 : 5, t = (b - a) / m;
-        for (i = 0; i < m; i++) B.quad('d', 'flat', [[a + i * t + 0.05, 1.3, q], [a + (i + 1) * t - 0.05, 1.3, q], [a + (i + 1) * t - 0.05, h - 0.35, q], [a + i * t + 0.05, h - 0.35, q]], [0, 0, dir], null, [B.C(0x1e262b), B.C(0x1e262b), B.C(0x6d828e), B.C(0x5b707c)]);
-        B.box('d', 'flat', len - 0.1, 0.09, 0.03, x + len / 2, 1.14, q, 0xcfc9bb);
-        if (kind === 'fire') for (i = 0; i < 3; i++) { B.box('d', 'sheet', 1.3, 1.1, 0.04, x + 0.85 + i * 1.42, 1.75, q, 0xa9aeb0); B.box('d', 'flat', 0.3, 0.05, 0.05, x + 0.85 + i * 1.42, 1.3, q + dir * 0.02, IRON); }
-        [x + len * 0.2, x + len * 0.78].forEach(function (p) { [[0.5, 0.2, 0x24282b], [0.24, 0.24, 0x8c9092]].forEach(function (r) { var g = new THREE.CylinderGeometry(r[0], r[0], r[1], 16); g.rotateX(Math.PI / 2); g.translate(p, 0.5, q - dir * 0.08); B.geo('u', 'flat', g, r[2]); }); });
+        for (i = 0; i < m; i++) B.quad('d', 'steel', [[a + i * t + 0.05, 1.3, q], [a + (i + 1) * t - 0.05, 1.3, q], [a + (i + 1) * t - 0.05, h - 0.35, q], [a + i * t + 0.05, h - 0.35, q]], [0, 0, dir], null, [B.C(0x1e262b), B.C(0x1e262b), B.C(0x6d828e), B.C(0x5b707c)]);
+        B.box('d', 'steel', len - 0.1, 0.09, 0.03, x + len / 2, 1.14, q, 0xcfc9bb);
+        if (kind === 'fire') for (i = 0; i < 3; i++) { B.box('d', 'sheet', 1.3, 1.1, 0.04, x + 0.85 + i * 1.42, 1.75, q, 0xa9aeb0); B.box('d', 'steel', 0.3, 0.05, 0.05, x + 0.85 + i * 1.42, 1.3, q + dir * 0.02, IRON); }
+        [x + len * 0.2, x + len * 0.78].forEach(function (p) { [[0.5, 0.2, 0x24282b], [0.24, 0.24, 0x8c9092]].forEach(function (r) { var g = new THREE.CylinderGeometry(r[0], r[0], r[1], 16); g.rotateX(Math.PI / 2); g.translate(p, 0.5, q - dir * 0.08); B.geo('u', 'steel', g, r[2]); }); });
       });
-      B.quad('d', 'flat', [[x1 + 0.012, 1.3, z + 0.15], [x1 + 0.012, 1.3, z + w - 0.15], [x1 - 0.245, h - 0.22, z + w - 0.2], [x1 - 0.245, h - 0.22, z + 0.2]], [0.97, 0.2, 0], null, [B.C(0x1e262b), B.C(0x1e262b), B.C(0x7d929e), B.C(0x6d828e)]);
-      B.box('d', 'flat', 0.14, 0.24, w + 0.06, x1 + 0.02, 0.52, cz, IRON); B.box('d', 'flat', 0.12, 0.24, w, x - 0.02, 0.52, cz, IRON); [-0.75, 0.75].forEach(function (q) { B.box('d', 'glow', 0.05, 0.17, 0.24, x1 + 0.01, 0.86, cz + q, 0xefe6cf); B.box('d', 'flat', 0.05, 0.22, 0.12, x - 0.01, 0.95, cz + q, 0x8a3328); });
+      B.quad('d', 'steel', [[x1 + 0.012, 1.3, z + 0.15], [x1 + 0.012, 1.3, z + w - 0.15], [x1 - 0.245, h - 0.22, z + w - 0.2], [x1 - 0.245, h - 0.22, z + 0.2]], [0.97, 0.2, 0], null, [B.C(0x1e262b), B.C(0x1e262b), B.C(0x7d929e), B.C(0x6d828e)]);
+      B.box('d', 'steel', 0.14, 0.24, w + 0.06, x1 + 0.02, 0.52, cz, IRON); B.box('d', 'steel', 0.12, 0.24, w, x - 0.02, 0.52, cz, IRON); [-0.75, 0.75].forEach(function (q) { B.box('d', 'glow', 0.05, 0.17, 0.24, x1 + 0.01, 0.86, cz + q, 0xefe6cf); B.box('d', 'steel', 0.05, 0.22, 0.12, x - 0.01, 0.95, cz + q, 0x8a3328); });
       pillow(x + 0.05, x1 - 0.42, z + 0.05, z + w - 0.05, h, 0.17, 'u');
-      if (kind === 'fire') { [-0.35, 0.35].forEach(function (q) { B.box('u', 'flat', len - 1.6, 0.08, 0.07, x + len / 2 - 0.5, h + 0.34, cz + q, 0xb9bcba); }); for (i = 0; i < 12; i++) B.box('d', 'flat', 0.05, 0.05, 0.7, x + 0.5 + i * 0.42, h + 0.34, cz, 0xb9bcba); B.box('d', 'glow', 0.24, 0.16, 0.5, x1 - 1.1, h + 0.12, cz, 0x7fa8d8); }
+      if (kind === 'fire') { [-0.35, 0.35].forEach(function (q) { B.box('u', 'steel', len - 1.6, 0.08, 0.07, x + len / 2 - 0.5, h + 0.34, cz + q, 0xb9bcba); }); for (i = 0; i < 12; i++) B.box('d', 'steel', 0.05, 0.05, 0.7, x + 0.5 + i * 0.42, h + 0.34, cz, 0xb9bcba); B.box('d', 'glow', 0.24, 0.16, 0.5, x1 - 1.1, h + 0.12, cz, 0x7fa8d8); }
       block(x, x1, z, z + w, h);
     }
 
@@ -143,7 +143,7 @@
       B.box('u', 'wood', w + 0.5, 0.12, w + 0.5, cx, h + 0.06, cz, DARK); pillow(x - 0.28, x + w + 0.28, z - 0.28, z + w + 0.28, h + 0.12, 0.3, 'u'); block(x, x + w, z, z + w, h);
     }
     function bench(x, z, alongX) { B.at(x, z, alongX ? 0 : Math.PI / 2, function () { [0.2, 0.36].forEach(function (q, i) { B.box('u', 'wood', 1.8, 0.05, 0.13, 0, 0.46, q - 0.28, 0x8a6b4d); B.box('u', 'wood', 1.8, 0.12, 0.04, 0, 0.68 + i * 0.17, -0.26, 0x8a6b4d); }); [-0.75, 0.75].forEach(function (q) { B.box('d', 'flat', 0.06, 0.9, 0.06, q, 0.45, -0.24, IRON); B.box('d', 'flat', 0.06, 0.45, 0.06, q, 0.22, 0.12, IRON); }); if (!roofAt(x, z)) B.box('d', 'snow', 1.7, 0.05, 0.34, 0, 0.5, -0.06, SNOW); }); own(x - (alongX ? 0.9 : 0.3), x + (alongX ? 0.9 : 0.3), z - (alongX ? 0.3 : 0.9), z + (alongX ? 0.3 : 0.9), 0, 0.9); }
-    function lamp(x, z) { B.lathe('u', 'flat', [[0.16, 0], [0.15, 0.3], [0.07, 0.42], [0.05, 3.1], [0.09, 3.16]], 8, x, z, IRON); B.lathe('d', 'glow', [[0.09, 3.18], [0.17, 3.5], [0, 3.52]], 6, x, z, WARM); B.lathe('d', 'flat', [[0.24, 3.52], [0.08, 3.72], [0, 3.76]], 6, x, z, IRON); B.lathe('d', 'snow', [[0.22, 3.56], [0.1, 3.76], [0, 3.8]], 6, x, z, SNOW); block(x - 0.12, x + 0.12, z - 0.12, z + 0.12, 3.2); }
+    function lamp(x, z) { B.lathe('u', 'steel', [[0.16, 0], [0.15, 0.3], [0.07, 0.42], [0.05, 3.1], [0.09, 3.16]], 8, x, z, IRON); B.lathe('d', 'glow', [[0.09, 3.18], [0.17, 3.5], [0, 3.52]], 6, x, z, WARM); B.lathe('d', 'steel', [[0.24, 3.52], [0.08, 3.72], [0, 3.76]], 6, x, z, IRON); B.lathe('d', 'snow', [[0.22, 3.56], [0.1, 3.76], [0, 3.8]], 6, x, z, SNOW); block(x - 0.12, x + 0.12, z - 0.12, z + 0.12, 3.2); }
     // çam: katları karlı; yürünen yerdeyse gövdesi engeldir
     function pine(x, z, s, far) {
       var i, k = far ? 'f' : 'u', r = B.dice(x * 3 + z), h = 5.6 * s; B.cyl(k, 'flat', 0.2 * s, 0.13 * s, 1.6 * s, x, 0.8 * s, z, 0x5a4838, 7);
@@ -153,10 +153,10 @@
     // kazan: kuzey-güney yatan silindir, güney ucunda ateş kapağı. x orta, z kuzey ucu
     function boiler(x, z, len) {
       var r = 0.92, g = new THREE.CylinderGeometry(r, r, len, 20), i, cz = z + len / 2; g.rotateX(Math.PI / 2); g.translate(x, 1.18, cz); B.geo('u', 'sheet', g, 0x6a6460);
-      for (i = 0; i <= 3; i++) { g = new THREE.CylinderGeometry(r + 0.035, r + 0.035, 0.09, 20, 1, true); g.rotateX(Math.PI / 2); g.translate(x, 1.18, z + 0.1 + i * (len - 0.2) / 3); B.geo('d', 'flat', g, IRON); }
+      for (i = 0; i <= 3; i++) { g = new THREE.CylinderGeometry(r + 0.035, r + 0.035, 0.09, 20, 1, true); g.rotateX(Math.PI / 2); g.translate(x, 1.18, z + 0.1 + i * (len - 0.2) / 3); B.geo('d', 'steel', g, IRON); }
       [z + 0.7, z + len - 0.7].forEach(function (q) { B.box('u', 'brick', 1.7, 0.62, 0.6, x, 0.31, q, 0xd9c6ba); }); B.box('u', 'brick', 1.9, 0.5, len - 0.3, x, 0.25, cz, 0xcfbcb0);
-      g = new THREE.CylinderGeometry(0.4, 0.4, 0.09, 16); g.rotateX(Math.PI / 2); g.translate(x, 1.1, z + len + 0.04); B.geo('d', 'flat', g, IRON); B.quad('d', 'glow', [[x - 0.2, 0.98, z + len + 0.095], [x + 0.2, 0.98, z + len + 0.095], [x + 0.2, 1.2, z + len + 0.095], [x - 0.2, 1.2, z + len + 0.095]], [0, 0, 1], null, 0xf08a3c);
-      B.cyl('u', 'sheet', 0.26, 0.26, 2.7, x, 3.2, z + 0.9, 0x5a5552, 12); B.cyl('d', 'flat', 0.14, 0.14, 0.1, x + 0.62, 1.95, cz, 0xb8a06a, 10); B.rod('d', 'flat', [x - 0.5, 1.95, z + len - 0.6], [x - 0.5, 4.4, z + len - 0.6], 0.06, 0x8c5c40, 6);
+      g = new THREE.CylinderGeometry(0.4, 0.4, 0.09, 16); g.rotateX(Math.PI / 2); g.translate(x, 1.1, z + len + 0.04); B.geo('d', 'steel', g, IRON); B.quad('d', 'glow', [[x - 0.2, 0.98, z + len + 0.095], [x + 0.2, 0.98, z + len + 0.095], [x + 0.2, 1.2, z + len + 0.095], [x - 0.2, 1.2, z + len + 0.095]], [0, 0, 1], null, 0xf08a3c);
+      B.cyl('u', 'sheet', 0.26, 0.26, 2.7, x, 3.2, z + 0.9, 0x5a5552, 12); B.cyl('d', 'steel', 0.14, 0.14, 0.1, x + 0.62, 1.95, cz, 0xb8a06a, 10); B.rod('d', 'steel', [x - 0.5, 1.95, z + len - 0.6], [x - 0.5, 4.4, z + len - 0.6], 0.06, 0x8c5c40, 6);
       block(x - 0.95, x + 0.95, z, z + len, 2.05);
     }
     // ahşap taşıyıcı direk

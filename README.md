@@ -143,6 +143,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Bombaların modeli ve boyası | `game/grenades/nade-models.js`, `textures/nades.js` |
 | Kar yağışı (tane sayısı, hız) | `game/effects/snowfall.js`; hangi temada yağacağı `game/world/themes.js` → `snow: true` |
 | Ayak sesinin zemini (kar, tahta) | harita dosyasında `surface`, sesi `sounds/player.js` |
+| Mermi izleri (duvar, tahta, metal): boyu, kaç biçimi olduğu, en çok kaç iz durduğu | `game/effects/decals.js` → `HOLES`, `HOLE_KINDS`, `DECAL_MAX`; çizimi ve renkleri `textures/effects.js` → `plasterHole`, `woodHole`, `metalHole` |
+| Merminin değdiği yerin tahta mı metal mi sayıldığı | `game/effects/surfaces.js` → `surfaceOf`; harita parçasında boyalı metal `'steel'` ile çizilir |
 | Patlama görüntüsü, sisin süresi | `game/effects/blast.js`, `game/grenades/smoke.js` → `SMOKE_TIME` |
 | Bıçağın elde duruşu, savurma, saplama ve çevirme | `game/weapons/knife-motion.js` → klasik `KNIFE_IDLE`, `KNIFE_CLIPS`; karambit `CLAW_IDLE`, `CLAW_CLIPS`, boştaki sol el `CLAW_LEFT` |
 | Bıçakların modeli | `weapons/knife.js`, `weapons/karambit.js` (hasar ve hız ikisi için de `knife.js` içindedir) |
@@ -252,7 +254,9 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/ana-menu-eski/` yeni logodan ve rakip yok uyarısından önceki ana menünün,
   `_yedek/lobi-sohbeti-oncesi/` ana menüde sohbet yokken olan hâlin,
   `_yedek/vurus-kontrol-oncesi/` vuruş kontrolünden önceki hâlin dosyalarıdır.
-  `_yedek/bot-nisan-eski/` nişanı hedefe yapışan eski botların dosyalarıdır.
+  `_yedek/bot-nisan-eski/` nişanı hedefe yapışan eski botların,
+  `_yedek/mermi-izi-eski/` duvarda düz kahverengi kare bırakan eski mermi izinin,
+  `_yedek/mermi-izi-tek-eski/` tahtada ve metalde de duvar izi bırakan hâlin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
   çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.
@@ -678,7 +682,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Mermi, askerin iskeletine bağlı 15 vuruş kutusuna çarpar; kutular kol, bacak ve
   başla birlikte hareket eder.
 - Namlu alevi namlu ucundan çıkar; iz mermisi, duvar izi ve toz parçacıkları vardır.
-  Haritada aynı anda en fazla 96 iz durur, yenisi gelince en eskisi silinir.
+  Duvarda sıva kopar, tahtada kıymık kalkar, metalde parlak kenarlı delik açılır; her birinin beş ayrı biçimi vardır. Haritada aynı anda en fazla 96 iz durur, yenisi gelince en eskisi silinir.
 - **Çok oyunculuda** öteki oyuncuların mermi çizgisi çarptığı yerde biter, duvarda iz ve toz
   bırakır; botların çizgisi de herkeste görünür. AWP sıkan askerin (oyuncu ya da bot)
   her atıştan sonra sürgüyü çektiği görünür, 15 metreden yakındaysa duyulur.

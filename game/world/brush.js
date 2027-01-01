@@ -2,6 +2,7 @@
    Harita parçaları (maps/parts/) görüntüyü K.brush() ile çizer. Ortak görsel kurallar burada uygulanır (README: "Haritaların görsel kuralları"):
    doku ölçüsü metreye bağlıdır, her cismin dibi koyulaşır, yere değen her şeyin altında yumuşak gölge olur, renkler köşe rengiyle verilir.
    Aynı malzemeden parçalar tek çizimde birleşir; büyük haritada 72 metrelik bölgelere ayrılır ki görünmeyen kısım çizilmesin.
+   boyalı metal parça 'steel' ile çizilir: görünüşü 'flat' ile aynıdır, mermi orada metal izi bırakır (game/effects/surfaces.js).
    tür (kind): s mermiyi tutan parça · u gölge düşüren süs · d ince süs · f uzak bina. Ayrıntılı parçayı 'u' ile çiz, mermiyi hitBox tutsun. */
 'use strict';
 
@@ -9,14 +10,14 @@ var brush = null, brushMats = null, leafDepth = null, brushWatch = null;      //
 function worldBrush() { return brush || (brush = makeBrush()); }
 
 // bir dokunun kapladığı metre
-var BRUSH_TILE = { facade: 9.2, blocks: 9.2, plaster: 2, flat: 1, wood: 1, wall: 1, brick: 2, white: 2, conc: 2, slab: 4, floor: 4, tile: 2, stone: 2, setts: 2.4, straw: 1.5, sheet: 2, cloth: 1, bag: 1, grass: 6, snow: 5 };
+var BRUSH_TILE = { facade: 9.2, blocks: 9.2, plaster: 2, flat: 1, steel: 1, wood: 1, wall: 1, brick: 2, white: 2, conc: 2, slab: 4, floor: 4, tile: 2, stone: 2, setts: 2.4, straw: 1.5, sheet: 2, cloth: 1, bag: 1, grass: 6, snow: 5 };
 function brushMaterials() {
   if (brushMats) return brushMats;
   function lam(o) { var m = new THREE.MeshLambertMaterial(o); m.vertexColors = true; m.shadowSide = THREE.DoubleSide; return m; }
   function decal(o, n) { o.transparent = true; o.depthWrite = false; o.polygonOffset = true; o.polygonOffsetFactor = -n; o.polygonOffsetUnits = -4 * n; return o; }
   var shade = new THREE.MeshBasicMaterial(decal({ color: 0xffffff }, 1)); shade.vertexColors = true;
   brushMats = {
-    facade: lam({ map: texFacade }), blocks: lam({ map: texBlocks }), plaster: lam({ map: texPlainPlaster }), flat: lam({ map: texGrain }), wood: lam({ map: texPlanks }),
+    facade: lam({ map: texFacade }), blocks: lam({ map: texBlocks }), plaster: lam({ map: texPlainPlaster }), flat: lam({ map: texGrain }), steel: lam({ map: texGrain, userData: { hole: 'metal' } }), wood: lam({ map: texPlanks }),
     brick: lam({ map: texBrickRed }), white: lam({ map: texBrickWhite }), conc: lam({ map: texConcreteClean }), slab: lam({ map: texTileFloor }), floor: lam({ map: texWarehouseFloor }),
     tile: lam({ map: texRoofTile, side: THREE.DoubleSide }), stone: lam({ map: texAshlar }), setts: lam({ map: texCobble }), straw: lam({ map: texStraw }), sheet: lam({ map: texMetalCrate }), grass: lam({ map: texGrass }), snow: lam({ map: texSnow }),
     cloth: lam({ map: texGrain, side: THREE.DoubleSide }), leaf: lam({ map: texFoliage, side: THREE.DoubleSide, alphaTest: 0.45 }), bag: lam({ map: texSandbag }),

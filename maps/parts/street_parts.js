@@ -62,7 +62,7 @@
             lastBay = false; var n = w < 3.4 ? 1 : w < 6.6 ? 2 : 3, j; for (j = 0; j < n; j++) F.win((j - (n - 1) / 2) * w / n, up, 0.85, 1.3, s, { shut: r(20 + j) < 0.16, pot: pots && r(30 + j) < 0.8 });
           }
           if (!keep && r(16) < 0.1 && w > 3.6) F.vine((r(17) < 0.5 ? -1 : 1) * (w / 2 - 0.5), 1.9, 4.3, 1.7, r(18) < 0.7 ? PAL.bloom[0] : null, Math.floor(r(19) * 900));
-          if (r(21) < 0.4) { var x = w / 2 - 0.12; B.box('d', 'flat', 0.09, top - 0.7, 0.09, x, (top - 0.7) / 2 + 0.3, 0.09, 0x8b8272); [1.2, 3.1, 5.2].forEach(function (y) { B.box('d', 'flat', 0.15, 0.05, 0.13, x, y, 0.07, 0x6f675a); }); }
+          if (r(21) < 0.4) { var x = w / 2 - 0.12; B.box('d', 'steel', 0.09, top - 0.7, 0.09, x, (top - 0.7) / 2 + 0.3, 0.09, 0x8b8272); [1.2, 3.1, 5.2].forEach(function (y) { B.box('d', 'steel', 0.15, 0.05, 0.13, x, y, 0.07, 0x6f675a); }); }
         }
 
         // iki yüzlü kiremit çatı; köşede komşu cepheyle 45 derece birleşir

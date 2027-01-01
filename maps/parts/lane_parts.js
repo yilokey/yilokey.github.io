@@ -83,7 +83,7 @@
       [-1, 1].forEach(function (k) { for (i = 0; i < Math.round((h - r) / 0.42); i++) B.box('d', 'stone', i % 2 ? 0.34 : 0.44, 0.4, 0.14, x + k * (r + 0.16), 0.21 + i * (h - r) / Math.round((h - r) / 0.42), 0.07, PAL.stone, [5]); });
       for (i = 0; i < n; i++) { var a = (i + 0.5) * Math.PI / n, b = new THREE.BoxGeometry(0.4, (r + 0.2) * Math.PI / n * 0.95, i === (n - 1) / 2 ? 0.2 : 0.14); b.rotateZ(a); b.translate(x + Math.cos(a) * (r + 0.18), h - r + Math.sin(a) * (r + 0.18), 0.07); B.geo('d', 'stone', b, B.mul(PAL.stone, 0.9 + B.hash(i, w) * 0.14)); }
     }
-    function pipe(x, h) { B.box('d', 'flat', 0.1, h - 0.4, 0.1, x, h / 2, 0.09, 0x8b8272); [0.9, 2.8, 4.8].forEach(function (y) { if (y < h - 0.5) B.box('d', 'flat', 0.17, 0.06, 0.14, x, y, 0.08, 0x6f675a); }); }
+    function pipe(x, h) { B.box('d', 'steel', 0.1, h - 0.4, 0.1, x, h / 2, 0.09, 0x8b8272); [0.9, 2.8, 4.8].forEach(function (y) { if (y < h - 0.5) B.box('d', 'steel', 0.17, 0.06, 0.14, x, y, 0.08, 0x6f675a); }); }
     // demir balkon: tahta döşeme, korkuluk, arkasında kapı
     function balcony(x, w, y, s) {
       var i, n = Math.round(w / 0.16); B.box('u', 'wood', w, 0.1, 0.9, x, y, 0.45, PAL.wood); [-0.4, 0.4].forEach(function (q) { B.rod('d', 'flat', [x + q * w, y - 0.6, 0.03], [x + q * w, y - 0.05, 0.8], 0.05, PAL.wood, 4); });

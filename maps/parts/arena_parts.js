@@ -48,15 +48,15 @@
     function wagon(x, z) {
       var c = 0x6b5a4c, s = new THREE.Shape(); s.moveTo(-0.34, 0.46); s.lineTo(-0.66, 1.26); s.lineTo(0.66, 1.26); s.lineTo(0.34, 0.46); s.lineTo(-0.34, 0.46);
       B.extrude('u', 'sheet', s, 2.0, c, function (g) { g.translate(x, 0, z - 1); });
-      [[-0.67, 1], [0.67, 1]].forEach(function (q) { B.box('d', 'flat', 0.07, 0.08, 2.1, x + q[0], 1.25, z, IRON); }); [-1.0, 1.0].forEach(function (q) { B.box('d', 'flat', 1.36, 0.08, 0.07, x, 1.25, z + q, IRON); B.box('d', 'flat', 0.08, 0.8, 0.05, x, 0.86, z + q * 1.02, IRON); });
+      [[-0.67, 1], [0.67, 1]].forEach(function (q) { B.box('d', 'steel', 0.07, 0.08, 2.1, x + q[0], 1.25, z, IRON); }); [-1.0, 1.0].forEach(function (q) { B.box('d', 'steel', 1.36, 0.08, 0.07, x, 1.25, z + q, IRON); B.box('d', 'steel', 0.08, 0.8, 0.05, x, 0.86, z + q * 1.02, IRON); });
       for (var i = 0; i < 40; i++) { var a = B.hash(x + i, z), b = B.hash(z - i, x + 3), g = new THREE.BoxGeometry(0.25, 0.09, 0.12); g.rotateY(a * 6); g.rotateX((b - 0.5) * 0.7); g.translate(x + (a - 0.5) * 0.95, 1.24 + B.hash(i, 5) * 0.24, z + (b - 0.5) * 1.7); B.geo('d', 'flat', g, B.mix(0xa35d47, 0x7d463a, B.hash(i, 9))); }
-      B.box('u', 'flat', 0.62, 0.12, 2.3, x, 0.37, z, IRON);
-      [-0.62, 0.62].forEach(function (q) { [-0.31, 0.31].forEach(function (p) { var w = new THREE.CylinderGeometry(0.2, 0.2, 0.07, 14); w.rotateZ(Math.PI / 2); w.translate(x + p, 0.21, z + q); B.geo('d', 'flat', w, 0x3a3632); }); B.box('d', 'flat', 0.7, 0.05, 0.05, x, 0.21, z + q, 0x3a3632); });
+      B.box('u', 'steel', 0.62, 0.12, 2.3, x, 0.37, z, IRON);
+      [-0.62, 0.62].forEach(function (q) { [-0.31, 0.31].forEach(function (p) { var w = new THREE.CylinderGeometry(0.2, 0.2, 0.07, 14); w.rotateZ(Math.PI / 2); w.translate(x + p, 0.21, z + q); B.geo('d', 'steel', w, 0x3a3632); }); B.box('d', 'steel', 0.7, 0.05, 0.05, x, 0.21, z + q, 0x3a3632); });
       B.hitBox(x - 0.55, x + 0.55, 0.3, 1.42, z - 1, z + 1); B.solid(x - 0.66, x + 0.66, z - 1.1, z + 1.1, 0, 1.42);
     }
     // yere gömülü dar hat ray
     function track(x, z, len, alongX) {
-      B.at(x, z, alongX ? Math.PI / 2 : 0, function () { [-0.31, 0.31].forEach(function (q) { B.box('d', 'flat', 0.05, 0.02, len, q, 0.012, len / 2, 0x6f6259); B.box('d', 'flat', 0.06, 0.008, len, q + (q < 0 ? 0.06 : -0.06), 0.006, len / 2, 0x3b342e); }); });
+      B.at(x, z, alongX ? Math.PI / 2 : 0, function () { [-0.31, 0.31].forEach(function (q) { B.box('d', 'steel', 0.05, 0.02, len, q, 0.012, len / 2, 0x6f6259); B.box('d', 'steel', 0.06, 0.008, len, q + (q < 0 ? 0.06 : -0.06), 0.006, len / 2, 0x3b342e); }); });
     }
 
     // basamak: dir 1 batıya, -1 doğuya doğru iner; top en üst yükseklik, w toplam boy, d derinlik
@@ -103,11 +103,11 @@
     function door(x, z, w, ns, team) {
       var c = TEAM[team] || TEAM.blue, h = 3.7, f = K.WALL_T / 2, n = Math.round(w / 0.5), i;
       B.at(x, z + ns * f, ns > 0 ? 0 : Math.PI, function () {
-        B.box('d', 'flat', w + 0.5, h + 0.25, 0.05, 0, (h + 0.25) / 2, 0.03, 0x3a342e);
+        B.box('d', 'steel', w + 0.5, h + 0.25, 0.05, 0, (h + 0.25) / 2, 0.03, 0x3a342e);
         for (i = 0; i < n; i++) B.box('d', 'sheet', w / n - 0.03, h, 0.05 + (i % 2) * 0.035, -w / 2 + (i + 0.5) * w / n, h / 2, 0.075, B.mul(c, 0.92 + B.hash(i, x) * 0.14));
-        [0.35, h * 0.5, h - 0.25].forEach(function (y) { B.box('d', 'flat', w, 0.12, 0.05, 0, y, 0.15, B.mul(c, 0.7)); });
-        B.box('d', 'flat', 0.06, h, 0.06, 0, h / 2, 0.15, 0x3a342e); [-0.3, 0.3].forEach(function (q) { B.box('d', 'flat', 0.05, 0.5, 0.07, q, 1.15, 0.17, 0xb9b2a2); });
-        B.box('u', 'flat', w + 1.6, 0.16, 0.18, 0, h + 0.28, 0.1, IRON); for (i = 0; i < 4; i++) B.cyl('d', 'flat', 0.1, 0.1, 0.06, -w / 2 + 0.6 + i * (w - 1.2) / 3, h + 0.13, 0.2, IRON, 10);
+        [0.35, h * 0.5, h - 0.25].forEach(function (y) { B.box('d', 'steel', w, 0.12, 0.05, 0, y, 0.15, B.mul(c, 0.7)); });
+        B.box('d', 'steel', 0.06, h, 0.06, 0, h / 2, 0.15, 0x3a342e); [-0.3, 0.3].forEach(function (q) { B.box('d', 'steel', 0.05, 0.5, 0.07, q, 1.15, 0.17, 0xb9b2a2); });
+        B.box('u', 'steel', w + 1.6, 0.16, 0.18, 0, h + 0.28, 0.1, IRON); for (i = 0; i < 4; i++) B.cyl('d', 'steel', 0.1, 0.1, 0.06, -w / 2 + 0.6 + i * (w - 1.2) / 3, h + 0.13, 0.2, IRON, 10);
         B.box('d', 'conc', w + 0.8, 0.05, 0.5, 0, 0.025, 0.25, DARK);
         [-1, 1].forEach(function (s) { B.box('d', 'glow', 0.16, 0.12, 0.1, s * (w / 2 + 0.55), h + 0.62, 0.16, 0xffe2a8); B.lathe('d', 'cloth', [[0.24, h + 0.66], [0.12, h + 0.78], [0.05, h + 0.84], [0, h + 0.84]], 12, s * (w / 2 + 0.55), 0.16, IRON); });
       });

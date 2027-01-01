@@ -1,7 +1,19 @@
 /* BASIC-STRIKE · Mermi izleri */
 'use strict';
 
-var decalGeo = new THREE.PlaneGeometry(0.13, 0.13);
+// yüzeye göre delik: size izin boyu (metre), draw çizimi (textures/effects.js). Hangi yüzey olduğuna surfaces.js bakar
+var HOLES = {
+  plaster: { size: 0.2, draw: plasterHole },
+  wood: { size: 0.17, draw: woodHole },
+  metal: { size: 0.13, draw: metalHole }
+};
+var HOLE_KINDS = 5;                    // her yüzeyde kaç ayrı biçim olduğu
+for (var holeId in HOLES) {
+  HOLES[holeId].geo = new THREE.PlaneGeometry(HOLES[holeId].size, HOLES[holeId].size);
+  HOLES[holeId].mats = [];             // duvar gibi ışık ve gölge alır: karanlıkta parlamaz
+  for (var holeN = 0; holeN < HOLE_KINDS; holeN++) HOLES[holeId].mats.push(new THREE.MeshLambertMaterial({ map: bulletHoleTexture(HOLES[holeId].draw), transparent: true, depthWrite: false }));
+}
+// bıçak izinin rengi
 var decalMat = new THREE.MeshBasicMaterial({ color: 0x241c12, transparent: true, opacity: 0.85, depthWrite: false });
 var decals = [], DECAL_MAX = 96;       // öteki oyuncuların mermi izleri de buna dahil
 
@@ -12,11 +24,13 @@ function keepDecal(m) {
 }
 
 function addDecal(point, normal) {
-  var m = new THREE.Mesh(decalGeo, decalMat);
+  var on = surfaceAt(point, normal), H = HOLES[on.hole], m = new THREE.Mesh(H.geo, H.mats[Math.floor(Math.random() * HOLE_KINDS)]), s = rnd(0.85, 1.1);
+  m.receiveShadow = true;
+  m.scale.set(s, s, 1);
   m.userData.noHit = true;
-  m.position.copy(point).addScaledVector(normal, 0.012);
+  m.position.copy(point).addScaledVector(normal, on.lift + 0.012);
   m.lookAt(m.position.clone().add(normal));
-  m.rotateZ(Math.random() * Math.PI * 2);
+  m.rotateZ(rnd(-0.5, 0.5));            // az döner: kopuğun gölgesi hep üstte kalsın
   keepDecal(m);
 }
 

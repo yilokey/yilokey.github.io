@@ -31,6 +31,7 @@ function warmEffects() {
     put(new THREE.Sprite(new THREE.SpriteMaterial({ map: s[0], transparent: true, depthWrite: false, blending: s[1] ? THREE.AdditiveBlending : THREE.NormalBlending })));
   });
   put(new THREE.Mesh(knifeMarkGeo, decalMat));
+  for (k in HOLES) HOLES[k].mats.forEach(function (m) { var h = new THREE.Mesh(HOLES[k].geo, m); h.receiveShadow = true; put(h); });
   put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
   put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ map: smokeBaseTex, transparent: true, depthWrite: false })));       // sisin tabanı ve içindeki perde
   put(new THREE.Mesh(knifeMarkGeo, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false })));

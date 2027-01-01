@@ -49,6 +49,55 @@ function scorchTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+// mermi deliği: draw plasterHole, woodHole ya da metalHole. Her çağrı başka biçim verir
+function bulletHoleTexture(draw) {
+  var N = 128, o = canvas2d(N, N);
+  draw(o.g);
+  var t = new THREE.CanvasTexture(o.c);
+  t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  return t;
+}
+// kenarı kırık yuvarlak: n köşe, rough ne kadar pürüzlü
+function holeChip(x, px, py, r, n, rough, col) {
+  x.beginPath();
+  for (var i = 0; i < n; i++) {
+    var a = i / n * Math.PI * 2, d = r * rnd(1 - rough, 1 + rough);
+    x.lineTo(px + Math.cos(a) * d, py + Math.sin(a) * d);
+  }
+  x.closePath(); x.fillStyle = col; x.fill();
+}
+// duvar: kopan sıvanın açık kenarı, üstünde gölgesi, ortada koyu delik
+function plasterHole(x) {
+  holeChip(x, 63, 62, 50, 13, 0.20, '#a58d62');
+  holeChip(x, 65, 66, 43, 13, 0.20, '#eadbb8');
+  holeChip(x, 64, 64, 24, 10, 0.18, '#6b5636');
+  holeChip(x, 64, 64, 16, 10, 0.12, '#140e08');
+}
+// tahta: damar boyunca yukarı aşağı kalkan açık renk kıymıklar, ortada dar delik
+function woodHole(x) {
+  function splinters(n, len, w, col) {
+    x.fillStyle = col;
+    for (var i = 0; i < n; i++) {
+      var px = 64 + (i / (n - 1) - 0.5) * 42 + rnd(-2, 2), k = 1 - Math.abs(px - 64) / 36, up = len * k * rnd(0.6, 1.1), dn = len * k * rnd(0.6, 1.1);
+      x.beginPath(); x.moveTo(px - w, 64); x.lineTo(px + rnd(-2, 2), 64 - up); x.lineTo(px + w, 64); x.lineTo(px + rnd(-2, 2), 64 + dn); x.closePath(); x.fill();
+    }
+  }
+  splinters(9, 56, 6, '#5d3f22');
+  splinters(8, 46, 5, '#e2bf8a');
+  splinters(5, 32, 3, '#b98a52');
+  holeChip(x, 64, 64, 20, 11, 0.16, '#4a2f18');
+  holeChip(x, 64, 64, 14, 10, 0.14, '#120b06');
+}
+// metal: içe göçmüş koyu halka, boyası kalkmış parlak kenar, ortada yuvarlak delik
+function metalHole(x) {
+  var g = x.createRadialGradient(64, 64, 20, 64, 64, 60);
+  g.addColorStop(0, 'rgba(20,22,24,0.75)'); g.addColorStop(0.55, 'rgba(20,22,24,0.35)'); g.addColorStop(1, 'rgba(20,22,24,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  holeChip(x, 64, 64, 38, 22, 0.09, '#6f767a');
+  holeChip(x, 65, 66, 34, 20, 0.07, '#d5dadc');
+  holeChip(x, 64, 64, 25, 24, 0.03, '#565c60');
+  holeChip(x, 64, 63, 20, 24, 0.03, '#08090a');
+}
 function radialTex(r, g, b) {
   var c = document.createElement('canvas'); c.width = 64; c.height = 64;
   var x = c.getContext('2d');
