@@ -53,6 +53,7 @@
 #endMine small{font-size:var(--t1);color:#aab3bb}
 #endcard .actions{display:flex;gap:8px;margin:0}
 #endcard .btn{min-width:138px}
+#endcard.guest #rematch{display:none}                       /* yeni maçı yalnız oda sahibi başlatır */
 
 /* sırayla belirir */
 @keyframes endUp{from{opacity:0;transform:translateY(16px)}}
@@ -65,7 +66,7 @@
 
 @media (max-width:820px){
   #endTeams{grid-template-columns:1fr}
-  #endStars,.end-foot{flex-wrap:wrap}.end-star.main{flex-basis:100%}
+  #endStars,.end-foot,#endcard .actions{flex-wrap:wrap}.end-star.main{flex-basis:100%}
 }
 /* alçak pencere: düğmeler hep görünür */
 @media (max-height:680px){

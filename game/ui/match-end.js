@@ -23,6 +23,7 @@ function endWorth(p) { return p.kills * 2 + p.assists + p.mvp * 3 - p.deaths * 0
 function endFill(teams, mine, win, reason) {
   var all = teams.blue.concat(teams.red), me = all.filter(function (p) { return p.self; })[0], other = mine === 'blue' ? 'red' : 'blue', box, best;
   document.getElementById('endcard').className = win && me ? (win === mine ? 'won' : 'lost') : 'draw';
+  document.getElementById('endcard').classList.toggle('guest', mpRole === 'guest');      // konukta YENİ MAÇ yoktur: sahibi başlatınca kendiliğinden girer
   document.getElementById('endArt').style.backgroundImage = 'url("previews/' + currentMapId + '_hero.jpg")';
   endPut('endResult', !win ? txt('BERABERE') : !me ? txt('MAÇ BİTTİ') : win === mine ? txt('ZAFER') : txt('YENİLGİ'));
   endPut('endWinner', win ? (win === 'blue' ? txt('MAVİ TAKIM KAZANDI') : txt('KIRMIZI TAKIM KAZANDI')) : txt('İKİ TAKIM DA EŞİT'));

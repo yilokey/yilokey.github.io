@@ -72,6 +72,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Flaşın kör etme süresi (3,5 sn) | `game/grenades/flash.js` → `FLASH_TIME` |
 | 1v1: tur başı bekleme (2 sn) | `game/match/duel.js` → `DUEL_WAIT` |
 | Satın alınanın iadesi | `game/match/refund.js` |
+| Ölünce yere düşen bakış: eğikliği, yüksekliği | `game/player/death-view.js` → `DEATH_ROLL`, `DEATH_EYE`; casual'da izlemeye geçme süresi `spectate.js` → `SPEC_WAIT` |
 | Ölünce izleme: göz ve dışarıdan görüntü | `game/player/spectate-view.js` (kimi izlediğin `spectate.js`) |
 | Maçta taraf değiştirme ve izleyicilik (kurallar) | `game/match/sides.js`; `M` ekranı `game/ui/side-menu.js`, görünüşü `css/side-menu.css` |
 | Mini harita: boyut, yakınlık, rakibin görünme süresi | `game/world/minimap.js` → `RADAR`, `radar.k`, `RADAR_FADE` |
@@ -270,6 +271,8 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/lobi-sohbeti-oncesi/` ana menüde sohbet yokken olan hâlin,
   `_yedek/vurus-kontrol-oncesi/` vuruş kontrolünden önceki hâlin dosyalarıdır.
   `_yedek/bot-nisan-eski/` nişanı hedefe yapışan eski botların,
+  `_yedek/olum-bakisi-eski/` ölünce ayakta kalan eski kameranın,
+  `_yedek/yeni-mac-eski/` konukta da YENİ MAÇ düğmesi olan maç sonunun,
   `_yedek/mermi-izi-eski/` duvarda düz kahverengi kare bırakan eski mermi izinin,
   `_yedek/mermi-izi-tek-eski/` tahtada ve metalde de duvar izi bırakan hâlin,
   `_yedek/mermi-izi-siva-eski/` duvar izi çatlaksız, sıvası kopmuş delik olan hâlin dosyalarıdır.
@@ -458,7 +461,8 @@ Turlu takım maçı. **OYNA** ekranındaki **Casual** düğmesiyle seçilir.
   sürer). Isınmada ölünce hemen doğarsın, silahlar serbesttir, skor sayılmaz. Bitince her şey sıfırlanır ve ilk tur başlar.
 - Isınmaya yetişemeyen ya da maça sonradan gelen, tur başı beklemesindeyse hemen oynar; tur sürüyorsa takımını izler,
   sıradaki turda doğar.
-- Ölen, tur bitene kadar doğmaz; ayaktaki takım arkadaşlarını onların gözünden izler (sol tık
+- Ölünce bakış karakterin gözünden, vurulduğu yöne göre yere düşer; yattığın yerden fareyle etrafa bakarsın (her modda).
+- Ölen, tur bitene kadar doğmaz; 3 saniye sonra ya da tıklayınca ayaktaki takım arkadaşlarını onların gözünden izler (sol tık
   sonraki, sağ tık önceki, `Ctrl` dışarıdan görüntü). Gözünden izlerken bakış sabittir ve AWP dürbünü de görünür. Turu kazanan takım bir puan alır.
 - İzlediğin takım arkadaşı **bot** ise `E` ile kontrolünü alırsın: canı, silahı ve bombasıyla
   oynarsın. Öldürme, ölüm ve para **botun hanesine** yazılır; yeni turda kendi askerinle doğarsın.
@@ -546,6 +550,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   Casual'da MVP yıldızları da bu tablodadır.
   Çok oyunculuda sayıları ana makine tutar, herkes aynı tabloyu görür.
 - **Maç sonu ekranı:** sonuç, skor, maçın oyuncusu, en çok MVP alan, en çok öldüren ve asist yapan, iki takımın tablosu.
+  Çok oyunculuda **YENİ MAÇ** düğmesi yalnız oda sahibindedir; o başlatınca konuklar kendiliğinden girer.
 - **Killfeed:** sağ üstte kimin kimi **hangi silahla** vurduğu, silahın
   siluetiyle gösterilir. Yanındaki simgeler: kuru kafa **kafadan**, üstü çizili
   dürbün **dürbünsüz** (AWP), bulut **sisin içinden**, üstü çizili göz **kör

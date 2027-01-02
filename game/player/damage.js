@@ -23,10 +23,10 @@ function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam
   if (buyShield()) return;                                     // maça girişte silah seçerken
   if (performance.now() / 1000 < player.protectUntil) return;  // doğuş koruması
   if (attackerKey && attackerTeam !== player.team) assistRecord('me', attackerKey, attackerName || 'BOT', Math.min(dmg, Math.max(0, player.hp)));
-  spawnBlood({ x: player.x, y: player.y + 1.1, z: player.z }, head, false);
   var cut = splitHit(player.armor, player.helmet, dmg, head, weaponId, byBot);
   player.armor -= cut.armor;
   player.hp = hpLeft(player.hp, cut.hp);
+  if (player.hp > 0) spawnBlood({ x: player.x, y: player.y + 1.1, z: player.z }, head, false);      // ölürken kan taneleri düşen gözün önünü kapatmasın
   dmgFlashT = 0.55;
   if (dmgFlashEl) dmgFlashEl.style.opacity = '0.5';
   playHurt();
@@ -34,12 +34,12 @@ function hurtPlayer(dmg, head, weaponId, attackerKey, attackerName, attackerTeam
   if (player.hp <= 0) {
     var aw = assistWinner('me', attackerKey || '');
     if (aw) giveAssist(aw.k);
-    spawnBlood({ x: player.x, y: player.y + 1.2, z: player.z }, head, true);
     playerDie();
   }
 }
 function playerDie() {
   player.deathHit = packHit(player.lastHit);     // karşı ekranda ragdoll bu vuruşa göre düşer
+  deathFall(player.lastHit);                     // senin ekranında da: death-view.js
   player.lastHit = null;
   var casual = casualOn() && round.on;              // tur bitene kadar doğulmaz, takım izlenir
   actStop();

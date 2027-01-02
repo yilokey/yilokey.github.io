@@ -1,10 +1,11 @@
 /* BASIC-STRIKE · Ölünce ve izleyiciyken izleme
    İzleyici (game/match/sides.js) iki takımdaki herkesi, her modda izler. Casual'da ölen, tur bitene kadar ayaktaki takım arkadaşlarını izlersin: önce onun gözünden (spectate-view.js), eğilme tuşuyla (Ctrl)
    arkasından. Gözünden bakarken görüş sabittir, dışarıdan bakarken fare etrafına baktırır. Sol tık sonraki, sağ tık önceki oyuncu. Kimse kalmadıysa
-   kurulan bombaya ya da öldüğün yere bakılır. */
+   kurulan bombaya ya da yattığın yerden etrafa bakılır. Ölür ölmez yere düşen bakış: death-view.js */
 'use strict';
 
-var SPEC_WAIT = 1.6;               // öldükten kaç saniye sonra izleme başlar
+var SPEC_WAIT = 3.2;               // öldükten kaç saniye sonra izleme başlar; o ana kadar yattığın yerden bakarsın
+var SPEC_SKIP = 1.1;               // bu kadar saniyeden sonra sol / sağ tık beklemeden izlemeye geçirir
 var SPEC_BACK = 2.7, SPEC_UP = 1.72;         // kameranın arkadaki uzaklığı ve bakış yüksekliği (m)
 var spec = { on: false, key: '', t: 0, home: null };
 var _spV = new THREE.Vector3();
@@ -30,7 +31,7 @@ function specTarget() {
   return null;
 }
 function specNext(step) {
-  if (!spec.on || spec.t < 0.3) return;
+  if (!spec.on || spec.t < SPEC_SKIP) return;
   var all = specList();
   if (!all.length) return;
   var at = all.map(specKeyOf).indexOf(spec.key);
@@ -56,6 +57,7 @@ function specCamera(dt) {
   if (look) { player.x = look.x; player.y = look.y || 0; player.z = look.z; }
   else { player.x = h.x; player.y = h.y; player.z = h.z; y = 1.0; back = 2.2; }
   player.vx = player.vy = player.vz = 0;
+  if (!look && deathLying()) return;                 // yerdesin: kamerayı deathCamera kurdu
   camera.rotation.set(Math.max(-1.2, Math.min(0.9, player.pitch)), player.yaw, 0);
   camera.updateMatrixWorld(true);
   camera.getWorldDirection(_spV);

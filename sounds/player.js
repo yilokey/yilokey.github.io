@@ -96,6 +96,16 @@ function playHurt() {
   o.connect(g2); g2.connect(sfxOut); o.start(t0); o.stop(t0 + 0.22);
 }
 
+// yere yığılma: tok gövde vuruşu, ardından kumaş ve teçhizatın sesi
+function playBodyFall() {
+  if (!actx) return;
+  var t0 = actx.currentTime, o = actx.createOscillator(), g = env(t0, 0.26, 0.004, 0.17);
+  o.type = 'sine'; o.frequency.setValueAtTime(96, t0); o.frequency.exponentialRampToValueAtTime(40, t0 + 0.16);
+  o.connect(g); g.connect(sfxOut); o.start(t0); o.stop(t0 + 0.22);
+  playNoiseSweep(460, 140, 0.16, 0.14, 0.7);
+  playNoiseSweep(1500, 600, 0.12, 0.035, 0.8, 0.07);
+}
+
 // yakın oyunculara hafif kafa vuruşu sesi (MP istemcileri)
 function mpHeadshotCue(x, y, z) {
   if (!actx || typeof x !== 'number') return;

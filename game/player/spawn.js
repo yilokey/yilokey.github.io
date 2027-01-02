@@ -123,6 +123,7 @@ function respawn() {
   }
   var pickW = casual ? bestGun() : spawnClass === 'pistol' ? effectivePistol() : effectiveRifle();
   if (typeof switchWeapon === 'function') switchWeapon(pickW, true, true);
+  deathClear(); deathReady();                      // yerdeki gövden kalkar: death-view.js
   if (typeof updateHudHealth === 'function') updateHudHealth();
   if (typeof updateTeamHud === 'function') updateTeamHud();
 }

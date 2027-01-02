@@ -20,9 +20,9 @@ function feetShadowAt(n) {
 // her çizimden önce (loop.js)
 function stepFeetShadows() {
   var n = 0, i, t, p, x, y, z, f, m;
-  if (videoCfg.shadow === 'simple' && startedOnce) for (i = 0; i < targets.length; i++) {
-    t = targets[i];
-    if (!t.group.parent || !t.group.visible) continue;
+  if (videoCfg.shadow === 'simple' && startedOnce) for (i = 0; i <= targets.length; i++) {
+    t = targets[i] || fallen.body;                  // sonuncu: yerdeki kendi gövden (death-view.js)
+    if (!t || !t.body.visible || !t.group.parent || !t.group.visible) continue;
     p = t.group.position; x = p.x; y = p.y; z = p.z;
     if (t.rag) { var r = t.rag.p; x = (r[0] + r[3]) / 2; z = (r[2] + r[5]) / 2; }      // yere düşenin kalçası
     f = nadeFloor(x, y + 0.3, z);

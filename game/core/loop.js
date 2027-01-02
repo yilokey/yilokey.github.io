@@ -32,6 +32,7 @@ function gameStep(draw) {
     camera.position.y += (Math.random() - 0.5) * sh * 0.6;
     camera.position.z += (Math.random() - 0.5) * sh;
   }
+  deathCamera(dt);                  // öldüysen bakış yere düşer: game/player/death-view.js
   specCamera(dt);                   // öldüysen ve tur sürüyorsa: game/player/spectate.js
 
   if (player.grounded && movedDist > 0.0004) {

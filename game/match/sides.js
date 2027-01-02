@@ -120,7 +120,7 @@ function watchSit() {
   player.hp = 0; player.armor = 0; player.helmet = player.cutter = false; player.deathHit = null; player.protectUntil = 0; deathT = 0;
   if (deathEl) deathEl.style.display = 'none';
   closeBuyMenu(true);
-  specStop();
+  specStop(); deathClear();
   var sp = teamSpawnDef(player.team);                  // izlenecek kimse yokken bakılan yer
   player.x = sp.x; player.y = 0; player.z = sp.z; player.yaw = sp.yaw || 0; player.pitch = -0.1; stepEase = 0;
   player.vx = player.vy = player.vz = 0;

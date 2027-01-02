@@ -67,7 +67,7 @@ function casualHud() {
 }
 // her modda, her karede: izlenenin adı ve tuşlar
 function specHud() {
-  var on = matchOn(), dead = on && player.hp <= 0 && (watching || (casualOn() && round.on)), who = on ? specText() : '', t = who ? specTarget() : null, side = t && watching ? t.team : '';
+  var on = matchOn(), dead = on && player.hp <= 0 && (watching || deathLying() || (casualOn() && round.on)), who = on ? specText() : '', t = who ? specTarget() : null, side = t && watching ? t.team : '';
   if (hudWas.dead !== dead) { hudWas.dead = dead; document.body.classList.toggle('dead', dead); }          // ölüyken nişan ve mermi gizli
   hudOn('specBar', who);
   if (hudWas.specSide !== side) { hudWas.specSide = side; chEl.specName.className = side; }

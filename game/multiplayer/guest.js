@@ -291,8 +291,10 @@ function mpGuestHandleMessage(m) {
   if (m.t === 'end') {
     matchScore.blue = m.sc ? m.sc.blue : matchScore.blue;
     matchScore.red = m.sc ? m.sc.red : matchScore.red;
+    mpStarted = false;                     // açık kalırsa konuk kendi başına maç başlatabilir
     endMatch(txt('Lobi sahibi bitirdi: {0}', (txtOpen(m.r) || txt('maç bitti'))));
     mpSetStatus(txt('Maç bitti. Lobi sahibi lobiye döndüğünde yeni maç başlatabilir.'));
+    mpApplyMpLocks();
     return;
   }
   if (m.t === 'bye') { mpOnDisconnect(txt('Lobi sahibi lobiden ayrıldı.')); return; }
