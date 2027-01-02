@@ -1,5 +1,5 @@
 /* BASIC-STRIKE · Oyun içi yazıları gizleme
-   Ayarlar ekranındaki "OYUN İÇİ YAZILAR" anahtarları. Can, mermi, skor ve harita her zaman görünür. */
+   Ayarlar ekranındaki "Oyun içi yazılar" anahtarları. Can, mermi, skor ve harita her zaman görünür. */
 'use strict';
 
 var hudBoxes = Array.prototype.slice.call(document.querySelectorAll('[data-hud]'));

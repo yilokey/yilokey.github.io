@@ -5,15 +5,12 @@
 --orange:#e9edf1;--orange2:#fff;--blue:#5b9bd5;--red:#e0584a;--green:#6cc04a;--go:#4f9d32;--go2:#5fb33f;
 --pn:rgba(16,20,26,.78);--ui:"Bahnschrift","Segoe UI Variable Text","Segoe UI",Arial,sans-serif;
 }
-.panel{border:1px solid var(--line);border-radius:6px;background:var(--pn)}
 
 /* ayarlar / kontroller / MP */
-.panel{padding:16px 18px;backdrop-filter:blur(8px)}
 .tgl{min-height:44px;padding:8px 0;font-size:var(--t2);color:#d6dbe0;background:none;border:0;border-top:1px solid var(--line2);border-radius:0}.tgl:hover{color:#fff}.tgl small{margin-top:2px;font-size:var(--t1);color:#97a1ab}
-.toggles{gap:0;margin-top:0}.toggles .tgl:first-child,.section-title+.tgl{border-top:0}
+.toggles{gap:0;margin-top:0}.toggles .tgl:first-child{border-top:0}
 .switch{width:44px;height:24px}.switch i::after{left:3px;top:3px;width:18px;height:18px}
 .switch input:checked + i{background:#e9edf1}.switch input:checked + i::after{transform:translateX(20px);background:#0b0e12}
-.infoblock{font-size:var(--t1);border-left:3px solid rgba(255,255,255,.45)}.infoblock b{color:#fff}
 .devstate{font-size:var(--t1)}.mpguestnote{color:#fff;font-size:var(--t1)}
 .mpcodein{border-radius:4px}.mpcodein:focus{border-color:#fff;box-shadow:none}
 .mprow{font-size:var(--t2);border-radius:4px}.mpempty{font-size:var(--t1)}

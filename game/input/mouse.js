@@ -114,16 +114,29 @@ window.addEventListener('mouseup', function (e) {
   }
   inputUp('Mouse' + e.button);
 });
-var wheelTimers = {};
+var wheelTimers = {}, wheelAt = 0, wheelSum = 0;
+/* Silah değiştirirken tekerleğin bir dişi bir silahtır. Dokunmatik yüzey ve sessiz tekerlek tek harekette çok sayıda
+   küçük adım yollar: onlar toplanır, WHEEL_NOTCH kadar birikince bir silah sayılır */
+var WHEEL_NOTCH = 80, WHEEL_REST = 120;
+function wheelNotch(e) {
+  var now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1);
+  if (now - wheelAt > WHEEL_REST || d * wheelSum < 0) wheelSum = d < 0 ? -WHEEL_NOTCH : WHEEL_NOTCH;      // yeni hareket: ilk adım hemen sayılır
+  else wheelSum += d;
+  wheelAt = now;
+  if (Math.abs(wheelSum) < WHEEL_NOTCH) return false;
+  wheelSum = d < 0 ? -0.001 : 0.001;                   // yönü hatırlar
+  return true;
+}
 window.addEventListener('wheel', function (e) {
   if (e.ctrlKey) e.preventDefault();
   if (!e.deltaY || inputBlocked()) return;
   var code = e.deltaY < 0 ? 'WheelUp' : 'WheelDown';
   if (!bindOf[code]) return;
+  if ((bindOf[code] === 'next' || bindOf[code] === 'prev') && !wheelNotch(e)) return;
   if (bindOf[code] === 'jump') jumpLatch = false;  // her tekerlek adımı yeni bir basıştır
   inputDown(code);
   clearTimeout(wheelTimers[code]);
-  wheelTimers[code] = setTimeout(function () { inputUp(code); }, 60);
+  wheelTimers[code] = setTimeout(function () { inputUp(code); }, bindOf[code] === 'jump' ? 120 : 60);      // zıplamada uzun: erken çevirilen adım da sonunda zıplatır
 }, { passive: false });
 window.addEventListener('blur', function () {
   cancelNade();                         // elde pimi çekilmiş bomba varsa atma, vazgeç

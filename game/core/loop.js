@@ -37,7 +37,7 @@ function gameStep(draw) {
 
   if (player.grounded && movedDist > 0.0004) {
     stepAcc += movedDist;
-    if (stepAcc >= (held('walk') ? 1.9 : 2.6)) { stepAcc = 0; stepFlip = !stepFlip; playStep(stepFlip, held('walk'), currentMap.surface && player.y < 0.1 ? currentMap.surface(player.x, player.z) : ''); }
+    if (stepAcc >= (held('walk') ? 1.9 : 2.6)) stepSound(held('walk'));
   }
   updateWeapon(dt);
   updateTargets(dt);
@@ -52,6 +52,7 @@ function gameStep(draw) {
   updateFlashBlind(dt);
   updateBlasts(dt);
   updateDroppedMags(dt);
+  updateCasings(dt);                // game/effects/casings.js
   if (dmgFlashT > 0) {
     dmgFlashT -= dt;
     if (dmgFlashEl) dmgFlashEl.style.opacity = String(Math.max(0, dmgFlashT / 0.55) * 0.5);

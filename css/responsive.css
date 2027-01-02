@@ -9,7 +9,9 @@
   .playbox{right:20px;bottom:20px;width:230px}
   .maps{left:20px;right:272px;bottom:20px;grid-template-columns:repeat(3,minmax(0,150px));gap:8px}
   .tabpane:not([data-pane=play]){width:calc(100% - 270px)}
-  .settings-grid{grid-template-columns:1fr}
+  .sect{display:block;padding:16px 0 18px}
+  .sect>.section-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;padding:0 0 8px}
+  .sect>.section-title span+span,.sect>.section-title .hudall{margin-top:0}
   .setup{gap:10px 20px}
 }
 @media (max-height:640px){

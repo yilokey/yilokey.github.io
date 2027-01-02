@@ -11,15 +11,18 @@ function weaponLabel(id) {
   if (id === 'flash') return txt('FLAŞ');
   if (id === 'smoke') return txt('DUMAN');
   if (id === 'bomb') return txt('BOMBA');
+  if (id === 'karambit') return txt('KARAMBİT');
   for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i].name;
   return String(id).toUpperCase();
 }
+// kendi bombasıyla ya da C4 ile ölen: yalnız bomba ve ölenin adı
 // satır: vuran · (kör) · silah · (dürbünsüz) (sis) (kafa) · vurulan. İkonlar: game/ui/feed-icons.js
 function addKillFeed(killerName, victimName, killerTeam, victimTeam, head, involvedPlayer, weaponId, noScope, throughSmoke, blind) {
   if (!killFeedEl || !startedOnce || matchEnded) return;
   killerName = txtOpen(killerName); victimName = txtOpen(victimName);      // hazır ad (BOMBA, OYUNCU): senin dilinde
   var meName = myName();
-  var myKill = involvedPlayer && killerName === meName, myDeath = involvedPlayer && victimName === meName;
+  var self = killerName === victimName && killerTeam === victimTeam;
+  var myKill = involvedPlayer && !self && killerName === meName, myDeath = involvedPlayer && victimName === meName;
   var row = document.createElement('div');
   row.className = 'kf kf-by-' + (killerTeam === 'red' ? 'red' : 'blue') + (myKill ? ' kf-mykill' : myDeath ? ' kf-mydeath' : '');
   function name(who, team, me) {
@@ -33,7 +36,7 @@ function addKillFeed(killerName, victimName, killerTeam, victimTeam, head, invol
     if (el) row.appendChild(el);
     return !!el;
   }
-  name(killerName, killerTeam, myKill);
+  if (!self && weaponId !== 'bomb') name(killerName, killerTeam, myKill);
   if (blind) icon('blind');
   var wl = weaponLabel(weaponId);
   if (wl && !icon(weaponId, wl)) {              // ikonu çizilmemiş silah: adı yazılır

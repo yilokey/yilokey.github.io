@@ -203,7 +203,7 @@ var PART_SND = {
 })();
 
 // ---------- ÇALMA ----------
-var myShot = null, shellAt = 0;
+var myShot = null;
 /* ateş. v: uzaklığa göre düzey (yazılmazsa senin silahın), x,z: sesin geldiği yer */
 function playShot(id, v, x, z) {
   if (!actx) return;
@@ -212,8 +212,6 @@ function playShot(id, v, x, z) {
     // kendi seri atışın: yeni mermi, öncekinin yankısını kısar; sesler üst üste yığılmaz
     if (myShot) myShot.gain.gain.setTargetAtTime(0.22, actx.currentTime, 0.03);
     myShot = playSnd('at:' + id, 1);
-    var now = actx.currentTime;
-    if (id !== 'sniper' && id !== 'shotgun' && now - shellAt > 0.17) { shellAt = now; playSnd('shell', 1, { wait: 0.42 + Math.random() * 0.16, jitter: 0.05, rate: id === 'pistol2' ? 0.9 : id === 'glock' || id === 'pistol' || id === 'smg' || id === 'smg2' ? 1.14 : 1 }); }
     return;
   }
   v = Math.min(1, v);
@@ -221,10 +219,9 @@ function playShot(id, v, x, z) {
   if (x === undefined) playSnd('at:' + id, v); else soundFrom(x, z, function () { playSnd('at:' + id, v); });
 }
 // kind: şarjör çizelgesindeki adım (game/weapons/reload.js)
-function playReloadStage(kind, id, v) {
-  if (!playSnd(kind + ':' + id, v)) return;
-  if (kind === 'boltBack') playSnd('shellBig', v, { wait: 0.62 });
-}
+function playReloadStage(kind, id, v) { playSnd(kind + ':' + id, v); }
+// boş kovan yere değdi (game/effects/casings.js). big: AWP'nin ağır kovanı
+function playCasing(big, rate, v) { playSnd(big ? 'shellBig' : 'shell', v, { jitter: 0.05, rate: rate }); }
 function playEquip(id) { playSnd(SND['eq:' + id] ? 'eq:' + id : 'eq:gadget', 1); }
 function playDry() { playSnd('dry', 1); }
 function playScope() { playSnd('scope', 1); }

@@ -198,7 +198,7 @@ function updateMenuScene(dt) {
     menuSpot = findMenuSpot();
     menuPhase = 0;
     menuFade = 1;
-    menuShadow.position.set(menuSpot.x, 0.075, menuSpot.z);
+    menuShadow.position.set(menuSpot.x, floorLift() + 0.03, menuSpot.z);      // ayakkabının üstüne binmesin
     scene.add(menuShadow);
   }
   if (selectedMenuTab !== 'inventory') { invShow.team = ''; invShow.knife = false; }

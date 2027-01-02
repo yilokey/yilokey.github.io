@@ -8,6 +8,34 @@ var STEP_EASE_RATE = 12;          // büyütürsen göz daha çabuk yetişir
 var stepEase = 0;
 var STEP_DOWN = 0.36;             // bu kadar alçalan yerde ayak yerden kesilmez: rampa ve basamak inişi
 
+var groundT = 1;                  // ayağın kaç saniyedir yerde
+var hopNoise = false;             // peş peşe zıplayanın ayak sesi: botlar duyar (game/bots/senses.js)
+// adım sesi: bastığın zemine göre
+function stepSound(quiet) {
+  stepAcc = 0; stepFlip = !stepFlip;
+  playStep(stepFlip, quiet, currentMap.surface && player.y < 0.1 ? currentMap.surface(player.x, player.z) : '');
+}
+/* Havada hız. Tuşa basmıyorsan hız olduğu gibi sürer. İleri tuşu hızı düşürmeden yön verir, geri tuşu frenler.
+   Yalnız yan tuş: o yöne giden hızı AIR_CAP'e kadar artırır; bakış da o yana dönünce toplam hız büyür.
+   wx, wz: istenen hız · speed: onun boyu · drive: ileri ya da geri tuşu basılı */
+function airMove(wx, wz, speed, drive, dt) {
+  if (!wx && !wz) return;
+  var v = Math.sqrt(player.vx * player.vx + player.vz * player.vz), along = (player.vx * wx + player.vz * wz) / speed;
+  if (!drive) {
+    var add = Math.min(Math.min(speed, v < AIR_SLOW ? AIR_SLOW : AIR_CAP) - along, AIR_ACCEL * dt);
+    if (add > 0) { player.vx += wx / speed * add; player.vz += wz / speed * add; }
+    return;
+  }
+  var acc = 1 - Math.exp(-4 * dt);
+  player.vx += (wx - player.vx) * acc;
+  player.vz += (wz - player.vz) * acc;
+  var n = Math.sqrt(player.vx * player.vx + player.vz * player.vz);
+  if (along > 0 && n < v && n > 0.01) {
+    var k = (n + (v - n) * Math.min(1, along / v * 2)) / n;
+    player.vx *= k; player.vz *= k;
+  }
+}
+
 function updatePlayer(dt) {
   stepEase = Math.abs(stepEase) > 0.001 ? stepEase * Math.exp(-STEP_EASE_RATE * dt) : 0;
   var wasX = player.x, wasZ = player.z;
@@ -31,9 +59,17 @@ function updatePlayer(dt) {
     wx = (-sy * f + cy * s) * speed;
     wz = (-cy * f - sy * s) * speed;
   }
-  var acc = player.grounded ? 1 - Math.exp(-16 * dt) : 1 - Math.exp(-4 * dt);
-  player.vx += (wx - player.vx) * acc;
-  player.vz += (wz - player.vz) * acc;
+  /* Zıplayacağı kare önceden bilinir: o karede yer sürtünmesi uygulanmaz. Klavyeyle zıplayan ve tekerleği erken
+     çeviren de zıplar ama ayak önce yere oturur, hız gider */
+  groundT = player.grounded ? groundT + dt : 0;
+  var notchT = (performance.now() - jumpPressT) / 1000;      // son tekerlek adımından beri
+  var hop = go && held('jump') && player.grounded && !jumpLatch && (groundT >= HOP_WAIT || notchT <= HOP_EARLY + groundT);
+  if (go && !noclip && (hop || !player.grounded)) airMove(wx, wz, speed, f !== 0, dt);
+  else {
+    var acc = 1 - Math.exp(-(!player.grounded ? 4 : groundT < HOP_GRACE && notchT < 0.15 ? HOP_RUB : 16) * dt);
+    player.vx += (wx - player.vx) * acc;
+    player.vz += (wz - player.vz) * acc;
+  }
 
   bodySlide(dt);
   var slid = mapLine && !noclip && slidePlayer(dt);       // eğik duvar: outline.js
@@ -53,14 +89,17 @@ function updatePlayer(dt) {
     var rise = g0 - player.y;
     if (rise > slope + 0.03) stepEase = Math.min(STEP + 0.05, stepEase + rise);
     player.y = g0;
-  } else if (player.grounded && g0 < player.y && player.y - g0 <= STEP_DOWN && !(go && held('jump'))) {
+  } else if (player.grounded && g0 < player.y && player.y - g0 <= STEP_DOWN && !hop) {
     var drop = player.y - g0;                      // rampadan inerken her karede havalanıp konma
     if (drop > slope + 0.03) stepEase = Math.max(-STEP_DOWN - 0.05, stepEase - drop);
     player.y = g0;
   }
 
   {
-    if (go && held('jump') && player.grounded && !jumpLatch) {
+    if (hop) {
+      var run = Math.sqrt(player.vx * player.vx + player.vz * player.vz);
+      if (run > HOP_MAX) { player.vx *= HOP_MAX / run; player.vz *= HOP_MAX / run; }
+      if (groundT < 0.1 && run > 3) { stepSound(false); hopNoise = true; }
       player.vy = JUMP * (1 - player.crouch * 0.15);
       player.grounded = false;
       jumpLatch = true;

@@ -57,6 +57,8 @@
     reload: { t: { grab: 0.20, out: 0.34, fresh: 0.62, seat: 1.12, cock: 1.50, slam: 1.52 }, pull: [0, -0.155, 0.055], pullRx: 0, back: 0.32,
       mag: { at: [0.002, -0.156, 0.070], f: [0.42, 0.34, -0.84], p: [0.90, 0.36, 0.42], pose: 'can' },
       draw: { t: { go: 0.08, grab: 0.27, slam: 0.42, end: 0.70 }, at: [0, 0.050, 0.050], f: [0.84, 0.26, -0.48], p: [0.20, -0.96, 0.10], pose: 'can', elbow: [-0.46, 0.10, -0.08], pull: [0, 0, 0.050], arc: [-0.050, 0.030, 0.020] } },
+    // boş kovan (game/effects/casings.js): boyu ve çapı (mm), silahta çıktığı yer, fırlama hızı [sağa, yukarı, öne] (m/sn), yere düşme sesinin inceliği
+    casing: { len: 19, dia: 9.9, port: [0.026, 0.060, -0.040], throw: [1.3, 2.0, 0.3], rate: 1.14 },
     build: build
   };
 })();

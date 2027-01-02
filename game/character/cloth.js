@@ -95,7 +95,7 @@ function makeSoldierMats(look, skinning) {
   return [
     m({ map: look.camoTex, bumpMap: texWrinkle, bumpScale: 0.010, specular: 0x0a0a0a, shininess: 6 }),
     m({ map: texWebbing, bumpMap: texWebbing, bumpScale: 0.0012, specular: 0x121212, shininess: 10 }),
-    m({ specular: 0x1c1c1c, shininess: 22 }),
+    m(skinning ? { specular: 0x1c1c1c, shininess: 22 } : { specular: 0x0e0e0e, shininess: 12 }),      // eldivenin derisi gövdedeki plastikten mattır
     m({ specular: 0xcfe6f2, shininess: 120 })
   ];
 }

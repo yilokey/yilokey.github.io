@@ -47,6 +47,7 @@ function startMatch() {
   if (round.on) casualStop();
   clearGuns();
   if (!currentMap || (mpRole && currentMapId !== selectedMapId)) loadMap(selectedMapId);
+  chatNewMatch();
   if (currentMap && currentMap.duel) {
     duelSwap = 0; duelRound = 1; duelRoundOver = false; duelEndT = 0;
     rebuildMapSpawns();
@@ -107,6 +108,7 @@ function toLobby() {
   if (round.on) casualStop();
   clearGuns();
   startedOnce = false;
+  chatNewMatch();
   matchEnded = false;
   matchScore = { blue: 0, red: 0 };
   matchClock = 0;

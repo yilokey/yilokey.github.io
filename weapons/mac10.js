@@ -98,6 +98,8 @@
       mag: { at: [0, -0.222, 0.014], f: [0.42, 0.34, -0.84], p: [0.90, 0.30, 0.42], pose: 'can' },
       cock: { at: [0, 0.066, -0.100], f: [0.80, -0.10, -0.60], p: [0.15, -0.95, 0.28], pose: 'hook', handle: true, a: [0, 0, 0], b: [0, 0, 0.080], arc: [-0.120, 0.070, 0.010] },
       draw: { t: { go: 0.09, grab: 0.27, slam: 0.45, end: 0.72 }, at: [0, 0.066, -0.100], f: [0.80, -0.10, -0.60], p: [0.15, -0.95, 0.28], pose: 'hook', pull: [0, 0, 0.080], elbow: [-0.28, 0.12, 0.08], arc: [-0.120, 0.070, 0.010] } },
+    // boş kovan (game/effects/casings.js): boyu ve çapı (mm), silahta çıktığı yer, fırlama hızı [sağa, yukarı, öne] (m/sn), yere düşme sesinin inceliği
+    casing: { len: 23, dia: 12, port: [0.032, 0.027, -0.024], throw: [1.6, 1.7, 0.4], rate: 1.14 },
     build: build
   };
 })();

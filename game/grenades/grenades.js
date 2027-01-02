@@ -55,6 +55,7 @@ function clearEffects() {
   clearSmokes();
   clearBlasts();
   clearDroppedMags();
+  clearCasings();
   clearWater();
   flashBlind = 0; flashBlindT = 0;
   if (typeof flashOvEl !== 'undefined' && flashOvEl) flashOvEl.style.opacity = '0';

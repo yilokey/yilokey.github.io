@@ -32,6 +32,8 @@ function warmEffects() {
   [[smokeTex, false], [fireTex, false], [glowTex, true], [flashMat.map, true]].forEach(function (s) {
     put(new THREE.Sprite(new THREE.SpriteMaterial({ map: s[0], transparent: true, depthWrite: false, blending: s[1] ? THREE.AdditiveBlending : THREE.NormalBlending })));
   });
+  caseMesh.forEach(function (m) { show(m); m.count = 1; });          // boş kovanlar
+  show(tracerPool[0].line);               // mermi izi
   show(splashes[0].jet); show(splashes[0].ring); show(dropPts);      // suya sıkınca çıkan su
   put(new THREE.Mesh(knifeMarkGeo, decalMat));
   for (k in HOLES) HOLES[k].mats.forEach(function (m) { var h = new THREE.Mesh(HOLES[k].geo, m); h.receiveShadow = true; put(h); });
@@ -42,5 +44,6 @@ function warmEffects() {
   renderer.render(scene, camera);        // hemen ardından gelen ilk gerçek kare bunun üstüne çizilir
   camera.remove(g);
   for (k = 0; k < shown.length; k++) shown[k][0].visible = shown[k][1];
+  caseDirty = true;                      // kovan sayısı bir sonraki karede yerine gelir
   g.children.forEach(function (o) { if (o.isSprite) o.material.dispose(); });
 }

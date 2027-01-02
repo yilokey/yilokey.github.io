@@ -60,6 +60,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Şarjör kuralları (mermi ne zaman dolar, yarıda kesilince ne olur) | `game/weapons/reload.js` |
 | Rakibin şarjör sesinin duyulduğu uzaklık (15 m) | `game/character/soldier-reload.js` → `RELOAD_HEAR` |
 | Yere düşen şarjörün ve boş fişeğin kalma süresi (14 sn) | `game/effects/dropped-mags.js` → `DROP_LIFE` |
+| Ateş edince fırlayan kovan: boyu, çıktığı yer, hızı | `weapons/…` → silahın `casing` satırı |
+| Kovanların yerde kalma süresi (10 sn), en çok sayısı, göründüğü uzaklık | `game/effects/casings.js` → `CASE_LIFE`, `CASE_MAX`, `CASE_FAR` |
 | Nova'nın boş fişeği: çıktığı yer ve fırlama hızı | `game/effects/dropped-mags.js` → `HULL_PORT`, `HULL_THROW`; pompanın neresinde çıktığı `game/weapons/shell-reload.js` → `PUMP_SND` içinde `eject` |
 | Silahın ateş, şarjör ve kurma sesi | `sounds/weapons.js` → `GUN_SND` (silah başına), `STAGE_SND` (şarjörün adımları), USP-S'in atışı `quietShot` |
 | Menü ve lobi sesleri | `sounds/ui.js` → `UI_SND`; hangi düğme hangisini çalar: `uiKind` |
@@ -115,6 +117,8 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Ayarlardan gizlenebilen oyun içi yazılar | `game/ui/hud-options.js`; başta hangisinin açık olduğu `game/core/state.js` → `hudShow` |
 | OYNA ekranındaki maç ayarları | `index.html` (`setup`), çalışması `game/ui/rules.js`, görünüşü `css/lobby.css` |
 | Yürüme hızı, zıplama, doğuş koruması süresi | `game/player/player.js` |
+| Bunnyhop: en yüksek hız, zamanlamanın ne kadar sıkı olduğu, havada hızlanma | `game/player/player.js` → `HOP_MAX`, `HOP_EARLY`, `HOP_GRACE`, `HOP_RUB`, `HOP_WAIT`, `AIR_ACCEL`; hesabı `game/player/movement.js` → `airMove` |
+| Tekerleğin silah sırası, bomba tuşunun sırası | `game/weapons/handling.js` → `WHEEL_SLOTS`, `NADE_ORDER`; tekerleğin hassaslığı `game/input/mouse.js` → `WHEEL_NOTCH` |
 | Bot hasarı ve isabeti | `game/bots/difficulty.js` |
 | Botların görüş açısı, tepki süresi, hangi sesi kaç metreden duyduğu | `game/bots/senses.js` → `BOT_FOV`, `BOT_REACT`, `BOT_STEP_HEAR`, `BOT_RELOAD_HEAR` |
 | Botların nişanı: dönüş hızı, nişanın oturma süresi, titremesi, yön değiştirene uyma gecikmesi | `game/bots/aim.js` → `BOT_AIM`; tepki süresi `game/bots/senses.js` → `BOT_REACT` |
@@ -130,6 +134,9 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Botun hafif taramalı ve pompalıyı ne sıklıkta aldığı | `game/bots/bot-shop.js` → `cheap` (tüfeğe parası yetmeyen takım), `light` (serbest haritalar), `botLightGun` (pompalı payı) |
 | Bot isimleri | `game/bots/bot-list.js` |
 | Asker renkleri: kamuflaj, yelek, kask, eldiven | `game/character/cloth.js` → `SOLDIER_LOOK` |
+| Eldivenin şekli (askerlerde `far` ile sade hâli çizilir) | `game/character/hands.js` → `buildHandGeometry` |
+| Profil simgeleri: kurt, kartal, yılan... (hepsi kodda çizilir) | `game/ui/avatars.js` → `AVATARS` |
+| Sohbetin maçtan maça temizlenmesi | `game/ui/chat.js` → `chatNewMatch` |
 | Ajanların modeli ve renkleri | `game/character/agents.js` (seçim ve kayıt: `agent-looks.js`) |
 | Hangi takım saldırır, hangisi savunur | `game/core/state.js` → `ATTACK`, `DEFEND`; doğuş yerleri harita dosyasındadır |
 | Vurulanın ne kadar savrulduğu (silaha göre), düşme hızı | `game/character/ragdoll.js` → `RAG_PUSH`, `RAG_GRAV` |
@@ -166,7 +173,7 @@ Her dosyanın ilk satırlarında ne işe yaradığı yazar.
 | Yazı boyutları (bütün ekranlar bu yedisini kullanır) | `css/base.css` → `--t1` … `--t7` |
 | Yeşil, yalnız ana düğmede (OYNA, DEVAM ET) | `css/theme-cs2.css` → `--go`; düğme türleri `css/buttons.css` |
 | Renkler, kutular | Ana menü `css/menu.css` ve `css/lobby.css`, silah menüsü `css/buy-menu.css`, diğerleri `css/` (değişiklik görünmüyorsa `css/theme-cs2.css`, en son o yüklenir) |
-| Öldürme akışındaki silah ve vuruş ikonları | `game/ui/feed-icons.js` (satırın düzeni `game/ui/killfeed.js`, renkleri `css/hud.css`) |
+| Öldürme akışındaki silah ve vuruş ikonları | `game/ui/feed-icons.js` (satırın düzeni `game/ui/killfeed.js`, renkleri `css/hud.css`; bıçakta ikonun adı bıçağın model kimliğidir: `knife`, `karambit`) |
 | Konsol komutu | `game/dev/commands.js` → `COMMANDS` (pencere `game/dev/console.js`, görünüş `css/console.css`) |
 
 ### Yeni harita eklemek
@@ -277,6 +284,15 @@ kendisi yapar (ayrıntı `map-editor/README.md`). Elle eklemek için:
   `_yedek/mermi-izi-tek-eski/` tahtada ve metalde de duvar izi bırakan hâlin,
   `_yedek/mermi-izi-siva-eski/` duvar izi çatlaksız, sıvası kopmuş delik olan hâlin dosyalarıdır.
   `_yedek/mac10-ses-eski/` MAC-10'un ilk ateş kaydıdır (Uzi serisi).
+  `_yedek/kovan-oncesi/` ateş edince kovan görünmeyen, yalnız sesi duyulan hâlin dosyalarıdır.
+  `_yedek/karambit-ikon-oncesi/` karambitle vuruşta klasik bıçak ikonu çıkan, kendi bombasıyla
+  ölenin öldürme akışında yazmadığı hâlin dosyalarıdır.
+  `_yedek/tabanca-1/` tabancanın `1`'de, uzun silahın `2`'de olduğu hâlin,
+  `_yedek/bhop-kolay/` bunnyhop'un `Space` ile de yapılabildiği, bıçağın `1`'de olduğu hâlin,
+  `_yedek/tekerlek-bhop-oncesi/` tekerlekle silah geçişinden, yeni rakam sırasından ve bunnyhop'tan
+  önceki hâlin dosyalarıdır.
+  `_yedek/slop-eski/` emoji profil simgelerinin, kutu kutu ayar ekranlarının, eski USP-S'in ve boru parmaklı
+  eldivenlerin olduğu hâlin dosyalarıdır.
   Oyun bunları kullanmaz.
 - Envanterdeki ajan resimleri `previews/agents/` içindedir; `konsept/ajanlar/index.html?envanter=1` sayfası onları
   çizer. Aynı klasördeki konsept sayfası ajanları döndürerek gösterir ve oyunun kendi modellerini kullanır.
@@ -381,6 +397,11 @@ Bütün tuşlar ana menüdeki **Ayarlar → Kontroller** bölümünden değişir
 - Tuşlar kaydedilir; oyun içindeki yazılar da yeni tuşu gösterir.
 - `F12`, Windows tuşu ve `AltGr` verilemez. Silah menüsündeki rakamlar sabittir.
 
+**Bunnyhop:** zıplayınca hız kaybolmaz, `W` bırakılsa da sürer. Zıplamayı
+tekerleğe verip yere değdiği anda (en çok 20 ms önce) çeviren hızını korur; geciken ya da erken çeviren
+yavaşlar. `Space` ve öbür tuşlarla hız korunmaz. Havada yalnız `A`
+ya da `D` basılıyken fareyi aynı yana çevirmek hızlandırır; zıplarken hız en çok 6,6 m/sn olur (koşma 4,7).
+
 Varsayılan tuşlar:
 
 | Tuş | İşlev |
@@ -389,22 +410,24 @@ Varsayılan tuşlar:
 | `W` / `S` (merdiven) | Tırman / in. Tuşu bırakınca tutunur, aşağı bakarak `W` indirir, `Space` merdivenden iter |
 | `Fare` | Etrafa bak (tıklayınca imleç kilitlenir) |
 | `Sol tık` | Ateş (AK-47, M4A4, MP9 ve MAC-10 tam otomatik; tabancalar, AWP ve Nova tek tek); bıçakta **savurma (35)**; bombada **uzağa at** |
+| `Tekerlek` | Silahlar arasında geç: uzun silah → tabanca → bıçak → flaş → sis → el bombası → C4 (aşağı sonraki, yukarı önceki) |
 | `1` | Uzun silah (tüfek, hafif taramalı, pompalı) |
 | `2` | Tabanca |
+| `3` | Bıçak |
+| `4` | Bombalar: her basışta sıradaki (flaş → sis → el bombası) |
+| `5` | C4 sendeyse **ele al**; bölgede `Sol tık` basılı tutunca kurar |
+| `6` `7` `8` | Flaş / Sis / HE bombasını **ele al** (aynı tuş: bırak) |
 | `B` | Silah menüsü (yalnızca kendi doğuş bölgende; casual'da tur başında) |
 | `G` | Elindeki silahı yere bırak; C4 ya da bıçak elindeyken C4'ü bırak |
 | `Q` | Son kullandığın iki silah arasında geç; öncekisi artık yoksa elindeki başka silaha geçer |
 | `E` | Yerdeki silahı al; casual'da basılı tutunca bomba kur / imha et. Ölüyken izlediğin botun kontrolünü al |
-| `3` | Bıçak |
 | `F` | Bıçak elindeyken bıçağı çevir: karambit parmakta döner, klasik bıçağın iki yüzü görünür |
-| `4` `5` `6` | Sis / Flaş / HE bombasını **ele al** (aynı tuş: bırak) |
-| `7` | C4 sendeyse **ele al**; bölgede `Sol tık` basılı tutunca kurar |
 | `Tab` (basılı) | Skor tablosunu göster |
 | `M` | **Taraf seç:** mavi, kırmızı ya da izleyici (`1` `2` `3` ya da fare; `M` / `Esc` kapatır) |
 | `R` | Şarjör değiştir (mermi bitmeden değiştirmek daha hızlıdır); pompalıda fişek doldur, `Sol tık` yarıda keser |
 | `Ctrl` (basılı) | Eğil: alçal, yavaşla, isabeti artır. İzlerken: göz / dışarıdan görüntü |
 | `Sağ tık` | AWP dürbünü (**1x → 2x → çık**); bıçakta **saplama (75, 2 kat yavaş)**; bombada **yakına at** |
-| `Space` | Zıpla (basılı tutsan da her basışta bir kez) |
+| `Space` | Zıpla (basılı tutsan da her basışta bir kez). Ayarlardan tekerleğe de verilebilir |
 | `Shift` | Sessiz / yavaş yürü |
 | `U` | **Takım sohbeti** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
 | `Y` | **Herkese açık sohbet** yaz (`Enter` gönder / boşsa kapat, `Esc` iptal) |
@@ -489,7 +512,7 @@ Süre dolunca: bomba haritalarında savunan takım, diğerlerinde ayakta daha ç
 
 - **Kırmızı** saldırır, **mavi** savunur. Bomba her tur kırmızı takımdan birine verilir; sırtında
   görünür, taşıyan ölünce düşer, üstünden geçen kırmızı oyuncu alır.
-- `7` ile ele alınır, elindeyken sırtında görünmez. **A** ya da **B** bölgesinde `E` (bomba elindeyse `Sol tık` da olur)
+- `5` ile ele alınır, elindeyken sırtında görünmez. **A** ya da **B** bölgesinde `E` (bomba elindeyse `Sol tık` da olur)
   3 saniye basılı tutunca kurulur, 40 saniye sonra patlar.
 - Mavi, bombanın yanında `E` tuşunu 10 saniye, **imha kiti** varsa 6 saniye basılı tutarak imha eder. Kurarken ve imha
   ederken eğilir, ateş edemezsin; tuşu bırakırsan iş baştan başlar.
@@ -600,8 +623,8 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
 - Casual'da ölenin silahı da düşer ve tur bitene kadar kalır; ölüm maçında yerdeki silah 25
   saniye sonra kaybolur.
 
-Üzerinde bir uzun silah ve bir tabanca taşırsın. Slotlar: `1` uzun silah, `2` tabanca, `3` bıçak, `4` sis,
-`5` flaş, `6` HE. **Şarjör boşalınca yedek mermi varsa otomatik olarak
+Üzerinde bir uzun silah ve bir tabanca taşırsın. Slotlar: `1` uzun silah, `2` tabanca, `3` bıçak,
+`4` bombalar, `5` C4. **Şarjör boşalınca yedek mermi varsa otomatik olarak
 şarjör değiştirilir**; AWP'de bu, sürgü hareketi bittikten, Nova'da pompa çekildikten sonra olur.
 
 ### Silahı ele alma
@@ -668,7 +691,7 @@ Buradaki doğuş kuralları ölüm maçı içindir; casual'ın kuralları yukar�
   **%20 hızlıdır**; tabanca taşırken **%10 hızlı**, tüfekte mevcut hızda
   hareket edersin. Envanterden **karambit** seçilebilir: avuç yere bakar, işaret parmağı
   halkada, pençe sağdadır; sol el açık durur; hasarı, hızı ve menzili klasik bıçakla aynıdır.
-- **Bombalar (`4` / `5` / `6`):** Tuşa basmak bombayı **atmaz, ele alır**.
+- **Bombalar (`4` sırayla, ya da `6` / `7` / `8`):** Tuşa basmak bombayı **atmaz, ele alır**.
   Fareye basınca pim çekilir, basılı tuttukça bomba elde bekler, **bırakınca
   atılır**: **sol tık uzağa**, **sağ tık alttan yakına**, ikisi birden orta
   mesafeye. Beklerken silah değiştirirsen atmaktan vazgeçersin. Bomba duvardan

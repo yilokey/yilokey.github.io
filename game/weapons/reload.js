@@ -10,7 +10,8 @@ var RELOAD_BACK = 0.36;            // elin tutuş yerine dönme süresi (sn)
 var RELOAD_BOLT = 0.9;             // boş AWP'ye şarjör takınca sürgünün çekilme süresi (sn)
 
 // AWP sürgüsünün sesleri: hareketin neresinde (0..1) hangisi çalar. boltPose ile aynı anlar
-var BOLT_SND = [[0.13, 'boltUp'], [0.23, 'boltBack'], [0.51, 'boltFwd'], [0.70, 'boltDown']];
+// eject: kovan fırlar; şarjör değiştirirken çekilen sürgüden çıkmaz, namlu zaten boştur
+var BOLT_SND = [[0.13, 'boltUp'], [0.23, 'boltBack'], [0.38, 'eject'], [0.51, 'boltFwd'], [0.70, 'boltDown']];
 function boltSounds(a, b, fn, id) { var L = id && reloadKit(id) && reloadKit(id).pump ? PUMP_SND : BOLT_SND; for (var i = 0; i < L.length; i++) if (a <= L[i][0] && b > L[i][0]) fn(L[i][1]); }      // pompalı: shell-reload.js
 
 /* silahın şarjör çizelgesi. t (sn): grab sol el şarjörü tutar, out şarjör çıkar ve düşer, fresh yenisi kemerden alınır,

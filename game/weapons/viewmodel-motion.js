@@ -46,7 +46,7 @@ function updateWeapon(dt) {
   if (awpBoltT > 0) {
     if (!paused) awpBoltT = Math.max(0, awpBoltT - dt);
     boltQ = 1 - awpBoltT / boltTime(w.id);
-    if (!paused) { boltSounds(awpBoltSnd, boltQ, function (kind) { if (kind === 'eject') ejectViewHull(w.id); else playReloadStage(kind, w.id, 1); }, w.id); awpBoltSnd = boltQ; }
+    if (!paused) { boltSounds(awpBoltSnd, boltQ, function (kind) { if (kind === 'eject') (w.pellets ? ejectViewHull : ejectViewCasing)(w.id); else playReloadStage(kind, w.id, 1); }, w.id); awpBoltSnd = boltQ; }
     if (awpBoltT <= 0) {
       boltQ = -1;
       nextShotTime = 0;                    // silah kuruldu: beklemeden ateş edilebilir

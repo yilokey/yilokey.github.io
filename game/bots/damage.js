@@ -49,11 +49,12 @@ function damageTarget(t, dmg, head, byPlayer, attackerTeam, attackerName, weapon
     if (aw) giveAssist(aw.k);
     if (kTeam) {
       var killerName = byPlayer ? myName() : (attackerName || 'BOT');
-      addKillFeed(killerName, t.name || 'BOT', kTeam, t.team, head, byPlayer, weaponId, noScope, throughSmoke, blindKill);
+      var feedId = killWeapon(weaponId, byPlayer ? 'me' : (attackerKey || '').indexOf('p:') === 0 ? attackerKey.slice(2) : '');
+      addKillFeed(killerName, t.name || 'BOT', kTeam, t.team, head, byPlayer, feedId, noScope, throughSmoke, blindKill);
       if (byPlayer && mpRole === 'host' && mpConnected) {
-        mpBroadcastKf(killerName, kTeam, t.name || 'BOT', t.team, head, mpSelfId, null, weaponId, noScope, throughSmoke, blindKill);
+        mpBroadcastKf(killerName, kTeam, t.name || 'BOT', t.team, head, mpSelfId, null, feedId, noScope, throughSmoke, blindKill);
       }
-      else if (mpRole === 'host' && casualOn() && (attackerKey || '').indexOf('p:')) mpBroadcastKf(killerName, kTeam, t.name || 'BOT', t.team, head, null, null, weaponId, noScope, throughSmoke, blindKill);
+      else if (mpRole === 'host' && casualOn() && (attackerKey || '').indexOf('p:')) mpBroadcastKf(killerName, kTeam, t.name || 'BOT', t.team, head, null, null, feedId, noScope, throughSmoke, blindKill);
       if (!own) addTeamScore(kTeam, 1);
     }
     drawBotBar(t);

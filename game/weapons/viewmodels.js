@@ -8,7 +8,7 @@ var weaponGroups = {};
 var WEAPON_KIT = {
   wp: wp, wpr: wpr, cylZ: cylZ, cylX: cylX, cylY: cylY,
   plateZ: plateZ, plateX: plateX, arcPts: arcPts, notchPts: notchPts, loft: loft, slabX: slabX, slabZ: slabZ, turn: turn, lens: lens, fuse: fuse,
-  mMat: mMat, wMat: wMat, blueMat: blueMat, satinMat: satinMat, rubberMat: rubberMat, scopeMat: scopeMat, glassMat: glassMat, bMat: bMat, oMat: oMat, kMat: kMat,
+  mMat: mMat, wMat: wMat, blueMat: blueMat, satinMat: satinMat, rubberMat: rubberMat, polyMat: polyMat, scopeMat: scopeMat, glassMat: glassMat, bMat: bMat, oMat: oMat, kMat: kMat,
   steelMat: steelMat, steelDarkMat: steelDarkMat,
   bladeMat: bladeMat, bladeEdgeMat: bladeEdgeMat, sightMat: sightMat, matteMat: matteMat, holeMat: holeMat
 };

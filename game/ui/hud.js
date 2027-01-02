@@ -6,8 +6,8 @@ var dmgFlashT = 0, deathT = 0, shakeT = 0;
 
 function updateHudNades() {
   if (!nadesEl) return;
-  // yalnız elinde olanlar: 4 Sis · 5 Flaş ×2
-  nadesEl.textContent = [['smoke', txt('Sis')], ['flash', txt('Flaş')], ['he', 'HE']].filter(function (n) { return nades[n[0]] > 0; })
+  // yalnız elinde olanlar: 6 Flaş ×2 · 7 Sis
+  nadesEl.textContent = [['flash', txt('Flaş')], ['smoke', txt('Sis')], ['he', 'HE']].filter(function (n) { return nades[n[0]] > 0; })
     .map(function (n) { return bindLabel(n[0]) + ' ' + n[1] + (nades[n[0]] > 1 ? ' ×' + nades[n[0]] : ''); }).join(' · ');
 }
 function updateHudAmmo() {

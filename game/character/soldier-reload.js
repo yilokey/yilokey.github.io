@@ -58,17 +58,18 @@ function cutSoldierShells(t) {
   R.K = shellPlan(R.K, n); R.t = R.K.T.seat + 0.01;
   R.step = reloadSteps(R.K, true, 0, R.t, null);
 }
-// ateşten sonra sürgü (AWP) ya da pompa çekme. t.boltQ: hareketin neresinde (0..1), yoksa -1
+// ateşten sonra: kovan fırlar; AWP'de sürgü, pompalıda pompa çekilir. t.boltQ: hareketin neresinde (0..1), yoksa -1
 function startSoldierBolt(t) {
   var K = reloadKit(t.curGunId);
-  if (!K || !(K.bolt || K.pump) || t.state !== 'alive') return;
+  if (!K || t.state !== 'alive') return;
+  if (!(K.bolt || K.pump)) { ejectSoldierCasing(t); return; }
   if (t.rl) { if (!K.pump) return; endSoldierReload(t); }      // pompalı doldururken ateş edebilir
   t.boltQ = 0;
   showSoldierPump(t, K.id);
 }
 function stepSoldierBolt(t, dt) {
   var a = t.boltQ, b = a + dt / boltTime(t.curGunId);
-  boltSounds(a, b, function (kind) { if (kind === 'eject') ejectSoldierHull(t); else soldierSound(t, kind, t.curGunId); }, t.curGunId);
+  boltSounds(a, b, function (kind) { if (kind === 'eject') (t.curGunId === 'sniper' ? ejectSoldierCasing : ejectSoldierHull)(t); else soldierSound(t, kind, t.curGunId); }, t.curGunId);
   t.boltQ = b < 1 ? b : -1;
   if (b >= 1) hideSoldierPump(t);
   if (b >= 1 && t.gripR) setHandPose(t, 1, t.gripR.pose);

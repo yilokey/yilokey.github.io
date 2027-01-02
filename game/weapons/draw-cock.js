@@ -32,7 +32,7 @@ function stepCock(dt) {
   cockT += dt;
   if (cockEnding) { cockFade -= dt / 0.08; if (cockFade <= 0) killCock(); return; }
   if (!cockQuiet) {
-    if (cockK.bolt) boltSounds((a - T.go) / T.len, (cockT - T.go) / T.len, function (kind) { if (kind !== 'boltBack') playReloadStage(kind, id, 0.8); else playSnd('boltBack:' + id, 0.8); });      // kovan düşmez
+    if (cockK.bolt) boltSounds((a - T.go) / T.len, (cockT - T.go) / T.len, function (kind) { playReloadStage(kind, id, 0.8); });      // kovan çıkmaz
     else {
       if (a < T.grab && cockT >= T.grab) cockSound('back', id);
       if (a < T.slam && cockT >= T.slam) cockSound('slam', id);

@@ -136,7 +136,8 @@ function botEars(nowS) {
   if (nowS < stepNoiseAt && stepNoiseAt - nowS < 1) return;
   stepNoiseAt = nowS + 0.4;
   if (player.hp > 0) {
-    if (player.grounded && moveAmt > 0.75 && !held('walk')) botHear(player.team, player.x, player.z, BOT_STEP_HEAR, 'step', 'me');
+    if (hopNoise || (player.grounded && moveAmt > 0.75 && !held('walk'))) botHear(player.team, player.x, player.z, BOT_STEP_HEAR, 'step', 'me');
+    hopNoise = false;
     if (act.kind) botHear(player.team, player.x, player.z, BOT_JOB_HEAR, 'job', 'me');
   }
   for (var i = 0; i < targets.length; i++) {

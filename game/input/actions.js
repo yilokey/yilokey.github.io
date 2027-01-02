@@ -3,6 +3,7 @@
    Hangi işin hangi tuşta olduğu game/input/bindings.js dosyasında. */
 'use strict';
 
+// yuva numaraları oyunun içindedir (chooseSlot); basılan tuşla ilgisi yoktur
 var BIND_SLOT = { rifle: 1, pistol: 2, knife: 3, smoke: 4, flash: 5, he: 6, bomb: 7 };
 
 // bir pencere açıkken ya da oda sahibi beklenirken oyun tuşları çalışmaz
@@ -17,9 +18,12 @@ function inputDown(code, repeat) {
     if (id === 'fire' || id === 'alt') { specNext(id === 'fire' ? 1 : -1); return; }
     if (id === 'crouch') { specToggle(); return; }
     if (id === 'use') { ctrlAsk(); return; }
-    if (BIND_SLOT[id] || id === 'reload' || id === 'drop' || id === 'buy' || id === 'last' || id === 'inspect') return;
+    if (BIND_SLOT[id] || id === 'next' || id === 'prev' || id === 'nade' || id === 'reload' || id === 'drop' || id === 'buy' || id === 'last' || id === 'inspect') return;
   }
   if (BIND_SLOT[id]) chooseSlot(BIND_SLOT[id]);
+  else if (id === 'next' || id === 'prev') stepWeapon(id === 'next' ? 1 : -1);
+  else if (id === 'nade') nextNade();
+  else if (id === 'jump' && /^Wheel/.test(code)) jumpPressT = performance.now();        // bunnyhop yalnız tekerlekle: player/movement.js
   else if (id === 'fire') { triggerHeld = true; triggerQueued = true; }
   else if (id === 'alt') {
     heavyHeld = true;

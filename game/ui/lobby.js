@@ -182,7 +182,7 @@ function selectMap(id, restart) {
   var changed = id !== currentMapId || !currentMap;
   if (round.on) casualStop();
   selectedMapId = id;
-  if (changed) loadMap(id);
+  if (changed) { loadMap(id); if (startedOnce) chatNewMatch(); }
   if (startedOnce && !matchEnded && casualMode() && !warmSkip) warmBegin();
   if (mpRole) { mpAvatars = {}; mpRemote = null; mpBotGhosts = {}; }
   clampBotCounts();

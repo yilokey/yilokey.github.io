@@ -205,7 +205,7 @@ function aArms(S, o) {
       }
     }
     if (o.band) S.tube(scaledRings([[1.306, 0.066, 0.068, 0.070, UA, 0.6, AX, 0.01], [1.310, 0.072, 0.074, 0.076, UA, 1, AX, 0.01], [1.362, 0.075, 0.077, 0.079, UA, 1, AX, 0.01], [1.366, 0.069, 0.071, 0.073, UA, 0.6, AX, 0.01]], k), GE, o.band, { seg: 14, girth: 0.45 });
-    if (o.elbow) S.blob(AX, 1.150, 0.056 * k, 0.086, 0.130, 0.048, 0.6, SM, o.elbow, FA, { su: 10, sv: 5 });
+    elbowJoint(S, AX, FA, o.hex === undefined ? SM : o.mat || CL, o.hex === undefined ? o.skin : o.hex, k, o.elbow);
   }
 }
 // bileğe / baldıra sarılan bez: üst üste binen halkalar

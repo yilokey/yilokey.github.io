@@ -54,8 +54,7 @@ function mpRenderRoster() {
     var avd = avatarById(p.av);
     var avs = document.createElement('span');
     avs.className = 'mpav';
-    avs.textContent = avd ? avd.glyph : (p.name || 'O').charAt(0).toUpperCase();
-    if (avd) avs.style.background = 'linear-gradient(150deg,' + avd.color + ',#0d1319)';
+    if (avd) paintAvatar(avs, avd); else avs.textContent = (p.name || 'O').charAt(0).toUpperCase();
     row.appendChild(avs);
     var nm = document.createElement('span');
     nm.className = 'mpname';
@@ -123,6 +122,7 @@ function mpApplyHostCfg(m) {
     selectedMapId = m.map;
     mpAvatars = {}; mpRemote = null; mpBotGhosts = {};
     loadMap(m.map);
+    if (startedOnce) chatNewMatch();
     if (warmNet && startedOnce && !matchEnded && casualMode()) warmBegin();
     newMap = true;
     if (currentMap.restricted && !casualOn() && player.hp > 0 && startedOnce) switchWeapon(spawnClass === 'pistol' ? 4 : 2, true, true);

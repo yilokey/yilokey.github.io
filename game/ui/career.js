@@ -19,7 +19,7 @@ function loadCareer() {
       for (var j = 0; j < c.recent.length; j++) {
         var r = c.recent[j];
         if (r && (r.r === 'win' || r.r === 'loss' || r.r === 'draw') && typeof r.map === 'string')
-          career.recent.push({ r: r.r, map: r.map, s: String(r.s || '0:0') });
+          career.recent.push({ r: r.r, map: r.map, id: String(r.id || ''), s: String(r.s || '0:0') });
       }
       career.recent = career.recent.slice(-5);
     }
@@ -40,9 +40,15 @@ function recordCareerMatch() {
   if (res === 'win') career.wins++;
   else if (res === 'loss') career.losses++;
   else career.draws++;
-  career.recent.push({ r: res, map: currentMap.name, s: matchScore.blue + ':' + matchScore.red });
+  career.recent.push({ r: res, map: currentMap.name, id: currentMapId, s: matchScore.blue + ':' + matchScore.red });
   while (career.recent.length > 5) career.recent.shift();
   saveCareer();
+}
+// kaydın haritası; eski kayıtlarda yalnız adı durur
+function recentMapId(m) {
+  if (MAP_DEFS[m.id]) return m.id;
+  for (var id in MAP_DEFS) if (MAP_DEFS[id].name === m.map) return id;
+  return '';
 }
 function renderCareerUI() {
   var kd = career.deaths > 0 ? career.kills / career.deaths : career.kills;
@@ -64,17 +70,21 @@ function renderCareerUI() {
     var m = career.recent[i];
     var row = document.createElement('div');
     row.className = 'recent-row' + (m.r === 'win' ? ' win' : (m.r === 'loss' ? ' loss' : ''));
+    var art = document.createElement('img'), mid = recentMapId(m);
+    art.alt = '';
+    if (mid) art.src = 'previews/' + mid + '.jpg'; else art.style.visibility = 'hidden';
     var rr = document.createElement('span');
     rr.className = 'rr';
-    rr.textContent = m.r === 'win' ? 'G' : (m.r === 'loss' ? 'M' : 'B');
+    rr.textContent = m.r === 'win' ? txt('Galibiyet') : (m.r === 'loss' ? txt('Mağlubiyet') : txt('Beraberlik'));
     var mp = document.createElement('span');
     mp.className = 'rmap';
-    mp.textContent = m.map;
+    mp.textContent = mid ? MAP_DEFS[mid].name : m.map;
     var sc = document.createElement('span');
     sc.className = 'rscore';
-    sc.textContent = m.s;
-    row.appendChild(rr);
+    sc.textContent = m.s.replace(':', ' : ');
+    row.appendChild(art);
     row.appendChild(mp);
+    row.appendChild(rr);
     row.appendChild(sc);
     recentMatchesEl.appendChild(row);
   }

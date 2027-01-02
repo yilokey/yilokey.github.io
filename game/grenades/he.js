@@ -28,16 +28,23 @@ function startHE(x, y, z, throwerTeam, owner) {
       player.lastHit = blastHit(x, z, player.x, player.y, player.z);
       hurtPlayer(heDamage(dp), false, 'he');
     }
-    if (heWasAlive && player.hp <= 0 && ownerBot && mpRole !== 'guest') {
+    if (heWasAlive && player.hp <= 0 && mine) {        // kendi bombanla öldün: satırda bomba ve adın
+      if (mpConnected && mpRole === 'guest') mpSendHost({ t: 'dth', kn: myName(), kt: player.team, kid: mpSelfId, head: false, w: 'he' });
+      else {
+        addKillFeed(myName(), myName(), player.team, player.team, false, true, 'he');
+        mpBroadcastKf(myName(), player.team, myName(), player.team, false, null, mpSelfId, 'he');
+      }
+    } else if (heWasAlive && player.hp <= 0 && ownerBot && mpRole !== 'guest') {
       addKillFeed(ownerBot.name, myName(), tt, player.team, false, true, 'he');
       creditKill('', ownerBot.name, tt, own ? -1 : 1, 'he');
       mpBroadcastKf(ownerBot.name, tt, myName(), player.team, false, null, mpSelfId, 'he');
-    } else if (heWasAlive && player.hp <= 0 && mpConnected && mpRole && !(own && mine)) {
+    } else if (heWasAlive && player.hp <= 0 && mpConnected && mpRole) {
       if (mpRole === 'host') {
-        addKillFeed(ownerBot ? ownerBot.name : txt('EL BOMBASI'), myName(), tt, player.team, false, true, 'he');
+        var thrower = ownerRec ? recName(ownerRec) : txtNet('EL BOMBASI');
+        addKillFeed(thrower, myName(), tt, player.team, false, true, 'he');
         if (ownerRec) creditKill(recKey(ownerRec), recName(ownerRec), tt, own ? -1 : 1, 'he');
         if (!own) addTeamScore(tt, 1);
-        mpBroadcastKf(txtNet('EL BOMBASI'), tt, myName(), player.team, false, owner || null, mpSelfId, 'he');
+        mpBroadcastKf(thrower, tt, myName(), player.team, false, owner || null, mpSelfId, 'he');
       } else {                                       // konuk: satırı oda sahibinin 'kf' mesajı yazar
         mpSendHost({ t: 'dth', kn: ownerBot ? ownerBot.name : txtNet('EL BOMBASI'), kt: tt, kid: owner || null, head: false, w: 'he' });
       }

@@ -1,14 +1,15 @@
 /* BASIC-STRIKE · Kontroller: tuş listesi ve yeni tuş penceresi */
 
 [data-key]{font-style:normal}
-.infoblock [data-key]{color:#fff}
+.note [data-key]{color:#fff}
 .bindtop{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;font-size:var(--t2);color:#aeb7c0}
 .bindtop .btn{flex:none;white-space:nowrap}
 #bindResetAll:disabled{opacity:.4;cursor:default}
-.bindgroup{margin-bottom:14px}
+.bindgroup{margin-bottom:26px}
 .bindhead,.bindrow{display:grid;grid-template-columns:minmax(0,1fr) 128px 128px 30px;align-items:center;gap:8px}
-.bindhead{padding-bottom:7px;font-size:var(--t1);color:#97a1ab;text-align:center}
-.bindhead b{font-size:var(--t1);font-weight:800;letter-spacing:.8px;color:#fff;text-align:left}
+.bindhead{padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.13);font-size:var(--t1);color:#97a1ab;text-align:center}
+.bindhead b{text-align:left}
+.bindhead+.bindrow{border-top:0}
 .bindrow{box-sizing:border-box;min-height:42px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)}
 .bindname{font-size:var(--t2);line-height:1.3;color:#eef1f4}
 .bindname small{margin-left:9px;font-size:var(--t1);color:#8b959f}

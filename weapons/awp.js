@@ -100,6 +100,8 @@
       mag: { at: [-0.004, -0.142, -0.080], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
       bolt: { at: [0.099, 0.045, 0.095], f: [-0.42, 0.34, -0.84], p: [-0.70, 0.10, 0.70], pose: 'hook' },
       draw: { t: { go: 0.14, len: 0.82 } } },
+    // boş kovan (game/effects/casings.js): boyu ve çapı (mm), silahta çıktığı yer, fırlama hızı [sağa, yukarı, öne] (m/sn), yere düşme sesinin inceliği. big: ağır kovan, sürgü çekilince çıkar
+    casing: { len: 69, dia: 14.9, neck: true, big: true, port: [0.042, 0.036, -0.015], throw: [1.3, 1.5, 0.2] },
     build: build
   };
 })();

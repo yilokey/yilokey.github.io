@@ -10,6 +10,7 @@ function chatAllowed() {
 }
 
 var chatHistory = [];            // son mesajlar (sohbet açılınca tekrar gösterilir)
+var chatMatchNo = 0;             // yazı hangi maçta geldi: önceki maçınkiler oynarken geri çıkmaz
 var chatFadeTimers = [];
 var CHAT_HISTORY_MAX = 60;
 var CHAT_SHOW = 4, CHAT_SHOW_MS = 8000;      // oynarken en çok kaç mesaj, ne kadar süre görünür
@@ -55,6 +56,7 @@ function chatRestoreTransient() {
   chatLogEl.classList.remove('open');
   chatLogEl.innerHTML = '';
   var start = Math.max(0, chatHistory.length - CHAT_SHOW);
+  while (start < chatHistory.length && chatHistory[start].match !== chatMatchNo) start++;
   for (var i = start; i < chatHistory.length; i++) {
     var line = chatBuildLine(chatHistory[i]);
     chatLogEl.appendChild(line);
@@ -72,6 +74,7 @@ function chatShowHistory() {
 function chatPush(entry) {
   entry.text = txtOpen(entry.text);                 // öbür oyuncudan ya da bottan gelen hazır yazı: senin dilinde
   entry.inMatch = startedOnce;
+  entry.match = chatMatchNo;
   chatHistory.push(entry);
   while (chatHistory.length > CHAT_HISTORY_MAX) chatHistory.shift();
   lobbyChatAdd(entry);                               // ana menüdeki panel (lobby-chat.js)
@@ -87,6 +90,12 @@ function chatPush(entry) {
     while (chatLogEl.children.length > CHAT_SHOW) chatLogEl.removeChild(chatLogEl.firstChild);
     chatFadeLine(line, CHAT_SHOW_MS);
   }
+}
+// yeni maç ya da başka harita: eskisinin takım, plan ve tur yazıları silinir; herkese yazılanlar sohbet geçmişinde kalır
+function chatNewMatch() {
+  chatMatchNo++;
+  chatHistory = chatHistory.filter(lobbyChatWants);
+  if (!chatOpen) chatRestoreTransient();
 }
 // yeni odaya girerken: önceki odanın ve maçın yazıları kalmasın
 function chatClear() {

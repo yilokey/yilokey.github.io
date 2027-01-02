@@ -26,7 +26,7 @@ function renderBinds() {
     if (B.group !== group) {
       group = B.group;
       box = document.createElement('div');
-      box.className = 'panel bindgroup';
+      box.className = 'bindgroup';
       box.innerHTML = txt('<div class="bindhead"><b></b><span>Tuş</span><span>İkinci tuş</span><i></i></div>');
       box.querySelector('b').textContent = group;
       bindListEl.appendChild(box);

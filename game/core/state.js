@@ -14,6 +14,7 @@ var paused = true, menuOpen = false, startedOnce = false, vol = 0.5;
 var chatOpen = false, chatMode = 'team';
 var buyOpen = false, buyFirst = false;   // satın alma menüsü: açık mı, maça girişteki ilk seçim mi
 var jumpLatch = false;
+var jumpPressT = -1e9;              // tekerlekle son zıplama adımı (ms); klavye sayılmaz
 var friendlyFire = false;   // dost ateşi: yalnız konsoldan açılır (friendlyfire), kaydedilmez
 var godMode = false, infAmmo = false, brightness = 1;
 var chCfg = { color: '#4dff88', size: 7, thickness: 2, gap: 4, dot: 0, dynamic: 1 };

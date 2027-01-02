@@ -12,7 +12,7 @@ function agentCard(team, n) {
   var id = AGENT_IDS[team][n - 1], b = document.createElement('button');
   b.type = 'button'; b.className = 'acard ' + team;
   b.innerHTML = '<span class="aimg"><img alt="" loading="lazy"></span><b></b><small></small><i></i>';
-  b.querySelector('img').src = 'previews/agents/' + (id || team) + '.webp?v=20270104y';
+  b.querySelector('img').src = 'previews/agents/' + (id || team) + '.webp?v=20270108o';
   b.querySelector('b').textContent = id ? AGENTS[id].name : txt('KLASİK');
   b.querySelector('small').textContent = id ? AGENTS[id].role : txt('Klasik asker');
   b.querySelector('i').textContent = txt('Seçili');

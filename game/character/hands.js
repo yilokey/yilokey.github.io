@@ -82,51 +82,121 @@ function clawPose(i) { return i <= 0 ? 'claw' : i >= CLAW_STEPS ? 'twirl' : 'cla
   }
 })();
 
-function buildHandGeometry(team, pose, left, scale) {
+/* eldivenin boğumlu parçası (parmak, başparmak, avuç). Sırtı dokuma kumaş, içi ve ucu koyu deridir; ikisi arasında dikiş çizgisi kalır.
+   R: kesitler { c: orta, d: uzandığı yön, b: sırtın baktığı yön, r: [yan, sırt, iç], ao, tip: bu kesitten sonrası bütünüyle deri } */
+function gloveTube(S, R, side, cloth, hide, e) {
+  var n = R.length, len = 0, L = [], tip = n, i, j;
+  for (i = 0; i < n; i++) {
+    if (i) len += Math.sqrt(Math.pow(R[i].c[0] - R[i - 1].c[0], 2) + Math.pow(R[i].c[1] - R[i - 1].c[1], 2) + Math.pow(R[i].c[2] - R[i - 1].c[2], 2)) + 0.002;
+    L.push(len);
+    if (R[i].tip && tip === n) tip = i;
+  }
+  // from..to: çevredeki açı (0 sırt, PI iç); i0..i1: kesitler
+  function strip(from, to, seg, i0, i1, mat, hex) {
+    if (i1 <= i0) return;
+    var color = shapeColor(hex), base = S.pos.length / 3, w = seg + 1, ex = 2 / (e || 2.4);
+    for (i = i0; i <= i1; i++) for (j = 0; j <= seg; j++) {
+      var q = R[i], a = from + (to - from) * j / seg, C = shapePow(Math.cos(a), ex), D = shapePow(Math.sin(a), ex), rb = C > 0 ? q.r[1] : q.r[2], rs = q.r[0];
+      var nb = shapePow(Math.cos(a), 2 - ex) / rb, ns = shapePow(Math.sin(a), 2 - ex) / rs, l = Math.sqrt(nb * nb + ns * ns) || 1, s = side, ao = (q.ao || 1) * (j === 0 || j === seg ? 0.72 : 1) * (1 - 0.16 * Math.abs(Math.sin(a)));
+      S.vert(q.c[0] + q.b[0] * rb * C + s[0] * rs * D, q.c[1] + q.b[1] * rb * C + s[1] * rs * D, q.c[2] + q.b[2] * rb * C + s[2] * rs * D,
+        (q.b[0] * nb + s[0] * ns) / l, (q.b[1] * nb + s[1] * ns) / l, (q.b[2] * nb + s[2] * ns) / l, a * rs * 30, L[i] * 30, color, ao, 0);
+    }
+    for (i = 0; i < i1 - i0; i++) for (j = 0; j < seg; j++) {
+      var v = base + i * w + j;
+      S.tri(mat, v, v + 1, v + w); S.tri(mat, v + 1, v + w + 1, v + w);
+    }
+  }
+  var k = 1.28;      // sırt kumaşının genişliği (radyan, ortadan iki yana)
+  strip(-k, k, S.far ? 4 : 6, 0, Math.min(tip, n - 1), 1, cloth);
+  strip(k, Math.PI * 2 - k, S.far ? 5 : 8, 0, Math.min(tip, n - 1), 2, hide);
+  strip(0, Math.PI * 2, S.far ? 8 : 14, tip, n - 1, 2, hide);
+}
+function shadeHex(hex, k) { return (Math.min(255, (hex >> 16) * k) | 0) << 16 | (Math.min(255, (hex >> 8 & 255) * k) | 0) << 8 | (Math.min(255, (hex & 255) * k) | 0); }
+/* parmak: P eklem noktaları, side bükülme ekseni, r0 - r1 kök ve uç yarıçapı.
+   Eklemde kesit kendi çevresinde döner: dışı yuvarlak boğum, içi kıvrım olur */
+function gloveFinger(S, P, side, r0, r1, cloth, hide) {
+  var n = P.length - 1, D = [], R = [], k, i, tot = 0, at = 0, B = [];
+  for (k = 0; k < n; k++) { var d = [P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1], P[k + 1][2] - P[k][2]], l = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]); D.push([d[0] / l, d[1] / l, d[2] / l, l]); tot += l; }
+  function ring(k, t, dir, f, fp, ao, tip) {
+    var q = D[k], r = r0 + (r1 - r0) * Math.min(1, (at + t) / tot), b = [side[1] * dir[2] - side[2] * dir[1], side[2] * dir[0] - side[0] * dir[2], side[0] * dir[1] - side[1] * dir[0]], m = Math.sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+    R.push({ c: [P[k][0] + q[0] * t, P[k][1] + q[1] * t, P[k][2] + q[2] * t], b: [b[0] / m, b[1] / m, b[2] / m], r: [r * f, r * f, r * fp], ao: ao, tip: tip });
+  }
+  for (k = 0; k < n; k++) {
+    var q = D[k], l = q[3];
+    if (S.far) {                       // askerin eli: az kesit
+      if (k) ring(k, 0, D[k - 1], 1.05, 1.0, 0.82);
+      ring(k, 0, q, 1.05, 1.0, 0.82);
+      if (k < n - 1) ring(k, l * 0.6, q, 0.95, 1.0, 1);
+      else { ring(k, l * 0.36, q, 1.0, 1.05, 0.8, true); ring(k, l * 0.84, q, 0.96, 1.04, 1, true); ring(k, l + r1 * 0.60, q, 0.66, 0.74, 0.95, true); ring(k, l + r1 * 0.97, q, 0.02, 0.02, 0.9, true); }
+      at += l;
+      continue;
+    }
+    if (k) for (i = 0; i < 3; i++) { var u = i / 2, p = D[k - 1]; ring(k, 0, [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u], 1.05, 1.0, 0.82); }
+    else ring(k, 0, q, 1.03, 1.0, 0.8);
+    if (k < n - 1) { ring(k, l * 0.30, q, 0.97, 1.02, 1); ring(k, l * 0.62, q, 0.93, 0.99, 1); ring(k, l * 0.88, q, 1.0, 0.97, 0.94); }
+    else {
+      ring(k, l * 0.34, q, 0.98, 1.02, 0.95); ring(k, l * 0.36, q, 1.0, 1.05, 0.7, true); ring(k, l * 0.42, q, 1.02, 1.08, 1, true); ring(k, l * 0.80, q, 0.98, 1.06, 1, true); ring(k, l + r1 * 0.30, q, 0.86, 0.94, 1, true);
+      ring(k, l + r1 * 0.66, q, 0.62, 0.70, 0.95, true); ring(k, l + r1 * 0.90, q, 0.30, 0.34, 0.9, true); ring(k, l + r1 * 0.97, q, 0.02, 0.02, 0.9, true);
+    }
+    at += l;
+  }
+  gloveTube(S, R, side, cloth, hide, 2.3);
+}
+// far: askerdeki sade hâli (uzaktan görünür, üçgeni yarıdan azdır)
+function buildHandGeometry(team, pose, left, far) {
   var L = SOLDIER_LOOK[team], P = HAND_POSES[pose], S = new ShapeBuilder(), GE = 1, SM = 2, i, k;
+  var cloth = L.glove, hide = shadeHex(L.glove, 0.58);
   S.mirror = left;
+  S.far = far;
+  function N(v) { return far ? Math.max(3, Math.round(v * 0.6)) : v; }
   // avuç: bilekten boğumlara genişleyen yassı gövde
-  S.tube([
-    { c: [0, 0.012, 0], r: [0.022, 0.027] }, { c: [0, -0.012, 0], r: [0.021, 0.030] }, { c: [-0.001, -0.036, 0], r: [0.0195, 0.039] },
-    { c: [-0.001, -0.064, 0], r: [0.0180, 0.0435] }, { c: [-0.002, -0.088, 0], r: [0.0160, 0.0430] }, { c: [-0.003, -0.100, 0], r: [0.0105, 0.0370] }, { c: [-0.004, -0.104, 0], r: [0.0030, 0.0260], ao: 0.8 }
-  ], SM, L.glove, { seg: 12, e: 2.6, girth: 0.2 });
-  S.blob(-0.012, -0.040, -0.024, 0.032, 0.058, 0.034, 0.9, SM, L.glove, 0, { su: 9, sv: 6, rx: 0.35 });      // başparmak yastığı
-  S.blob(-0.011, -0.046, 0.026, 0.026, 0.062, 0.030, 0.9, SM, L.glove, 0, { su: 8, sv: 5 });                 // avuç kenarı
+  gloveTube(S, [[0.014, 0, 0.0005, 0.0005], [0.012, 0, 0.027, 0.022], [-0.012, 0, 0.030, 0.021], [-0.036, -0.001, 0.039, 0.0195], [-0.064, -0.001, 0.0435, 0.0185], [-0.084, -0.0015, 0.0435, 0.0172], [-0.096, -0.003, 0.0405, 0.0135], [-0.103, -0.004, 0.0330, 0.0070], [-0.106, -0.004, 0.0200, 0.0005]].map(function (q) {
+    return { c: [q[1], q[0], 0], b: [1, 0, 0], r: [q[2], q[3], q[3]], ao: q[0] < -0.09 ? 0.85 : 1 };
+  }), [0, 0, 1], cloth, hide, 2.6);
+  S.blob(-0.012, -0.040, -0.024, 0.032, 0.058, 0.034, 0.9, SM, hide, 0, { su: N(12), sv: N(8), rx: 0.35 });      // başparmak yastığı
+  S.blob(-0.011, -0.046, 0.026, 0.026, 0.062, 0.030, 0.9, SM, hide, 0, { su: N(10), sv: N(7) });                 // avuç kenarı
   // parmaklar
   for (i = 0; i < 4; i++) {
-    var F = HAND_FINGERS[i], a = 0, x = -0.002, y = F[0], z = F[1], r = F[3], dr = (F[3] - F[4]) / 3;
+    var F = HAND_FINGERS[i], a = 0, pts = [[-0.002, F[0], F[1]]];
     for (k = 0; k < 3; k++) {
+      var p = pts[k];
       a += P.curl[i][k];
-      var nx = x - Math.sin(a) * F[2][k], ny = y - Math.cos(a) * F[2][k];
-      S.capsule([x, y, z], [nx, ny, z], r, r - dr, SM, L.glove, 0, { seg: 8 });
-      if (k === 1) S.capsule([x + Math.cos(a) * 0.004, y - Math.sin(a) * 0.004, z], [(x + nx) / 2 + Math.cos(a) * 0.004, (y + ny) / 2 - Math.sin(a) * 0.004, z], r * 0.92, r * 0.86, GE, L.strap, 0, { seg: 6 });   // boğum pedi
-      x = nx; y = ny; r -= dr;
+      pts.push([p[0] - Math.sin(a) * F[2][k], p[1] - Math.cos(a) * F[2][k], p[2]]);
+      // sırttaki ince koruma: ilk iki boğumda
+      if (k < 2) S.blob((p[0] + pts[k + 1][0]) / 2 + Math.cos(a) * F[3] * 0.84, (p[1] + pts[k + 1][1]) / 2 - Math.sin(a) * F[3] * 0.84, p[2], 0.0070, F[2][k] * 0.66, F[3] * 1.42, 0.5, SM, L.pad, 0, { su: N(10), sv: N(5), rz: -a });
     }
-    // yumruk koruması: her parmağın kökünde sert çıkıntı
-    S.blob(0.0125, F[0] + 0.006, F[1], 0.020, 0.026, 0.0195, 0.7, SM, L.pad, 0, { su: 8, sv: 5 });
+    gloveFinger(S, pts, [0, 0, 1], F[3], F[4], cloth, hide);
   }
-  // başparmak
-  var T = [-0.010, -0.030, -0.034], len = [0.040, 0.034], tr = 0.0136;
-  if (P.root) S.capsule(P.root, T, tr - 0.0012, tr - 0.0008, SM, L.glove, 0, { seg: 8 });      // başparmağın kökü bileğe kaynar
+  // yumruk koruması: dört boğumu örten tek parça, her boğumda hafif kabarık
+  S.blob(0.0135, -0.087, 0.0005, 0.0130, 0.024, 0.080, 0.45, SM, L.pad, 0, { su: N(12), sv: N(5) });
+  for (i = 0; i < 4; i++) S.blob(0.0165, HAND_FINGERS[i][0] + 0.006, HAND_FINGERS[i][1], 0.0135, 0.021, 0.0180, 0.62, SM, L.pad, 0, { su: N(10), sv: N(6), ao: 1.25 });
+  // başparmak: bükülme ekseni iki boğumun yönünden çıkar
+  var T = [[-0.010, -0.030, -0.034]], tl = [0.040, 0.034], tr = 0.0136, dir = [];
+  if (P.root) S.capsule(P.root, T[0], tr - 0.0012, tr - 0.0008, SM, hide, 0, { seg: 10 });      // başparmağın kökü bileğe kaynar
   for (k = 0; k < 2; k++) {
-    var d = P.thumb[k], n = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
-    var E = [T[0] + d[0] / n * len[k], T[1] + d[1] / n * len[k], T[2] + d[2] / n * len[k]];
-    S.capsule(T, E, tr, tr - 0.0016, SM, L.glove, 0, { seg: 8 });
-    T = E; tr -= 0.0018;
+    var d = P.thumb[k], n = Math.sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), q = T[k];
+    dir.push([d[0] / n, d[1] / n, d[2] / n]);
+    T.push([q[0] + dir[k][0] * tl[k], q[1] + dir[k][1] * tl[k], q[2] + dir[k][2] * tl[k]]);
   }
+  var x = [dir[1][1] * dir[0][2] - dir[1][2] * dir[0][1], dir[1][2] * dir[0][0] - dir[1][0] * dir[0][2], dir[1][0] * dir[0][1] - dir[1][1] * dir[0][0]], xl = Math.sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+  S.blob(T[0][0], T[0][1], T[0][2], tr * 2, tr * 2, tr * 2, 1, SM, hide, 0, { su: N(12), sv: N(8) });      // kökü avuca yuvarlak bağlanır
+  gloveFinger(S, T, [x[0] / xl, x[1] / xl, x[2] / xl], tr, tr - 0.0034, cloth, hide);
   // el sırtı plakası, bilek bandı, manşet
-  S.blob(0.017, -0.052, 0.000, 0.014, 0.050, 0.060, 0.5, GE, L.strap, 0, { su: 10, sv: 5 });
-  S.tube([{ c: [0, 0.006, 0], r: [0.0245, 0.0320], ao: 0.7 }, { c: [0, 0.004, 0], r: [0.0275, 0.0345] }, { c: [0, -0.012, 0], r: [0.0265, 0.0350] }, { c: [0, -0.014, 0], r: [0.0225, 0.0315], ao: 0.7 }], GE, L.strap, { seg: 12, girth: 0.2 });
+  S.blob(0.0165, -0.050, 0.000, 0.012, 0.046, 0.056, 0.42, SM, L.pad, 0, { su: N(12), sv: N(5) });
+  S.tube([{ c: [0, 0.006, 0], r: [0.0245, 0.0320], ao: 0.7 }, { c: [0, 0.004, 0], r: [0.0275, 0.0345] }, { c: [0, -0.012, 0], r: [0.0265, 0.0350] }, { c: [0, -0.014, 0], r: [0.0225, 0.0315], ao: 0.7 }], GE, L.strap, { seg: N(16), girth: 0.2, uv: 12 });
   S.box(0.027, -0.004, 0.004, 0.006, 0.014, 0.026, GE, L.bright, 0, { b: 0.002 });
-  S.blob(0, 0.006, 0, 0.054, 0.060, 0.061, 1, GE, L.strap, 0, { su: 12, sv: 7 });      // bilek: el bükülünce açıklık kalmasın
-  var g = S.build(false);
-  if (scale && scale !== 1) g.scale(scale, scale, scale);
-  return g;
+  // bilek: kıvrımlı örgü manşet. Küre biçimindedir, el ne yana bükülürse bükülsün kolla arası açılmaz
+  for (var W = [], w = 0, wn = far ? 8 : 14; w <= wn; w++) {
+    var f = -Math.PI / 2 + w / wn * Math.PI, rr = Math.max(0.02, Math.cos(f)) * (w % 2 ? 1 : 0.95);
+    W.push({ c: [0, 0.006 + Math.sin(f) * 0.030, 0], r: [0.0275 * rr, 0.0310 * rr], ao: w % 2 ? 1 : 0.55 });
+  }
+  S.tube(W, GE, L.glove, { seg: N(18), girth: 0.2, uv: 16 });
+  return S.build(false);
 }
 var HAND_GEO = {};
-function handGeometry(team, pose, left) {
-  var key = team + pose + (left ? 'L' : 'R');
-  return HAND_GEO[key] || (HAND_GEO[key] = buildHandGeometry(team, pose, left));
+function handGeometry(team, pose, left, far) {
+  var key = team + pose + (left ? 'L' : 'R') + (far ? '-' : '');
+  return HAND_GEO[key] || (HAND_GEO[key] = buildHandGeometry(team, pose, left, far));
 }
 
 /* tutuş: { at: tutulan yerin silah üzerindeki noktası, f: parmakların uzandığı yön,

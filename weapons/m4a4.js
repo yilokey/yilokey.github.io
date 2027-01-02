@@ -84,6 +84,8 @@
       mag: { at: [-0.004, -0.165, -0.115], f: [0.36, 0.40, -0.84], p: [1, -0.08, 0.36], pose: 'can' },
       cock: { at: [-0.050, -0.004, 0.012], f: [0.16, 0.34, -0.93], p: [1, 0.02, 0.10], pose: 'open', a: [-0.085, -0.010, 0.020], b: [0, 0, 0] },
       draw: { t: { go: 0.10, grab: 0.30, slam: 0.47, end: 0.78 }, at: [0, 0.062, 0.100], f: [0.82, 0.34, -0.46], p: [0.05, -0.80, 0.60], pose: 'hook', pull: [0, 0, 0.075], elbow: [-0.46, 0.16, 0.04], arc: [-0.090, 0.030, 0.040] } },
+    // boş kovan (game/effects/casings.js): boyu ve çapı (mm), silahta çıktığı yer, fırlama hızı [sağa, yukarı, öne] (m/sn), yere düşme sesinin inceliği. neck: ağzı dar tüfek kovanı
+    casing: { len: 45, dia: 9.6, neck: true, port: [0.050, 0.014, -0.035], throw: [1.8, 1.7, 0.4], rate: 1 },
     build: build
   };
 })();

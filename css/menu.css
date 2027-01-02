@@ -40,7 +40,8 @@
 .railfoot{display:flex;align-items:center;gap:10px;margin-top:auto}
 .navbtn.profile{display:flex;align-items:center;gap:11px;flex:1;min-width:0;padding:0;transform:none}
 .navbtn.profile::before{display:none}
-.profile .avatar{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:4px;font-size:var(--t4);color:#fff}
+.profile .avatar{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:4px;overflow:hidden}
+.avatar svg{display:block;width:88%;height:88%}
 .profile.active .avatar{outline:2px solid #fff;outline-offset:1px}
 .profile .pf{min-width:0}
 .profile b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t3);letter-spacing:.3px;color:#fff}

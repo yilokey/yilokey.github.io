@@ -99,6 +99,17 @@ function rubberTex() {
   var t = gunCanvasTex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
   return t;
 }
+// mat siyah polimer: ince kumlama, çizgisiz (USP-S'in gövdesi)
+function polymerTex() {
+  var c = document.createElement('canvas'), n = 512; c.width = c.height = n;
+  var x = c.getContext('2d'), im, d, i;
+  x.fillStyle = '#2b2e32'; x.fillRect(0, 0, n, n);
+  im = x.getImageData(0, 0, n, n); d = im.data;
+  for (i = 0; i < d.length; i += 4) { var v = (Math.random() - 0.5) * 17; d[i] += v; d[i + 1] += v; d[i + 2] += v; }
+  x.putImageData(im, 0, 0);
+  var t = gunCanvasTex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return t;
+}
 // kaplamalı mercek: ortası derin koyu, kenara doğru yeşil-mavi, en dışta ince mor halka
 function lensTex() {
   var c = document.createElement('canvas'), n = 256, r = n / 2; c.width = c.height = n;

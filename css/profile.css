@@ -1,23 +1,31 @@
-/* BASIC-STRIKE · PROFİL ekranı: oyuncu adı, simge, kariyer, son maçlar */
+/* BASIC-STRIKE · PROFİL ekranı: oyuncu adı, simge, kariyer, son maçlar. Bölüm düzeni (.sect): settings.css */
 
-.namefield{display:flex}
-#playerName{flex:1;min-width:0;padding:12px 13px;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:#0a0d10;font:700 var(--t3) var(--ui);color:#fff}
+/* simge ve ad */
+.whoami{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 28px;align-items:center;margin-bottom:26px}
+.bigav{display:flex;align-items:center;justify-content:center;width:150px;height:150px;border-radius:4px;overflow:hidden}
+.bigav svg{display:block;width:86%;height:86%}
+.whoami label{display:block;margin-bottom:8px;font-size:var(--t3);font-weight:700;color:#fff}
+.namefield{display:flex;gap:10px}
+#playerName{flex:1;min-width:0;padding:11px 13px;border:1px solid rgba(255,255,255,.22);border-radius:4px;background:#0a0d10;font:700 var(--t4) var(--ui);color:#fff}
 #playerName:focus{outline:none;border-color:#fff}
 #playerName::placeholder{color:#7f8a94;font-weight:500}
-#playerNameSave,#avatarAuto{width:100%;margin-top:9px}
-.avpick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.avopt{appearance:none;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.14);border-radius:4px;background:#0b0f13;font-size:var(--t4);line-height:1;cursor:pointer;transition:border-color .12s,background .12s}
-.avopt:hover{border-color:rgba(255,255,255,.5)}
-.avopt.sel{border-color:#fff;background:rgba(255,255,255,.14)}
-.career-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.career-stats small{display:block;font-size:var(--t1);color:#aeb7c0}
-.career-stats b{display:block;margin-top:2px;font-size:var(--t5);font-weight:800;line-height:1.1;color:#fff}
-.career-sub{display:flex;flex-direction:column;gap:5px;margin-top:14px;font-size:var(--t2);color:#aeb7c0}
-.career-sub b{color:#fff}
-.recent-empty{font-size:var(--t2);color:#97a1ab}
-.recent-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:11px;padding:6px 0;font-size:var(--t2)}
-.recent-row .rr{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:rgba(255,255,255,.12);font-size:var(--t1);font-weight:800;color:#fff}
-.recent-row.win .rr{background:#eef1f4;color:#0b0e12}
-.recent-row.loss .rr{background:#8a3228}
-.recent-row .rmap{color:#eef1f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.recent-row .rscore{font-weight:700;color:#aeb7c0}
+.avpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.avopt{appearance:none;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:4px;opacity:.72;cursor:pointer;transition:opacity .12s}
+.avopt svg{display:block;width:84%;height:84%}
+.avopt:hover{opacity:1}
+.avopt.sel{opacity:1;outline:2px solid #fff;outline-offset:2px}
+/* kariyer: tek sıra sayı */
+.career-stats{display:flex;flex-wrap:wrap;gap:14px 32px}
+.career-stats b{display:block;font-size:var(--t5);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.career-stats small{display:block;margin-top:4px;font-size:var(--t1);color:#aeb7c0}
+.recent-empty{padding-top:12px;font-size:var(--t2);color:#97a1ab}
+.recent-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto 64px;align-items:center;gap:14px;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:var(--t2)}
+.recent-row:first-child{border-top:0;padding-top:0}
+.recent-row img{display:block;width:76px;height:42px;object-fit:cover;border-radius:3px}
+.recent-row .rmap{font-size:var(--t3);font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-row .rr{color:#aeb7c0}
+.recent-row.win .rr{color:#fff}
+.recent-row.loss .rr{color:#ff9c8a}
+.recent-row .rscore{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#d6dbe0}
+@media (max-width:1180px){.whoami{grid-template-columns:104px minmax(0,1fr);gap:0 18px}.bigav{width:104px;height:104px}}
+@media (max-width:560px){.recent-row{grid-template-columns:56px minmax(0,1fr) auto}.recent-row img{width:56px;height:34px}.recent-row .rr{display:none}}

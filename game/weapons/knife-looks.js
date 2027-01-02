@@ -13,6 +13,12 @@ var viewKnife = 0;                 // ekrandaki elde duran: seninki ya da izledi
 
 function knifeClean(n) { return KNIFE_LOOKS[n | 0] ? n | 0 : 0; }
 function knifeModel(n) { return KNIFE_LOOKS[knifeClean(n)].model; }
+// öldürme akışında görünecek silah: bıçaksa vuranın kullandığı bıçak. kid: vuranın ağ kimliği (sen, konuk; bot ise boş)
+function killWeapon(w, kid) {
+  if (w !== 'knife') return w;
+  var rec = kid && mpGuests ? mpGuests[kid] : null;
+  return knifeModel(kid === 'me' || (kid && kid === mpSelfId) ? knifeLook : rec ? rec.kn : 0);
+}
 function setViewKnife(n) {
   n = knifeClean(n);
   if (n === viewKnife) return;

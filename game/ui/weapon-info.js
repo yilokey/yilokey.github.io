@@ -9,7 +9,7 @@ var WEAPON_IMAGES = {
   smg: 'previews/weapons/mp9.png?v=20270107a',
   smg2: 'previews/weapons/mac10.png?v=20270107a',
   shotgun: 'previews/weapons/nova.png?v=20270107a',
-  pistol: 'previews/weapons/usps.png?v=20270105f',
+  pistol: 'previews/weapons/usps.png?v=20270108o',
   glock: 'previews/weapons/glock.png?v=20270105f',
   pistol2: 'previews/weapons/deagle.png?v=20270105f'
 };

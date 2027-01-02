@@ -90,6 +90,29 @@ function chooseSlot(slot) {
   else if (slot === 7) equipGadget('c4');
 }
 
+// ---------- sırayla geçiş: fare tekerleği ve bomba tuşu ----------
+var WHEEL_SLOTS = [1, 2, 3, 5, 4, 6, 7];          // uzun silah, tabanca, bıçak, flaş, sis, el bombası, C4
+var NADE_ORDER = ['flash', 'smoke', 'he'];
+// dir 1 sonraki, -1 önceki; elinde olmayanlar atlanır
+function stepWeapon(dir) {
+  if (player.hp <= 0 || act.kind) return;
+  var n = WHEEL_SLOTS.length, at = WHEEL_SLOTS.indexOf(slotNow());
+  for (var i = 1; i < n; i++) {
+    var s = WHEEL_SLOTS[(at + dir * i + n) % n];
+    if (slotHas(s)) { chooseSlot(s); return; }
+  }
+}
+function nextNade() {
+  if (player.hp <= 0 || act.kind) return;
+  var at = NADE_ORDER.indexOf(gadgetSel);
+  for (var i = 1; i <= NADE_ORDER.length; i++) {
+    var id = NADE_ORDER[(at + i) % NADE_ORDER.length];
+    if (id === gadgetSel) return;                   // başka bomban yok: elindeki kalır
+    if (nades[id] > 0) { equipGadget(id); return; }
+  }
+  uiSound('no');
+}
+
 // ---------- son iki silah arasında geçiş ----------
 var heldSlot = 0, lastSlot = 0;    // eldeki ve ondan önceki yuva (chooseSlot numaraları)
 function slotNow() {

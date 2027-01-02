@@ -50,7 +50,7 @@ function heldModel(id) {
 
 function setHandPose(t, side, pose) {
   var h = side < 0 ? t.handL : t.handR;
-  h.geometry = handGeometry(t.look, pose, side < 0);
+  h.geometry = handGeometry(t.look, pose, side < 0, true);
   h.material = soldierMats(h.geometry, t.look, 'rigid');
   h.userData.pose = pose;
 }

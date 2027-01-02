@@ -93,6 +93,7 @@ function fireShot(heavy) {
   gunKick = 1;
   if (w.cls === 'pistol') slideT = 1;
   camera.updateMatrixWorld(true);
+  if (!w.melee && !w.pellets && w.id !== 'sniper') ejectViewCasing(w.id);      // AWP'ninki sürgü çekilince, pompalınınki pompada çıkar
   var spread = w.melee ? 0 : computeSpread();
   if (!w.melee) { bloom = Math.min(bloom + w.bloom, w.bloomMax); shotHeat = 1; }      // hesaptan sonra: ilk mermiyi değil sonrakileri saçar
   var fwd = new THREE.Vector3();

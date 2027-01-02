@@ -250,11 +250,12 @@ function mpHostDamageGuest(rec, dmg, head, weaponId, killerName, killerTeam, kid
   var aw = assistWinner(rec.id, aKey);
   if (aw) giveAssist(aw.k);
   var isSelf = !!kid && kid === mpSelfId;
-  addKillFeed(kn, recName(rec), kt, rec.team, !!head, isSelf, weaponId, !!noScope, !!throughSmoke, !!blind);
+  var feedId = killWeapon(weaponId, kid);
+  addKillFeed(kn, recName(rec), kt, rec.team, !!head, isSelf, feedId, !!noScope, !!throughSmoke, !!blind);
   if (isSelf) countMyKill(head, own, weaponId);
   else creditKill(aKey, kn, kt, own ? -1 : 1, weaponId);
   if (!own) addTeamScore(kt, 1);
-  if (mpRole === 'host' && mpConnected) mpBroadcastKf(kn, kt, recName(rec), rec.team, head, kid || null, rec.id, weaponId, noScope, throughSmoke, !!blind);
+  if (mpRole === 'host' && mpConnected) mpBroadcastKf(kn, kt, recName(rec), rec.team, head, kid || null, rec.id, feedId, noScope, throughSmoke, !!blind);
 }
 
 // Ana makine hasarı uyguladıktan sonra konuğa otoriter can değerini de yollar:
@@ -360,7 +361,7 @@ function mpHostHandleMessage(rec, m) {
     damageTarget(bt, bj.dmg, bj.head, false, rec.team, recName(rec), m.w || 'rifle', !!m.ns, !!m.sm, 'p:' + rec.id, unpackHit(m.h));
     var killed = bt.state !== 'alive';
     mpSendTo(rec.id, { t: 'ba', id: m.id, killed: killed && bt.team !== rec.team ? 1 : 0, head: !!bj.head });
-    if (killed) mpBroadcastKf(recName(rec), rec.team, bt.name, bt.team, bj.head, rec.id, null, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+    if (killed) mpBroadcastKf(recName(rec), rec.team, bt.name, bt.team, bj.head, rec.id, null, killWeapon(m.w || 'rifle', rec.id), m.ns, m.sm, !!m.bl);
     return;
   }
   if (m.t === 'pd') {
@@ -374,10 +375,10 @@ function mpHostHandleMessage(rec, m) {
       hurtPlayer(pj.dmg, pj.head, m.w, recKey(rec), recName(rec), rec.team);
       if (was && player.hp <= 0) {
         creditKill(recKey(rec), recName(rec), rec.team, ownHit ? -1 : 1, m.w);
-        var kn = recName(rec);
-        addKillFeed(kn, myName(), rec.team, player.team, pj.head, true, m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
+        var kn = recName(rec), fw = killWeapon(m.w || 'rifle', rec.id);
+        addKillFeed(kn, myName(), rec.team, player.team, pj.head, true, fw, !!m.ns, !!m.sm, !!m.bl);
         if (!ownHit) addTeamScore(rec.team, 1);
-        mpBroadcastKf(kn, rec.team, myName(), player.team, pj.head, rec.id, mpSelfId, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+        mpBroadcastKf(kn, rec.team, myName(), player.team, pj.head, rec.id, mpSelfId, fw, m.ns, m.sm, !!m.bl);
       }
     } else {
       var tg = mpGuests[m.to];
@@ -394,6 +395,12 @@ function mpHostHandleMessage(rec, m) {
     if (!victim) return;
     var kt = m.kt === 'blue' ? 'blue' : 'red';
     var ownKill = kt === victim.team;
+    if (ownKill && m.kid === victim.id && m.w === 'he') {       // kendi bombasıyla öldü: ölümü can paketinden işlenir, burada yalnız satırı yazılır
+      var sn = recName(victim);
+      addKillFeed(sn, sn, kt, kt, false, false, 'he');
+      mpBroadcastKf(sn, kt, sn, kt, false, null, victim.id, 'he');
+      return;
+    }
     if (ownKill && (!m.kid || m.kid === victim.id || !friendlyFire)) return;
     if (victim.dead) return;         // ana makine ölümü zaten işledi, çift sayma
     victim.dead = true; victim.deadAt = performance.now(); victim.deathHit = null;
@@ -403,11 +410,12 @@ function mpHostHandleMessage(rec, m) {
     if (typeof victim.hp !== 'number' || victim.hp > 0) victim.hp = 0;
     if (victim.last) victim.last.hp = 0;
     if (victim.avatar && victim.avatar.state === 'alive') { victim.avatar.state = 'falling'; victim.avatar.fallT = 0; victim.avatar.dead = true; victim.avatar.deathHit = unpackHit(m.h) || (victim.last && unpackHit(victim.last.dh)); }
-    addKillFeed(m.kn || 'BOT', recName(victim), kt, victim.team, m.head, !!(m.kid === mpSelfId), m.w || 'rifle', !!m.ns, !!m.sm, !!m.bl);
+    var dk = m.kid === mpSelfId ? myName() : m.kid && mpGuests[m.kid] ? recName(mpGuests[m.kid]) : m.kn || 'BOT', dw = killWeapon(m.w || 'rifle', m.kid);      // bombayı atan belliyse onun adı
+    addKillFeed(dk, recName(victim), kt, victim.team, m.head, !!(m.kid === mpSelfId), dw, !!m.ns, !!m.sm, !!m.bl);
     if (!ownKill) addTeamScore(kt, 1);
     if (m.kid === mpSelfId) countMyKill(m.head, ownKill, m.w);
     else creditKill(m.kid && mpGuests[m.kid] ? recKey(mpGuests[m.kid]) : null, m.kid && mpGuests[m.kid] ? recName(mpGuests[m.kid]) : m.kn, kt, ownKill ? -1 : 1, m.w);
-    mpBroadcastKf(m.kn || 'BOT', kt, recName(victim), victim.team, m.head, m.kid || null, victim.id, m.w || 'rifle', m.ns, m.sm, !!m.bl);
+    mpBroadcastKf(dk, kt, recName(victim), victim.team, m.head, m.kid || null, victim.id, dw, m.ns, m.sm, !!m.bl);
     return;
   }
   if (m.t === 'play') {
